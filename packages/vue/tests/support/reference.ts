@@ -31,7 +31,7 @@ export const VIEWS = [
   "multiMonth",
 ];
 
-// Biome disables `noExplicitAny` in tests; the parity composition is structural.
+// The linter disables `noExplicitAny` in tests; the parity composition is structural.
 const events = (day: any) =>
   h(
     CalendarEvents,

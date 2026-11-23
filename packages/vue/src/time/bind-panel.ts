@@ -27,7 +27,7 @@ const optionElement = (root: Element, key: string): Element | null =>
   root.querySelector(`[data-chrono-key="${key.replace(/["\\]/g, "\\$&")}"]`);
 
 export function bindPanel(
-  // biome-ignore lint/suspicious/noExplicitAny: the panels share one binding
+  // oxlint-disable-next-line typescript/no-explicit-any -- the panels share one binding
   controller: TimePanelController<any, any>,
   options: MaybeRefOrGetter<object> | null,
 ) {

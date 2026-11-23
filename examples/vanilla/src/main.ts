@@ -155,6 +155,7 @@ const isMarked = (date: PlainDate) =>
   );
 
 let range: DateRange | undefined;
+// oxlint-disable-next-line prefer-const -- assigned after the callbacks that read it; initializing it here would add a TDZ window.
 let calendar: VanillaCalendar | undefined;
 
 const dialogs = document.createElement("div");

@@ -11,7 +11,11 @@ TypeScript, React, Vue and Svelte. Read this page once; it is short on purpose.
 ## Commands
 
 ```bash
-pnpm check              # build + typecheck + test + lint + check:deps + check:independence + check:domains + check:size
+pnpm lint               # oxlint
+pnpm lint:fix           # oxlint --fix
+pnpm format             # oxfmt
+pnpm format:check       # oxfmt --check
+pnpm check              # build + typecheck + test + lint + format:check + check:deps + check:independence + check:domains + check:size
 pnpm readme:check       # README structure: EN/VI/CN parity
 pnpm audit:api          # offline API audit: attribute vocabulary, messages, `any` in public types
 pnpm examples:build     # the core example apps (a failure blocks a release)
@@ -20,6 +24,18 @@ pnpm release:check      # check + readme:check + audit:prod + check:standalone
 
 Run `pnpm check` and `pnpm readme:check` before every pull request, and build the examples
 (`pnpm examples:build`).
+
+## Tooling
+
+Lint and format come from the [Oxc](https://oxc.rs) project: **oxlint** lints and **oxfmt**
+formats. Both are pinned exactly in `package.json`. oxfmt covers TypeScript, JavaScript, JSON,
+CSS and Vue; Markdown, YAML, HTML and Svelte are deliberately left unformatted. Formatting is
+2 spaces, double quotes, width 100, LF, semicolons, trailing commas `all`, and import sorting
+stays off.
+
+A suppression is always `// oxlint-disable-next-line <rule> -- <reason>` (or
+`// oxlint-disable-line`) and needs a reason. `reportUnusedDisableDirectives` is an error, so a
+suppression that no longer suppresses anything must be deleted. Do not add ESLint.
 
 ## Plans first
 

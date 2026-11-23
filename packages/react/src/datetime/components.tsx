@@ -180,7 +180,7 @@ function FieldContent() {
     <>
       {state.segments.map((segment, index) =>
         segment.type === "literal" ? (
-          // biome-ignore lint/suspicious/noArrayIndexKey: segments are positional
+          // oxlint-disable-next-line react/no-array-index-key -- segments are positional
           <DateTimeInputLiteral key={index} segment={segment} />
         ) : (
           <DateTimeInputSegment key={segment.type} segment={segment} />

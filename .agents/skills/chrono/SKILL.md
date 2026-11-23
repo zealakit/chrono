@@ -177,8 +177,14 @@ Editing (plan 09): Chrono never changes `events`. A drop calls `onEventChange(pr
 pnpm build                                     # core first, then adapters
 pnpm --filter @zealakit/chrono-<pkg> run typecheck
 pnpm --filter @zealakit/chrono-<pkg> run test
+pnpm lint                                      # oxlint
+pnpm format:check                              # oxfmt --check
 pnpm check
 ```
+
+- A lint suppression is `// oxlint-disable-next-line <rule> -- <reason>` and must carry a
+  reason. `reportUnusedDisableDirectives` is an error, so delete a suppression that no longer
+  suppresses anything.
 
 - Tests run with `node --test` against the built `dist` (`tests/*.test.ts` import
   `../dist/index.js`), with a happy-dom window registered by `tests/setup.ts`. Svelte runs with

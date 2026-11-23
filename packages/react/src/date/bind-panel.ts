@@ -38,7 +38,7 @@ function focusKeyOf(state: PanelState): string {
       : String(focusedDate.year);
 }
 
-// biome-ignore lint/suspicious/noExplicitAny: the panels share one binding
+// oxlint-disable-next-line typescript/no-explicit-any -- the panels share one binding
 export function useBoundPanel<C extends PanelController<any, any>>(
   controller: C,
   options: ({ id?: string } & Record<string, unknown>) | null,

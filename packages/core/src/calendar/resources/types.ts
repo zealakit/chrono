@@ -225,9 +225,9 @@ export type ResourceBuildContext<
 };
 
 export type ResourceLayoutBuilder = (
-  // biome-ignore lint/suspicious/noExplicitAny: the controller supplies matching generics
+  // oxlint-disable-next-line typescript/no-explicit-any -- the controller supplies matching generics
   context: ResourceBuildContext<any, any>,
-  // biome-ignore lint/suspicious/noExplicitAny: the controller supplies matching generics
+  // oxlint-disable-next-line typescript/no-explicit-any -- the controller supplies matching generics
 ) => ResourceLayout<any, any>;
 
 export type { PlainDate };

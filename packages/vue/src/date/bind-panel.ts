@@ -35,7 +35,7 @@ function focusKeyOf(state: PanelState): string {
 }
 
 export function bindPanel(
-  // biome-ignore lint/suspicious/noExplicitAny: the panels share one binding
+  // oxlint-disable-next-line typescript/no-explicit-any -- the panels share one binding
   controller: PanelController<any, any>,
   options: MaybeRefOrGetter<object> | null,
 ) {

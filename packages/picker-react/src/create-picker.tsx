@@ -1,4 +1,4 @@
-// biome-ignore-all lint/correctness/noComponentHookFactories: `createPicker` runs once at module load (see pickers.ts), never during render, so each part keeps a stable identity.
+// `createPicker` runs once at module load (see pickers.ts), never during render, so each part keeps a stable identity.
 "use client";
 
 import {
@@ -348,6 +348,7 @@ export function createPicker<V, InputP extends object, PanelP extends object>(
       const picker = usePicker("Content");
       return (
         <PopoverContent
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- PopoverContent renders a positioned div; a native dialog would change focus and layer semantics.
           role="dialog"
           aria-label={config.label}
           side="bottom"
@@ -385,6 +386,7 @@ export function createPicker<V, InputP extends object, PanelP extends object>(
       } & Record<string, unknown>;
       return (
         <PanelPart
+          // oxlint-disable-next-line jsx-a11y/no-autofocus -- this is a component prop forwarded to the panel input, which takes focus when the picker opens.
           autoFocus
           {...picker.shared}
           {...rest}

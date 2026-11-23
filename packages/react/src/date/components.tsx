@@ -166,7 +166,7 @@ function FieldContent() {
     <>
       {state.segments.map((segment, index) =>
         segment.type === "literal" ? (
-          // biome-ignore lint/suspicious/noArrayIndexKey: segments are positional
+          // oxlint-disable-next-line react/no-array-index-key -- segments are positional
           <DateInputLiteral key={index} segment={segment} />
         ) : (
           <DateInputSegment key={segment.type} segment={segment} />
@@ -574,7 +574,6 @@ function PanelContent() {
       <DatePanelTitle />
       <DatePanelNextButton />
       {Array.from({ length: count }, (_, index) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: grids are positional
         <DatePanelGrid key={index} month={index} />
       ))}
     </>

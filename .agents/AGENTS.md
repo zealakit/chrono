@@ -49,8 +49,11 @@ pnpm install
 pnpm build              # builds packages in topological order (core first)
 pnpm typecheck          # requires a successful build (adapters resolve core from dist)
 pnpm test               # core + vanilla + react + vue + svelte + script tests (node:test + happy-dom)
-pnpm lint               # Biome
-pnpm check              # build + typecheck + test + lint + check:deps + check:independence + check:domains + check:size
+pnpm lint               # oxlint
+pnpm lint:fix           # oxlint --fix
+pnpm format             # oxfmt (write)
+pnpm format:check       # oxfmt --check
+pnpm check              # build + typecheck + test + lint + format:check + check:deps + check:independence + check:domains + check:size
 pnpm check:deps         # per-package dependency allowlist, no path links outside the repo
 pnpm check:independence # no committed path to a sibling repository
 pnpm check:domains      # domain import graph on src and dist: folder rules, reachability, cycles
@@ -135,6 +138,10 @@ pnpm monitor            # dependency dashboard at http://127.0.0.1:4177
   initialization or during React/Vue/Svelte render. Guard DOM work behind lifecycle effects.
 - **TypeScript:** `type` aliases, not `interface` (except ambient declaration merging);
   `import type` for type-only imports; ESM with explicit `.js` relative specifiers.
+- **Lint and format:** `oxlint` lints; `oxfmt` formats (2 spaces, double quotes, width 100, LF,
+  semicolons, trailing commas `all`). Markdown, YAML, HTML and Svelte stay unformatted. Every
+  suppression is `// oxlint-disable-next-line <rule> -- <reason>` and needs a reason;
+  `reportUnusedDisableDirectives` fails on stale directives.
 - **Naming:** files and folders are `kebab-case`; exported components are `PascalCase`.
 - **Package surface:** do not export speculative or unimplemented APIs. No placeholder
   components, no fake implementations, no empty entry points.
