@@ -3,39 +3,39 @@
   "version": "1.0.0-beta.1",
   "description": "Headless Calendar, Date, Time and DateTime components for Vanilla JavaScript and TypeScript.",
   "keywords": [
+    "calendar",
     "chrono",
     "date",
-    "time",
     "datetime",
-    "calendar",
+    "dom",
     "headless",
-    "zealakit",
-    "vanilla",
     "javascript",
+    "time",
     "typescript",
-    "dom"
+    "vanilla",
+    "zealakit"
   ],
-  "author": "nqhed - Huy Ed. Nguyen",
+  "homepage": "https://github.com/zealakit/chrono#readme",
+  "bugs": {
+    "url": "https://github.com/zealakit/chrono/issues"
+  },
   "license": "MIT",
+  "author": "nqhed - Huy Ed. Nguyen",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/zealakit/chrono.git",
     "directory": "packages/vanilla"
   },
-  "homepage": "https://github.com/zealakit/chrono#readme",
-  "bugs": {
-    "url": "https://github.com/zealakit/chrono/issues"
-  },
-  "type": "module",
-  "engines": {
-    "node": ">=20"
-  },
-  "sideEffects": false,
   "files": [
     "dist",
     "README.md",
     "LICENSE"
   ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -64,11 +64,8 @@
     },
     "./package.json": "./package.json"
   },
-  "dependencies": {
-    "@zealakit/chrono-core": "workspace:^"
-  },
-  "devDependencies": {
-    "happy-dom": "^21.0.4"
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.json",
@@ -79,10 +76,13 @@
     "clean": "rm -rf dist",
     "prepack": "pnpm run build"
   },
-  "main": "./dist/index.js",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "publishConfig": {
-    "access": "public"
+  "dependencies": {
+    "@zealakit/chrono-core": "workspace:^"
+  },
+  "devDependencies": {
+    "happy-dom": "^21.0.4"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

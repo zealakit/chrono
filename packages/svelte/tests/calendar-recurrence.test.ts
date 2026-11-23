@@ -2,12 +2,7 @@ import assert from "node:assert/strict";
 import { after, afterEach, test } from "node:test";
 import { recurrence } from "../dist/calendar/index.js";
 import { resetDom } from "./support/dom.ts";
-import {
-  calendarSource,
-  cleanupFixtures,
-  mountSource,
-  type Mounted,
-} from "./support/reference.ts";
+import { calendarSource, cleanupFixtures, mountSource, type Mounted } from "./support/reference.ts";
 
 const events = [
   {

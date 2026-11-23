@@ -27,25 +27,14 @@ afterEach(() => {
 after(cleanupFixtures);
 
 test("markup of every part has no style attribute and no class the consumer did not pass", async () => {
-  for (const view of [
-    "month",
-    "week",
-    "workWeek",
-    "day",
-    "agenda",
-    "multiMonth",
-  ]) {
+  for (const view of ["month", "week", "workWeek", "day", "agenda", "multiMonth"]) {
     const mounted = await mountSource(calendarSource(), {
       ...options,
       defaultView: view,
       selectedDate: "2026-11-18",
     });
     live.push(mounted);
-    assert.equal(
-      mounted.target.querySelectorAll("[style], [class]").length,
-      0,
-      view,
-    );
+    assert.equal(mounted.target.querySelectorAll("[style], [class]").length, 0, view);
   }
   const mini = await mountSource(miniSource(), {
     ...options,

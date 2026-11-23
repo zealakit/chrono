@@ -73,9 +73,7 @@ export type RecurrenceInfo<TEvent extends CalendarEventInput> = {
  * from midnight of the first day to midnight of the exclusive end day (E3).
  * `key` is the unique internal id (dedupe suffix on repeated ids).
  */
-export type NormalizedEvent<
-  TEvent extends CalendarEventInput = CalendarEventInput,
-> = {
+export type NormalizedEvent<TEvent extends CalendarEventInput = CalendarEventInput> = {
   id: EventId;
   key: string;
   /** The app's original object, unchanged. */
@@ -92,9 +90,7 @@ export type NormalizedEvent<
 };
 
 /** Fields every layout segment shares (plan 05 §2.2). */
-export type EventSegmentBase<
-  TEvent extends CalendarEventInput = CalendarEventInput,
-> = {
+export type EventSegmentBase<TEvent extends CalendarEventInput = CalendarEventInput> = {
   /** `${normalized.key}:${firstDayKey}` — unique per segment. */
   key: string;
   event: TEvent;
@@ -111,45 +107,42 @@ export type EventSegmentBase<
 };
 
 /** A piece of an event in the month view (plan 05 §2.2). */
-export type MonthSegment<
-  TEvent extends CalendarEventInput = CalendarEventInput,
-> = EventSegmentBase<TEvent> & {
-  /** Index into the month layout's `months`. */
-  month: number;
-  /** Index into that month's `weeks`. */
-  week: number;
-  /** First visible column the piece occupies. */
-  startColumn: number;
-  /** Number of visible columns it occupies. */
-  days: number;
-  lane: number;
-  hidden: boolean;
-};
+export type MonthSegment<TEvent extends CalendarEventInput = CalendarEventInput> =
+  EventSegmentBase<TEvent> & {
+    /** Index into the month layout's `months`. */
+    month: number;
+    /** Index into that month's `weeks`. */
+    week: number;
+    /** First visible column the piece occupies. */
+    startColumn: number;
+    /** Number of visible columns it occupies. */
+    days: number;
+    lane: number;
+    hidden: boolean;
+  };
 
 /** A piece of an event in a time-grid day (plan 05 §2.2). */
-export type TimeGridSegment<
-  TEvent extends CalendarEventInput = CalendarEventInput,
-> = EventSegmentBase<TEvent> & {
-  dayKey: string;
-  /** Fractions 0–1 of the visible axis. */
-  top: number;
-  height: number;
-  column: number;
-  columns: number;
-  span: number;
-};
+export type TimeGridSegment<TEvent extends CalendarEventInput = CalendarEventInput> =
+  EventSegmentBase<TEvent> & {
+    dayKey: string;
+    /** Fractions 0–1 of the visible axis. */
+    top: number;
+    height: number;
+    column: number;
+    columns: number;
+    span: number;
+  };
 
 /** A piece of an event in the time-grid all-day row (plan 05 §2.4). */
-export type AllDayRowSegment<
-  TEvent extends CalendarEventInput = CalendarEventInput,
-> = EventSegmentBase<TEvent> & {
-  /** ISO date of the first covered day. */
-  dayKey: string;
-  startColumn: number;
-  days: number;
-  lane: number;
-  hidden: boolean;
-};
+export type AllDayRowSegment<TEvent extends CalendarEventInput = CalendarEventInput> =
+  EventSegmentBase<TEvent> & {
+    /** ISO date of the first covered day. */
+    dayKey: string;
+    startColumn: number;
+    days: number;
+    lane: number;
+    hidden: boolean;
+  };
 
 /** One event of one agenda day (plan 05 §2.2). */
 export type AgendaItem<TEvent extends CalendarEventInput = CalendarEventInput> =
@@ -167,6 +160,7 @@ export type SelectionProposal = {
 };
 
 /** The segments of the active layout (plan 05 §2.6). */
-export type CalendarEvents<
-  TEvent extends CalendarEventInput = CalendarEventInput,
-> = MonthSegment<TEvent>[] | TimeGridSegment<TEvent>[] | AgendaItem<TEvent>[];
+export type CalendarEvents<TEvent extends CalendarEventInput = CalendarEventInput> =
+  | MonthSegment<TEvent>[]
+  | TimeGridSegment<TEvent>[]
+  | AgendaItem<TEvent>[];

@@ -40,10 +40,7 @@ import {
   today as readToday,
   type Ticker,
 } from "../../foundation/index.js";
-import {
-  type CalendarAvailabilityInput,
-  resolveCalendarAvailability,
-} from "../availability.js";
+import { type CalendarAvailabilityInput, resolveCalendarAvailability } from "../availability.js";
 import {
   type BackgroundMode,
   type BackgroundPiece,
@@ -72,11 +69,7 @@ import {
 } from "../navigation/view-definition.js";
 import { type CalendarDay, isOutside } from "../views/day.js";
 import { getListLayout, type ListLayout } from "../views/list-layout.js";
-import {
-  type LayoutContext,
-  type MonthLayout,
-  getMonthLayout,
-} from "../views/month-layout.js";
+import { type LayoutContext, type MonthLayout, getMonthLayout } from "../views/month-layout.js";
 import {
   type TimeGridLayout,
   type TimeGridOptions,
@@ -114,14 +107,8 @@ import {
   stepFocus,
   type FocusState,
 } from "../interaction/event-focus.js";
-import {
-  createSelectionPointer,
-  type SelectionPointer,
-} from "../interaction/pointer.js";
-import {
-  createDragPointer,
-  type DragPointer,
-} from "../interaction/drag-pointer.js";
+import { createSelectionPointer, type SelectionPointer } from "../interaction/pointer.js";
+import { createDragPointer, type DragPointer } from "../interaction/drag-pointer.js";
 import { warnOnce } from "../events/normalize.js";
 import type {
   ResourceId,
@@ -138,17 +125,9 @@ import type {
 import { zoomTarget } from "../navigation/zoom.js";
 import { resourceCellKey } from "../resources/keys.js";
 import type { PendingChange } from "../interaction/pending.js";
-import {
-  type DragState,
-  type EventChangeProposal,
-  createDragEngine,
-} from "./drag-engine.js";
+import { type DragState, type EventChangeProposal, createDragEngine } from "./drag-engine.js";
 import type { HitPoint, HitTarget } from "../interaction/hit-test.js";
-import type {
-  RecurrenceInfo,
-  RecurrencePack,
-  RRuleError,
-} from "../recurrence/types.js";
+import type { RecurrenceInfo, RecurrencePack, RRuleError } from "../recurrence/types.js";
 import {
   type Modifiers,
   cellAttributes,
@@ -167,9 +146,7 @@ export type CalendarMessages = Messages;
 
 export type CalendarLayout = MonthLayout | TimeGridLayout | ListLayout;
 
-export type CalendarOptions<
-  TEvent extends CalendarEventInput = CalendarEventInput,
-> = {
+export type CalendarOptions<TEvent extends CalendarEventInput = CalendarEventInput> = {
   id?: string;
   view?: string;
   defaultView?: string;
@@ -206,10 +183,7 @@ export type CalendarOptions<
   longEventsInAllDayRow?: boolean;
   selectedEventId?: string | number | null;
   defaultSelectedEventId?: string | number | null;
-  onSelectedEventChange?: (
-    id: string | number | null,
-    event: TEvent | null,
-  ) => void;
+  onSelectedEventChange?: (id: string | number | null, event: TEvent | null) => void;
   onEventActivate?: (
     event: TEvent,
     info: { source: "pointer" | "keyboard"; dayKey: string },
@@ -226,18 +200,13 @@ export type CalendarOptions<
   announcer?: HTMLElement | false;
   /** Moving and resizing events (plan 09). Off by default. */
   editable?: boolean;
-  isEventEditable?: (
-    event: TEvent,
-    kind: "move" | "resize-start" | "resize-end",
-  ) => boolean;
+  isEventEditable?: (event: TEvent, kind: "move" | "resize-start" | "resize-end") => boolean;
   /** Minutes; default the time grid's slot length. */
   snapDuration?: number;
   allowAllDayConversion?: boolean;
   /** Minutes; default 60. */
   defaultTimedDuration?: number;
-  onEventChange?: (
-    proposal: EventChangeProposal<TEvent>,
-  ) => void | boolean | Promise<boolean>;
+  onEventChange?: (proposal: EventChangeProposal<TEvent>) => void | boolean | Promise<boolean>;
   validateEventChange?: (proposal: EventChangeProposal<TEvent>) => boolean;
   /** The availability model (plan 11 V4): a spec, a compiled model, or a function of the drag context. */
   availability?: CalendarAvailabilityInput;
@@ -251,9 +220,7 @@ export type CalendarOptions<
   pendingTimeout?: number;
   autoScroll?: boolean;
   scrollContainer?: HTMLElement | null;
-  keyboardShortcuts?:
-    | { move?: string; resizeEnd?: string; resizeStart?: string }
-    | false;
+  keyboardShortcuts?: { move?: string; resizeEnd?: string; resizeStart?: string } | false;
   /** Resources for resource views (plan 10 R1). Pass `resourceViews` as `views` to use them. */
   resources?: readonly ResourceInput[];
   getResourceLabel?: (resource: ResourceInput) => string;
@@ -268,9 +235,7 @@ export type CalendarOptions<
   slotWindow?: WindowRange;
 };
 
-export type CalendarState<
-  TEvent extends CalendarEventInput = CalendarEventInput,
-> = {
+export type CalendarState<TEvent extends CalendarEventInput = CalendarEventInput> = {
   id: string;
   view: string;
   definition: ViewDefinition;
@@ -327,9 +292,7 @@ export type ResourcePieceLike<TEvent extends CalendarEventInput> = {
   recurrence?: RecurrenceInfo<TEvent>;
 };
 
-export type CalendarController<
-  TEvent extends CalendarEventInput = CalendarEventInput,
-> = {
+export type CalendarController<TEvent extends CalendarEventInput = CalendarEventInput> = {
   getState(): CalendarState<TEvent>;
   subscribe(listener: (state: CalendarState<TEvent>) => void): () => void;
   setOptions(options: Partial<CalendarOptions<TEvent>>): void;
@@ -355,11 +318,7 @@ export type CalendarController<
   clearSelection(): void;
   setEventLimit(limit: number): void;
   startMove(segmentKey: string, source?: "pointer" | "keyboard"): boolean;
-  startResize(
-    segmentKey: string,
-    edge: "start" | "end",
-    source?: "pointer" | "keyboard",
-  ): boolean;
+  startResize(segmentKey: string, edge: "start" | "end", source?: "pointer" | "keyboard"): boolean;
   updateDrag(target: HitTarget): void;
   dropDrag(): void;
   cancelDrag(): void;
@@ -403,9 +362,7 @@ export type CalendarController<
   getEventAttributes(segment: CalendarEvents<TEvent>[number]): Attributes;
   getCellEventSegments(day: { key: string }): CalendarEvents<TEvent>[number][];
   /** Attribute record for one availability background piece (plan 11 V9). */
-  getBackgroundAttributes(
-    piece: BackgroundPiece | TimelineBackgroundPiece,
-  ): Attributes;
+  getBackgroundAttributes(piece: BackgroundPiece | TimelineBackgroundPiece): Attributes;
   /** The segment for an event key (adapters map `data-chrono-event-key` back to it). */
   getEventSegment(key: string): CalendarEvents<TEvent>[number] | undefined;
   getMoreAttributes(day: CalendarDay): Attributes;
@@ -432,9 +389,7 @@ const day1 = (month: { year: number; month: number }): PlainDate => ({
   day: 1,
 });
 
-const isCalendarDay = (
-  value: CalendarDay | WeekdayHeader,
-): value is CalendarDay => "date" in value;
+const isCalendarDay = (value: CalendarDay | WeekdayHeader): value is CalendarDay => "date" in value;
 
 type EventsResult<TEvent extends CalendarEventInput> = {
   events: CalendarEvents<TEvent>;
@@ -443,9 +398,7 @@ type EventsResult<TEvent extends CalendarEventInput> = {
   nowIndicator: NowIndicator | null;
 };
 
-export function createCalendarController<
-  TEvent extends CalendarEventInput = CalendarEventInput,
->(
+export function createCalendarController<TEvent extends CalendarEventInput = CalendarEventInput>(
   initial: CalendarOptions<TEvent> & { lazyStart?: boolean } = {},
 ): CalendarController<TEvent> {
   const { lazyStart, ...rest } = initial;
@@ -454,12 +407,10 @@ export function createCalendarController<
   const titleId = `${id}-title`;
 
   const readConfig = (): Config => {
-    const locale =
-      options.locale === undefined ? undefined : resolveLocale(options.locale);
+    const locale = options.locale === undefined ? undefined : resolveLocale(options.locale);
     const weekInfo = getWeekInfo(locale);
     const weekStartsOn = options.weekStartsOn ?? weekInfo.firstDay;
-    const timeZone =
-      options.timeZone ?? new Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const timeZone = options.timeZone ?? new Intl.DateTimeFormat().resolvedOptions().timeZone;
     const today = readToday(timeZone, options.now);
     return {
       locale,
@@ -472,14 +423,8 @@ export function createCalendarController<
         views: resolveViews(options.views, weekInfo.weekend),
         weekStartsOn,
         hiddenDays: options.hiddenDays ?? [],
-        min:
-          options.min === undefined
-            ? undefined
-            : toPlainDate(options.min, timeZone),
-        max:
-          options.max === undefined
-            ? undefined
-            : toPlainDate(options.max, timeZone),
+        min: options.min === undefined ? undefined : toPlainDate(options.min, timeZone),
+        max: options.max === undefined ? undefined : toPlainDate(options.max, timeZone),
         today,
       },
     };
@@ -492,10 +437,7 @@ export function createCalendarController<
     onChange: (view) => options.onViewChange?.(view),
   });
   const dateControl = createControllable<PlainDate>({
-    value:
-      options.date === undefined
-        ? undefined
-        : toPlainDate(options.date, config.timeZone),
+    value: options.date === undefined ? undefined : toPlainDate(options.date, config.timeZone),
     defaultValue:
       options.defaultDate === undefined
         ? config.today
@@ -504,13 +446,9 @@ export function createCalendarController<
     equals: isSameDay,
   });
   const selectedEventControl = createControllable<string | number | null>({
-    value:
-      options.selectedEventId === undefined
-        ? undefined
-        : options.selectedEventId,
+    value: options.selectedEventId === undefined ? undefined : options.selectedEventId,
     defaultValue: options.defaultSelectedEventId ?? null,
-    onChange: (selected) =>
-      options.onSelectedEventChange?.(selected, eventById(selected)),
+    onChange: (selected) => options.onSelectedEventChange?.(selected, eventById(selected)),
   });
 
   const collapsedControl = createControllable<readonly ResourceId[]>({
@@ -589,16 +527,10 @@ export function createCalendarController<
       engine.pendingSignature(),
       options.recurrence === undefined ? "" : "recurrence",
     ].join("|");
-    if (
-      eventsCache &&
-      eventsCache.source === source &&
-      eventsCache.key === key
-    ) {
+    if (eventsCache && eventsCache.source === source && eventsCache.key === key) {
       return eventsCache.result;
     }
-    const normalized = normalizeFor(source, visibleRange).map((event) =>
-      engine.override(event),
-    );
+    const normalized = normalizeFor(source, visibleRange).map((event) => engine.override(event));
     const result = buildEvents(layout, normalized, now);
     eventsCache = { source, key, result };
     return result;
@@ -612,19 +544,13 @@ export function createCalendarController<
     if (layout.kind === "month") {
       const segments = layoutMonthEvents(normalized, layout, { now });
       const limit = effectiveLimit();
-      const { segments: limited, more } = applyEventLimit(
-        segments,
-        limit,
-        layout,
-      );
+      const { segments: limited, more } = applyEventLimit(segments, limit, layout);
       return { events: limited, more, allDayRow: [], nowIndicator: null };
     }
     if (layout.kind === "time-grid") {
       const timeGrid = options.timeGrid;
-      const dayStart =
-        timeGrid?.start === undefined ? undefined : toPlainTime(timeGrid.start);
-      const dayEnd =
-        timeGrid?.end === undefined ? undefined : toPlainTime(timeGrid.end);
+      const dayStart = timeGrid?.start === undefined ? undefined : toPlainTime(timeGrid.start);
+      const dayEnd = timeGrid?.end === undefined ? undefined : toPlainTime(timeGrid.end);
       const { segments } = layoutAllDayRow(normalized, layout.days, {
         eventLimit: options.allDayEventLimit ?? 3,
         longEventsInAllDayRow: options.longEventsInAllDayRow,
@@ -733,9 +659,7 @@ export function createCalendarController<
       engine.override(event),
     );
     if (normalized.some((event) => !event.resourceIds?.length)) {
-      warnOnce(
-        "[chrono] Events without a resourceId are not shown in resource views.",
-      );
+      warnOnce("[chrono] Events without a resourceId are not shown in resource views.");
     }
     const builder = definition.layoutBuilder;
     const result = (builder as NonNullable<typeof builder>)({
@@ -751,10 +675,8 @@ export function createCalendarController<
       getLabel: options.getResourceLabel,
       resourceWindow: options.resourceWindow,
       slotWindow: options.slotWindow,
-      dayStart:
-        timeGrid?.start === undefined ? undefined : toPlainTime(timeGrid.start),
-      dayEnd:
-        timeGrid?.end === undefined ? undefined : toPlainTime(timeGrid.end),
+      dayStart: timeGrid?.start === undefined ? undefined : toPlainTime(timeGrid.start),
+      dayEnd: timeGrid?.end === undefined ? undefined : toPlainTime(timeGrid.end),
       minEventDuration: options.minEventDuration,
       longEventsInAllDayRow: options.longEventsInAllDayRow,
     }) as ResourceLayout<TEvent>;
@@ -775,14 +697,9 @@ export function createCalendarController<
     const visibleRange = getVisibleRange(definition, range, config.nav);
     const hidden = getHiddenDays(definition, config.nav);
     const scope = definition.layout === "month" ? visibleRange : range;
-    if (
-      fix &&
-      (!isDateInRange(focusedDate, scope) ||
-        hidden.includes(dayOfWeek(focusedDate)))
-    ) {
+    if (fix && (!isDateInRange(focusedDate, scope) || hidden.includes(dayOfWeek(focusedDate)))) {
       focusedDate =
-        isDateInRange(nav.anchor, range) &&
-        !hidden.includes(dayOfWeek(nav.anchor))
+        isDateInRange(nav.anchor, range) && !hidden.includes(dayOfWeek(nav.anchor))
           ? nav.anchor
           : firstVisibleDay(range, hidden);
     }
@@ -891,12 +808,8 @@ export function createCalendarController<
 
   // Availability (plan 11 V4, R6, R7): compile once per identity, cache the
   // function form for the duration of one drag (its exclude id is constant).
-  let dragAvailability:
-    | { key: string; value: Availability | undefined }
-    | undefined;
-  const resolveAvailability = (
-    excludeEventId?: EventId,
-  ): Availability | undefined => {
+  let dragAvailability: { key: string; value: Availability | undefined } | undefined;
+  const resolveAvailability = (excludeEventId?: EventId): Availability | undefined => {
     const input = options.availability;
     if (input === undefined) {
       return undefined;
@@ -912,11 +825,7 @@ export function createCalendarController<
     if (dragAvailability?.key === key) {
       return dragAvailability.value;
     }
-    const value = resolveCalendarAvailability(
-      input,
-      { excludeEventId },
-      compileOptions,
-    );
+    const value = resolveCalendarAvailability(input, { excludeEventId }, compileOptions);
     dragAvailability = { key, value };
     return value;
   };
@@ -925,9 +834,7 @@ export function createCalendarController<
       return false;
     }
     const availability = resolveAvailability();
-    return availability
-      ? !availability.isRangeAvailable(proposal.start, proposal.end)
-      : false;
+    return availability ? !availability.isRangeAvailable(proposal.start, proposal.end) : false;
   };
 
   // Moving and resizing events (plan 09). The engine owns the drag and pending changes.
@@ -955,20 +862,14 @@ export function createCalendarController<
   };
   const dragOptions = (): CalendarOptions<TEvent> => {
     const base = options;
-    if (
-      base.availabilityBlocksInteraction === false ||
-      base.availability === undefined
-    ) {
+    if (base.availabilityBlocksInteraction === false || base.availability === undefined) {
       return base;
     }
     return {
       ...base,
       validateEventChange: (proposal) => {
         const availability = resolveAvailability(proposal.event.id);
-        if (
-          availability &&
-          !availability.isRangeAvailable(proposal.to.start, proposal.to.end)
-        ) {
+        if (availability && !availability.isRangeAvailable(proposal.to.start, proposal.to.end)) {
           return false;
         }
         return base.validateEventChange?.(proposal) ?? true;
@@ -984,10 +885,9 @@ export function createCalendarController<
     rtl: () => getTextDirection(config.locale) === "rtl",
     normalized: normalizedNow,
     segmentEvent: (segmentKey) =>
-      [
-        ...(state.events as CalendarEvents<TEvent>[number][]),
-        ...state.allDayRow,
-      ].find((segment) => segment.key === segmentKey)?.event,
+      [...(state.events as CalendarEvents<TEvent>[number][]), ...state.allDayRow].find(
+        (segment) => segment.key === segmentKey,
+      )?.event,
     segmentNormalized: (segmentKey) => {
       let best: NormalizedEvent<TEvent> | undefined;
       for (const item of normalizedNow()) {
@@ -1010,9 +910,7 @@ export function createCalendarController<
   const SECONDS_PER_DAY = 86400;
   // Availability on cells and slots (plan 11 V7, V12): attributes plus a label suffix.
   const reasonOf = (rules: readonly AvailabilityRule[]): string =>
-    options.getAvailabilityLabel
-      ? options.getAvailabilityLabel(rules)
-      : (rules[0]?.reason ?? "");
+    options.getAvailabilityLabel ? options.getAvailabilityLabel(rules) : (rules[0]?.reason ?? "");
   const dayAvailability = (
     date: PlainDate,
   ): { status: "available" | "partial" | "unavailable"; label: string } => {
@@ -1030,9 +928,7 @@ export function createCalendarController<
     const reason = piece ? reasonOf(piece.rules) : "";
     return {
       status,
-      label: reason
-        ? `${state.messages.unavailable}: ${reason}`
-        : state.messages.unavailable,
+      label: reason ? `${state.messages.unavailable}: ${reason}` : state.messages.unavailable,
     };
   };
   const slotUnavailable = (slot: TimeSlot, day: CalendarDay): boolean => {
@@ -1044,10 +940,7 @@ export function createCalendarController<
       slot.endSecond >= SECONDS_PER_DAY
         ? plainDateTime(addDays(day.date, 1), fromSecondOfDay(0))
         : plainDateTime(day.date, fromSecondOfDay(slot.endSecond));
-    return !availability.isRangeAvailable(
-      plainDateTime(day.date, slot.start),
-      end,
-    );
+    return !availability.isRangeAvailable(plainDateTime(day.date, slot.start), end);
   };
 
   // Availability backgrounds (plan 11 V9). The array is memoized so
@@ -1074,10 +967,7 @@ export function createCalendarController<
   };
   const wallFromSeconds = (seconds: number): PlainDateTime => {
     const day = Math.floor(seconds / SECONDS_PER_DAY);
-    return plainDateTime(
-      fromEpochDay(day),
-      fromSecondOfDay(seconds - day * SECONDS_PER_DAY),
-    );
+    return plainDateTime(fromEpochDay(day), fromSecondOfDay(seconds - day * SECONDS_PER_DAY));
   };
   const backgroundsFor = (
     layout: CalendarLayout,
@@ -1121,15 +1011,12 @@ export function createCalendarController<
             : resources.columns.map((column) => column.key).join(",")
         }`
       : `${base}|${layout.kind}|${
-          layout.kind === "time-grid"
-            ? layout.days.map((day) => day.key).join(",")
-            : ""
+          layout.kind === "time-grid" ? layout.days.map((day) => day.key).join(",") : ""
         }`;
     if (backgroundsCache?.key === signature) {
       return backgroundsCache.value;
     }
-    let value: (BackgroundPiece | TimelineBackgroundPiece)[] =
-      EMPTY_BACKGROUNDS;
+    let value: (BackgroundPiece | TimelineBackgroundPiece)[] = EMPTY_BACKGROUNDS;
     if (resources?.kind === "timeline") {
       const axis = resources.axis;
       const end = wallFromSeconds(wallSecondsOf(axis.start) + axis.length);
@@ -1137,9 +1024,7 @@ export function createCalendarController<
         layoutTimelineBackgrounds({
           availability: availabilityOf(row.resource),
           timeZone: config.timeZone,
-          rows: [
-            { key: row.key, resourceId: String(row.id), resourceKey: row.key },
-          ],
+          rows: [{ key: row.key, resourceId: String(row.id), resourceKey: row.key }],
           start: axis.start,
           end,
           mode,
@@ -1149,8 +1034,7 @@ export function createCalendarController<
       const slots = layout.kind === "time-grid" ? layout.slots : [];
       const dayEnd = slots[slots.length - 1]
         ? fromSecondOfDay(
-            (slots[slots.length - 1] as { endSecond: number }).endSecond %
-              SECONDS_PER_DAY,
+            (slots[slots.length - 1] as { endSecond: number }).endSecond % SECONDS_PER_DAY,
           )
         : undefined;
       value = resources.columns.flatMap((column) =>
@@ -1179,8 +1063,7 @@ export function createCalendarController<
         dayStart: slots[0]?.start,
         dayEnd: slots[slots.length - 1]
           ? fromSecondOfDay(
-              (slots[slots.length - 1] as { endSecond: number }).endSecond %
-                SECONDS_PER_DAY,
+              (slots[slots.length - 1] as { endSecond: number }).endSecond % SECONDS_PER_DAY,
             )
           : undefined,
         mode,
@@ -1204,8 +1087,7 @@ export function createCalendarController<
     refresh();
   };
 
-  const go = (action: NavigationAction): void =>
-    apply(navigate(navState(), action, config.nav));
+  const go = (action: NavigationAction): void => apply(navigate(navState(), action, config.nav));
 
   const moveFocusTo = (target: PlainDate): void => {
     if (!isDateInRange(target, state.range)) {
@@ -1216,8 +1098,7 @@ export function createCalendarController<
     refresh();
   };
 
-  const visibleDays = (): CalendarDay[] =>
-    state.layout.kind === "month" ? [] : state.layout.days;
+  const visibleDays = (): CalendarDay[] => (state.layout.kind === "month" ? [] : state.layout.days);
 
   const cellItems = (cellKey: string): string[] => {
     const segments = segmentList();
@@ -1287,14 +1168,8 @@ export function createCalendarController<
 
     // 2. Interaction mode (focus on events inside a cell).
     if (state.focus.mode === "interaction") {
-      const edit = state.focus.itemKey
-        ? engine.shortcut(key, { ...modifiers, alt: false })
-        : null;
-      if (
-        edit &&
-        state.focus.itemKey &&
-        engine.canEditSegment(state.focus.itemKey, edit)
-      ) {
+      const edit = state.focus.itemKey ? engine.shortcut(key, { ...modifiers, alt: false }) : null;
+      if (edit && state.focus.itemKey && engine.canEditSegment(state.focus.itemKey, edit)) {
         return engine.start(edit, state.focus.itemKey, "keyboard");
       }
       if (key === " ") {
@@ -1317,12 +1192,7 @@ export function createCalendarController<
           return true;
         }
       }
-      const next = stepFocus(
-        state.focus,
-        key,
-        modifiers,
-        cellItems(state.focus.cellKey),
-      );
+      const next = stepFocus(state.focus, key, modifiers, cellItems(state.focus.cellKey));
       if (next) {
         focus = next.mode === "navigation" ? undefined : next;
         refresh();
@@ -1396,21 +1266,9 @@ export function createCalendarController<
     }
     const list = state.definition.layout === "list";
     const forward =
-      key === "ArrowRight"
-        ? !rtl
-        : key === "ArrowLeft"
-          ? rtl
-          : key === "ArrowDown"
-            ? list
-            : false;
+      key === "ArrowRight" ? !rtl : key === "ArrowLeft" ? rtl : key === "ArrowDown" ? list : false;
     const backward =
-      key === "ArrowLeft"
-        ? !rtl
-        : key === "ArrowRight"
-          ? rtl
-          : key === "ArrowUp"
-            ? list
-            : false;
+      key === "ArrowLeft" ? !rtl : key === "ArrowRight" ? rtl : key === "ArrowUp" ? list : false;
     if (!forward && !backward) {
       return true;
     }
@@ -1445,8 +1303,7 @@ export function createCalendarController<
     const days = state.layout.kind === "month" ? [] : state.layout.days;
     const keys = days.map((day) => day.key);
     const index = keys.indexOf(keyOf(state.focusedDate));
-    const target =
-      days[index + (key === "ArrowLeft" || key === "ArrowUp" ? -1 : 1)];
+    const target = days[index + (key === "ArrowLeft" || key === "ArrowUp" ? -1 : 1)];
     if (target) {
       extendSelection({ date: target.date });
     }
@@ -1466,9 +1323,7 @@ export function createCalendarController<
     start: range.allDay
       ? plainDate(range.start.year, range.start.month, range.start.day)
       : range.start,
-    end: range.allDay
-      ? plainDate(range.end.year, range.end.month, range.end.day)
-      : range.end,
+    end: range.allDay ? plainDate(range.end.year, range.end.month, range.end.day) : range.end,
     allDay: range.allDay,
     source: selectionSource,
   });
@@ -1478,10 +1333,7 @@ export function createCalendarController<
     refresh();
   };
 
-  const activateEvent = (
-    segmentKey: string,
-    source: "pointer" | "keyboard",
-  ): void => {
+  const activateEvent = (segmentKey: string, source: "pointer" | "keyboard"): void => {
     const segment = segmentByKey(segmentKey);
     if (!segment) {
       return;
@@ -1502,19 +1354,14 @@ export function createCalendarController<
     refresh();
   };
 
-  const startSelection = (
-    target: SelectionCell,
-    source: "pointer" | "keyboard",
-  ): void => {
+  const startSelection = (target: SelectionCell, source: "pointer" | "keyboard"): void => {
     if (!options.selectable) {
       return;
     }
     selectionSource = source;
     const allDay = state.definition.layout === "month";
     // The anchor is the cell the selection starts on (plan 05 E14).
-    selectionAnchor = allDay
-      ? { date: target.date }
-      : { date: target.date, time: target.time };
+    selectionAnchor = allDay ? { date: target.date } : { date: target.date, time: target.time };
     selection = computeSelection(selectionAnchor, target, {
       allDay,
       slotDurationMinutes: options.timeGrid?.step ?? 30,
@@ -1600,10 +1447,7 @@ export function createCalendarController<
       config = readConfig();
       viewControl.sync({ value: options.view });
       dateControl.sync({
-        value:
-          options.date === undefined
-            ? undefined
-            : toPlainDate(options.date, config.timeZone),
+        value: options.date === undefined ? undefined : toPlainDate(options.date, config.timeZone),
       });
       selectedEventControl.sync({ value: options.selectedEventId });
       collapsedControl.sync({ value: options.collapsedResourceIds });
@@ -1655,19 +1499,13 @@ export function createCalendarController<
       "data-level": group.level,
     }),
     getTimelineAttributes: () => ({
-      role:
-        state.resources?.kind === "timeline" && state.resources.grouped
-          ? "treegrid"
-          : "grid",
+      role: state.resources?.kind === "timeline" && state.resources.grouped ? "treegrid" : "grid",
       "aria-rowcount":
         state.resources?.kind === "timeline"
-          ? state.resources.window.totalRows +
-            state.resources.axis.headerRows.length
+          ? state.resources.window.totalRows + state.resources.axis.headerRows.length
           : undefined,
       "aria-colcount":
-        state.resources?.kind === "timeline"
-          ? state.resources.window.totalColumns
-          : undefined,
+        state.resources?.kind === "timeline" ? state.resources.window.totalColumns : undefined,
     }),
     getTimelineHeaderCellAttributes: (cell) => ({
       role: "columnheader",
@@ -1677,9 +1515,7 @@ export function createCalendarController<
     }),
     getTimelineRowAttributes: (row) => {
       const headerRows =
-        state.resources?.kind === "timeline"
-          ? state.resources.axis.headerRows.length
-          : 0;
+        state.resources?.kind === "timeline" ? state.resources.axis.headerRows.length : 0;
       return {
         role: "row",
         "aria-level": row.level + 1,
@@ -1709,8 +1545,7 @@ export function createCalendarController<
       "data-continues-before": piece.continuesBefore,
       "data-continues-after": piece.continuesAfter,
       "data-all-day": piece.allDay,
-      "data-recurring":
-        piece.recurrence !== undefined || piece.event.recurringId !== undefined,
+      "data-recurring": piece.recurrence !== undefined || piece.event.recurringId !== undefined,
       "data-override": piece.recurrence?.isOverride === true,
       "data-selected": selectedEventControl.get() === piece.event.id,
       "--chrono-event-lane": piece.lane,
@@ -1753,26 +1588,15 @@ export function createCalendarController<
     clearSelection,
     setEventLimit,
     getEventLimit: () => options.eventLimit,
-    startMove: (segmentKey, source = "pointer") =>
-      engine.start("move", segmentKey, source),
+    startMove: (segmentKey, source = "pointer") => engine.start("move", segmentKey, source),
     startResize: (segmentKey, edge, source = "pointer") =>
-      engine.start(
-        edge === "start" ? "resize-start" : "resize-end",
-        segmentKey,
-        source,
-      ),
+      engine.start(edge === "start" ? "resize-start" : "resize-end", segmentKey, source),
     updateDrag: (target) => engine.update(target),
     dropDrag: () => engine.drop(),
     cancelDrag: () => engine.cancel(),
-    getResizeHandleAttributes: (segment, edge) =>
-      engine.resizeHandle(segment.key, edge),
+    getResizeHandleAttributes: (segment, edge) => engine.resizeHandle(segment.key, edge),
     getDragPreviewAttributes: (piece) => {
-      const {
-        role: _r,
-        tabindex: _t,
-        "aria-pressed": _p,
-        ...rest
-      } = eventAttributes(piece);
+      const { role: _r, tabindex: _t, "aria-pressed": _p, ...rest } = eventAttributes(piece);
       return {
         ...rest,
         "data-chrono-event": undefined,
@@ -1801,25 +1625,19 @@ export function createCalendarController<
       if (options.editable && root && !dragPointer) {
         dragPointer = createDragPointer(root, {
           canStart: (kind, key) => engine.canEditSegment(key, kind),
-          begin: (kind, key, target) =>
-            engine.start(kind, key, "pointer", target),
+          begin: (kind, key, target) => engine.start(kind, key, "pointer", target),
           update: (target) => engine.update(target),
           drop: () => engine.drop(),
           cancel: () => engine.cancel(),
           hitTest: options.hitTest,
-          scroll: () =>
-            options.autoScroll === false
-              ? false
-              : (options.scrollContainer ?? null),
+          scroll: () => (options.autoScroll === false ? false : (options.scrollContainer ?? null)),
         });
       }
       if (options.selectable && root && !pointer) {
         pointer = createSelectionPointer(root, {
           ignore: (event) =>
             !!options.editable &&
-            !!(event.target as Element | null)?.closest?.(
-              "[data-chrono-event-key]",
-            ),
+            !!(event.target as Element | null)?.closest?.("[data-chrono-event-key]"),
           start: (target) => startSelectionFromKey(target),
           extend: (target) => extendSelectionFromKey(target),
           confirm: confirmSelection,
@@ -1852,11 +1670,7 @@ export function createCalendarController<
           : kind === "next"
             ? state.messages.next
             : state.messages.goToToday,
-        kind === "prev"
-          ? !state.canGoPrev
-          : kind === "next"
-            ? !state.canGoNext
-            : false,
+        kind === "prev" ? !state.canGoPrev : kind === "next" ? !state.canGoNext : false,
       ),
     getViewButtonAttributes: (view) => ({
       type: "button",
@@ -1903,19 +1717,12 @@ export function createCalendarController<
         "data-partially-available": status === "partial",
       };
     },
-    getWeekNumberAttributes: (weekNumber) =>
-      weekNumberAttributes(weekNumber, state.messages),
+    getWeekNumberAttributes: (weekNumber) => weekNumberAttributes(weekNumber, state.messages),
     getTimeGridAttributes: () => ({
       role: "grid",
       "aria-labelledby": titleId,
-      "aria-rowcount":
-        state.layout.kind === "time-grid"
-          ? state.layout.slots.length
-          : undefined,
-      "aria-colcount":
-        state.layout.kind === "time-grid"
-          ? state.layout.days.length
-          : undefined,
+      "aria-rowcount": state.layout.kind === "time-grid" ? state.layout.slots.length : undefined,
+      "aria-colcount": state.layout.kind === "time-grid" ? state.layout.days.length : undefined,
     }),
     getSlotAttributes: (slot, day) => {
       const slotKey = `${day.key}T${toIsoString(slot.start)}`;
@@ -1928,10 +1735,8 @@ export function createCalendarController<
         "data-unavailable": slotUnavailable(slot, day),
         "data-working-hours":
           slot.working &&
-          (state.layout.kind !== "time-grid" ||
-            state.layout.workingDays.includes(day.dayOfWeek)),
-        "data-selecting":
-          state.selection !== null && state.layout.kind === "time-grid",
+          (state.layout.kind !== "time-grid" || state.layout.workingDays.includes(day.dayOfWeek)),
+        "data-selecting": state.selection !== null && state.layout.kind === "time-grid",
         "data-has-events": slotHasEvents(slot, day),
       };
     },
@@ -2029,10 +1834,7 @@ export function createCalendarController<
     );
   };
 
-  const segmentCovers = (
-    segment: AllDayRowSegment<TEvent>,
-    dayKey: string,
-  ): boolean => {
+  const segmentCovers = (segment: AllDayRowSegment<TEvent>, dayKey: string): boolean => {
     if (state.layout.kind !== "time-grid") {
       return false;
     }
@@ -2049,9 +1851,7 @@ export function createCalendarController<
     if (selectionCovered(proposal)) {
       return true;
     }
-    return options.validateSelection
-      ? !options.validateSelection(proposal)
-      : false;
+    return options.validateSelection ? !options.validateSelection(proposal) : false;
   };
 
   const axisStart = (): number =>
@@ -2059,10 +1859,8 @@ export function createCalendarController<
       ? toSecondOfDay(state.layout.slots[0].start)
       : 0;
   const axisEnd = (): number =>
-    state.layout.kind === "time-grid" &&
-    state.layout.slots[state.layout.slots.length - 1]
-      ? (state.layout.slots[state.layout.slots.length - 1] as TimeSlot)
-          .endSecond
+    state.layout.kind === "time-grid" && state.layout.slots[state.layout.slots.length - 1]
+      ? (state.layout.slots[state.layout.slots.length - 1] as TimeSlot).endSecond
       : 86400;
 
   const topOf = (value: PlainDateTime): number =>
@@ -2071,32 +1869,21 @@ export function createCalendarController<
   const heightOf = (start: PlainDateTime, end: PlainDateTime): number =>
     (toSecondOfDay(end) - toSecondOfDay(start)) / (axisEnd() - axisStart());
 
-  const eventAttributes = (
-    segment: CalendarEvents<TEvent>[number],
-  ): Attributes => {
+  const eventAttributes = (segment: CalendarEvents<TEvent>[number]): Attributes => {
     const base: Attributes = {
       role: "button",
-      "aria-pressed":
-        selectedEventControl.get() === segment.event.id ? "true" : "false",
-      tabindex:
-        state.focus.mode === "interaction" &&
-        state.focus.itemKey === segment.key
-          ? 0
-          : -1,
+      "aria-pressed": selectedEventControl.get() === segment.event.id ? "true" : "false",
+      tabindex: state.focus.mode === "interaction" && state.focus.itemKey === segment.key ? 0 : -1,
       "data-chrono-event": true,
       "data-chrono-event-key": segment.key,
       "data-calendar-id": segment.event.calendarId,
       "data-selected": selectedEventControl.get() === segment.event.id,
-      "data-focused":
-        state.focus.mode === "interaction" &&
-        state.focus.itemKey === segment.key,
+      "data-focused": state.focus.mode === "interaction" && state.focus.itemKey === segment.key,
       "data-all-day": segment.allDay,
       "data-continues-before": segment.continuesBefore,
       "data-continues-after": segment.continuesAfter,
       "data-past": segment.past,
-      "data-recurring":
-        segment.recurrence !== undefined ||
-        segment.event.recurringId !== undefined,
+      "data-recurring": segment.recurrence !== undefined || segment.event.recurringId !== undefined,
       "data-override": segment.recurrence?.isOverride === true,
     };
     Object.assign(base, engine.attributes(segment.key));

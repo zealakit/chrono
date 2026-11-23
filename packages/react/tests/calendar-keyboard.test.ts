@@ -17,9 +17,7 @@ beforeEach(resetDom);
 afterEach(cleanup);
 
 const cell = (container: Element, key: string) =>
-  container.querySelector(
-    `[data-chrono-key="${key}"]:not([data-outside-month])`,
-  ) as HTMLElement;
+  container.querySelector(`[data-chrono-key="${key}"]:not([data-outside-month])`) as HTMLElement;
 const tabStops = (container: Element) =>
   [...container.querySelectorAll('[data-chrono-key][tabindex="0"]')].map((el) =>
     el.getAttribute("data-chrono-key"),
@@ -80,10 +78,7 @@ test("keys the calendar does not handle are not prevented; handled keys are", ()
   start.focus();
   assert.equal(fireEvent.keyDown(start, { key: "a" }), true);
   assert.equal(fireEvent.keyDown(start, { key: "ArrowRight" }), false);
-  assert.equal(
-    fireEvent.keyDown(start, { key: "ArrowRight", ctrlKey: true }),
-    true,
-  );
+  assert.equal(fireEvent.keyDown(start, { key: "ArrowRight", ctrlKey: true }), true);
 });
 
 test("Enter activates the focused day", () => {
@@ -91,8 +86,7 @@ test("Enter activates the focused day", () => {
   const { container } = render(
     referenceCalendar({
       ...base,
-      onDateActivate: (date, info) =>
-        calls.push(`${date.day} ${info.source} ${info.view}`),
+      onDateActivate: (date, info) => calls.push(`${date.day} ${info.source} ${info.view}`),
     }),
   );
   const start = cell(container, "2026-11-17");
@@ -104,47 +98,27 @@ test("Enter activates the focused day", () => {
 
 test("pressing a nav button never steals focus into the grid", () => {
   const { container } = render(referenceCalendar(base));
-  const next = container.querySelector(
-    'button[aria-label="Next"]',
-  ) as HTMLElement;
+  const next = container.querySelector('button[aria-label="Next"]') as HTMLElement;
   next.focus();
   fireEvent.click(next);
   assert.equal(document.activeElement, next);
 });
 
 test("time grid slots are the focusable row (E13)", () => {
-  const { container } = render(
-    referenceCalendar({ ...base, defaultView: "week" }),
-  );
+  const { container } = render(referenceCalendar({ ...base, defaultView: "week" }));
   // One focused slot, keyed YYYY-MM-DDTHH:mm (R3); day headers are no longer focusable.
   assert.deepEqual(tabStops(container), ["2026-11-17T00:00:00"]);
-  assert.equal(
-    container.querySelectorAll('[role="columnheader"][data-chrono-key]').length,
-    0,
-  );
-  assert.equal(
-    container.querySelectorAll('[role="columnheader"][tabindex]').length,
-    0,
-  );
-  assert.equal(
-    container.querySelectorAll('[data-chrono-key*="T"][tabindex]').length,
-    7 * 48,
-  );
+  assert.equal(container.querySelectorAll('[role="columnheader"][data-chrono-key]').length, 0);
+  assert.equal(container.querySelectorAll('[role="columnheader"][tabindex]').length, 0);
+  assert.equal(container.querySelectorAll('[data-chrono-key*="T"][tabindex]').length, 7 * 48);
 });
 
 test("agenda days take focus with up and down", () => {
-  const { container } = render(
-    referenceCalendar({ ...base, defaultView: "agenda" }),
-  );
-  const first = container.querySelector(
-    'li[data-chrono-key="2026-11-17"]',
-  ) as HTMLElement;
+  const { container } = render(referenceCalendar({ ...base, defaultView: "agenda" }));
+  const first = container.querySelector('li[data-chrono-key="2026-11-17"]') as HTMLElement;
   first.focus();
   fireEvent.keyDown(first, { key: "ArrowDown" });
-  assert.equal(
-    document.activeElement,
-    container.querySelector('li[data-chrono-key="2026-11-18"]'),
-  );
+  assert.equal(document.activeElement, container.querySelector('li[data-chrono-key="2026-11-18"]'));
 });
 
 test("RTL swaps left and right", () => {

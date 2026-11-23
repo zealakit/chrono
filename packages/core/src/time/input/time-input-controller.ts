@@ -36,22 +36,9 @@ import {
   typeDigit,
   type TimeConstraints,
 } from "../../foundation/index.js";
-import type {
-  HourCycle,
-  TimeGranularity,
-  TimePartName,
-  TimeValue,
-} from "../types.js";
-import {
-  type TimeParseContext,
-  type TimeParseResult,
-  parseTime,
-} from "./parse.js";
-import {
-  type TimeValidity,
-  getTimeValidity,
-  isTimeInvalid,
-} from "./validity.js";
+import type { HourCycle, TimeGranularity, TimePartName, TimeValue } from "../types.js";
+import { type TimeParseContext, type TimeParseResult, parseTime } from "./parse.js";
+import { type TimeValidity, getTimeValidity, isTimeInvalid } from "./validity.js";
 
 export type TimeInputOptions = {
   id?: string;
@@ -67,10 +54,7 @@ export type TimeInputOptions = {
   /** The value ↑/↓ starts from on an empty part (default: now, rounded down to the step). */
   placeholderValue?: TimeInput;
   parse?: (text: string, context: TimeParseContext) => PlainTime | null;
-  format?: (
-    time: PlainTime,
-    context: { locale?: string; hourCycle: HourCycle },
-  ) => string;
+  format?: (time: PlainTime, context: { locale?: string; hourCycle: HourCycle }) => string;
   onInvalidInput?: (text: string) => void;
   name?: string;
   required?: boolean;
@@ -128,11 +112,7 @@ export type TimeInputController = {
   getState(): TimeInputState;
   subscribe(listener: (state: TimeInputState) => void): () => void;
   setOptions(options: Partial<TimeInputOptions>): void;
-  handleKeyDown(
-    part: TimePartName,
-    key: string,
-    modifiers: TimeKeyModifiers,
-  ): boolean;
+  handleKeyDown(part: TimePartName, key: string, modifiers: TimeKeyModifiers): boolean;
   focusPart(part: TimePartName): void;
   settle(): void;
   paste(text: string): boolean;
@@ -180,28 +160,19 @@ function layoutOf(
       result.push({ type: "literal", text: part.value });
     }
   }
-  if (
-    hourCycle === "h12" &&
-    !result.some((item) => item.type === "dayPeriod")
-  ) {
-    result.push(
-      { type: "literal", text: " " },
-      { type: "dayPeriod", text: "" },
-    );
+  if (hourCycle === "h12" && !result.some((item) => item.type === "dayPeriod")) {
+    result.push({ type: "literal", text: " " }, { type: "dayPeriod", text: "" });
   }
   return result;
 }
 
-export function createTimeInputController(
-  initial: TimeInputOptions = {},
-): TimeInputController {
+export function createTimeInputController(initial: TimeInputOptions = {}): TimeInputController {
   let options = initial;
   const id = options.id ?? createId("chrono-time-input");
   const localeOf = (): string | undefined =>
     options.locale === undefined ? undefined : resolveLocale(options.locale);
   const granularity = (): TimeGranularity => options.granularity ?? "minute";
-  const hourCycle = (): HourCycle =>
-    options.hourCycle ?? getHourCycle(localeOf());
+  const hourCycle = (): HourCycle => options.hourCycle ?? getHourCycle(localeOf());
   const bound = (value: TimeInput | undefined): PlainTime | undefined =>
     value === undefined ? undefined : toPlainTime(value);
   const availabilityOf = (): Availability | undefined => {
@@ -222,10 +193,7 @@ export function createTimeInputController(
     return (
       (options.isTimeUnavailable?.(time) ?? false) ||
       (availability
-        ? !availability.isTimeAvailable(
-            readTodayDate(options.timeZone, options.now),
-            time,
-          )
+        ? !availability.isTimeAvailable(readTodayDate(options.timeZone, options.now), time)
         : false)
     );
   };
@@ -327,8 +295,7 @@ export function createTimeInputController(
     const required = requiredParts();
     if (required.some((part) => parts[part].value === null)) return null;
     let hour = parts.hour.value as number;
-    if (hourCycle() === "h12")
-      hour = (hour % 12) + (parts.dayPeriod.value === 1 ? 12 : 0);
+    if (hourCycle() === "h12") hour = (hour % 12) + (parts.dayPeriod.value === 1 ? 12 : 0);
     return plainTime(
       hour,
       granularity() === "hour" ? 0 : (parts.minute.value as number),
@@ -344,8 +311,7 @@ export function createTimeInputController(
         ? { min: 1, max: 12, maxDigits: 2, pageStep: 3 }
         : { min: 0, max: 23, maxDigits: 2, pageStep: 3 };
     }
-    if (part === "dayPeriod")
-      return { min: 0, max: 1, maxDigits: 1, pageStep: 1 };
+    if (part === "dayPeriod") return { min: 0, max: 1, maxDigits: 1, pageStep: 1 };
     return { min: 0, max: 59, maxDigits: 2, pageStep: 15 };
   };
   const stepOf = (part: TimePartName): number =>
@@ -356,12 +322,10 @@ export function createTimeInputController(
         : 1;
 
   const placeholder = (): PlainTime => {
-    if (options.placeholderValue !== undefined)
-      return toPlainTime(options.placeholderValue);
+    if (options.placeholderValue !== undefined) return toPlainTime(options.placeholderValue);
     const zoned = nowZoned(options.timeZone ?? "UTC", options.now);
     const time = plainTime(zoned.hour, zoned.minute, 0);
-    const size =
-      (options.step?.minutes ?? 0) * 60 + (options.step?.seconds ?? 0);
+    const size = (options.step?.minutes ?? 0) * 60 + (options.step?.seconds ?? 0);
     return size > 0 ? snapTime(time, options.step ?? {}, "floor") : time;
   };
 
@@ -372,12 +336,7 @@ export function createTimeInputController(
       const value = control.get();
       return value ? getTimeValidity(1, 1, value, constraints()) : "incomplete";
     }
-    return getTimeValidity(
-      filledCount(),
-      requiredParts().length,
-      derive(),
-      constraints(),
-    );
+    return getTimeValidity(filledCount(), requiredParts().length, derive(), constraints());
   };
 
   const compute = (): TimeInputState => {
@@ -402,41 +361,36 @@ export function createTimeInputController(
       if (segment.buffer !== "") return toLocaleDigits(segment.buffer, locale);
       if (segment.value === null) return placeholders[part];
       const pad = part !== "hour" || hourCycle() === "h23";
-      return toLocaleDigits(
-        String(segment.value).padStart(pad ? 2 : 1, "0"),
-        locale,
-      );
+      return toLocaleDigits(String(segment.value).padStart(pad ? 2 : 1, "0"), locale);
     };
-    const segments: TimeSegmentView[] = layoutOf(
-      locale,
-      hourCycle(),
-      granularity(),
-    ).map((item): TimeSegmentView => {
-      if (item.type === "literal") {
+    const segments: TimeSegmentView[] = layoutOf(locale, hourCycle(), granularity()).map(
+      (item): TimeSegmentView => {
+        if (item.type === "literal") {
+          return {
+            type: "literal",
+            text: item.text,
+            value: null,
+            placeholder: "",
+            min: 0,
+            max: 0,
+            valueText: "",
+            editable: false,
+          };
+        }
+        const bounds = def(item.type);
+        const shown = display(item.type);
         return {
-          type: "literal",
-          text: item.text,
-          value: null,
-          placeholder: "",
-          min: 0,
-          max: 0,
-          valueText: "",
-          editable: false,
+          type: item.type,
+          text: shown,
+          value: parts[item.type].value,
+          placeholder: placeholders[item.type],
+          min: bounds.min,
+          max: bounds.max,
+          valueText: parts[item.type].value === null ? messages.empty : shown,
+          editable: true,
         };
-      }
-      const bounds = def(item.type);
-      const shown = display(item.type);
-      return {
-        type: item.type,
-        text: shown,
-        value: parts[item.type].value,
-        placeholder: placeholders[item.type],
-        min: bounds.min,
-        max: bounds.max,
-        valueText: parts[item.type].value === null ? messages.empty : shown,
-        editable: true,
-      };
-    });
+      },
+    );
     const value = control.get();
     const pattern = segments
       .map((item) => (item.type === "literal" ? item.text : item.placeholder))
@@ -500,9 +454,7 @@ export function createTimeInputController(
     const clean = (value: string) => fold(value).replace(/[.\s]/g, "");
     const labels = [clean(names.am), clean(names.pm)];
     const match = (buffer: string): number[] =>
-      labels.flatMap((label, index) =>
-        label.startsWith(buffer) ? [index] : [],
-      );
+      labels.flatMap((label, index) => (label.startsWith(buffer) ? [index] : []));
     letters += clean(key);
     let found = match(letters);
     if (found.length === 0) {
@@ -570,19 +522,10 @@ export function createTimeInputController(
         return true;
       }
       const bounds = def(part);
-      if (
-        key === "ArrowUp" ||
-        key === "ArrowDown" ||
-        key === "PageUp" ||
-        key === "PageDown"
-      ) {
+      if (key === "ArrowUp" || key === "ArrowDown" || key === "PageUp" || key === "PageDown") {
         const direction = key === "ArrowUp" || key === "PageUp" ? 1 : -1;
         const amount =
-          part === "dayPeriod"
-            ? 1
-            : key.startsWith("Page")
-              ? bounds.pageStep
-              : stepOf(part);
+          part === "dayPeriod" ? 1 : key.startsWith("Page") ? bounds.pageStep : stepOf(part);
         const p = placeholder();
         const start =
           part === "hour"
@@ -596,10 +539,7 @@ export function createTimeInputController(
                 : p.hour >= 12
                   ? 1
                   : 0;
-        setSegment(
-          part,
-          stepSegment(bounds, parts[part], direction * amount, start),
-        );
+        setSegment(part, stepSegment(bounds, parts[part], direction * amount, start));
         afterEdit();
         return true;
       }
@@ -611,9 +551,7 @@ export function createTimeInputController(
       if (key === "Backspace" || key === "Delete") {
         setSegment(
           part,
-          key === "Backspace" && part !== "dayPeriod"
-            ? backspace(parts[part])
-            : emptySegment,
+          key === "Backspace" && part !== "dayPeriod" ? backspace(parts[part]) : emptySegment,
         );
         afterEdit();
         return true;
@@ -678,11 +616,7 @@ export function createTimeInputController(
     commit() {
       if (options.mode === "text") controller.commitText();
       const value = control.get();
-      if (
-        value &&
-        state.validity === "valid" &&
-        !sameNullable(value, lastCommitted)
-      ) {
+      if (value && state.validity === "valid" && !sameNullable(value, lastCommitted)) {
         lastCommitted = value;
         options.onValueCommit?.(value);
       }
@@ -728,11 +662,7 @@ export function createTimeInputController(
         "aria-disabled": state.disabled ? "true" : undefined,
         "aria-required": state.required ? "true" : undefined,
         "aria-invalid": isTimeInvalid(state.validity) ? "true" : undefined,
-        tabindex: state.disabled
-          ? undefined
-          : segment.type === state.focusedPart
-            ? 0
-            : -1,
+        tabindex: state.disabled ? undefined : segment.type === state.focusedPart ? 0 : -1,
         inputmode: segment.type === "dayPeriod" ? "text" : "numeric",
         "data-placeholder": segment.value === null,
         "data-invalid": isTimeInvalid(state.validity),

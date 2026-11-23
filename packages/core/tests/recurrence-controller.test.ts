@@ -45,9 +45,7 @@ function build() {
 
 test("occurrence segments carry recurrence data and attributes", () => {
   const { controller } = build();
-  const segments = controller.getState().events as MonthSegment<
-    (typeof events)[number]
-  >[];
+  const segments = controller.getState().events as MonthSegment<(typeof events)[number]>[];
   const occurrence = segments.find(
     (segment) => segment.recurrence && !segment.recurrence.isOverride,
   );
@@ -70,12 +68,8 @@ test("occurrence segments carry recurrence data and attributes", () => {
 
 test("dragging an occurrence proposes a change carrying its recurrence data", () => {
   const { controller, proposals } = build();
-  const segments = controller.getState().events as MonthSegment<
-    (typeof events)[number]
-  >[];
-  const occurrence = segments.find(
-    (segment) => segment.recurrence?.occurrenceStart.day === 16,
-  );
+  const segments = controller.getState().events as MonthSegment<(typeof events)[number]>[];
+  const occurrence = segments.find((segment) => segment.recurrence?.occurrenceStart.day === 16);
   assert.ok(occurrence);
   assert.equal(controller.startMove(occurrence.key, "keyboard"), true);
   controller.updateDrag({ cellKey: "2026-11-18" });
@@ -96,11 +90,6 @@ test("without the pack an rrule event shows only its first occurrence", () => {
     timeZone: "UTC",
     events,
   });
-  const segments = controller.getState().events as MonthSegment<
-    (typeof events)[number]
-  >[];
-  assert.deepEqual(
-    segments.filter((segment) => segment.event.id === "a").length,
-    1,
-  );
+  const segments = controller.getState().events as MonthSegment<(typeof events)[number]>[];
+  assert.deepEqual(segments.filter((segment) => segment.event.id === "a").length, 1);
 });

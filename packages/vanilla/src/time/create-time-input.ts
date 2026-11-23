@@ -96,9 +96,7 @@ function attach(
     }
   };
   const onClick = (event: Event): void => {
-    const action = (event.target as Element | null)?.closest?.(
-      "[data-chrono-action]",
-    );
+    const action = (event.target as Element | null)?.closest?.("[data-chrono-action]");
     if (action?.getAttribute("data-chrono-action") !== "clear") return;
     const found = resolve(event.target);
     if (found) {
@@ -213,15 +211,11 @@ export function createTimeRangeInput(
   const wiring = attach(
     root,
     (target) => {
-      const scope = (target as Element | null)?.closest?.(
-        "[data-chrono-field]",
-      );
+      const scope = (target as Element | null)?.closest?.("[data-chrono-field]");
       if (!scope || !root.contains(scope)) return null;
-      lastSide =
-        scope.getAttribute("data-chrono-field") === "end" ? "end" : "start";
+      lastSide = scope.getAttribute("data-chrono-field") === "end" ? "end" : "start";
       return {
-        controller:
-          lastSide === "end" ? controller.getEnd() : controller.getStart(),
+        controller: lastSide === "end" ? controller.getEnd() : controller.getStart(),
         scope,
       };
     },
@@ -236,9 +230,7 @@ export function createTimeRangeInput(
     setOptions: controller.setOptions,
     syncFocus: () =>
       wiring.syncFocus(
-        lastSide === "end"
-          ? controller.getEnd().getState()
-          : controller.getStart().getState(),
+        lastSide === "end" ? controller.getEnd().getState() : controller.getStart().getState(),
       ),
     suspend(fn) {
       rendering = true;

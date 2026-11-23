@@ -18,9 +18,7 @@ export type Controllable<T> = {
 };
 
 /** The controlled / uncontrolled convention of plan 02 §2.3. */
-export function createControllable<T>(
-  options: ControllableOptions<T>,
-): Controllable<T> {
+export function createControllable<T>(options: ControllableOptions<T>): Controllable<T> {
   let value = options.value;
   let onChange = options.onChange;
   let equals = options.equals ?? Object.is;

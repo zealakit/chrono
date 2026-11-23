@@ -30,20 +30,20 @@ const mountHost = (html: string): HTMLElement => {
 const trigger = () => document.querySelector("[data-trigger]") as HTMLElement;
 const content = () => document.querySelector("[data-content]") as HTMLElement;
 const isOpen = () =>
-  !content().hasAttribute("hidden") &&
-  content().getAttribute("data-state") !== "closed";
+  !content().hasAttribute("hidden") && content().getAttribute("data-state") !== "closed";
 const day = (key: string) =>
   document.body.querySelector(
     `[data-chrono-key="${key}"]:not([data-outside-month])`,
   ) as HTMLElement;
-const click = (el: Element) =>
-  el.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+const click = (el: Element) => el.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
 const pointer = (el: Element) =>
   el.dispatchEvent(
-    new (window as never as { PointerEvent: typeof PointerEvent }).PointerEvent(
-      "pointerdown",
-      { bubbles: true, button: 0, isPrimary: true, pointerType: "mouse" },
-    ),
+    new (window as never as { PointerEvent: typeof PointerEvent }).PointerEvent("pointerdown", {
+      bubbles: true,
+      button: 0,
+      isPrimary: true,
+      pointerType: "mouse",
+    }),
   );
 const key = (el: Element, init: KeyboardEventInit) =>
   el.dispatchEvent(
@@ -55,9 +55,7 @@ const key = (el: Element, init: KeyboardEventInit) =>
   );
 const date = (options = {}) => {
   const picker = createDatePicker(
-    mountHost(
-      markup("date", "data-chrono-date-input", "data-chrono-date-panel"),
-    ),
+    mountHost(markup("date", "data-chrono-date-input", "data-chrono-date-panel")),
     options,
   );
   live.push(picker);
@@ -129,13 +127,7 @@ test("Escape closes the popup and reports the reason", async () => {
 
 test("a range stays open after the first pick, Escape cancels the draft, the second pick closes", async () => {
   const picker = createDateRangePicker(
-    mountHost(
-      markup(
-        "date-range",
-        "data-chrono-date-range-input",
-        "data-chrono-date-range-panel",
-      ),
-    ),
+    mountHost(markup("date-range", "data-chrono-date-range-input", "data-chrono-date-range-panel")),
   );
   live.push(picker);
   click(trigger());
@@ -155,9 +147,7 @@ test("a range stays open after the first pick, Escape cancels the draft, the sec
 
 test("time pickers get their own label, and initPickers reads the markup", async () => {
   const picker = createTimePicker(
-    mountHost(
-      markup("time", "data-chrono-time-input", "data-chrono-time-panel"),
-    ),
+    mountHost(markup("time", "data-chrono-time-input", "data-chrono-time-panel")),
   );
   assert.equal(content().getAttribute("aria-label"), "Choose time");
   picker.destroy();

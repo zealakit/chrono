@@ -1,10 +1,4 @@
-import {
-  civilFromDays,
-  daysFromCivil,
-  floorDiv,
-  MAX_YEAR,
-  MIN_YEAR,
-} from "./epoch-day.js";
+import { civilFromDays, daysFromCivil, floorDiv, MAX_YEAR, MIN_YEAR } from "./epoch-day.js";
 import { plainDateTime, wallSeconds } from "./plain-date-time.js";
 import { fromSecondOfDay } from "./plain-time.js";
 import { fromEpochDay, plainDate } from "./plain-date.js";
@@ -89,11 +83,7 @@ export function getOffset(epochMs: number, timeZone: string): number {
       values[part.type] = Number(part.value);
     }
   }
-  const days = daysFromCivil(
-    values.year ?? 1970,
-    values.month ?? 1,
-    values.day ?? 1,
-  );
+  const days = daysFromCivil(values.year ?? 1970, values.month ?? 1, values.day ?? 1);
   const wall =
     days * DAY_SECONDS +
     ((values.hour ?? 0) % 24) * 3600 +
@@ -102,11 +92,7 @@ export function getOffset(epochMs: number, timeZone: string): number {
   return Math.round((wall - Math.floor(epochMs / 1000)) / 60);
 }
 
-function build(
-  dateTime: PlainDateTime,
-  timeZone: string,
-  offset: number,
-): ZonedDateTime {
+function build(dateTime: PlainDateTime, timeZone: string, offset: number): ZonedDateTime {
   return Object.freeze({
     calendar: "gregory",
     year: dateTime.year,
@@ -170,10 +156,7 @@ export function toZoned(
       );
     }
     // Larger offset = earlier instant.
-    offset =
-      disambiguation === "later"
-        ? Math.min(before, after)
-        : Math.max(before, after);
+    offset = disambiguation === "later" ? Math.min(before, after) : Math.max(before, after);
   } else {
     if (disambiguation === "reject") {
       throw new RangeError(
@@ -186,9 +169,6 @@ export function toZoned(
   return fromInstant((wall - offset * 60) * 1000, timeZone);
 }
 
-export function withTimeZone(
-  zoned: ZonedDateTime,
-  timeZone: string,
-): ZonedDateTime {
+export function withTimeZone(zoned: ZonedDateTime, timeZone: string): ZonedDateTime {
   return fromInstant(toInstant(zoned), timeZone);
 }

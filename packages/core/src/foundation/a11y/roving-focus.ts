@@ -3,17 +3,15 @@ import type { PlainDate } from "../values/types.js";
 
 type DateKey = PlainDate | string;
 
-const keyOf = (value: DateKey): string =>
-  typeof value === "string" ? value : toIsoString(value);
+const keyOf = (value: DateKey): string => (typeof value === "string" ? value : toIsoString(value));
 
 const escapeAttribute = (key: string): string => key.replace(/["\\]/g, "\\$&");
 
 function findCell(container: ParentNode, key: string): HTMLElement | null {
   const selector = `[data-chrono-key="${escapeAttribute(key)}"]`;
   return (
-    container.querySelector<HTMLElement>(
-      `${selector}:not([data-outside-month])`,
-    ) ?? container.querySelector<HTMLElement>(selector)
+    container.querySelector<HTMLElement>(`${selector}:not([data-outside-month])`) ??
+    container.querySelector<HTMLElement>(selector)
   );
 }
 
@@ -32,15 +30,10 @@ export function focusDateCell(container: ParentNode, date: DateKey): boolean {
 }
 
 /** Roving tabindex: only the focused cell is a tab stop. */
-export function syncRovingTabIndex(
-  container: ParentNode,
-  focused: DateKey,
-): void {
+export function syncRovingTabIndex(container: ParentNode, focused: DateKey): void {
   const key = keyOf(focused);
   const target = findCell(container, key);
-  for (const cell of container.querySelectorAll<HTMLElement>(
-    "[data-chrono-key]",
-  )) {
+  for (const cell of container.querySelectorAll<HTMLElement>("[data-chrono-key]")) {
     cell.tabIndex = cell === target ? 0 : -1;
   }
 }

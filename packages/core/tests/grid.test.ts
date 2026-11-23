@@ -36,16 +36,10 @@ test("month grids for all 7 weekStartsOn values", () => {
       days.forEach((day, index) => {
         assert.equal(day.dayOfWeek, dayOfWeek(day.date));
         if (index > 0)
-          assert.equal(
-            toEpochDay(day.date),
-            toEpochDay((days[index - 1] as typeof day).date) + 1,
-          );
+          assert.equal(toEpochDay(day.date), toEpochDay((days[index - 1] as typeof day).date) + 1);
       });
       const inside = days.filter((day) => !day.outsideMonth);
-      assert.equal(
-        inside.length,
-        new Date(Date.UTC(year, month, 0)).getUTCDate(),
-      );
+      assert.equal(inside.length, new Date(Date.UTC(year, month, 0)).getUTCDate());
       assert.equal(inside[0]?.date.day, 1);
       // No more rows than needed.
       assert.ok(grid.weeks.length >= 4 && grid.weeks.length <= 6);
@@ -73,11 +67,7 @@ test("fixedWeeks always gives 6 rows", () => {
     [2026, 11],
     [2027, 5],
   ] as const) {
-    assert.equal(
-      getMonthGrid(year, month, { weekStartsOn: 1, fixedWeeks: true }).weeks
-        .length,
-      6,
-    );
+    assert.equal(getMonthGrid(year, month, { weekStartsOn: 1, fixedWeeks: true }).weeks.length, 6);
   }
   assert.equal(getMonthGrid(2026, 2, { weekStartsOn: 1 }).weeks.length, 5);
 });
@@ -133,8 +123,7 @@ test("week numbers", () => {
     const thursday = week.days.find((x) => x.dayOfWeek === 4);
     assert.equal(
       week.weekNumber,
-      getIsoWeek((thursday as { date: ReturnType<typeof plainDate> }).date)
-        .week,
+      getIsoWeek((thursday as { date: ReturnType<typeof plainDate> }).date).week,
     );
   }
   const locale = getMonthGrid(2026, 1, {
@@ -159,10 +148,7 @@ test("multi-month grids are consecutive, including across years", () => {
       [2027, 2],
     ],
   );
-  assert.deepEqual(
-    getMonths(plainDate(2026, 1, 15), 0, { weekStartsOn: 1 }),
-    [],
-  );
+  assert.deepEqual(getMonths(plainDate(2026, 1, 15), 0, { weekStartsOn: 1 }), []);
 });
 
 test("year and decade grids", () => {
@@ -210,14 +196,8 @@ test("weekday headers", () => {
     work.map((h) => h.dayOfWeek),
     [1, 2, 3, 4, 5],
   );
-  assert.equal(
-    getWeekdayHeaders("en-US", { weekStartsOn: 7, width: "narrow" })[0]?.short,
-    "S",
-  );
-  assert.equal(
-    getWeekdayHeaders("en-US", { weekStartsOn: 7 })[0]?.dayOfWeek,
-    7,
-  );
+  assert.equal(getWeekdayHeaders("en-US", { weekStartsOn: 7, width: "narrow" })[0]?.short, "S");
+  assert.equal(getWeekdayHeaders("en-US", { weekStartsOn: 7 })[0]?.dayOfWeek, 7);
 });
 
 test("time axis with step 15 / 30 / 60 and working hours", () => {

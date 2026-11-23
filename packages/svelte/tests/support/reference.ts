@@ -5,9 +5,7 @@ import { compile } from "svelte/compiler";
 import { flushSync, mount, tick, unmount } from "svelte";
 
 const packageRoot = fileURLToPath(new URL("../..", import.meta.url));
-export const entryUrl = pathToFileURL(
-  join(packageRoot, "dist", "index.js"),
-).href;
+export const entryUrl = pathToFileURL(join(packageRoot, "dist", "index.js")).href;
 export const calendarEntryUrl = pathToFileURL(
   join(packageRoot, "dist", "calendar", "index.js"),
 ).href;
@@ -120,8 +118,7 @@ export const miniSource = (from = entryUrl): string => `
 
 const directory = mkdtempSync(join(packageRoot, "tests", "fixtures-"));
 let count = 0;
-export const cleanupFixtures = (): void =>
-  rmSync(directory, { recursive: true, force: true });
+export const cleanupFixtures = (): void => rmSync(directory, { recursive: true, force: true });
 
 export type Mounted = {
   app: Record<string, unknown>;
@@ -131,10 +128,7 @@ export type Mounted = {
 };
 
 /** Compile a Svelte source string and mount it into a fresh element. */
-export async function mountSource(
-  source: string,
-  initial: object = {},
-): Promise<Mounted> {
+export async function mountSource(source: string, initial: object = {}): Promise<Mounted> {
   count += 1;
   const compiled = compile(source, {
     generate: "client",
@@ -148,10 +142,7 @@ export async function mountSource(
   };
   const target = document.createElement("div");
   document.body.append(target);
-  const app = mount(module.default, { target, props: { initial } }) as Record<
-    string,
-    unknown
-  >;
+  const app = mount(module.default, { target, props: { initial } }) as Record<string, unknown>;
   flushSync();
   await tick();
   return {

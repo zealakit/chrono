@@ -16,9 +16,7 @@ export type SelectionPointerHandlers = {
 
 const hasFrames = typeof requestAnimationFrame === "function";
 const schedule = (callback: () => void): number =>
-  hasFrames
-    ? requestAnimationFrame(callback)
-    : (setTimeout(callback, 16) as unknown as number);
+  hasFrames ? requestAnimationFrame(callback) : (setTimeout(callback, 16) as unknown as number);
 const cancel = (handle: number): void =>
   hasFrames
     ? cancelAnimationFrame(handle)

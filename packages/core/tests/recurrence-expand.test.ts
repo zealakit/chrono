@@ -1,12 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { expandRecurrence } from "../dist/calendar/index.js";
-import {
-  parseIsoDate,
-  parseIsoDateTime,
-  toIsoString,
-  toZoned,
-} from "../dist/foundation/index.js";
+import { parseIsoDate, parseIsoDateTime, toIsoString, toZoned } from "../dist/foundation/index.js";
 
 const range = {
   start: parseIsoDate("2026-01-01"),
@@ -25,27 +20,14 @@ const starts = (
 
 test("INTERVAL steps days", () => {
   assert.deepEqual(
-    starts(
-      "FREQ=DAILY;INTERVAL=2;COUNT=4",
-      "2026-01-01T09:00:00",
-      "2026-01-01T10:00:00",
-    ),
-    [
-      "2026-01-01T09:00:00",
-      "2026-01-03T09:00:00",
-      "2026-01-05T09:00:00",
-      "2026-01-07T09:00:00",
-    ],
+    starts("FREQ=DAILY;INTERVAL=2;COUNT=4", "2026-01-01T09:00:00", "2026-01-01T10:00:00"),
+    ["2026-01-01T09:00:00", "2026-01-03T09:00:00", "2026-01-05T09:00:00", "2026-01-07T09:00:00"],
   );
 });
 
 test("negative BYMONTHDAY resolves against the month length", () => {
   assert.deepEqual(
-    starts(
-      "FREQ=MONTHLY;BYMONTHDAY=-1;COUNT=3",
-      "2026-01-31T09:00:00",
-      "2026-01-31T10:00:00",
-    ),
+    starts("FREQ=MONTHLY;BYMONTHDAY=-1;COUNT=3", "2026-01-31T09:00:00", "2026-01-31T10:00:00"),
     ["2026-01-31T09:00:00", "2026-02-28T09:00:00", "2026-03-31T09:00:00"],
   );
 });
@@ -88,30 +70,18 @@ test("RDATE adds occurrences that are not subject to COUNT", () => {
 
 test("UNTIL is inclusive; an UNTIL before DTSTART keeps only DTSTART", () => {
   assert.deepEqual(
-    starts(
-      "FREQ=DAILY;UNTIL=20260103T090000",
-      "2026-01-01T09:00:00",
-      "2026-01-01T10:00:00",
-    ),
+    starts("FREQ=DAILY;UNTIL=20260103T090000", "2026-01-01T09:00:00", "2026-01-01T10:00:00"),
     ["2026-01-01T09:00:00", "2026-01-02T09:00:00", "2026-01-03T09:00:00"],
   );
   assert.deepEqual(
-    starts(
-      "FREQ=DAILY;UNTIL=20251231T090000",
-      "2026-01-01T09:00:00",
-      "2026-01-01T10:00:00",
-    ),
+    starts("FREQ=DAILY;UNTIL=20251231T090000", "2026-01-01T09:00:00", "2026-01-01T10:00:00"),
     ["2026-01-01T09:00:00"],
   );
 });
 
 test("DTSTART counts even when it matches no BY rule", () => {
   assert.deepEqual(
-    starts(
-      "FREQ=MONTHLY;BYDAY=MO;COUNT=2",
-      "2026-01-06T09:00:00",
-      "2026-01-06T10:00:00",
-    ),
+    starts("FREQ=MONTHLY;BYDAY=MO;COUNT=2", "2026-01-06T09:00:00", "2026-01-06T10:00:00"),
     ["2026-01-06T09:00:00", "2026-01-12T09:00:00"],
   );
 });
@@ -128,11 +98,7 @@ test("all-day series keep their day length", () => {
     { timeZone: "UTC" },
   );
   assert.deepEqual(
-    occurrences.map((occurrence) => [
-      occurrence.start.day,
-      occurrence.end.day,
-      occurrence.allDay,
-    ]),
+    occurrences.map((occurrence) => [occurrence.start.day, occurrence.end.day, occurrence.allDay]),
     [
       [1, 3, true],
       [8, 10, true],

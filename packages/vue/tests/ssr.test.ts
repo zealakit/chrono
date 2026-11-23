@@ -30,21 +30,13 @@ async function same(
   const wrapper = mount(component, { props: { options: opts } });
   mounted.push(wrapper);
   // The DOM serializes empty attributes as `name=""`; the server writes `name`.
-  const clean = (html: string) =>
-    html.replace(/<!--.*?-->/g, "").replace(/=""/g, "");
+  const clean = (html: string) => html.replace(/<!--.*?-->/g, "").replace(/=""/g, "");
   assert.equal(clean(wrapper.html({ raw: true })), clean(server));
   return server;
 }
 
 test("server render equals the client's first render (calendar views)", async () => {
-  for (const view of [
-    "month",
-    "week",
-    "workWeek",
-    "day",
-    "agenda",
-    "multiMonth",
-  ]) {
+  for (const view of ["month", "week", "workWeek", "day", "agenda", "multiMonth"]) {
     const html = await same(ReferenceCalendar, {
       ...options,
       defaultView: view,

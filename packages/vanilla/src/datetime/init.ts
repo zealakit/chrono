@@ -1,20 +1,7 @@
-import type {
-  DateTimeRangeValue,
-  DateTimeValue,
-} from "@zealakit/chrono-core/datetime";
-import {
-  parseIsoDateTime,
-  toIsoString,
-  toZoned,
-} from "@zealakit/chrono-core/foundation";
-import {
-  createDateTimeInput,
-  createDateTimeRangeInput,
-} from "./create-datetime-input.js";
-import {
-  createDateTimePanel,
-  createDateTimeRangePanel,
-} from "./create-datetime-panel.js";
+import type { DateTimeRangeValue, DateTimeValue } from "@zealakit/chrono-core/datetime";
+import { parseIsoDateTime, toIsoString, toZoned } from "@zealakit/chrono-core/foundation";
+import { createDateTimeInput, createDateTimeRangeInput } from "./create-datetime-input.js";
+import { createDateTimePanel, createDateTimeRangePanel } from "./create-datetime-panel.js";
 import {
   renderDateTimeInput,
   renderDateTimePanel,
@@ -28,8 +15,7 @@ const SELECTORS: Record<Kind, string> = {
   input: "[data-chrono-datetime-input]",
   "range-input": "[data-chrono-datetime-range-input]",
   panel: "[data-chrono-datetime-panel]:not([data-chrono-datetime-panel=range])",
-  "range-panel":
-    "[data-chrono-datetime-range-panel], [data-chrono-datetime-panel=range]",
+  "range-panel": "[data-chrono-datetime-range-panel], [data-chrono-datetime-panel=range]",
 };
 
 const STRINGS = [
@@ -47,20 +33,8 @@ const STRINGS = [
   "hourCycle",
   "defaultTime",
 ] as const;
-const NUMBERS = [
-  "now",
-  "minDuration",
-  "maxDuration",
-  "weekStartsOn",
-  "months",
-] as const;
-const BOOLEANS = [
-  "required",
-  "disabled",
-  "readOnly",
-  "autoFocus",
-  "disablePast",
-] as const;
+const NUMBERS = ["now", "minDuration", "maxDuration", "weekStartsOn", "months"] as const;
+const BOOLEANS = ["required", "disabled", "readOnly", "autoFocus", "disablePast"] as const;
 
 const kebab = (name: string): string =>
   `data-${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
@@ -95,11 +69,7 @@ function parseOne(text: string, timeZone: string | undefined): DateTimeValue {
 }
 
 /** `2026-11-17T09:30` or, for ranges, `2026-11-17T09:30/2026-11-18T11:00`. */
-function readValue(
-  kind: Kind,
-  text: string | null,
-  timeZone: string | undefined,
-): unknown {
+function readValue(kind: Kind, text: string | null, timeZone: string | undefined): unknown {
   if (text === null) return undefined;
   if (kind === "input" || kind === "panel") return parseOne(text, timeZone);
   const [start, end] = text.split("/");
@@ -165,8 +135,7 @@ export function initDateTimeElements(root: ParentNode = document): () => void {
           emit(element, "chrono:valuechange", value);
           for (const member of instance.group) member.setValue(value);
         },
-        onValueCommit: (value: unknown) =>
-          emit(element, "chrono:valuecommit", value),
+        onValueCommit: (value: unknown) => emit(element, "chrono:valuecommit", value),
       };
       if (kind === "panel" || kind === "range-panel") {
         options.date = { weekStartsOn: data.weekStartsOn, months: data.months };
@@ -180,11 +149,7 @@ export function initDateTimeElements(root: ParentNode = document): () => void {
       }
       const value = readValue(kind, element.getAttribute("data-value"), zone);
       if (value !== undefined) options.value = value;
-      const defaultValue = readValue(
-        kind,
-        element.getAttribute("data-default-value"),
-        zone,
-      );
+      const defaultValue = readValue(kind, element.getAttribute("data-default-value"), zone);
       if (defaultValue !== undefined) options.defaultValue = defaultValue;
 
       if (kind === "input") {
@@ -196,8 +161,7 @@ export function initDateTimeElements(root: ParentNode = document): () => void {
           });
         paint();
         const stop = field.subscribe(paint);
-        instance.setValue = (next) =>
-          field.setOptions({ value: next as DateTimeValue });
+        instance.setValue = (next) => field.setOptions({ value: next as DateTimeValue });
         cleanups.push(() => {
           stop();
           field.destroy();
@@ -211,8 +175,7 @@ export function initDateTimeElements(root: ParentNode = document): () => void {
           });
         paint();
         const stop = field.subscribe(paint);
-        instance.setValue = (next) =>
-          field.setOptions({ value: next as DateTimeRangeValue });
+        instance.setValue = (next) => field.setOptions({ value: next as DateTimeRangeValue });
         cleanups.push(() => {
           stop();
           field.destroy();
@@ -227,8 +190,7 @@ export function initDateTimeElements(root: ParentNode = document): () => void {
         };
         paint();
         const stop = panel.subscribe(paint);
-        instance.setValue = (next) =>
-          panel.setOptions({ value: next as DateTimeValue });
+        instance.setValue = (next) => panel.setOptions({ value: next as DateTimeValue });
         cleanups.push(() => {
           stop();
           panel.destroy();
@@ -242,8 +204,7 @@ export function initDateTimeElements(root: ParentNode = document): () => void {
         };
         paint();
         const stop = panel.subscribe(paint);
-        instance.setValue = (next) =>
-          panel.setOptions({ value: next as DateTimeRangeValue });
+        instance.setValue = (next) => panel.setOptions({ value: next as DateTimeRangeValue });
         cleanups.push(() => {
           stop();
           panel.destroy();
@@ -255,9 +216,7 @@ export function initDateTimeElements(root: ParentNode = document): () => void {
   for (const instance of instances.values()) {
     const targetId = instance.element.getAttribute("data-chrono-for");
     if (!targetId) continue;
-    const target = [...instances.values()].find(
-      (other) => other.element.id === targetId,
-    );
+    const target = [...instances.values()].find((other) => other.element.id === targetId);
     if (!target || target === instance) continue;
     const merged = [...new Set([...target.group, ...instance.group])];
     for (const member of merged) member.group = merged;

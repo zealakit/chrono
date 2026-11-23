@@ -1,9 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  createTimeInputController,
-  createTimeRangeInputController,
-} from "../dist/time/index.js";
+import { createTimeInputController, createTimeRangeInputController } from "../dist/time/index.js";
 import { plainTime } from "../dist/foundation/index.js";
 
 const base = {
@@ -12,9 +9,7 @@ const base = {
   now: Date.UTC(2026, 10, 17, 14, 37),
 };
 const keys = { shift: false, ctrl: false, meta: false };
-const iso = (
-  t: { hour: number; minute: number; second: number } | null | undefined,
-) =>
+const iso = (t: { hour: number; minute: number; second: number } | null | undefined) =>
   t
     ? `${String(t.hour).padStart(2, "0")}:${String(t.minute).padStart(2, "0")}:${String(t.second).padStart(2, "0")}`
     : null;
@@ -22,8 +17,7 @@ type C = ReturnType<typeof createTimeInputController>;
 const type = (c: C, text: string) => {
   for (const ch of text) c.handleKeyDown(c.getState().focusedPart, ch, keys);
 };
-const seg = (c: C, part: string) =>
-  c.getState().segments.find((s) => s.type === part);
+const seg = (c: C, part: string) => c.getState().segments.find((s) => s.type === part);
 
 test("12-hour layout: hour, minute, day period with placeholders", () => {
   const c = createTimeInputController(base);

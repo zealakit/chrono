@@ -26,8 +26,7 @@ import {
 import { modifiersOf } from "../shared/modifiers.js";
 import { type ChronoProps, toReactProps } from "../shared/to-react-props.js";
 
-const useIsomorphicLayoutEffect =
-  typeof window === "undefined" ? useEffect : useLayoutEffect;
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /** Prop getters for one date field (a single input, or one end of a range). */
 function useField(
@@ -71,9 +70,7 @@ function useField(
         },
       }),
       getSegmentProps: (segment: SegmentView): ChronoProps => {
-        const attributes = toReactProps(
-          controller.getSegmentAttributes(segment),
-        );
+        const attributes = toReactProps(controller.getSegmentAttributes(segment));
         if (segment.type === "literal") return attributes;
         const part = segment.type;
         return {
@@ -97,10 +94,7 @@ function useField(
           disabled: _d,
           readonly: _r,
           ...attributes
-        } = toReactProps(controller.getTextFieldAttributes()) as Record<
-          string,
-          unknown
-        >;
+        } = toReactProps(controller.getTextFieldAttributes()) as Record<string, unknown>;
         return {
           ...attributes,
           value: state.text,

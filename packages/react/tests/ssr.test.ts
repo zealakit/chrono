@@ -24,17 +24,8 @@ function same(make: () => ReturnType<typeof referenceCalendar>) {
 }
 
 test("server render equals the client's first render (calendar views)", () => {
-  for (const view of [
-    "month",
-    "week",
-    "workWeek",
-    "day",
-    "agenda",
-    "multiMonth",
-  ]) {
-    const html = same(() =>
-      referenceCalendar({ ...options, defaultView: view }),
-    );
+  for (const view of ["month", "week", "workWeek", "day", "agenda", "multiMonth"]) {
+    const html = same(() => referenceCalendar({ ...options, defaultView: view }));
     assert.match(html, /data-chrono-calendar/);
     cleanup();
   }

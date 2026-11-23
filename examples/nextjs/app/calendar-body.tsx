@@ -26,10 +26,7 @@ const weekday = (
   new Intl.DateTimeFormat(locale, { weekday: width, timeZone: "UTC" }).format(
     Date.UTC(date.year, date.month - 1, date.day),
   );
-const shortDate = (
-  date: { year: number; month: number; day: number },
-  locale: string,
-) =>
+const shortDate = (date: { year: number; month: number; day: number }, locale: string) =>
   new Intl.DateTimeFormat(locale, {
     month: "short",
     day: "numeric",
@@ -60,17 +57,9 @@ function Chip({ segment }: { segment: Segment }) {
 function Block({ segment }: { segment: Segment }) {
   return (
     <span className="event-block" data-calendar-id={segment.event.calendarId}>
-      <CalendarEventResizeHandle
-        segment={segment}
-        edge="start"
-        className="resize-handle"
-      />
+      <CalendarEventResizeHandle segment={segment} edge="start" className="resize-handle" />
       {(segment.event as AppEvent).title}
-      <CalendarEventResizeHandle
-        segment={segment}
-        edge="end"
-        className="resize-handle"
-      />
+      <CalendarEventResizeHandle segment={segment} edge="end" className="resize-handle" />
     </span>
   );
 }
@@ -122,11 +111,7 @@ export function CalendarBody({ locale }: { locale: string }) {
             <div className="time-row time-head" role="row">
               <span className="time-label" />
               {days.map((day) => (
-                <CalendarTimeGridColumnHeader
-                  key={day.key}
-                  day={day}
-                  className="col-head"
-                >
+                <CalendarTimeGridColumnHeader key={day.key} day={day} className="col-head">
                   <small>{weekday(day.date, "short", locale)}</small>
                   {day.date.day}
                 </CalendarTimeGridColumnHeader>
@@ -140,12 +125,7 @@ export function CalendarBody({ locale }: { locale: string }) {
                       {slot.start.minute === 0 ? hhmm(slot.start) : ""}
                     </span>
                     {days.map((day) => (
-                      <CalendarTimeGridSlot
-                        key={day.key}
-                        slot={slot}
-                        day={day}
-                        className="slot"
-                      />
+                      <CalendarTimeGridSlot key={day.key} slot={slot} day={day} className="slot" />
                     ))}
                   </div>
                 ))}
@@ -163,10 +143,7 @@ export function CalendarBody({ locale }: { locale: string }) {
                       }
                     </CalendarEvents>
                     <CalendarSelectionPreview day={day} />
-                    <CalendarEventDragPreview
-                      day={day}
-                      className="drag-preview"
-                    />
+                    <CalendarEventDragPreview day={day} className="drag-preview" />
                   </div>
                 ))}
                 <CalendarNowIndicator className="now-indicator" />

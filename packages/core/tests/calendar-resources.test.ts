@@ -115,15 +115,11 @@ test("resource day: columns per leaf, group header spans, per-column layout", ()
     .sort();
   assert.deepEqual(inA, [1, 2, 3]);
   assert.deepEqual(
-    l.pieces
-      .filter((p: any) => p.resourceKey === "B")
-      .map((p: any) => p.event.id),
+    l.pieces.filter((p: any) => p.resourceKey === "B").map((p: any) => p.event.id),
     [2],
   );
   // Overlapping events in one column share columns; a different column is unaffected.
-  const two = l.pieces.find(
-    (p: any) => p.resourceKey === "A" && p.event.id === 2,
-  );
+  const two = l.pieces.find((p: any) => p.resourceKey === "A" && p.event.id === 2);
   assert.ok(two.columns >= 2);
   assert.equal(l.pieces.find((p: any) => p.event.id === 4).columns, 1);
   assert.ok(
@@ -174,13 +170,7 @@ test("timeline axis: header spans for day, week and a 3-day custom axis", () => 
       ["hour", 24, 1],
     ],
   );
-  const week = buildTimelineAxis(
-    plainDate(2026, 11, 16),
-    7,
-    { days: 1 },
-    ["week", "day"],
-    "en-US",
-  );
+  const week = buildTimelineAxis(plainDate(2026, 11, 16), 7, { days: 1 }, ["week", "day"], "en-US");
   assert.deepEqual(
     week.headerRows.map((r) => [r.cells.length, r.cells[0]?.span]),
     [
@@ -216,17 +206,11 @@ test("timeline: left/width fractions, lanes, group rows hold no events", () => {
   assert.equal(one.left, 9 / 24);
   assert.equal(one.width, 1.5 / 24);
   const lanesA = new Map(
-    l.pieces
-      .filter((p: any) => p.rowKey === "A")
-      .map((p: any) => [p.event.id, p.lane]),
+    l.pieces.filter((p: any) => p.rowKey === "A").map((p: any) => [p.event.id, p.lane]),
   );
   assert.equal(lanesA.get(1), 0);
   assert.equal(lanesA.get(3), 1, "overlapping event takes the next lane");
-  assert.equal(
-    lanesA.get(2),
-    1,
-    "first fit reuses the lane that ended at 09:45",
-  );
+  assert.equal(lanesA.get(2), 1, "first fit reuses the lane that ended at 09:45");
   assert.equal(l.rows.find((r: any) => r.key === "A").lanes, 2);
   assert.equal(l.rows.find((r: any) => r.key === "bld").lanes, 1);
   assert.ok(!l.pieces.some((p: any) => p.rowKey === "bld"));
@@ -334,14 +318,8 @@ test("windowing: a window equals the full layout restricted to it; counts and of
 });
 
 test("zoom: moves along zoomLevels and is a no-op at the ends", () => {
-  assert.equal(
-    zoomTarget(["timelineDay", "timelineWeek"], "timelineDay", 1),
-    "timelineWeek",
-  );
-  assert.equal(
-    zoomTarget(["timelineDay", "timelineWeek"], "timelineDay", -1),
-    undefined,
-  );
+  assert.equal(zoomTarget(["timelineDay", "timelineWeek"], "timelineDay", 1), "timelineWeek");
+  assert.equal(zoomTarget(["timelineDay", "timelineWeek"], "timelineDay", -1), undefined);
   const c = make({
     defaultView: "timelineWeek",
     zoomLevels: ["timelineDay", "timelineWeek", "timelineMonth"],
@@ -380,9 +358,7 @@ test("attributes: roles, levels, expanded, lanes, keys with encoded ids", () => 
   const piece = c.getResourcePieceAttributes(l.pieces[0]);
   assert.equal(piece["data-resource-id"], l.pieces[0].resourceKey);
   assert.equal(typeof piece["--chrono-event-left"], "number");
-  const header = c.getTimelineHeaderCellAttributes(
-    l.axis.headerRows[1].cells[0],
-  );
+  const header = c.getTimelineHeaderCellAttributes(l.axis.headerRows[1].cells[0]);
   assert.equal(header["data-header-level"], "hour");
   assert.equal(c.getTimelineAttributes().role, "treegrid");
   const flat = make({
@@ -398,10 +374,7 @@ test("labels: getResourceLabel and the id fallback", () => {
     getResourceLabel: (r: any) => r.name,
   } as never);
   assert.equal(layout(c).columns[0].label, "Room A");
-  assert.equal(
-    layout(make({ defaultView: "resourceDay" } as never)).columns[0].label,
-    "A",
-  );
+  assert.equal(layout(make({ defaultView: "resourceDay" } as never)).columns[0].label, "A");
 });
 
 test("base views are unchanged and state.resources is null outside resource views", () => {
@@ -418,32 +391,25 @@ test("invariants: 300 seeded datasets keep lanes disjoint and pieces unique per 
   };
   const pad = (n: number) => String(n).padStart(2, "0");
   for (let round = 0; round < 300; round += 1) {
-    const resources = Array.from(
-      { length: 1 + Math.floor(rand() * 6) },
-      (_, i) => ({
-        id: `r${i}`,
-        parentId:
-          i > 0 && rand() < 0.3 ? `r${Math.floor(rand() * i)}` : undefined,
-      }),
-    );
-    const events = Array.from(
-      { length: 1 + Math.floor(rand() * 20) },
-      (_, i) => {
-        const s = Math.floor(rand() * 23 * 60);
-        const e = Math.min(24 * 60, s + 15 + Math.floor(rand() * 240));
-        const ids = [`r${Math.floor(rand() * resources.length)}`];
-        if (rand() < 0.3) ids.push(`r${Math.floor(rand() * resources.length)}`);
-        return {
-          id: i,
-          start: `2026-11-17T${pad(Math.floor(s / 60))}:${pad(s % 60)}`,
-          end:
-            e === 24 * 60
-              ? "2026-11-18T00:00"
-              : `2026-11-17T${pad(Math.floor(e / 60))}:${pad(e % 60)}`,
-          resourceId: ids,
-        };
-      },
-    );
+    const resources = Array.from({ length: 1 + Math.floor(rand() * 6) }, (_, i) => ({
+      id: `r${i}`,
+      parentId: i > 0 && rand() < 0.3 ? `r${Math.floor(rand() * i)}` : undefined,
+    }));
+    const events = Array.from({ length: 1 + Math.floor(rand() * 20) }, (_, i) => {
+      const s = Math.floor(rand() * 23 * 60);
+      const e = Math.min(24 * 60, s + 15 + Math.floor(rand() * 240));
+      const ids = [`r${Math.floor(rand() * resources.length)}`];
+      if (rand() < 0.3) ids.push(`r${Math.floor(rand() * resources.length)}`);
+      return {
+        id: i,
+        start: `2026-11-17T${pad(Math.floor(s / 60))}:${pad(s % 60)}`,
+        end:
+          e === 24 * 60
+            ? "2026-11-18T00:00"
+            : `2026-11-17T${pad(Math.floor(e / 60))}:${pad(e % 60)}`,
+        resourceId: ids,
+      };
+    });
     const c = createCalendarController({
       ...base,
       defaultView: "timelineDay",

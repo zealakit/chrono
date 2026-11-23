@@ -46,10 +46,8 @@ type AppEvent = {
 };
 
 const pad = (n: number) => String(n).padStart(2, "0");
-const iso = (d: Date) =>
-  `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const dt = (d: Date, hour: number, minute = 0) =>
-  `${iso(d)}T${pad(hour)}:${pad(minute)}:00`;
+const iso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const dt = (d: Date, hour: number, minute = 0) => `${iso(d)}T${pad(hour)}:${pad(minute)}:00`;
 const add = (d: Date, days: number) => {
   const next = new Date(d);
   next.setDate(next.getDate() + days);
@@ -179,9 +177,7 @@ const selectedEventId = ref<string | null>(null);
 const moreEvents = ref<AppEvent[] | null>(null);
 const draft = ref<{ start: string; end: string; allDay: boolean } | null>(null);
 
-const busy = computed(
-  () => new Set(events.value.map((e) => e.start.slice(0, 10))),
-);
+const busy = computed(() => new Set(events.value.map((e) => e.start.slice(0, 10))));
 const isMarked = (day: PlainDate) =>
   busy.value.has(`${day.year}-${pad(day.month)}-${pad(day.day)}`);
 
@@ -192,11 +188,7 @@ function goTo(next: PlainDate) {
 function onMoreActivate(_date: PlainDate, hidden: AppEvent[]) {
   moreEvents.value = hidden;
 }
-function onSelectRange(proposal: {
-  start: unknown;
-  end: unknown;
-  allDay: boolean;
-}) {
+function onSelectRange(proposal: { start: unknown; end: unknown; allDay: boolean }) {
   draft.value = {
     start: isoValue(proposal.start as never),
     end: isoValue(proposal.end as never),

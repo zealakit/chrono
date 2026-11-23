@@ -7,9 +7,7 @@ import type {
   DateTimeRangePanelPropGetters,
 } from "./use-datetime-panel.js";
 
-export type DateTimePanelContextValue =
-  | DateTimePanelPropGetters
-  | DateTimeRangePanelPropGetters;
+export type DateTimePanelContextValue = DateTimePanelPropGetters | DateTimeRangePanelPropGetters;
 export type DateTimeFieldContextValue = Pick<
   DateTimeInputPropGetters,
   | "state"
@@ -20,14 +18,10 @@ export type DateTimeFieldContextValue = Pick<
   | "getClearButtonProps"
 >;
 
-export const DateTimePanelContext =
-  createContext<DateTimePanelContextValue | null>(null);
-export const DateTimeFieldContext =
-  createContext<DateTimeFieldContextValue | null>(null);
+export const DateTimePanelContext = createContext<DateTimePanelContextValue | null>(null);
+export const DateTimeFieldContext = createContext<DateTimeFieldContextValue | null>(null);
 
-export function useDateTimePanelContext(
-  part: string,
-): DateTimePanelContextValue {
+export function useDateTimePanelContext(part: string): DateTimePanelContextValue {
   const value = useContext(DateTimePanelContext);
   if (!value) {
     throw new Error(
@@ -37,9 +31,7 @@ export function useDateTimePanelContext(
   return value;
 }
 
-export function useDateTimeFieldContext(
-  part: string,
-): DateTimeFieldContextValue {
+export function useDateTimeFieldContext(part: string): DateTimeFieldContextValue {
   const value = useContext(DateTimeFieldContext);
   if (!value) {
     throw new Error(

@@ -19,14 +19,7 @@ beforeEach(resetDom);
 afterEach(cleanup);
 
 test("markup of every part has no style attribute and no class the consumer did not pass", () => {
-  for (const view of [
-    "month",
-    "week",
-    "workWeek",
-    "day",
-    "agenda",
-    "multiMonth",
-  ]) {
+  for (const view of ["month", "week", "workWeek", "day", "agenda", "multiMonth"]) {
     const { container } = render(
       referenceCalendar({
         ...options,
@@ -38,16 +31,12 @@ test("markup of every part has no style attribute and no class the consumer did 
     assert.equal(container.querySelectorAll("[class]").length, 0, view);
     cleanup();
   }
-  const mini = render(
-    referenceMini({ ...options, id: "mini", isMarked: () => true } as never),
-  );
+  const mini = render(referenceMini({ ...options, id: "mini", isMarked: () => true } as never));
   assert.equal(mini.container.querySelectorAll("[style], [class]").length, 0);
 });
 
 test("the consumer's class is the only class", () => {
-  const { container } = render(
-    referenceCalendar({ ...options, className: "mine" } as never),
-  );
+  const { container } = render(referenceCalendar({ ...options, className: "mine" } as never));
   assert.equal(container.querySelectorAll("[class]").length, 1);
   assert.equal(container.querySelector("[class]")?.className, "mine");
 });
@@ -69,9 +58,7 @@ test("dist contains no .css file and no CSS import", () => {
   // The one style-applying helper exists (plan 05 R2).
   assert.ok(
     files.some(
-      (file) =>
-        file.endsWith("style-properties.js") ||
-        file.endsWith("/style-properties.js"),
+      (file) => file.endsWith("style-properties.js") || file.endsWith("/style-properties.js"),
     ),
   );
 });

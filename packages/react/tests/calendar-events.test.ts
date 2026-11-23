@@ -58,11 +58,7 @@ const monthGrid = () =>
         day,
         children: (segments: any[]) =>
           segments.map((segment: any) =>
-            h(
-              CalendarEvent,
-              { key: segment.key, segment },
-              (segment.event as AppEvent).title,
-            ),
+            h(CalendarEvent, { key: segment.key, segment }, (segment.event as AppEvent).title),
           ),
       }),
   });
@@ -71,9 +67,7 @@ beforeEach(resetDom);
 afterEach(cleanup);
 
 test("events render with data-chrono-event and --chrono-* custom properties", () => {
-  const { container } = render(
-    h(Calendar, { ...base, events: EVENTS as never }, monthGrid()),
-  );
+  const { container } = render(h(Calendar, { ...base, events: EVENTS as never }, monthGrid()));
   const events = container.querySelectorAll("[data-chrono-event]");
   assert.equal(events.length, 3);
   const style = (events[0] as HTMLElement).getAttribute("style") ?? "";
@@ -99,8 +93,8 @@ test("clicking an event selects it", () => {
       monthGrid(),
     ),
   );
-  const holiday = [...container.querySelectorAll("[data-chrono-event]")].find(
-    (el) => el.textContent?.includes("Holiday"),
+  const holiday = [...container.querySelectorAll("[data-chrono-event]")].find((el) =>
+    el.textContent?.includes("Holiday"),
   ) as HTMLElement;
   fireEvent.click(holiday);
   assert.equal(selected, "A");
@@ -122,8 +116,8 @@ test("double-clicking an event activates it", () => {
       monthGrid(),
     ),
   );
-  const holiday = [...container.querySelectorAll("[data-chrono-event]")].find(
-    (el) => el.textContent?.includes("Holiday"),
+  const holiday = [...container.querySelectorAll("[data-chrono-event]")].find((el) =>
+    el.textContent?.includes("Holiday"),
   ) as HTMLElement;
   fireEvent.doubleClick(holiday);
   assert.deepEqual(activated, ["A pointer"]);
@@ -166,8 +160,7 @@ test("the +N more button fires onMoreActivate with the hidden events", () => {
             title: "D",
           },
         ] as never,
-        onMoreActivate: (_date, events) =>
-          hidden.push(...events.map((e) => (e as AppEvent).title)),
+        onMoreActivate: (_date, events) => hidden.push(...events.map((e) => (e as AppEvent).title)),
       },
       h(CalendarMonthGrid, {
         children: (day: any) => h(CalendarMoreButton, { day }),

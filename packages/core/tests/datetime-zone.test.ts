@@ -33,17 +33,11 @@ test("resolveWall: the DST table of plan 08 §13.2", () => {
   assert.equal(`${lordGap.zoned.hour}:${lordGap.zoned.minute}`, "2:45");
   assert.equal(lordGap.zoned.offset, 11 * 60);
   assert.equal(lordGap.adjusted, true);
-  const lordOverlap = resolveWall(
-    wall(2026, 4, 5, 1, 45),
-    "Australia/Lord_Howe",
-  );
+  const lordOverlap = resolveWall(wall(2026, 4, 5, 1, 45), "Australia/Lord_Howe");
   assert.equal(lordOverlap.zoned.offset, 11 * 60);
   assert.equal(lordOverlap.ambiguous, true);
   const plain = resolveWall(wall(2026, 6, 1, 9, 0), "Asia/Ho_Chi_Minh");
-  assert.deepEqual(
-    [plain.adjusted, plain.ambiguous, plain.zoned.offset],
-    [false, false, 420],
-  );
+  assert.deepEqual([plain.adjusted, plain.ambiguous, plain.zoned.offset], [false, false, 420]);
 });
 
 test("resolveWall: all four disambiguation values", () => {
@@ -60,10 +54,7 @@ test("resolveWall: all four disambiguation values", () => {
 });
 
 test("value zone keeps the instant", () => {
-  const zoned = resolveWall(
-    wall(2026, 11, 17, 9, 30),
-    "Asia/Ho_Chi_Minh",
-  ).zoned;
+  const zoned = resolveWall(wall(2026, 11, 17, 9, 30), "Asia/Ho_Chi_Minh").zoned;
   const utc = toValueZone(zoned, "UTC");
   assert.equal(toIsoString(utc), "2026-11-17T02:30:00+00:00[UTC]");
   assert.equal(toValueZone(zoned, undefined), zoned);
@@ -77,11 +68,9 @@ test("getDayInstants: counts and offsets on DST days (plan 08 §13.2)", () => {
   assert.equal(count(2026, 11, 1, "America/New_York", 60), 25);
   assert.equal(count(2026, 10, 4, "Australia/Lord_Howe", 30), 47);
   assert.equal(count(2026, 4, 5, "Australia/Lord_Howe", 30), 49);
-  const repeated = getDayInstants(
-    plainDate(2026, 11, 1),
-    "America/New_York",
-    60,
-  ).filter((e) => e.time.hour === 1);
+  const repeated = getDayInstants(plainDate(2026, 11, 1), "America/New_York", 60).filter(
+    (e) => e.time.hour === 1,
+  );
   assert.deepEqual(
     repeated.map((e) => [e.key, e.offset, e.ordinal]),
     [
@@ -89,12 +78,8 @@ test("getDayInstants: counts and offsets on DST days (plan 08 §13.2)", () => {
       ["01:00#2", -300, 2],
     ],
   );
-  assert.ok(
-    repeated[0] && repeated[1] && repeated[0].instant < repeated[1].instant,
-  );
-  const gap = getDayInstants(plainDate(2026, 3, 8), "America/New_York", 60).map(
-    (e) => e.key,
-  );
+  assert.ok(repeated[0] && repeated[1] && repeated[0].instant < repeated[1].instant);
+  const gap = getDayInstants(plainDate(2026, 3, 8), "America/New_York", 60).map((e) => e.key);
   assert.ok(!gap.includes("02:00"));
 });
 
@@ -102,10 +87,7 @@ test("bounds: boundary days, inclusive times, disablePast with injected now", ()
   const b = getBounds({ min: "2026-11-17T14:30", timeZone: "UTC" });
   assert.equal(isDayDisabled(plainDate(2026, 11, 16), b), true);
   assert.equal(isDayDisabled(plainDate(2026, 11, 17), b), false);
-  assert.deepEqual(
-    timeBoundsFor(plainDate(2026, 11, 17), b).min,
-    plainTime(14, 30),
-  );
+  assert.deepEqual(timeBoundsFor(plainDate(2026, 11, 17), b).min, plainTime(14, 30));
   assert.equal(timeBoundsFor(plainDate(2026, 11, 18), b).min, undefined);
   const past = getBounds({
     disablePast: true,
@@ -160,9 +142,6 @@ test("checkDateTimeRange: instants when zoned, durations, reasons", () => {
 });
 
 test("getTimeZoneLabel falls back and never throws", () => {
-  assert.match(
-    getTimeZoneLabel("Asia/Ho_Chi_Minh", "en-US"),
-    /Vietnam|Indochina|Ho_Chi_Minh/,
-  );
+  assert.match(getTimeZoneLabel("Asia/Ho_Chi_Minh", "en-US"), /Vietnam|Indochina|Ho_Chi_Minh/);
   assert.equal(getTimeZoneLabel("Not/AZone", "en-US"), "Not/AZone");
 });

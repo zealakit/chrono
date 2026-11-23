@@ -9,11 +9,7 @@ import {
   DateRangePanel,
   MultiDatePanel,
 } from "../dist/date/index.js";
-import {
-  applyDateStep,
-  readDateScenarios,
-  toDateOptions,
-} from "./support/date-scenarios.ts";
+import { applyDateStep, readDateScenarios, toDateOptions } from "./support/date-scenarios.ts";
 import { resetDom } from "./support/dom.ts";
 import { snapshot } from "./support/snapshot.ts";
 

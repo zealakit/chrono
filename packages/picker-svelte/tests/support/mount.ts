@@ -5,22 +5,16 @@ import { compile } from "svelte/compiler";
 import { flushSync, mount, tick, unmount } from "svelte";
 
 const packageRoot = fileURLToPath(new URL("../..", import.meta.url));
-export const entryUrl = pathToFileURL(
-  join(packageRoot, "dist", "index.js"),
-).href;
+export const entryUrl = pathToFileURL(join(packageRoot, "dist", "index.js")).href;
 
 const directory = mkdtempSync(join(packageRoot, "tests", "fixtures-"));
 let count = 0;
-export const cleanupFixtures = (): void =>
-  rmSync(directory, { recursive: true, force: true });
+export const cleanupFixtures = (): void => rmSync(directory, { recursive: true, force: true });
 
 export type Mounted = { target: HTMLElement; destroy(): void };
 
 /** Compile a Svelte source string and mount it into a fresh element. */
-export async function mountSource(
-  source: string,
-  initial: object = {},
-): Promise<Mounted> {
+export async function mountSource(source: string, initial: object = {}): Promise<Mounted> {
   count += 1;
   const compiled = compile(source, {
     generate: "client",

@@ -1,11 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  getIsoWeek,
-  getLocaleWeek,
-  getWeekInfo,
-  plainDate,
-} from "../dist/foundation/index.js";
+import { getIsoWeek, getLocaleWeek, getWeekInfo, plainDate } from "../dist/foundation/index.js";
 
 test("ISO week numbers around the year edges", () => {
   assert.deepEqual(getIsoWeek(plainDate(2026, 1, 1)), { year: 2026, week: 1 });
@@ -33,9 +28,7 @@ test("ISO weeks agree with a reference implementation for every day of 2015-2030
     const day = date.getUTCDay() || 7;
     date.setUTCDate(date.getUTCDate() + 4 - day);
     const year = date.getUTCFullYear();
-    const week = Math.ceil(
-      ((date.getTime() - Date.UTC(year, 0, 1)) / 86400000 + 1) / 7,
-    );
+    const week = Math.ceil(((date.getTime() - Date.UTC(year, 0, 1)) / 86400000 + 1) / 7);
     return { year, week };
   };
   for (let t = Date.UTC(2015, 0, 1); t < Date.UTC(2031, 0, 1); t += 86400000) {
@@ -43,11 +36,7 @@ test("ISO weeks agree with a reference implementation for every day of 2015-2030
     const y = d.getUTCFullYear();
     const m = d.getUTCMonth() + 1;
     const day = d.getUTCDate();
-    assert.deepEqual(
-      getIsoWeek(plainDate(y, m, day)),
-      reference(y, m, day),
-      `${y}-${m}-${day}`,
-    );
+    assert.deepEqual(getIsoWeek(plainDate(y, m, day)), reference(y, m, day), `${y}-${m}-${day}`);
   }
 });
 
@@ -61,23 +50,23 @@ test("locale weeks follow first day and minimal days", () => {
     year: 2026,
     week: 1,
   });
-  assert.deepEqual(
-    getLocaleWeek(plainDate(2026, 12, 31), getWeekInfo("en-US")),
-    { year: 2027, week: 1 },
-  );
-  assert.deepEqual(
-    getLocaleWeek(plainDate(2026, 12, 26), getWeekInfo("en-US")),
-    { year: 2026, week: 52 },
-  );
+  assert.deepEqual(getLocaleWeek(plainDate(2026, 12, 31), getWeekInfo("en-US")), {
+    year: 2027,
+    week: 1,
+  });
+  assert.deepEqual(getLocaleWeek(plainDate(2026, 12, 26), getWeekInfo("en-US")), {
+    year: 2026,
+    week: 52,
+  });
   // Saturday start (ar-EG): 2026-01-01 is a Thursday, so the week of Sat 2025-12-27 holds 5 days of 2026.
   assert.deepEqual(getLocaleWeek(date, { firstDay: 6, minimalDays: 1 }), {
     year: 2026,
     week: 1,
   });
-  assert.deepEqual(
-    getLocaleWeek(plainDate(2025, 12, 28), { firstDay: 6, minimalDays: 1 }),
-    { year: 2026, week: 1 },
-  );
+  assert.deepEqual(getLocaleWeek(plainDate(2025, 12, 28), { firstDay: 6, minimalDays: 1 }), {
+    year: 2026,
+    week: 1,
+  });
   // he-IL: Sunday start, minimal days 1.
   assert.deepEqual(getLocaleWeek(plainDate(2026, 1, 4), getWeekInfo("he-IL")), {
     year: 2026,

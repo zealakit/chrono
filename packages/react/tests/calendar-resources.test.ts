@@ -27,11 +27,7 @@ const base: CalendarOptions = {
   views: resourceViews,
   defaultDate: { calendar: "gregory", year: 2026, month: 11, day: 17 } as never,
 };
-const RESOURCES = [
-  { id: "bld", parentId: undefined },
-  { id: "A", parentId: "bld" },
-  { id: "C" },
-];
+const RESOURCES = [{ id: "bld", parentId: undefined }, { id: "A", parentId: "bld" }, { id: "C" }];
 const EVENTS = [
   {
     id: 1,
@@ -54,9 +50,7 @@ const timeline = () =>
         h(
           "div",
           { key: r.unit },
-          r.cells.map((cell: any) =>
-            h(CalendarTimelineHeaderCell, { key: cell.key, cell }),
-          ),
+          r.cells.map((cell: any) => h(CalendarTimelineHeaderCell, { key: cell.key, cell })),
         ),
       ),
       ...l.rows.map((row: any) =>
@@ -66,14 +60,10 @@ const timeline = () =>
           h(CalendarTimelineRowHeader, { row }),
           ...l.axis.slots
             .slice(0, 2)
-            .map((slot: any) =>
-              h(CalendarTimelineCell, { key: slot.key, row, slot }),
-            ),
+            .map((slot: any) => h(CalendarTimelineCell, { key: slot.key, row, slot })),
           ...l.pieces
             .filter((p: any) => p.rowKey === row.key)
-            .map((p: any) =>
-              h(CalendarResourceEvent, { key: p.key, piece: p }, "ev"),
-            ),
+            .map((p: any) => h(CalendarResourceEvent, { key: p.key, piece: p }, "ev")),
         ),
       ),
     ],
@@ -82,15 +72,9 @@ const timeline = () =>
 const resourceDay = () =>
   h(CalendarResourceGrid, {
     children: (l: any) => [
-      ...l.groups.map((g: any) =>
-        h(CalendarResourceGroupHeader, { key: g.key, group: g }),
-      ),
-      ...l.columns.map((c: any) =>
-        h(CalendarResourceHeader, { key: c.key, column: c }),
-      ),
-      ...l.pieces.map((p: any) =>
-        h(CalendarResourceEvent, { key: p.key, piece: p }),
-      ),
+      ...l.groups.map((g: any) => h(CalendarResourceGroupHeader, { key: g.key, group: g })),
+      ...l.columns.map((c: any) => h(CalendarResourceHeader, { key: c.key, column: c })),
+      ...l.pieces.map((p: any) => h(CalendarResourceEvent, { key: p.key, piece: p })),
     ],
   });
 
@@ -117,15 +101,12 @@ test("timeline renders a treegrid with levels, lanes, header spans and positione
   assert.equal(rows[0]?.getAttribute("aria-expanded"), "true");
   assert.equal(rows[1]?.getAttribute("aria-level"), "2");
   assert.match(rows[1]?.getAttribute("style") ?? "", /--chrono-row-lanes/);
-  const spans = [...container.querySelectorAll("[role=columnheader]")].map(
-    (n) => n.getAttribute("aria-colspan"),
+  const spans = [...container.querySelectorAll("[role=columnheader]")].map((n) =>
+    n.getAttribute("aria-colspan"),
   );
   assert.ok(spans.includes("24"));
   const event = container.querySelector("[data-chrono-event]") as HTMLElement;
-  assert.match(
-    event.getAttribute("style") ?? "",
-    /--chrono-event-left: 0\.375/,
-  );
+  assert.match(event.getAttribute("style") ?? "", /--chrono-event-left: 0\.375/);
   assert.equal(event.getAttribute("data-resource-id"), "A");
 });
 
@@ -142,17 +123,11 @@ test("clicking a group row header collapses and expands it", () => {
       timeline(),
     ),
   );
-  const header = container.querySelector(
-    "[role=rowheader][data-resource-group]",
-  ) as HTMLElement;
+  const header = container.querySelector("[role=rowheader][data-resource-group]") as HTMLElement;
   fireEvent.click(header);
   assert.equal(container.querySelectorAll("[role=row]").length, 2);
   assert.equal(container.querySelector("[data-resource-id=A][role=row]"), null);
-  fireEvent.click(
-    container.querySelector(
-      "[role=rowheader][data-resource-group]",
-    ) as HTMLElement,
-  );
+  fireEvent.click(container.querySelector("[role=rowheader][data-resource-group]") as HTMLElement);
   assert.equal(container.querySelectorAll("[role=row]").length, 3);
 });
 
@@ -171,21 +146,11 @@ test("resource day renders column and group headers with colspan", () => {
   );
   const headers = container.querySelectorAll("[role=columnheader]");
   assert.equal(headers.length, 3);
-  assert.equal(
-    container
-      .querySelector("[data-resource-group]")
-      ?.getAttribute("aria-colspan"),
-    "1",
-  );
+  assert.equal(container.querySelector("[data-resource-group]")?.getAttribute("aria-colspan"), "1");
   assert.equal(container.querySelectorAll("[data-chrono-event]").length, 2);
 });
 
 test("the base calendar still works without resources", () => {
-  const { container } = render(
-    h(Calendar, { ...base, defaultView: "month" }, h("div", null, "x")),
-  );
-  assert.equal(
-    container.querySelector("[data-layout]")?.getAttribute("data-layout"),
-    "month",
-  );
+  const { container } = render(h(Calendar, { ...base, defaultView: "month" }, h("div", null, "x")));
+  assert.equal(container.querySelector("[data-layout]")?.getAttribute("data-layout"), "month");
 });

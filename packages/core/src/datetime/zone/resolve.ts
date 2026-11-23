@@ -38,10 +38,7 @@ export function resolveWall(
   return {
     zoned,
     adjusted: !sameWall(zoned, wall),
-    ambiguous:
-      earlier.offset !== later.offset &&
-      sameWall(earlier, wall) &&
-      sameWall(later, wall),
+    ambiguous: earlier.offset !== later.offset && sameWall(earlier, wall) && sameWall(later, wall),
   };
 }
 
@@ -49,5 +46,4 @@ export function resolveWall(
 export const toValueZone = (
   zoned: ZonedDateTime,
   valueTimeZone: string | undefined,
-): ZonedDateTime =>
-  valueTimeZone === undefined ? zoned : withTimeZone(zoned, valueTimeZone);
+): ZonedDateTime => (valueTimeZone === undefined ? zoned : withTimeZone(zoned, valueTimeZone));

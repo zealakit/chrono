@@ -322,17 +322,8 @@ td {
   position: absolute;
   top: calc(var(--chrono-event-top, 0) * 100%);
   height: calc(var(--chrono-event-height, 0) * 100%);
-  left: calc(
-    var(--chrono-event-column, 0) *
-    100% /
-    var(--chrono-event-columns, 1)
-  );
-  width: calc(
-    var(--chrono-event-span, 1) *
-    100% /
-    var(--chrono-event-columns, 1) -
-    2px
-  );
+  left: calc(var(--chrono-event-column, 0) * 100% / var(--chrono-event-columns, 1));
+  width: calc(var(--chrono-event-span, 1) * 100% / var(--chrono-event-columns, 1) - 2px);
   border-left: 3px solid var(--accent);
 }
 .now-indicator {

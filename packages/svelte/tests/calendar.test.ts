@@ -40,9 +40,7 @@ test("renders month view with title, buttons and a grid, without a Provider", as
   assert.equal(root?.getAttribute("data-view"), "month");
   assert.equal(root?.getAttribute("dir"), "ltr");
   assert.equal(
-    target
-      .querySelector('button[data-view="month"]')
-      ?.getAttribute("aria-pressed"),
+    target.querySelector('button[data-view="month"]')?.getAttribute("aria-pressed"),
     "true",
   );
 });
@@ -69,10 +67,7 @@ test("view buttons switch every layout", async () => {
     await settle();
   };
   await view("week");
-  assert.equal(
-    norm(target.querySelector("h2")?.textContent ?? ""),
-    "Nov 16 – 22, 2026",
-  );
+  assert.equal(norm(target.querySelector("h2")?.textContent ?? ""), "Nov 16 – 22, 2026");
   assert.equal(target.querySelectorAll('[role="columnheader"]').length, 7);
   assert.equal(target.querySelectorAll("[data-slot-start]").length, 7 * 48);
   await view("workWeek");
@@ -82,9 +77,7 @@ test("view buttons switch every layout", async () => {
   await view("multiMonth");
   assert.equal(target.querySelectorAll('table[role="grid"]').length, 3);
   assert.equal(
-    target
-      .querySelectorAll('table[role="grid"]')[1]
-      ?.getAttribute("aria-label"),
+    target.querySelectorAll('table[role="grid"]')[1]?.getAttribute("aria-label"),
     "December 2026",
   );
   await view("day");
@@ -108,10 +101,7 @@ test("handlers fire; controlled props win until the app updates them", async () 
 
   const second = await open({ ...base, view: "month", date: "2026-11-17" });
   await second.update({ ...base, view: "week", date: "2026-12-17" });
-  assert.equal(
-    norm(second.target.querySelector("h2")?.textContent ?? ""),
-    "Dec 14 – 20, 2026",
-  );
+  assert.equal(norm(second.target.querySelector("h2")?.textContent ?? ""), "Dec 14 – 20, 2026");
 });
 
 test("onVisibleRangeChange fires once after mount and on real changes", async () => {
@@ -131,9 +121,7 @@ test("onVisibleRangeChange fires once after mount and on real changes", async ()
 
 test("min disables the previous button", async () => {
   const { target } = await open({ ...base, min: "2026-11-10" });
-  const prev = target.querySelector(
-    'button[aria-label="Previous"]',
-  ) as HTMLElement;
+  const prev = target.querySelector('button[aria-label="Previous"]') as HTMLElement;
   assert.equal(prev.getAttribute("aria-disabled"), "true");
   assert.equal(prev.hasAttribute("data-disabled"), true);
   click(prev);
@@ -153,9 +141,7 @@ test("clicking a day calls onDateActivate and nothing else (C6)", async () => {
   assert.deepEqual(calls, ["20 pointer"]);
   assert.equal(target.querySelector("h2")?.textContent, "November 2026");
   assert.equal(
-    target
-      .querySelector('[data-chrono-key="2026-11-20"]')
-      ?.getAttribute("tabindex"),
+    target.querySelector('[data-chrono-key="2026-11-20"]')?.getAttribute("tabindex"),
     "0",
   );
 });
@@ -188,10 +174,7 @@ test("consumer props merge: class and handlers stay, contract attributes win", a
 test("a part outside Calendar fails with a clear message", async () => {
   const entry = (await import("./support/reference.ts")).entryUrl;
   await assert.rejects(
-    open(
-      {},
-      `<script>import { CalendarTitle } from "${entry}";</script><CalendarTitle />`,
-    ),
+    open({}, `<script>import { CalendarTitle } from "${entry}";</script><CalendarTitle />`),
     /must be used inside <Calendar>/,
   );
 });

@@ -18,10 +18,7 @@ function memo(key: string, create: () => string[]): readonly string[] {
 }
 
 /** Twelve month names, January first. */
-export function getMonthNames(
-  locale: string | undefined,
-  width: NameWidth,
-): readonly string[] {
+export function getMonthNames(locale: string | undefined, width: NameWidth): readonly string[] {
   return memo(`m|${locale ?? ""}|${width}`, () => {
     const formatter = getFormatter(locale, { month: width, timeZone: "UTC" });
     return Array.from({ length: 12 }, (_, index) =>

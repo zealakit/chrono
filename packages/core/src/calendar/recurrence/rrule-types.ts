@@ -1,9 +1,4 @@
-import type {
-  DayOfWeek,
-  PlainDate,
-  PlainDateTime,
-  ZonedDateTime,
-} from "../../foundation/index.js";
+import type { DayOfWeek, PlainDate, PlainDateTime, ZonedDateTime } from "../../foundation/index.js";
 
 /** Frequencies the recurrence engine supports (plan 12 RR3). */
 export type RRuleFreq = "DAILY" | "WEEKLY" | "MONTHLY" | "YEARLY";
@@ -28,20 +23,12 @@ export type RRule = {
   wkst?: DayOfWeek;
 };
 
-export type RRuleErrorCode =
-  | "unsupported-part"
-  | "invalid-value"
-  | "conflict"
-  | "iteration-cap";
+export type RRuleErrorCode = "unsupported-part" | "invalid-value" | "conflict" | "iteration-cap";
 
 /** A rule error carries the failing part so apps can point at it in their editor. */
 export type RRuleError = Error & { code: RRuleErrorCode; part?: string };
 
-export function rruleError(
-  code: RRuleErrorCode,
-  message: string,
-  part?: string,
-): RRuleError {
+export function rruleError(code: RRuleErrorCode, message: string, part?: string): RRuleError {
   const error = new Error(message) as RRuleError;
   error.code = code;
   if (part !== undefined) {

@@ -3,11 +3,7 @@ import { test } from "node:test";
 import { getPresetRange, matchPreset } from "../dist/date/index.js";
 import { plainDate, toIsoString } from "../dist/foundation/index.js";
 
-const range = (
-  preset: Parameters<typeof getPresetRange>[0],
-  today: string,
-  extra = {},
-) => {
+const range = (preset: Parameters<typeof getPresetRange>[0], today: string, extra = {}) => {
   const [y, m, d] = today.split("-").map(Number) as [number, number, number];
   const r = getPresetRange(preset, { today: plainDate(y, m, d), ...extra });
   return `${toIsoString(r.start)}..${toIsoString(r.end)}`;
@@ -32,15 +28,9 @@ test("week presets respect weekStartsOn (7 week starts)", () => {
     7: "2026-11-15..2026-11-21",
   };
   for (let start = 1; start <= 7; start += 1) {
-    assert.equal(
-      range("thisWeek", "2026-11-17", { weekStartsOn: start }),
-      expected[start],
-    );
+    assert.equal(range("thisWeek", "2026-11-17", { weekStartsOn: start }), expected[start]);
   }
-  assert.equal(
-    range("lastWeek", "2026-11-17", { weekStartsOn: 1 }),
-    "2026-11-09..2026-11-15",
-  );
+  assert.equal(range("lastWeek", "2026-11-17", { weekStartsOn: 1 }), "2026-11-09..2026-11-15");
 });
 
 test("month, quarter and year presets, including leap years", () => {
@@ -55,22 +45,10 @@ test("month, quarter and year presets, including leap years", () => {
 
 test("fiscal years starting in 1, 4, 7 and 10", () => {
   const today = "2026-11-17";
-  assert.equal(
-    range("thisYear", today, { fiscalYearStartMonth: 4 }),
-    "2026-04-01..2027-03-31",
-  );
-  assert.equal(
-    range("thisYear", today, { fiscalYearStartMonth: 7 }),
-    "2026-07-01..2027-06-30",
-  );
-  assert.equal(
-    range("thisYear", today, { fiscalYearStartMonth: 10 }),
-    "2026-10-01..2027-09-30",
-  );
-  assert.equal(
-    range("thisQuarter", today, { fiscalYearStartMonth: 4 }),
-    "2026-10-01..2026-12-31",
-  );
+  assert.equal(range("thisYear", today, { fiscalYearStartMonth: 4 }), "2026-04-01..2027-03-31");
+  assert.equal(range("thisYear", today, { fiscalYearStartMonth: 7 }), "2026-07-01..2027-06-30");
+  assert.equal(range("thisYear", today, { fiscalYearStartMonth: 10 }), "2026-10-01..2027-09-30");
+  assert.equal(range("thisQuarter", today, { fiscalYearStartMonth: 4 }), "2026-10-01..2026-12-31");
   assert.equal(
     range("thisQuarter", "2026-02-10", { fiscalYearStartMonth: 4 }),
     "2026-01-01..2026-03-31",
@@ -99,12 +77,6 @@ test("custom presets: rolling and calendar", () => {
 test("matchPreset finds the pressed preset", () => {
   const ctx = { today: plainDate(2026, 11, 17) };
   const value = getPresetRange("last7Days", ctx);
-  assert.equal(
-    matchPreset(value, ["today", "last7Days", "last30Days"], ctx),
-    "last7Days",
-  );
-  assert.equal(
-    matchPreset({ start: value.start, end: null }, ["last7Days"], ctx),
-    null,
-  );
+  assert.equal(matchPreset(value, ["today", "last7Days", "last30Days"], ctx), "last7Days");
+  assert.equal(matchPreset({ start: value.start, end: null }, ["last7Days"], ctx), null);
 });

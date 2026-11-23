@@ -11,11 +11,7 @@ type WeekLocale = Intl.Locale & {
   weekInfo?: RawWeekInfo;
 };
 
-type Row = readonly [
-  regions: string,
-  firstDay: DayOfWeek,
-  weekend: readonly DayOfWeek[],
-];
+type Row = readonly [regions: string, firstDay: DayOfWeek, weekend: readonly DayOfWeek[]];
 
 /**
  * CLDR `weekData` for regions that differ from Monday / Sat-Sun (D12). Used
@@ -45,10 +41,7 @@ const MINIMAL_DAYS_4 = new Set(
   ),
 );
 
-const byRegion = new Map<
-  string,
-  { firstDay: DayOfWeek; weekend: readonly DayOfWeek[] }
->();
+const byRegion = new Map<string, { firstDay: DayOfWeek; weekend: readonly DayOfWeek[] }>();
 function regionTable(): typeof byRegion {
   if (byRegion.size === 0) {
     for (const [regions, firstDay, weekend] of FIRST_DAY_AND_WEEKEND) {
@@ -85,7 +78,6 @@ export function getWeekInfo(locale?: string): WeekInfo {
   return {
     firstDay: native.firstDay as DayOfWeek,
     weekend: native.weekend as DayOfWeek[],
-    minimalDays: (native.minimalDays ??
-      fallback.minimalDays) as WeekInfo["minimalDays"],
+    minimalDays: (native.minimalDays ?? fallback.minimalDays) as WeekInfo["minimalDays"],
   };
 }

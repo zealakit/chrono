@@ -7,19 +7,11 @@ import type { TimePanelPropGetters } from "./use-time-panel.js";
 export type TimePanelContextValue = TimePanelPropGetters;
 export type TimeFieldContextValue = Pick<
   TimeInputPropGetters,
-  | "state"
-  | "controller"
-  | "getSegmentProps"
-  | "getTextFieldProps"
-  | "getClearButtonProps"
+  "state" | "controller" | "getSegmentProps" | "getTextFieldProps" | "getClearButtonProps"
 >;
 
-export const TimePanelContext = createContext<TimePanelContextValue | null>(
-  null,
-);
-export const TimeFieldContext = createContext<TimeFieldContextValue | null>(
-  null,
-);
+export const TimePanelContext = createContext<TimePanelContextValue | null>(null);
+export const TimeFieldContext = createContext<TimeFieldContextValue | null>(null);
 
 /** Internal: parts read their panel from the nearest panel root (no global Provider). */
 export function useTimePanelContext(part: string): TimePanelContextValue {

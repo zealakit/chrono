@@ -3,10 +3,7 @@ import {
   type MiniCalendarOptions,
   createMiniCalendarController,
 } from "@zealakit/chrono-core/calendar";
-import {
-  type WeekdayHeader,
-  focusDateCell,
-} from "@zealakit/chrono-core/foundation";
+import { type WeekdayHeader, focusDateCell } from "@zealakit/chrono-core/foundation";
 import {
   type MaybeRefOrGetter,
   getCurrentInstance,
@@ -23,9 +20,7 @@ import { modifiersOf, toVueProps } from "../shared/to-vue-props.js";
 type Props = Record<string, unknown>;
 
 /** Headless Mini Calendar for Vue: its own month, optionally synced with a main calendar. */
-export function useMiniCalendar(
-  options: MaybeRefOrGetter<MiniCalendarOptions> = {},
-) {
+export function useMiniCalendar(options: MaybeRefOrGetter<MiniCalendarOptions> = {}) {
   const initial = toValue(options);
   const id = initial.id ?? (getCurrentInstance() ? useId() : undefined);
   const controller = createMiniCalendarController({ ...initial, id });
@@ -63,45 +58,33 @@ export function useMiniCalendar(
     controller,
     rootRef,
     actions: { prev: controller.prev, next: controller.next },
-    getRootProps: tracked(
-      (): Props => ({
-        ...toVueProps(controller.getRootAttributes()),
-        onKeyup: () => {
-          keyboardMove = false;
-        },
-      }),
+    getRootProps: tracked((): Props => ({
+      ...toVueProps(controller.getRootAttributes()),
+      onKeyup: () => {
+        keyboardMove = false;
+      },
+    })),
+    getTitleProps: tracked((): Props => toVueProps(controller.getTitleAttributes())),
+    getNavProps: tracked((kind: "prev" | "next"): Props => ({
+      ...toVueProps(controller.getNavAttributes(kind)),
+      onClick: controller[kind],
+    })),
+    getGridProps: tracked((): Props => toVueProps(controller.getGridAttributes())),
+    getColumnHeaderProps: tracked((header: WeekdayHeader): Props =>
+      toVueProps(controller.getColumnHeaderAttributes(header)),
     ),
-    getTitleProps: tracked(
-      (): Props => toVueProps(controller.getTitleAttributes()),
-    ),
-    getNavProps: tracked(
-      (kind: "prev" | "next"): Props => ({
-        ...toVueProps(controller.getNavAttributes(kind)),
-        onClick: controller[kind],
-      }),
-    ),
-    getGridProps: tracked(
-      (): Props => toVueProps(controller.getGridAttributes()),
-    ),
-    getColumnHeaderProps: tracked(
-      (header: WeekdayHeader): Props =>
-        toVueProps(controller.getColumnHeaderAttributes(header)),
-    ),
-    getCellProps: tracked(
-      (day: CalendarDay): Props => ({
-        ...toVueProps(controller.getCellAttributes(day)),
-        onClick: () => controller.activateDate(day.date, "pointer"),
-        onKeydown: (event: KeyboardEvent) => {
-          if (controller.handleKeyDown(event.key, modifiersOf(event))) {
-            event.preventDefault();
-            keyboardMove = true;
-          }
-        },
-      }),
-    ),
-    getWeekNumberProps: tracked(
-      (weekNumber: number): Props =>
-        toVueProps(controller.getWeekNumberAttributes(weekNumber)),
+    getCellProps: tracked((day: CalendarDay): Props => ({
+      ...toVueProps(controller.getCellAttributes(day)),
+      onClick: () => controller.activateDate(day.date, "pointer"),
+      onKeydown: (event: KeyboardEvent) => {
+        if (controller.handleKeyDown(event.key, modifiersOf(event))) {
+          event.preventDefault();
+          keyboardMove = true;
+        }
+      },
+    })),
+    getWeekNumberProps: tracked((weekNumber: number): Props =>
+      toVueProps(controller.getWeekNumberAttributes(weekNumber)),
     ),
   };
 }

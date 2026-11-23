@@ -44,11 +44,7 @@ export type CustomPreset = {
 export type DatePreset = NamedPreset | CustomPreset;
 
 function fiscalYearStart(date: PlainDate, startMonth: number): PlainDate {
-  return plainDate(
-    date.month >= startMonth ? date.year : date.year - 1,
-    startMonth,
-    1,
-  );
+  return plainDate(date.month >= startMonth ? date.year : date.year - 1, startMonth, 1);
 }
 
 function quarterStart(date: PlainDate, startMonth: number): PlainDate {
@@ -62,11 +58,7 @@ const quarterOf = (start: PlainDate): DateRange => ({
   end: addDays(addMonths(start, 3), -1),
 });
 
-function unitRange(
-  unit: CustomPreset["unit"],
-  at: PlainDate,
-  ctx: PresetContext,
-): DateRange {
+function unitRange(unit: CustomPreset["unit"], at: PlainDate, ctx: PresetContext): DateRange {
   const weekStartsOn = ctx.weekStartsOn ?? 1;
   const fiscal = ctx.fiscalYearStartMonth ?? 1;
   switch (unit) {
@@ -88,11 +80,7 @@ function unitRange(
   }
 }
 
-function shift(
-  at: PlainDate,
-  unit: CustomPreset["unit"],
-  amount: number,
-): PlainDate {
+function shift(at: PlainDate, unit: CustomPreset["unit"], amount: number): PlainDate {
   switch (unit) {
     case "day":
       return addDays(at, amount);
@@ -108,10 +96,7 @@ function shift(
 }
 
 /** The inclusive range a preset stands for (plan 06 A21). Pure: pass `today` yourself. */
-export function getPresetRange(
-  preset: DatePreset,
-  ctx: PresetContext,
-): DateRange {
+export function getPresetRange(preset: DatePreset, ctx: PresetContext): DateRange {
   const { today } = ctx;
   if (typeof preset === "object") {
     if (preset.align === "rolling") {
@@ -119,11 +104,7 @@ export function getPresetRange(
       return { start, end: today };
     }
     const current = unitRange(preset.unit, today, ctx);
-    const first = unitRange(
-      preset.unit,
-      shift(today, preset.unit, -(preset.amount - 1)),
-      ctx,
-    );
+    const first = unitRange(preset.unit, shift(today, preset.unit, -(preset.amount - 1)), ctx);
     return { start: first.start, end: current.end };
   }
   switch (preset) {
@@ -167,10 +148,7 @@ export function matchPreset<P extends DatePreset>(
   if (!value?.start || !value.end) return null;
   for (const preset of presets) {
     const range = getPresetRange(preset, ctx);
-    if (
-      isSameDay(range.start, value.start) &&
-      isSameDay(range.end, value.end)
-    ) {
+    if (isSameDay(range.start, value.start) && isSameDay(range.end, value.end)) {
       return preset;
     }
   }

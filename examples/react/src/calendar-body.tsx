@@ -21,10 +21,7 @@ import type { EventSegment } from "@zealakit/chrono-react/calendar";
 import type { CSSProperties } from "react";
 import type { AppEvent } from "./app";
 
-const weekday = (
-  date: { year: number; month: number; day: number },
-  width: "short" | "long",
-) =>
+const weekday = (date: { year: number; month: number; day: number }, width: "short" | "long") =>
   new Intl.DateTimeFormat(undefined, {
     weekday: width,
     timeZone: "UTC",
@@ -47,26 +44,12 @@ function EventChip({ event }: { event: AppEvent }) {
   );
 }
 
-function EventBlock({
-  event,
-  segment,
-}: {
-  event: AppEvent;
-  segment: EventSegment;
-}) {
+function EventBlock({ event, segment }: { event: AppEvent; segment: EventSegment }) {
   return (
     <span className="event-block" data-calendar-id={event.calendarId}>
-      <CalendarEventResizeHandle
-        segment={segment}
-        edge="start"
-        className="resize-handle"
-      />
+      <CalendarEventResizeHandle segment={segment} edge="start" className="resize-handle" />
       {event.title}
-      <CalendarEventResizeHandle
-        segment={segment}
-        edge="end"
-        className="resize-handle"
-      />
+      <CalendarEventResizeHandle segment={segment} edge="end" className="resize-handle" />
     </span>
   );
 }
@@ -110,10 +93,7 @@ export function CalendarBody() {
                   ))}
                   {segments.map((segment) => (
                     <CalendarEvent key={segment.key} segment={segment}>
-                      <EventBlock
-                        event={segment.event as AppEvent}
-                        segment={segment}
-                      />
+                      <EventBlock event={segment.event as AppEvent} segment={segment} />
                     </CalendarEvent>
                   ))}
                 </div>
@@ -122,11 +102,7 @@ export function CalendarBody() {
             <div className="time-row time-head" role="row">
               <span className="time-label" />
               {days.map((day) => (
-                <CalendarTimeGridColumnHeader
-                  key={day.key}
-                  day={day}
-                  className="col-head"
-                >
+                <CalendarTimeGridColumnHeader key={day.key} day={day} className="col-head">
                   <small>{weekday(day.date, "short")}</small>
                   {day.date.day}
                 </CalendarTimeGridColumnHeader>
@@ -140,12 +116,7 @@ export function CalendarBody() {
                       {slot.start.minute === 0 ? hhmm(slot.start) : ""}
                     </span>
                     {days.map((day) => (
-                      <CalendarTimeGridSlot
-                        key={day.key}
-                        slot={slot}
-                        day={day}
-                        className="slot"
-                      />
+                      <CalendarTimeGridSlot key={day.key} slot={slot} day={day} className="slot" />
                     ))}
                   </div>
                 ))}
@@ -154,10 +125,7 @@ export function CalendarBody() {
                 {days.map((day) => (
                   <div className="day-col" key={day.key}>
                     {state.backgrounds
-                      .filter(
-                        (piece) =>
-                          "dayKey" in piece && piece.dayKey === day.key,
-                      )
+                      .filter((piece) => "dayKey" in piece && piece.dayKey === day.key)
                       .map((piece) => (
                         <CalendarBackground key={piece.key} piece={piece}>
                           {(item) => item.rules[0]?.reason ?? ""}
@@ -167,19 +135,13 @@ export function CalendarBody() {
                       {(segments) =>
                         segments.map((segment) => (
                           <CalendarEvent key={segment.key} segment={segment}>
-                            <EventBlock
-                              event={segment.event as AppEvent}
-                              segment={segment}
-                            />
+                            <EventBlock event={segment.event as AppEvent} segment={segment} />
                           </CalendarEvent>
                         ))
                       }
                     </CalendarEvents>
                     <CalendarSelectionPreview day={day} />
-                    <CalendarEventDragPreview
-                      day={day}
-                      className="drag-preview"
-                    />
+                    <CalendarEventDragPreview day={day} className="drag-preview" />
                   </div>
                 ))}
                 <CalendarNowIndicator className="now-indicator" />

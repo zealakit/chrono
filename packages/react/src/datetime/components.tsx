@@ -40,14 +40,8 @@ import {
   splitDateTimeRangeInputProps,
   splitDateTimeRangePanelProps,
 } from "./options.js";
-import {
-  useDateTimeInput,
-  useDateTimeRangeInput,
-} from "./use-datetime-input.js";
-import {
-  useDateTimePanel,
-  useDateTimeRangePanel,
-} from "./use-datetime-panel.js";
+import { useDateTimeInput, useDateTimeRangeInput } from "./use-datetime-input.js";
+import { useDateTimePanel, useDateTimeRangePanel } from "./use-datetime-panel.js";
 
 type PartProps<T extends keyof React.JSX.IntrinsicElements> = Omit<
   ComponentPropsWithoutRef<T>,
@@ -55,10 +49,7 @@ type PartProps<T extends keyof React.JSX.IntrinsicElements> = Omit<
 > & { asChild?: boolean };
 
 const withChrono = (consumer: object, chrono: object) =>
-  mergeProps(
-    consumer as Record<string, unknown>,
-    chrono as Record<string, unknown>,
-  );
+  mergeProps(consumer as Record<string, unknown>, chrono as Record<string, unknown>);
 
 // ---------------------------------------------------------------- inputs
 
@@ -68,71 +59,67 @@ export type DateTimeInputSegmentProps = PartProps<"span"> & {
 };
 
 /** Any date or time part of the segmented input. */
-export const DateTimeInputSegment = forwardRef<
-  HTMLSpanElement,
-  DateTimeInputSegmentProps
->(function DateTimeInputSegment({ segment, children, asChild, ...rest }, ref) {
-  const field = useDateTimeFieldContext("DateTimeInputSegment");
-  return (
-    <Part
-      as="span"
-      asChild={asChild}
-      ref={ref as never}
-      {...withChrono(rest, field.getSegmentProps(segment))}
-    >
-      {children ?? segment.text}
-    </Part>
-  );
-});
+export const DateTimeInputSegment = forwardRef<HTMLSpanElement, DateTimeInputSegmentProps>(
+  function DateTimeInputSegment({ segment, children, asChild, ...rest }, ref) {
+    const field = useDateTimeFieldContext("DateTimeInputSegment");
+    return (
+      <Part
+        as="span"
+        asChild={asChild}
+        ref={ref as never}
+        {...withChrono(rest, field.getSegmentProps(segment))}
+      >
+        {children ?? segment.text}
+      </Part>
+    );
+  },
+);
 
-export const DateTimeInputLiteral = forwardRef<
-  HTMLSpanElement,
-  DateTimeInputSegmentProps
->(function DateTimeInputLiteral({ segment, children, asChild, ...rest }, ref) {
-  const field = useDateTimeFieldContext("DateTimeInputLiteral");
-  return (
-    <Part
-      as="span"
-      asChild={asChild}
-      ref={ref as never}
-      {...withChrono(rest, field.getSegmentProps(segment))}
-    >
-      {children ?? segment.text}
-    </Part>
-  );
-});
+export const DateTimeInputLiteral = forwardRef<HTMLSpanElement, DateTimeInputSegmentProps>(
+  function DateTimeInputLiteral({ segment, children, asChild, ...rest }, ref) {
+    const field = useDateTimeFieldContext("DateTimeInputLiteral");
+    return (
+      <Part
+        as="span"
+        asChild={asChild}
+        ref={ref as never}
+        {...withChrono(rest, field.getSegmentProps(segment))}
+      >
+        {children ?? segment.text}
+      </Part>
+    );
+  },
+);
 
 /** The native date field of `mode="text"`. */
-export const DateTimeInputDateField = forwardRef<
-  HTMLInputElement,
-  PartProps<"input">
->(function DateTimeInputDateField({ asChild, ...rest }, ref) {
-  const field = useDateTimeFieldContext("DateTimeInputDateField");
-  return (
-    <Part
-      as="input"
-      asChild={asChild}
-      ref={ref as never}
-      {...withChrono(rest, field.getDateFieldProps())}
-    />
-  );
-});
+export const DateTimeInputDateField = forwardRef<HTMLInputElement, PartProps<"input">>(
+  function DateTimeInputDateField({ asChild, ...rest }, ref) {
+    const field = useDateTimeFieldContext("DateTimeInputDateField");
+    return (
+      <Part
+        as="input"
+        asChild={asChild}
+        ref={ref as never}
+        {...withChrono(rest, field.getDateFieldProps())}
+      />
+    );
+  },
+);
 
 /** The native time field of `mode="text"`. */
-export const DateTimeInputTimeField = forwardRef<
-  HTMLInputElement,
-  PartProps<"input">
->(function DateTimeInputTimeField({ asChild, ...rest }, ref) {
-  const field = useDateTimeFieldContext("DateTimeInputTimeField");
-  return (
-    <Part
-      as="input"
-      asChild={asChild}
-      ref={ref as never}
-      {...withChrono(rest, field.getTimeFieldProps())}
-    />
-  );
-});
+export const DateTimeInputTimeField = forwardRef<HTMLInputElement, PartProps<"input">>(
+  function DateTimeInputTimeField({ asChild, ...rest }, ref) {
+    const field = useDateTimeFieldContext("DateTimeInputTimeField");
+    return (
+      <Part
+        as="input"
+        asChild={asChild}
+        ref={ref as never}
+        {...withChrono(rest, field.getTimeFieldProps())}
+      />
+    );
+  },
+);
 
 export const DateTimeInputClearButton = forwardRef<
   HTMLButtonElement,
@@ -141,12 +128,7 @@ export const DateTimeInputClearButton = forwardRef<
   const field = useDateTimeFieldContext("DateTimeInputClearButton");
   const props = field.getClearButtonProps();
   return (
-    <Part
-      as="button"
-      asChild={asChild}
-      ref={ref as never}
-      {...withChrono(rest, props)}
-    >
+    <Part as="button" asChild={asChild} ref={ref as never} {...withChrono(rest, props)}>
       {children ?? props["aria-label"]}
     </Part>
   );
@@ -190,11 +172,7 @@ function FieldContent() {
   );
 }
 
-const HiddenInputs = ({
-  inputs,
-}: {
-  inputs: { name: string; value: string }[];
-}) => (
+const HiddenInputs = ({ inputs }: { inputs: { name: string; value: string }[] }) => (
   <>
     {inputs.map((input) => (
       <input
@@ -207,41 +185,37 @@ const HiddenInputs = ({
   </>
 );
 
-export type DateTimeInputProps = Omit<
-  PartProps<"div">,
-  keyof DateTimeInputOptions
-> &
+export type DateTimeInputProps = Omit<PartProps<"div">, keyof DateTimeInputOptions> &
   DateTimeInputOptions & {
     children?: ReactNode | ((state: DateTimeInputState) => ReactNode);
   };
 
 /** A date-time field: one group of segments, or a date field and a time field. */
-export const DateTimeInput = forwardRef<HTMLElement, DateTimeInputProps>(
-  function DateTimeInput({ children, asChild, ...props }, ref) {
-    const [options, rest] = splitDateTimeInputProps(props);
-    const input = useDateTimeInput({
-      ...options,
-      id: (props as { id?: string }).id,
-    });
-    const { ref: rootRef, ...rootProps } = input.getRootProps();
-    const { id: _id, ...elementProps } = rest;
-    return (
-      <DateTimeFieldContext.Provider value={input}>
-        <Part
-          as="div"
-          asChild={asChild}
-          ref={composeRefs(ref, rootRef)}
-          {...withChrono(elementProps, rootProps)}
-        >
-          {typeof children === "function"
-            ? children(input.state)
-            : (children ?? <FieldContent />)}
-          <HiddenInputs inputs={input.state.hidden} />
-        </Part>
-      </DateTimeFieldContext.Provider>
-    );
-  },
-);
+export const DateTimeInput = forwardRef<HTMLElement, DateTimeInputProps>(function DateTimeInput(
+  { children, asChild, ...props },
+  ref,
+) {
+  const [options, rest] = splitDateTimeInputProps(props);
+  const input = useDateTimeInput({
+    ...options,
+    id: (props as { id?: string }).id,
+  });
+  const { ref: rootRef, ...rootProps } = input.getRootProps();
+  const { id: _id, ...elementProps } = rest;
+  return (
+    <DateTimeFieldContext.Provider value={input}>
+      <Part
+        as="div"
+        asChild={asChild}
+        ref={composeRefs(ref, rootRef)}
+        {...withChrono(elementProps, rootProps)}
+      >
+        {typeof children === "function" ? children(input.state) : (children ?? <FieldContent />)}
+        <HiddenInputs inputs={input.state.hidden} />
+      </Part>
+    </DateTimeFieldContext.Provider>
+  );
+});
 
 type RangeContextValue = ReturnType<typeof useDateTimeRangeInput>;
 const RangeContext = createContext<RangeContextValue | null>(null);
@@ -273,15 +247,10 @@ function RangeField({
         {...withChrono(rest, {
           ...rootProps,
           role: "group",
-          "aria-label":
-            field.state.messages[
-              side === "start" ? "startDateTime" : "endDateTime"
-            ],
+          "aria-label": field.state.messages[side === "start" ? "startDateTime" : "endDateTime"],
         })}
       >
-        {typeof children === "function"
-          ? children(field.state)
-          : (children ?? <FieldContent />)}
+        {typeof children === "function" ? children(field.state) : (children ?? <FieldContent />)}
       </Part>
     </DateTimeFieldContext.Provider>
   );
@@ -301,43 +270,39 @@ export const DateTimeRangeInputEnd = forwardRef<
   return <RangeField side="end" forwardedRef={ref} {...props} />;
 });
 
-export type DateTimeRangeInputProps = Omit<
-  PartProps<"div">,
-  keyof DateTimeRangeInputOptions
-> &
+export type DateTimeRangeInputProps = Omit<PartProps<"div">, keyof DateTimeRangeInputOptions> &
   DateTimeRangeInputOptions & { children?: ReactNode };
 
 /** Two date-time fields (start and end) in one group. */
-export const DateTimeRangeInput = forwardRef<
-  HTMLElement,
-  DateTimeRangeInputProps
->(function DateTimeRangeInput({ children, asChild, ...props }, ref) {
-  const [options, rest] = splitDateTimeRangeInputProps(props);
-  const range = useDateTimeRangeInput({
-    ...options,
-    id: (props as { id?: string }).id,
-  });
-  const { id: _id, ...elementProps } = rest;
-  return (
-    <RangeContext.Provider value={range}>
-      <Part
-        as="div"
-        asChild={asChild}
-        ref={ref as never}
-        {...withChrono(elementProps, range.getRootProps())}
-      >
-        {children ?? (
-          <>
-            <DateTimeRangeInputStart />
-            <span aria-hidden="true">–</span>
-            <DateTimeRangeInputEnd />
-          </>
-        )}
-        <HiddenInputs inputs={range.state.hidden} />
-      </Part>
-    </RangeContext.Provider>
-  );
-});
+export const DateTimeRangeInput = forwardRef<HTMLElement, DateTimeRangeInputProps>(
+  function DateTimeRangeInput({ children, asChild, ...props }, ref) {
+    const [options, rest] = splitDateTimeRangeInputProps(props);
+    const range = useDateTimeRangeInput({
+      ...options,
+      id: (props as { id?: string }).id,
+    });
+    const { id: _id, ...elementProps } = rest;
+    return (
+      <RangeContext.Provider value={range}>
+        <Part
+          as="div"
+          asChild={asChild}
+          ref={ref as never}
+          {...withChrono(elementProps, range.getRootProps())}
+        >
+          {children ?? (
+            <>
+              <DateTimeRangeInputStart />
+              <span aria-hidden="true">–</span>
+              <DateTimeRangeInputEnd />
+            </>
+          )}
+          <HiddenInputs inputs={range.state.hidden} />
+        </Part>
+      </RangeContext.Provider>
+    );
+  },
+);
 
 // ---------------------------------------------------------------- panels
 
@@ -380,51 +345,53 @@ function DefaultTime({ which }: { which: "value" | "start" | "end" }) {
 type ContainerProps = PartProps<"div"> & { children?: ReactNode };
 
 /** Provides the Date panel context: put `DatePanelGrid`, `DatePanelCell`... from `/date` inside. */
-export const DateTimePanelDate = forwardRef<HTMLElement, ContainerProps>(
-  function DateTimePanelDate({ children, asChild, ...rest }, ref) {
-    const panel = useDateTimePanelContext("DateTimePanelDate");
-    const { ref: rootRef, ...rootProps } = panel.date.getRootProps();
-    return (
-      <DatePanelContext.Provider value={panel.date as never}>
-        <Part
-          as="div"
-          asChild={asChild}
-          ref={composeRefs(ref, rootRef)}
-          {...withChrono(rest, rootProps)}
-        >
-          {children ?? <DefaultDate />}
-        </Part>
-      </DatePanelContext.Provider>
-    );
-  },
-);
+export const DateTimePanelDate = forwardRef<HTMLElement, ContainerProps>(function DateTimePanelDate(
+  { children, asChild, ...rest },
+  ref,
+) {
+  const panel = useDateTimePanelContext("DateTimePanelDate");
+  const { ref: rootRef, ...rootProps } = panel.date.getRootProps();
+  return (
+    <DatePanelContext.Provider value={panel.date as never}>
+      <Part
+        as="div"
+        asChild={asChild}
+        ref={composeRefs(ref, rootRef)}
+        {...withChrono(rest, rootProps)}
+      >
+        {children ?? <DefaultDate />}
+      </Part>
+    </DatePanelContext.Provider>
+  );
+});
 
 /** Provides the Time panel context: put `TimePanelColumn`, `TimePanelOption`... from `/time` inside. */
-export const DateTimePanelTime = forwardRef<HTMLElement, ContainerProps>(
-  function DateTimePanelTime({ children, asChild, ...rest }, ref) {
-    const panel = useDateTimePanelContext(
-      "DateTimePanelTime",
-    ) as DateTimePanelContextValue & { time: never };
-    const time = (
-      panel as unknown as {
-        time: { getRootProps(): { ref: never } & Record<string, unknown> };
-      }
-    ).time;
-    const { ref: rootRef, ...rootProps } = time.getRootProps();
-    return (
-      <TimePanelContext.Provider value={time as never}>
-        <Part
-          as="div"
-          asChild={asChild}
-          ref={composeRefs(ref, rootRef)}
-          {...withChrono(rest, rootProps)}
-        >
-          {children ?? <DefaultTime which="value" />}
-        </Part>
-      </TimePanelContext.Provider>
-    );
-  },
-);
+export const DateTimePanelTime = forwardRef<HTMLElement, ContainerProps>(function DateTimePanelTime(
+  { children, asChild, ...rest },
+  ref,
+) {
+  const panel = useDateTimePanelContext("DateTimePanelTime") as DateTimePanelContextValue & {
+    time: never;
+  };
+  const time = (
+    panel as unknown as {
+      time: { getRootProps(): { ref: never } & Record<string, unknown> };
+    }
+  ).time;
+  const { ref: rootRef, ...rootProps } = time.getRootProps();
+  return (
+    <TimePanelContext.Provider value={time as never}>
+      <Part
+        as="div"
+        asChild={asChild}
+        ref={composeRefs(ref, rootRef)}
+        {...withChrono(rest, rootProps)}
+      >
+        {children ?? <DefaultTime which="value" />}
+      </Part>
+    </TimePanelContext.Provider>
+  );
+});
 
 /** The date range panel context of a range panel. */
 export const DateTimeRangePanelDate = DateTimePanelDate;
@@ -440,15 +407,10 @@ function RangeTime({
   forwardedRef: React.ForwardedRef<HTMLElement>;
 }) {
   const panel = useDateTimePanelContext(
-    which === "startTime"
-      ? "DateTimeRangePanelStartTime"
-      : "DateTimeRangePanelEndTime",
+    which === "startTime" ? "DateTimeRangePanelStartTime" : "DateTimeRangePanelEndTime",
   );
   const time = (
-    panel as unknown as Record<
-      string,
-      { getRootProps(): { ref: never } & Record<string, unknown> }
-    >
+    panel as unknown as Record<string, { getRootProps(): { ref: never } & Record<string, unknown> }>
   )[which];
   if (!time) return null;
   const { ref: rootRef, ...rootProps } = time.getRootProps();
@@ -460,27 +422,23 @@ function RangeTime({
         ref={composeRefs(forwardedRef, rootRef)}
         {...withChrono(rest, rootProps)}
       >
-        {children ?? (
-          <DefaultTime which={which === "startTime" ? "start" : "end"} />
-        )}
+        {children ?? <DefaultTime which={which === "startTime" ? "start" : "end"} />}
       </Part>
     </TimePanelContext.Provider>
   );
 }
 
-export const DateTimeRangePanelStartTime = forwardRef<
-  HTMLElement,
-  ContainerProps
->(function DateTimeRangePanelStartTime(props, ref) {
-  return <RangeTime which="startTime" forwardedRef={ref} {...props} />;
-});
+export const DateTimeRangePanelStartTime = forwardRef<HTMLElement, ContainerProps>(
+  function DateTimeRangePanelStartTime(props, ref) {
+    return <RangeTime which="startTime" forwardedRef={ref} {...props} />;
+  },
+);
 
-export const DateTimeRangePanelEndTime = forwardRef<
-  HTMLElement,
-  ContainerProps
->(function DateTimeRangePanelEndTime(props, ref) {
-  return <RangeTime which="endTime" forwardedRef={ref} {...props} />;
-});
+export const DateTimeRangePanelEndTime = forwardRef<HTMLElement, ContainerProps>(
+  function DateTimeRangePanelEndTime(props, ref) {
+    return <RangeTime which="endTime" forwardedRef={ref} {...props} />;
+  },
+);
 
 function PanelRoot({
   panel,
@@ -524,59 +482,41 @@ function PanelRoot({
   );
 }
 
-export type DateTimePanelProps = Omit<
-  PartProps<"div">,
-  keyof DateTimePanelOptions
-> &
+export type DateTimePanelProps = Omit<PartProps<"div">, keyof DateTimePanelOptions> &
   DateTimePanelOptions & { children?: ReactNode };
 
 /** A date panel and a time panel composed by one controller. */
-export const DateTimePanel = forwardRef<HTMLElement, DateTimePanelProps>(
-  function DateTimePanel({ children, asChild, ...props }, ref) {
-    const [options, rest] = splitDateTimePanelProps(props);
-    const panel = useDateTimePanel({
+export const DateTimePanel = forwardRef<HTMLElement, DateTimePanelProps>(function DateTimePanel(
+  { children, asChild, ...props },
+  ref,
+) {
+  const [options, rest] = splitDateTimePanelProps(props);
+  const panel = useDateTimePanel({
+    ...options,
+    id: (props as { id?: string }).id,
+  });
+  return (
+    <PanelRoot panel={panel} forwardedRef={ref} asChild={asChild} rest={rest} range={false}>
+      {children}
+    </PanelRoot>
+  );
+});
+
+export type DateTimeRangePanelProps = Omit<PartProps<"div">, keyof DateTimeRangePanelOptions> &
+  DateTimeRangePanelOptions & { children?: ReactNode };
+
+/** A date range panel with a start time and an end time. */
+export const DateTimeRangePanel = forwardRef<HTMLElement, DateTimeRangePanelProps>(
+  function DateTimeRangePanel({ children, asChild, ...props }, ref) {
+    const [options, rest] = splitDateTimeRangePanelProps(props);
+    const panel = useDateTimeRangePanel({
       ...options,
       id: (props as { id?: string }).id,
     });
     return (
-      <PanelRoot
-        panel={panel}
-        forwardedRef={ref}
-        asChild={asChild}
-        rest={rest}
-        range={false}
-      >
+      <PanelRoot panel={panel} forwardedRef={ref} asChild={asChild} rest={rest} range>
         {children}
       </PanelRoot>
     );
   },
 );
-
-export type DateTimeRangePanelProps = Omit<
-  PartProps<"div">,
-  keyof DateTimeRangePanelOptions
-> &
-  DateTimeRangePanelOptions & { children?: ReactNode };
-
-/** A date range panel with a start time and an end time. */
-export const DateTimeRangePanel = forwardRef<
-  HTMLElement,
-  DateTimeRangePanelProps
->(function DateTimeRangePanel({ children, asChild, ...props }, ref) {
-  const [options, rest] = splitDateTimeRangePanelProps(props);
-  const panel = useDateTimeRangePanel({
-    ...options,
-    id: (props as { id?: string }).id,
-  });
-  return (
-    <PanelRoot
-      panel={panel}
-      forwardedRef={ref}
-      asChild={asChild}
-      rest={rest}
-      range
-    >
-      {children}
-    </PanelRoot>
-  );
-});

@@ -1,9 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  createCalendarController,
-  type CalendarOptions,
-} from "../dist/calendar/index.js";
+import { createCalendarController, type CalendarOptions } from "../dist/calendar/index.js";
 import { plainDate } from "../dist/foundation/index.js";
 
 const NOW = Date.UTC(2026, 10, 17, 12);
@@ -14,8 +11,7 @@ const base: CalendarOptions = {
   weekStartsOn: 1,
 };
 const keys = { shift: false, ctrl: false, meta: false };
-const ymd = (x: { year: number; month: number; day: number }) =>
-  `${x.year}-${x.month}-${x.day}`;
+const ymd = (x: { year: number; month: number; day: number }) => `${x.year}-${x.month}-${x.day}`;
 const norm = (text: string) => text.replace(/[\u202f\u00a0\u2009]/g, " ");
 const d = (y: number, m: number, day: number) => plainDate(y, m, day);
 
@@ -63,8 +59,7 @@ test("onVisibleRangeChange fires once at start and only on a real change", () =>
   const c = createCalendarController({
     ...base,
     lazyStart: true,
-    onVisibleRangeChange: (r, info) =>
-      calls.push(`${info.view} ${ymd(r.start)}..${ymd(r.end)}`),
+    onVisibleRangeChange: (r, info) => calls.push(`${info.view} ${ymd(r.start)}..${ymd(r.end)}`),
   });
   assert.deepEqual(calls, []); // not before start()
   c.start();
@@ -141,20 +136,14 @@ test("min and max disable the nav buttons", () => {
   c.next();
   assert.equal(ymd(c.getState().date), "2027-1-17");
   assert.equal(c.getState().canGoNext, false);
-  const cells = (c.getState().layout as any).months[0].weeks.flatMap(
-    (w: any) => w.days,
-  );
+  const cells = (c.getState().layout as any).months[0].weeks.flatMap((w: any) => w.days);
   assert.ok(cells.some((x: any) => x.disabled));
-  assert.equal(
-    c.getCellAttributes(cells.find((x: any) => x.disabled))["data-disabled"],
-    true,
-  );
+  assert.equal(c.getCellAttributes(cells.find((x: any) => x.disabled))["data-disabled"], true);
 });
 
 test("keyboard in the month grid (LTR)", () => {
   const c = createCalendarController(base);
-  const press = (key: string, shift = false) =>
-    c.handleKeyDown(key, { ...keys, shift });
+  const press = (key: string, shift = false) => c.handleKeyDown(key, { ...keys, shift });
   assert.equal(press("ArrowRight"), true);
   assert.equal(ymd(c.getState().focusedDate), "2026-11-18");
   press("ArrowDown");
@@ -230,15 +219,11 @@ test("Enter and pointer activation call onDateActivate (C6)", () => {
   const calls: string[] = [];
   const c = createCalendarController({
     ...base,
-    onDateActivate: (date, info) =>
-      calls.push(`${ymd(date)} ${info.view} ${info.source}`),
+    onDateActivate: (date, info) => calls.push(`${ymd(date)} ${info.view} ${info.source}`),
   });
   assert.equal(c.handleKeyDown("Enter", keys), true);
   c.activateDate(d(2026, 11, 20), "pointer");
-  assert.deepEqual(calls, [
-    "2026-11-17 month keyboard",
-    "2026-11-20 month pointer",
-  ]);
+  assert.deepEqual(calls, ["2026-11-17 month keyboard", "2026-11-20 month pointer"]);
   assert.equal(ymd(c.getState().focusedDate), "2026-11-20");
   // Activating a day in the adjacent month does not change the view, only the focus moves.
   c.activateDate(d(2026, 12, 2), "pointer");

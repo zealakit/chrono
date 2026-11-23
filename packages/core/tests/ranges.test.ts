@@ -32,10 +32,7 @@ const label = (value: {
 test("date ranges are inclusive", () => {
   const range = { start: d(2026, 11, 17), end: d(2026, 11, 20) };
   assert.equal(dateRangeLength(range), 4);
-  assert.equal(
-    dateRangeLength({ start: d(2026, 11, 17), end: d(2026, 11, 17) }),
-    1,
-  );
+  assert.equal(dateRangeLength({ start: d(2026, 11, 17), end: d(2026, 11, 17) }), 1);
   assert.equal(isDateInRange(d(2026, 11, 17), range), true);
   assert.equal(isDateInRange(d(2026, 11, 20), range), true);
   assert.equal(isDateInRange(d(2026, 11, 21), range), false);
@@ -96,10 +93,7 @@ test("splitIntervalByDay across midnight (plain)", () => {
   });
   assert.equal(exact.length, 1);
   assert.equal(exact[0]?.continuesAfter, false);
-  assert.deepEqual(
-    splitIntervalByDay({ start: dt(2026, 5, 1, 9), end: dt(2026, 5, 1, 9) }),
-    [],
-  );
+  assert.deepEqual(splitIntervalByDay({ start: dt(2026, 5, 1, 9), end: dt(2026, 5, 1, 9) }), []);
 });
 
 test("splitIntervalByDay across DST days keeps real durations", () => {

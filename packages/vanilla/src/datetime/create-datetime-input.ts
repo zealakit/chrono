@@ -30,10 +30,7 @@ function attach(
     (target as Element | null)?.closest?.("[data-chrono-part]") ?? null;
   const textOf = (target: EventTarget | null): Element | null =>
     (target as Element | null)?.closest?.("[data-chrono-text]") ?? null;
-  const subOf = (
-    found: { controller: DateTimeInputController },
-    text: Element,
-  ) =>
+  const subOf = (found: { controller: DateTimeInputController }, text: Element) =>
     text.getAttribute("data-chrono-text") === "time"
       ? found.controller.getTime()
       : found.controller.getDate();
@@ -48,11 +45,11 @@ function attach(
       move = true;
       pendingScope = found.scope;
       if (
-        found.controller.handleKeyDown(
-          part.getAttribute("data-chrono-part") as Part,
-          key.key,
-          { shift: key.shiftKey, ctrl: key.ctrlKey, meta: key.metaKey },
-        )
+        found.controller.handleKeyDown(part.getAttribute("data-chrono-part") as Part, key.key, {
+          shift: key.shiftKey,
+          ctrl: key.ctrlKey,
+          meta: key.metaKey,
+        })
       ) {
         key.preventDefault();
       } else {
@@ -73,8 +70,7 @@ function attach(
   const onFocusin = (event: Event): void => {
     const part = partOf(event.target);
     const found = resolve(event.target);
-    if (part && found)
-      found.controller.focusPart(part.getAttribute("data-chrono-part") as Part);
+    if (part && found) found.controller.focusPart(part.getAttribute("data-chrono-part") as Part);
   };
   const onFocusout = (event: Event): void => {
     if (isRendering()) return;
@@ -89,21 +85,16 @@ function attach(
   const onInput = (event: Event): void => {
     const found = resolve(event.target);
     const text = textOf(event.target);
-    if (found && text)
-      subOf(found, text).setText((event.target as HTMLInputElement).value);
+    if (found && text) subOf(found, text).setText((event.target as HTMLInputElement).value);
   };
   const onPaste = (event: Event): void => {
     const found = resolve(event.target);
     if (!found || !(partOf(event.target) || textOf(event.target))) return;
     event.preventDefault();
-    found.controller.paste(
-      (event as ClipboardEvent).clipboardData?.getData("text") ?? "",
-    );
+    found.controller.paste((event as ClipboardEvent).clipboardData?.getData("text") ?? "");
   };
   const onClick = (event: Event): void => {
-    const action = (event.target as Element | null)?.closest?.(
-      "[data-chrono-action]",
-    );
+    const action = (event.target as Element | null)?.closest?.("[data-chrono-action]");
     if (action?.getAttribute("data-chrono-action") !== "clear") return;
     const found = resolve(event.target);
     if (found) {
@@ -215,15 +206,11 @@ export function createDateTimeRangeInput(
   const wiring = attach(
     root,
     (target) => {
-      const scope = (target as Element | null)?.closest?.(
-        "[data-chrono-field]",
-      );
+      const scope = (target as Element | null)?.closest?.("[data-chrono-field]");
       if (!scope || !root.contains(scope)) return null;
-      lastSide =
-        scope.getAttribute("data-chrono-field") === "end" ? "end" : "start";
+      lastSide = scope.getAttribute("data-chrono-field") === "end" ? "end" : "start";
       return {
-        controller:
-          lastSide === "end" ? controller.getEnd() : controller.getStart(),
+        controller: lastSide === "end" ? controller.getEnd() : controller.getStart(),
         scope,
       };
     },
@@ -238,10 +225,7 @@ export function createDateTimeRangeInput(
     setOptions: controller.setOptions,
     syncFocus: () =>
       wiring.syncFocus(
-        (lastSide === "end"
-          ? controller.getEnd()
-          : controller.getStart()
-        ).getState(),
+        (lastSide === "end" ? controller.getEnd() : controller.getStart()).getState(),
       ),
     suspend(fn) {
       rendering = true;

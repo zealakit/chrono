@@ -1,14 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  createCalendarController,
-  type CalendarController,
-} from "../dist/calendar/index.js";
+import { createCalendarController, type CalendarController } from "../dist/calendar/index.js";
 
 const NOW = Date.UTC(2026, 10, 17, 12);
-const make = (
-  options: Parameters<typeof createCalendarController>[0] = {},
-): CalendarController =>
+const make = (options: Parameters<typeof createCalendarController>[0] = {}): CalendarController =>
   createCalendarController({
     locale: "en-GB",
     timeZone: "UTC",
@@ -30,9 +25,7 @@ test("month layout: fixedWeeks, flags, headers", () => {
     month.weekdays.map((h: { short: string }) => h.short),
     ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
   );
-  const days: any[] = month.months[0].weeks.flatMap(
-    (w: { days: any[] }) => w.days,
-  );
+  const days: any[] = month.months[0].weeks.flatMap((w: { days: any[] }) => w.days);
   assert.equal(days.filter((d) => d.today).length, 1);
   assert.equal(days.filter((d) => d.focused).length, 1);
   assert.equal(days.filter((d) => d.inRange).length, 30);
@@ -51,21 +44,14 @@ test("month layout without fixedWeeks", () => {
   } as const;
   // February 2026 starts on a Sunday: 6 + 28 days = 5 Monday-first rows.
   assert.equal(
-    layout(make({ views, defaultDate: "2026-02-10" }), "month").months[0].weeks
-      .length,
+    layout(make({ views, defaultDate: "2026-02-10" }), "month").months[0].weeks.length,
     5,
   );
-  assert.equal(
-    layout(make({ defaultDate: "2026-02-10" }), "month").months[0].weeks.length,
-    6,
-  );
+  assert.equal(layout(make({ defaultDate: "2026-02-10" }), "month").months[0].weeks.length, 6);
 });
 
 test("multi-month and week numbers", () => {
-  const multi = layout(
-    make({ defaultView: "multiMonth", weekNumbers: "iso" }),
-    "month",
-  );
+  const multi = layout(make({ defaultView: "multiMonth", weekNumbers: "iso" }), "month");
   assert.equal(multi.months.length, 3);
   assert.deepEqual(
     multi.months.map((m: { month: number }) => m.month),
@@ -75,10 +61,7 @@ test("multi-month and week numbers", () => {
   assert.equal(multi.months[0].weeks[3].weekNumber, 47); // week of 2026-11-16
   const off = layout(make(), "month");
   assert.equal(off.weekNumbers, false);
-  const local = layout(
-    make({ locale: "en-US", weekStartsOn: 7, weekNumbers: "locale" }),
-    "month",
-  );
+  const local = layout(make({ locale: "en-US", weekStartsOn: 7, weekNumbers: "locale" }), "month");
   assert.equal(local.months[0].weeks[0].weekNumber, 45);
 });
 
@@ -95,9 +78,7 @@ test("hidden days: work week drops the weekend columns, month keeps them flagged
     month.weekdays.map((h: { dayOfWeek: number }) => h.dayOfWeek),
     [1, 2, 3, 4, 5],
   );
-  const days: any[] = month.months[0].weeks.flatMap(
-    (w: { days: any[] }) => w.days,
-  );
+  const days: any[] = month.months[0].weeks.flatMap((w: { days: any[] }) => w.days);
   assert.equal(days.filter((d) => d.hidden).length, (days.length / 7) * 2);
 });
 
@@ -139,10 +120,7 @@ test("list layout", () => {
     "list",
   );
   assert.equal(monthLong.days.length, 30);
-  const hidden = layout(
-    make({ defaultView: "agenda", hiddenDays: [6, 7] }),
-    "list",
-  );
+  const hidden = layout(make({ defaultView: "agenda", hiddenDays: [6, 7] }), "list");
   assert.equal(hidden.days.length, 5);
 });
 

@@ -29,10 +29,7 @@ const TEST_TOOLING = ["happy-dom"];
 
 /** Picker packages (plan 14 §4): no dependencies; the Chrono adapter and Overlay are peers. */
 function picker(framework, peers, devTooling) {
-  const pair = [
-    `@zealakit/chrono-${framework}`,
-    `@zealakit/overlay-${framework}`,
-  ];
+  const pair = [`@zealakit/chrono-${framework}`, `@zealakit/overlay-${framework}`];
   return {
     dependencies: [],
     peerDependencies: [...pair, ...peers],
@@ -83,31 +80,16 @@ const ALLOW = {
   "picker-react": picker(
     "react",
     ["react", "react-dom"],
-    [
-      "@testing-library/react",
-      "@types/react",
-      "@types/react-dom",
-      "react",
-      "react-dom",
-    ],
+    ["@testing-library/react", "@types/react", "@types/react-dom", "react", "react-dom"],
   ),
   "picker-vue": picker("vue", ["vue"], ["@vue/test-utils", "vue"]),
-  "picker-svelte": picker(
-    "svelte",
-    ["svelte"],
-    ["@sveltejs/package", "svelte", "svelte-check"],
-  ),
+  "picker-svelte": picker("svelte", ["svelte"], ["@sveltejs/package", "svelte", "svelte-check"]),
   svelte: {
     dependencies: [CORE],
     peerDependencies: ["svelte"],
     optionalDependencies: [],
     peerDependenciesMeta: [],
-    devDependencies: [
-      ...TEST_TOOLING,
-      "@sveltejs/package",
-      "svelte",
-      "svelte-check",
-    ],
+    devDependencies: [...TEST_TOOLING, "@sveltejs/package", "svelte", "svelte-check"],
   },
 };
 
@@ -115,10 +97,7 @@ const DENY = [
   {
     test: (name, id, field) =>
       name.startsWith("@zealakit/overlay") &&
-      !(
-        id.startsWith("picker-") &&
-        (field === "peerDependencies" || field === "devDependencies")
-      ),
+      !(id.startsWith("picker-") && (field === "peerDependencies" || field === "devDependencies")),
     reason:
       "core and the four adapters never depend on Overlay; a picker may list it only as a peer or devDependency (plan 14 P5)",
   },
@@ -126,9 +105,7 @@ const DENY = [
     test: (name, id) =>
       name.startsWith("@zealakit/") &&
       !name.startsWith("@zealakit/chrono-") &&
-      !(
-        id.startsWith("picker-") && name === `@zealakit/overlay-${id.slice(7)}`
-      ),
+      !(id.startsWith("picker-") && name === `@zealakit/overlay-${id.slice(7)}`),
     reason: "no other Zealakit package may be a dependency",
   },
   { test: (name) => name.startsWith("@radix-ui/"), reason: "UI library" },
@@ -178,9 +155,7 @@ export function checkDeps(root) {
         if (denied) {
           errors.push(`packages/${id} ${field}.${name}: ${denied.reason}`);
         } else if (!allow[field].includes(name)) {
-          errors.push(
-            `packages/${id} ${field}.${name}: not on the allowlist (plan 02 §2.8)`,
-          );
+          errors.push(`packages/${id} ${field}.${name}: not on the allowlist (plan 02 §2.8)`);
         }
       }
     }
@@ -206,9 +181,7 @@ export function checkDeps(root) {
   return errors;
 }
 
-const invoked =
-  process.argv[1] &&
-  resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const invoked = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (invoked) {
   const errors = checkDeps(root);
   if (errors.length > 0) {

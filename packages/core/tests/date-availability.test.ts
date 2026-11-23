@@ -1,9 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  createDatePanelController,
-  createDateRangePanelController,
-} from "../dist/date/index.js";
+import { createDatePanelController, createDateRangePanelController } from "../dist/date/index.js";
 import { type AvailabilitySpec, plainDate } from "../dist/foundation/index.js";
 
 const NOW = Date.UTC(2026, 10, 17, 12);
@@ -18,9 +15,7 @@ const cells = (c: { getState(): { months: { weeks: { days: any[] }[] }[] } }) =>
   c.getState().months[0]?.weeks.flatMap((week) => week.days) ?? [];
 const spec: AvailabilitySpec = {
   timeZone: "UTC",
-  open: [
-    { type: "weekly", days: [1, 2, 3, 4, 5], start: "09:00", end: "17:00" },
-  ],
+  open: [{ type: "weekly", days: [1, 2, 3, 4, 5], start: "09:00", end: "17:00" }],
   blocked: [{ type: "daily", start: "12:00", end: "13:00", reason: "Lunch" }],
 };
 

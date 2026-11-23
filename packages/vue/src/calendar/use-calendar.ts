@@ -126,153 +126,111 @@ export function useCalendar(options: MaybeRefOrGetter<CalendarOptions> = {}) {
       zoomIn: controller.zoomIn,
       zoomOut: controller.zoomOut,
     },
-    getRootProps: tracked(
-      (): Props => ({
-        ...toVueProps(controller.getRootAttributes()),
-        onKeyup: () => {
-          keyboardMove = false;
-        },
-      }),
+    getRootProps: tracked((): Props => ({
+      ...toVueProps(controller.getRootAttributes()),
+      onKeyup: () => {
+        keyboardMove = false;
+      },
+    })),
+    getTitleProps: tracked((): Props => toVueProps(controller.getTitleAttributes())),
+    getNavProps: tracked((kind: "prev" | "next" | "today"): Props => ({
+      ...toVueProps(controller.getNavAttributes(kind)),
+      onClick: controller[kind],
+    })),
+    getViewButtonProps: tracked((view: string): Props => ({
+      ...toVueProps(controller.getViewButtonAttributes(view)),
+      onClick: () => controller.setView(view),
+    })),
+    getGridProps: tracked((monthIndex: number = 0): Props =>
+      toVueProps(controller.getGridAttributes(monthIndex)),
     ),
-    getTitleProps: tracked(
-      (): Props => toVueProps(controller.getTitleAttributes()),
+    getColumnHeaderProps: tracked((day: CalendarDay | WeekdayHeader): Props =>
+      "date" in day
+        ? toVueProps(controller.getColumnHeaderAttributes(day))
+        : toVueProps(controller.getColumnHeaderAttributes(day)),
     ),
-    getNavProps: tracked(
-      (kind: "prev" | "next" | "today"): Props => ({
-        ...toVueProps(controller.getNavAttributes(kind)),
-        onClick: controller[kind],
-      }),
+    getCellProps: tracked((day: CalendarDay): Props =>
+      dayProps(toVueProps(controller.getCellAttributes(day)), day),
     ),
-    getViewButtonProps: tracked(
-      (view: string): Props => ({
-        ...toVueProps(controller.getViewButtonAttributes(view)),
-        onClick: () => controller.setView(view),
-      }),
+    getWeekNumberProps: tracked((weekNumber: number): Props =>
+      toVueProps(controller.getWeekNumberAttributes(weekNumber)),
     ),
-    getGridProps: tracked(
-      (monthIndex: number = 0): Props =>
-        toVueProps(controller.getGridAttributes(monthIndex)),
+    getTimeGridProps: tracked((): Props => toVueProps(controller.getTimeGridAttributes())),
+    getSlotProps: tracked((slot: TimeSlot, day: CalendarDay): Props =>
+      slotProps(toVueProps(controller.getSlotAttributes(slot, day)), day),
     ),
-    getColumnHeaderProps: tracked(
-      (day: CalendarDay | WeekdayHeader): Props =>
-        "date" in day
-          ? toVueProps(controller.getColumnHeaderAttributes(day))
-          : toVueProps(controller.getColumnHeaderAttributes(day)),
+    getAgendaProps: tracked((): Props => toVueProps(controller.getAgendaAttributes())),
+    getAgendaDayProps: tracked((day: CalendarDay): Props =>
+      dayProps(toVueProps(controller.getAgendaDayAttributes(day)), day),
     ),
-    getCellProps: tracked(
-      (day: CalendarDay): Props =>
-        dayProps(toVueProps(controller.getCellAttributes(day)), day),
+    getEventProps: tracked((segment: EventSegment): Props => ({
+      ...toVueProps(controller.getEventAttributes(segment)),
+      onClick: (event: MouseEvent) => {
+        event.stopPropagation();
+        controller.selectEvent(segment.event.id);
+      },
+      onDblclick: (event: MouseEvent) => {
+        event.stopPropagation();
+        controller.activateEvent(segment.key, "pointer");
+      },
+      onKeydown: (event: KeyboardEvent) => {
+        if (controller.handleKeyDown(event.key, modifiersOf(event))) {
+          event.preventDefault();
+        }
+      },
+    })),
+    getResourceHeaderProps: tracked((column: ResourceColumn): Props =>
+      toVueProps(controller.getResourceHeaderAttributes(column)),
     ),
-    getWeekNumberProps: tracked(
-      (weekNumber: number): Props =>
-        toVueProps(controller.getWeekNumberAttributes(weekNumber)),
+    getResourceGroupHeaderProps: tracked((group: ResourceGroupHeader): Props =>
+      toVueProps(controller.getResourceGroupHeaderAttributes(group)),
     ),
-    getTimeGridProps: tracked(
-      (): Props => toVueProps(controller.getTimeGridAttributes()),
+    getTimelineProps: tracked((): Props => toVueProps(controller.getTimelineAttributes())),
+    getTimelineHeaderCellProps: tracked((cell: TimelineHeaderCell): Props =>
+      toVueProps(controller.getTimelineHeaderCellAttributes(cell)),
     ),
-    getSlotProps: tracked(
-      (slot: TimeSlot, day: CalendarDay): Props =>
-        slotProps(toVueProps(controller.getSlotAttributes(slot, day)), day),
+    getTimelineRowProps: tracked((row: TimelineRow): Props =>
+      toVueProps(controller.getTimelineRowAttributes(row)),
     ),
-    getAgendaProps: tracked(
-      (): Props => toVueProps(controller.getAgendaAttributes()),
+    getTimelineRowHeaderProps: tracked((row: TimelineRow): Props => ({
+      ...toVueProps(controller.getTimelineRowHeaderAttributes(row)),
+      onClick: row.group ? () => controller.toggleResource(row.id) : undefined,
+    })),
+    getTimelineCellProps: tracked((row: TimelineRow, slot: TimelineSlot): Props =>
+      toVueProps(controller.getTimelineCellAttributes(row, slot)),
     ),
-    getAgendaDayProps: tracked(
-      (day: CalendarDay): Props =>
-        dayProps(toVueProps(controller.getAgendaDayAttributes(day)), day),
+    getResourcePieceProps: tracked((piece: ResourcePieceLike<CalendarEventInput>): Props => ({
+      ...toVueProps(controller.getResourcePieceAttributes(piece)),
+      onClick: (event: MouseEvent) => {
+        event.stopPropagation();
+        controller.selectEvent(piece.event.id);
+      },
+    })),
+    getResizeHandleProps: tracked((segment: EventSegment, edge: "start" | "end"): Props =>
+      toVueProps(controller.getResizeHandleAttributes(segment, edge)),
     ),
-    getEventProps: tracked(
-      (segment: EventSegment): Props => ({
-        ...toVueProps(controller.getEventAttributes(segment)),
-        onClick: (event: MouseEvent) => {
-          event.stopPropagation();
-          controller.selectEvent(segment.event.id);
-        },
-        onDblclick: (event: MouseEvent) => {
-          event.stopPropagation();
-          controller.activateEvent(segment.key, "pointer");
-        },
-        onKeydown: (event: KeyboardEvent) => {
-          if (controller.handleKeyDown(event.key, modifiersOf(event))) {
-            event.preventDefault();
-          }
-        },
-      }),
-    ),
-    getResourceHeaderProps: tracked(
-      (column: ResourceColumn): Props =>
-        toVueProps(controller.getResourceHeaderAttributes(column)),
-    ),
-    getResourceGroupHeaderProps: tracked(
-      (group: ResourceGroupHeader): Props =>
-        toVueProps(controller.getResourceGroupHeaderAttributes(group)),
-    ),
-    getTimelineProps: tracked(
-      (): Props => toVueProps(controller.getTimelineAttributes()),
-    ),
-    getTimelineHeaderCellProps: tracked(
-      (cell: TimelineHeaderCell): Props =>
-        toVueProps(controller.getTimelineHeaderCellAttributes(cell)),
-    ),
-    getTimelineRowProps: tracked(
-      (row: TimelineRow): Props =>
-        toVueProps(controller.getTimelineRowAttributes(row)),
-    ),
-    getTimelineRowHeaderProps: tracked(
-      (row: TimelineRow): Props => ({
-        ...toVueProps(controller.getTimelineRowHeaderAttributes(row)),
-        onClick: row.group
-          ? () => controller.toggleResource(row.id)
-          : undefined,
-      }),
-    ),
-    getTimelineCellProps: tracked(
-      (row: TimelineRow, slot: TimelineSlot): Props =>
-        toVueProps(controller.getTimelineCellAttributes(row, slot)),
-    ),
-    getResourcePieceProps: tracked(
-      (piece: ResourcePieceLike<CalendarEventInput>): Props => ({
-        ...toVueProps(controller.getResourcePieceAttributes(piece)),
-        onClick: (event: MouseEvent) => {
-          event.stopPropagation();
-          controller.selectEvent(piece.event.id);
-        },
-      }),
-    ),
-    getResizeHandleProps: tracked(
-      (segment: EventSegment, edge: "start" | "end"): Props =>
-        toVueProps(controller.getResizeHandleAttributes(segment, edge)),
-    ),
-    getDragPreviewProps: tracked(
-      (piece: EventSegment): Props =>
-        toVueProps(controller.getDragPreviewAttributes(piece)),
+    getDragPreviewProps: tracked((piece: EventSegment): Props =>
+      toVueProps(controller.getDragPreviewAttributes(piece)),
     ),
     getDragPreviewPieces: tracked((day: CalendarDay, allDay: boolean = false) =>
       controller.getCellDragPreviewSegments(day, allDay),
     ),
-    getMoreProps: tracked(
-      (day: CalendarDay): Props => ({
-        ...toVueProps(controller.getMoreAttributes(day)),
-        onClick: (event: MouseEvent) => {
-          event.stopPropagation();
-          controller.activateMore(day.key);
-        },
-      }),
+    getMoreProps: tracked((day: CalendarDay): Props => ({
+      ...toVueProps(controller.getMoreAttributes(day)),
+      onClick: (event: MouseEvent) => {
+        event.stopPropagation();
+        controller.activateMore(day.key);
+      },
+    })),
+    getAllDayCellProps: tracked((day: CalendarDay): Props =>
+      toVueProps(controller.getAllDayCellAttributes(day)),
     ),
-    getAllDayCellProps: tracked(
-      (day: CalendarDay): Props =>
-        toVueProps(controller.getAllDayCellAttributes(day)),
+    getNowIndicatorProps: tracked((): Props => toVueProps(controller.getNowIndicatorAttributes())),
+    getSelectionPreviewProps: tracked((day: CalendarDay): Props =>
+      toVueProps(controller.getSelectionPreviewAttributes(day)),
     ),
-    getNowIndicatorProps: tracked(
-      (): Props => toVueProps(controller.getNowIndicatorAttributes()),
-    ),
-    getSelectionPreviewProps: tracked(
-      (day: CalendarDay): Props =>
-        toVueProps(controller.getSelectionPreviewAttributes(day)),
-    ),
-    getBackgroundProps: tracked(
-      (piece: BackgroundPiece | TimelineBackgroundPiece): Props =>
-        toVueProps(controller.getBackgroundAttributes(piece)),
+    getBackgroundProps: tracked((piece: BackgroundPiece | TimelineBackgroundPiece): Props =>
+      toVueProps(controller.getBackgroundAttributes(piece)),
     ),
   };
 }

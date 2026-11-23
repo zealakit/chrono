@@ -1,17 +1,8 @@
-import {
-  type PlainDate,
-  type PlainDateTime,
-  compare,
-  toEpochDay,
-} from "../../foundation/index.js";
+import { type PlainDate, type PlainDateTime, compare, toEpochDay } from "../../foundation/index.js";
 import { coveredDays, wallSecondsOf } from "./normalize.js";
 import { applyPieceLimit, type DayOverflow } from "./overflow.js";
 import { compareMonthSegments } from "./sort.js";
-import type {
-  AllDayRowSegment,
-  CalendarEventInput,
-  NormalizedEvent,
-} from "./types.js";
+import type { AllDayRowSegment, CalendarEventInput, NormalizedEvent } from "./types.js";
 
 export type AllDayRowOptions = {
   /** `allDayEventLimit`, default 3 (plan 05 §2.6). */
@@ -23,11 +14,7 @@ export type AllDayRowOptions = {
 
 const SECONDS_PER_DAY = 86400;
 
-function laneOverlaps(
-  occupied: Set<number> | undefined,
-  start: number,
-  days: number,
-): boolean {
+function laneOverlaps(occupied: Set<number> | undefined, start: number, days: number): boolean {
   if (!occupied) {
     return false;
   }
@@ -52,26 +39,18 @@ export function layoutAllDayRow<T extends CalendarEventInput>(
   const longEvents = options.longEventsInAllDayRow ?? true;
   const columnByDay = new Map<number, number>();
   for (let index = 0; index < days.length; index += 1) {
-    columnByDay.set(
-      toEpochDay((days[index] as { date: PlainDate }).date),
-      index,
-    );
+    columnByDay.set(toEpochDay((days[index] as { date: PlainDate }).date), index);
   }
 
   const pieces: AllDayRowSegment<T>[] = [];
   for (const event of events) {
     const isLong =
-      longEvents &&
-      wallSecondsOf(event.end) - wallSecondsOf(event.start) >= SECONDS_PER_DAY;
+      longEvents && wallSecondsOf(event.end) - wallSecondsOf(event.start) >= SECONDS_PER_DAY;
     if (!event.allDay && !isLong) {
       continue;
     }
 
-    const { firstDay, lastDay } = coveredDays(
-      event.start,
-      event.end,
-      event.allDay,
-    );
+    const { firstDay, lastDay } = coveredDays(event.start, event.end, event.allDay);
     let startColumn = -1;
     let endColumn = -1;
     let firstVisibleDay = Number.POSITIVE_INFINITY;
@@ -120,11 +99,7 @@ export function layoutAllDayRow<T extends CalendarEventInput>(
     if (!lanes[lane]) {
       lanes[lane] = new Set();
     }
-    for (
-      let c = piece.startColumn;
-      c < piece.startColumn + piece.days;
-      c += 1
-    ) {
+    for (let c = piece.startColumn; c < piece.startColumn + piece.days; c += 1) {
       lanes[lane]?.add(c);
     }
     piece.lane = lane;

@@ -26,9 +26,7 @@ async function getJson(fetchImpl, url) {
     );
   }
   if (!response.ok) {
-    throw new Error(
-      `${new URL(url).host} answered HTTP ${response.status} for ${url}.`,
-    );
+    throw new Error(`${new URL(url).host} answered HTTP ${response.status} for ${url}.`);
   }
   return response.json();
 }
@@ -43,10 +41,7 @@ export async function collectMetrics(fetchImpl = fetch, now = new Date()) {
     );
     downloads[name] = body.downloads ?? 0;
   }
-  const repo = await getJson(
-    fetchImpl,
-    `https://api.github.com/repos/${REPOSITORY}`,
-  );
+  const repo = await getJson(fetchImpl, `https://api.github.com/repos/${REPOSITORY}`);
   return {
     date: now.toISOString().slice(0, 10),
     downloadsLastWeek: downloads,
@@ -59,11 +54,7 @@ export async function collectMetrics(fetchImpl = fetch, now = new Date()) {
 }
 
 export function formatMetrics(report) {
-  const lines = [
-    `Chrono metrics ${report.date}`,
-    "",
-    "npm downloads, last week:",
-  ];
+  const lines = [`Chrono metrics ${report.date}`, "", "npm downloads, last week:"];
   for (const [name, count] of Object.entries(report.downloadsLastWeek)) {
     lines.push(`  ${name.padEnd(28)} ${String(count).padStart(8)}`);
   }
@@ -74,19 +65,13 @@ export function formatMetrics(report) {
   return lines.join("\n");
 }
 
-if (
-  process.argv[1] &&
-  resolve(process.argv[1]) === fileURLToPath(import.meta.url)
-) {
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     const report = await collectMetrics();
     console.log(formatMetrics(report));
     const dir = join(root, "monitor", "reports");
     mkdirSync(dir, { recursive: true });
-    writeFileSync(
-      join(dir, `metrics-${report.date}.json`),
-      `${JSON.stringify(report, null, 2)}\n`,
-    );
+    writeFileSync(join(dir, `metrics-${report.date}.json`), `${JSON.stringify(report, null, 2)}\n`);
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exit(1);

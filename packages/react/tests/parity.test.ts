@@ -3,12 +3,7 @@ import { afterEach, beforeEach, test } from "node:test";
 import { cleanup, render } from "@testing-library/react";
 import { resetDom } from "./support/dom.ts";
 import { referenceCalendar, referenceMini } from "./support/reference.ts";
-import {
-  applyStep,
-  readScenarios,
-  toOptions,
-  writeScenarios,
-} from "./support/scenarios.ts";
+import { applyStep, readScenarios, toOptions, writeScenarios } from "./support/scenarios.ts";
 import { snapshot } from "./support/snapshot.ts";
 
 beforeEach(resetDom);
@@ -22,9 +17,7 @@ for (const scenario of data.scenarios) {
   test(`parity snapshot: ${scenario.name}`, () => {
     const options = toOptions(scenario) as never;
     const { container } = render(
-      scenario.kind === "mini"
-        ? referenceMini(options)
-        : referenceCalendar(options),
+      scenario.kind === "mini" ? referenceMini(options) : referenceCalendar(options),
     );
     for (const step of scenario.steps) applyStep(container, step);
     const actual = snapshot(container.firstElementChild as Element);

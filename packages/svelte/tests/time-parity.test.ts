@@ -1,11 +1,7 @@
 import assert from "node:assert/strict";
 import { after, afterEach, test } from "node:test";
 import { resetDom } from "./support/dom.ts";
-import {
-  applyTimeStep,
-  readTimeScenarios,
-  toTimeOptions,
-} from "./support/time-scenarios.ts";
+import { applyTimeStep, readTimeScenarios, toTimeOptions } from "./support/time-scenarios.ts";
 import {
   cleanupFixtures,
   entryUrl,
@@ -38,18 +34,12 @@ const source = (component: string) => `
 // The fixture is written by the React adapter; every adapter must meet it.
 for (const scenario of readTimeScenarios().scenarios) {
   test(`time parity snapshot: ${scenario.name}`, async () => {
-    const mounted = await mountSource(
-      source(COMPONENTS[scenario.kind]),
-      toTimeOptions(scenario),
-    );
+    const mounted = await mountSource(source(COMPONENTS[scenario.kind]), toTimeOptions(scenario));
     live.push(mounted);
     for (const step of scenario.steps) {
       await applyTimeStep(mounted.target, step, settle);
     }
     assert.ok(scenario.snapshot, `no snapshot stored for "${scenario.name}"`);
-    assert.equal(
-      snapshot(mounted.target.firstElementChild as Element),
-      scenario.snapshot,
-    );
+    assert.equal(snapshot(mounted.target.firstElementChild as Element), scenario.snapshot);
   });
 }

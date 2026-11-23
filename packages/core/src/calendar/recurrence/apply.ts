@@ -71,20 +71,13 @@ const wallSeconds = (value: PlainDateTime): number =>
 
 const fromWallSeconds = (seconds: number): PlainDateTime => {
   const day = Math.floor(seconds / SECONDS_PER_DAY);
-  return plainDateTime(
-    fromEpochDay(day),
-    fromSecondOfDay(seconds - day * SECONDS_PER_DAY),
-  );
+  return plainDateTime(fromEpochDay(day), fromSecondOfDay(seconds - day * SECONDS_PER_DAY));
 };
 
-const dateOf = (value: PlainDateTime) =>
-  plainDate(value.year, value.month, value.day);
+const dateOf = (value: PlainDateTime) => plainDate(value.year, value.month, value.day);
 
-const wall = (
-  value: DateTimeInput | DateInput,
-  allDay: boolean,
-  timeZone: string,
-) => recurrenceWall(value, allDay, timeZone);
+const wall = (value: DateTimeInput | DateInput, allDay: boolean, timeZone: string) =>
+  recurrenceWall(value, allDay, timeZone);
 
 function isAllDayInput(value: DateTimeInput | DateInput): boolean {
   if (typeof value === "string") {
@@ -139,10 +132,7 @@ function untilBefore(
     return addDays(dateOf(occurrenceStart), -1);
   }
   if (zoned) {
-    return fromInstant(
-      toInstant(toZoned(occurrenceStart, timeZone)) - 1000,
-      "UTC",
-    );
+    return fromInstant(toInstant(toZoned(occurrenceStart, timeZone)) - 1000, "UTC");
   }
   return fromWallSeconds(wallSeconds(occurrenceStart) - 1);
 }
@@ -162,8 +152,7 @@ function occurrenceIndex(
   // EXDATE does not reduce COUNT and RDATE is not counted, so index the bare rule.
   const bare = { ...series, exdates: undefined, rdates: undefined };
   const occurrences = expandRecurrence(bare, range, { timeZone });
-  return occurrences.filter((item) => compare(item.start, occurrenceStart) < 0)
-    .length;
+  return occurrences.filter((item) => compare(item.start, occurrenceStart) < 0).length;
 }
 
 /** End the old series before `occurrenceStart` (COUNT split or UNTIL). */
@@ -254,15 +243,13 @@ export function applyRecurrenceChange<T extends CalendarEventInput>(
   const occurrenceStart = proposalOccurrence(proposal, timeZone);
   const allDay = proposal.to.allDay;
   const delta =
-    wallSeconds(wall(proposal.to.start, allDay, timeZone)) -
-    wallSeconds(occurrenceStart);
+    wallSeconds(wall(proposal.to.start, allDay, timeZone)) - wallSeconds(occurrenceStart);
 
   if (scope === "this") {
     return {
       override: {
         ...omitSeriesFields(series),
-        recurringId:
-          (series as { recurringId?: EventId }).recurringId ?? series.id,
+        recurringId: (series as { recurringId?: EventId }).recurringId ?? series.id,
         recurrenceId: occurrenceStart,
         start: proposal.to.start,
         end: proposal.to.end,
@@ -283,16 +270,12 @@ export function applyRecurrenceChange<T extends CalendarEventInput>(
         end: shiftValue(shape.end, allDay, endDelta, timeZone),
         ...(shape.exdates
           ? {
-              exdates: shape.exdates.map((value) =>
-                shiftValue(value, allDay, delta, timeZone),
-              ),
+              exdates: shape.exdates.map((value) => shiftValue(value, allDay, delta, timeZone)),
             }
           : {}),
         ...(shape.rdates
           ? {
-              rdates: shape.rdates.map((value) =>
-                shiftValue(value, allDay, delta, timeZone),
-              ),
+              rdates: shape.rdates.map((value) => shiftValue(value, allDay, delta, timeZone)),
             }
           : {}),
       } as T,
@@ -309,20 +292,8 @@ export function applyRecurrenceChange<T extends CalendarEventInput>(
   if (rule.count !== undefined) {
     nextRule.count = rule.count - split.index;
   }
-  const exdates = shiftedList(
-    shape.exdates,
-    occurrenceStart,
-    allDay,
-    delta,
-    timeZone,
-  );
-  const rdates = shiftedList(
-    shape.rdates,
-    occurrenceStart,
-    allDay,
-    delta,
-    timeZone,
-  );
+  const exdates = shiftedList(shape.exdates, occurrenceStart, allDay, delta, timeZone);
+  const rdates = shiftedList(shape.rdates, occurrenceStart, allDay, delta, timeZone);
   const newSeries = {
     ...omitSeriesFields(series),
     start: proposal.to.start,

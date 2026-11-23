@@ -20,12 +20,7 @@ import type { CalendarEventInput, EventId } from "../events/types.js";
 import { normalizeEventInput } from "../events/normalize.js";
 import { expandRule } from "./expand.js";
 import { parseRRule } from "./rrule.js";
-import type {
-  RRule,
-  RRuleError,
-  RecurrenceInfo,
-  RecurrenceOccurrence,
-} from "./types.js";
+import type { RRule, RRuleError, RecurrenceInfo, RecurrenceOccurrence } from "./types.js";
 
 const SECONDS_PER_DAY = 86400;
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
@@ -42,10 +37,7 @@ const wallSeconds = (value: PlainDateTime): number =>
 
 const fromWallSeconds = (seconds: number): PlainDateTime => {
   const day = Math.floor(seconds / SECONDS_PER_DAY);
-  return plainDateTime(
-    fromEpochDay(day),
-    fromSecondOfDay(seconds - day * SECONDS_PER_DAY),
-  );
+  return plainDateTime(fromEpochDay(day), fromSecondOfDay(seconds - day * SECONDS_PER_DAY));
 };
 
 /** A value as wall time in the display zone (all-day: midnight of the date). */
@@ -81,11 +73,7 @@ export function isZonedStart(value: DateTimeInput | DateInput): boolean {
   return typeof value === "object" && value !== null && "timeZone" in value;
 }
 
-function overlaps(
-  start: PlainDateTime,
-  end: PlainDateTime,
-  range: DateRange,
-): boolean {
+function overlaps(start: PlainDateTime, end: PlainDateTime, range: DateRange): boolean {
   const from = plainDateTime(range.start, MIDNIGHT);
   const last = plainDateTime(range.end, {
     hour: 23,
@@ -142,9 +130,7 @@ export function expandRecurrence<T extends CalendarEventInput>(
   const durationSeconds = allDay
     ? 0
     : Math.max(0, wallSeconds(parsed.end) - wallSeconds(parsed.start));
-  const durationDays = allDay
-    ? Math.max(1, toEpochDay(parsed.end) - toEpochDay(parsed.start))
-    : 0;
+  const durationDays = allDay ? Math.max(1, toEpochDay(parsed.end) - toEpochDay(parsed.start)) : 0;
 
   let rule: RRule;
   try {
@@ -157,9 +143,7 @@ export function expandRecurrence<T extends CalendarEventInput>(
   }
 
   const exdates = new Set(
-    (series.exdates ?? []).map((value) =>
-      toIsoString(recurrenceWall(value, allDay, timeZone)),
-    ),
+    (series.exdates ?? []).map((value) => toIsoString(recurrenceWall(value, allDay, timeZone))),
   );
   const generated = expandRule(rule, {
     start: parsed.start,
@@ -226,11 +210,7 @@ export function overrideOf<T extends CalendarEventInput>(
   const parsed = normalizeEventInput(event, timeZone);
   return {
     recurringId: input.recurringId,
-    occurrenceStart: recurrenceWall(
-      input.recurrenceId,
-      parsed.allDay,
-      timeZone,
-    ),
+    occurrenceStart: recurrenceWall(input.recurrenceId, parsed.allDay, timeZone),
   };
 }
 

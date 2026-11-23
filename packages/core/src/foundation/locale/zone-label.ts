@@ -5,11 +5,7 @@ import { getFormatter } from "./resolve.js";
  * (plan 08 X11). Falls back from `shortGeneric` to `long`, `short` and the zone
  * id itself; never throws.
  */
-export function getTimeZoneLabel(
-  timeZone: string,
-  locale?: string,
-  at: number = 0,
-): string {
+export function getTimeZoneLabel(timeZone: string, locale?: string, at: number = 0): string {
   for (const style of ["shortGeneric", "long", "short"] as const) {
     try {
       const part = getFormatter(locale, {

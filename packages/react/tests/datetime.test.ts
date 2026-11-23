@@ -1,11 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, test } from "node:test";
 import { cleanup, fireEvent, render } from "@testing-library/react";
-import {
-  plainDate,
-  plainDateTime,
-  plainTime,
-} from "@zealakit/chrono-core/foundation";
+import { plainDate, plainDateTime, plainTime } from "@zealakit/chrono-core/foundation";
 import { createElement as h } from "react";
 import { DatePanel, DatePanelGrid } from "../dist/date/index.js";
 import {
@@ -35,8 +31,7 @@ const key = (root: Element, k: string) =>
 const segments = (root: Element) =>
   [...root.querySelectorAll("[data-chrono-part]")] as HTMLElement[];
 const press = (text: string) => {
-  for (const k of text)
-    fireEvent.keyDown(document.activeElement as Element, { key: k });
+  for (const k of text) fireEvent.keyDown(document.activeElement as Element, { key: k });
 };
 
 test("input: one segment group, date then time, focus crosses the boundary", () => {
@@ -53,11 +48,7 @@ test("input: one segment group, date then time, focus crosses the boundary", () 
     segments(container).map((s) => s.getAttribute("data-chrono-part")),
     ["month", "day", "year", "hour", "minute"],
   );
-  assert.equal(
-    segments(container).filter((s) => s.getAttribute("tabindex") === "0")
-      .length,
-    1,
-  );
+  assert.equal(segments(container).filter((s) => s.getAttribute("tabindex") === "0").length, 1);
   segments(container)[0]?.focus();
   press("11172026");
   assert.equal(document.activeElement, segments(container)[3]);
@@ -80,9 +71,7 @@ test("input: zoned value, time zone label, adjusted marker, hidden offset value"
     ),
   );
   assert.ok(container.textContent?.length);
-  const label = container.querySelector(
-    "span:not([data-chrono-part]):not([data-chrono-literal])",
-  );
+  const label = container.querySelector("span:not([data-chrono-part]):not([data-chrono-literal])");
   assert.ok(label && label.getAttribute("aria-hidden") === null);
   const { container: c2 } = render(
     h(DateTimeInput, {
@@ -106,9 +95,7 @@ test("input: text mode has two labelled fields; paste fills both", () => {
   const { container } = render(
     h(DateTimeInput, { ...base, mode: "text", hourCycle: "h23" } as never),
   );
-  const fields = [
-    ...container.querySelectorAll("input[type=text]"),
-  ] as HTMLInputElement[];
+  const fields = [...container.querySelectorAll("input[type=text]")] as HTMLInputElement[];
   assert.equal(fields.length, 2);
   assert.deepEqual(
     fields.map((f) => f.getAttribute("aria-label")),
@@ -131,10 +118,7 @@ test("input: text mode has two labelled fields; paste fills both", () => {
     ),
   );
   fireEvent.click(withClear.container.querySelector("button") as Element);
-  assert.equal(
-    withClear.container.querySelectorAll("[data-chrono-part]").length,
-    0,
-  );
+  assert.equal(withClear.container.querySelectorAll("[data-chrono-part]").length, 0);
 });
 
 test("range input: two date-time groups, names and validity", () => {
@@ -159,20 +143,12 @@ test("range input: two date-time groups, names and validity", () => {
       },
     } as never),
   );
-  assert.equal(
-    container.querySelectorAll("[data-chrono-datetime-input]").length,
-    2,
-  );
+  assert.equal(container.querySelectorAll("[data-chrono-datetime-input]").length, 2);
   assert.deepEqual(
-    [...container.querySelectorAll("input[type=hidden]")].map(
-      (i) => (i as HTMLInputElement).name,
-    ),
+    [...container.querySelectorAll("input[type=hidden]")].map((i) => (i as HTMLInputElement).name),
     ["stay-start", "stay-end"],
   );
-  assert.equal(
-    container.firstElementChild?.hasAttribute("data-invalid"),
-    false,
-  );
+  assert.equal(container.firstElementChild?.hasAttribute("data-invalid"), false);
 });
 
 test("panel: Date and Time parts inside the containers render like the standalone panels", () => {
@@ -217,9 +193,8 @@ test("panel: pick a day then a time; commit only from the time part", () => {
       ...base,
       timeZone: "UTC",
       time: { hourCycle: "h23" },
-      onValueChange: (
-        v: { day: number; hour: number; minute: number } | null,
-      ) => changes.push(v ? `${v.day} ${v.hour}:${v.minute}` : "null"),
+      onValueChange: (v: { day: number; hour: number; minute: number } | null) =>
+        changes.push(v ? `${v.day} ${v.hour}:${v.minute}` : "null"),
       onValueCommit: (v: { day: number; hour: number; minute: number }) =>
         commits.push(`${v.day} ${v.hour}:${v.minute}`),
     } as never),
@@ -233,10 +208,7 @@ test("panel: pick a day then a time; commit only from the time part", () => {
   fireEvent.click(key(container, "2026-11-22"));
   assert.deepEqual(changes, ["20 9:30", "22 9:30"]);
   assert.deepEqual(commits, ["20 9:30"]);
-  assert.equal(
-    container.firstElementChild?.hasAttribute("data-chrono-datetime-panel"),
-    true,
-  );
+  assert.equal(container.firstElementChild?.hasAttribute("data-chrono-datetime-panel"), true);
 });
 
 test("panel: disablePast disables earlier days and the earlier times of today", () => {
@@ -249,10 +221,7 @@ test("panel: disablePast disables earlier days and the earlier times of today", 
       defaultTime: "12:00",
     } as never),
   );
-  assert.equal(
-    key(container, "2026-11-16").getAttribute("aria-disabled"),
-    "true",
-  );
+  assert.equal(key(container, "2026-11-16").getAttribute("aria-disabled"), "true");
   fireEvent.click(key(container, "2026-11-17"));
   assert.equal(key(container, "hour:8").getAttribute("aria-disabled"), "true");
   assert.equal(key(container, "hour:9").getAttribute("aria-disabled"), null);
@@ -268,24 +237,15 @@ test("range panel: three containers, commit on the end time, no styles", () => {
       date: { months: 1 },
       startTime: { hourCycle: "h23" },
       endTime: { hourCycle: "h23" },
-      onValueCommit: (v: {
-        start: { hour: number };
-        end: { hour: number; minute: number };
-      }) => commits.push(`${v.start.hour}-${v.end.hour}:${v.end.minute}`),
+      onValueCommit: (v: { start: { hour: number }; end: { hour: number; minute: number } }) =>
+        commits.push(`${v.start.hour}-${v.end.hour}:${v.end.minute}`),
     } as never),
   );
-  assert.equal(
-    container.querySelectorAll("[data-chrono-time-panel]").length,
-    2,
-  );
+  assert.equal(container.querySelectorAll("[data-chrono-time-panel]").length, 2);
   fireEvent.click(key(container, "2026-11-20"));
   fireEvent.click(key(container, "2026-11-20"));
-  const start = container.querySelectorAll(
-    "[data-chrono-time-panel]",
-  )[0] as Element;
-  const end = container.querySelectorAll(
-    "[data-chrono-time-panel]",
-  )[1] as Element;
+  const start = container.querySelectorAll("[data-chrono-time-panel]")[0] as Element;
+  const end = container.querySelectorAll("[data-chrono-time-panel]")[1] as Element;
   fireEvent.click(key(start, "hour:14"));
   fireEvent.click(key(start, "minute:0"));
   assert.equal(key(end, "hour:13").getAttribute("aria-disabled"), "true");

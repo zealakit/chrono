@@ -1,7 +1,4 @@
-import type {
-  TimePanelController,
-  TimePanelState,
-} from "@zealakit/chrono-core/time";
+import type { TimePanelController, TimePanelState } from "@zealakit/chrono-core/time";
 import {
   focusDateCell,
   scrollOptionIntoView,
@@ -19,12 +16,8 @@ export type VanillaTimePanel<O> = {
 };
 
 const keyOf = (target: EventTarget | null, root: Element): string | null => {
-  const element = (target as Element | null)?.closest?.(
-    '[role="option"][data-chrono-key]',
-  );
-  return element && root.contains(element)
-    ? element.getAttribute("data-chrono-key")
-    : null;
+  const element = (target as Element | null)?.closest?.('[role="option"][data-chrono-key]');
+  return element && root.contains(element) ? element.getAttribute("data-chrono-key") : null;
 };
 
 export function bindPanel<O>(

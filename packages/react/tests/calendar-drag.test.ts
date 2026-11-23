@@ -71,9 +71,7 @@ beforeEach(resetDom);
 afterEach(cleanup);
 
 test("an editable event carries data-editable and a resize handle", () => {
-  const { container } = render(
-    h(Calendar, { ...base, events: EVENTS as never }, grid()),
-  );
+  const { container } = render(h(Calendar, { ...base, events: EVENTS as never }, grid()));
   const event = container.querySelector("[data-chrono-event]") as HTMLElement;
   assert.equal(event.hasAttribute("data-editable"), true);
   assert.ok(event.getAttribute("aria-keyshortcuts"));
@@ -108,14 +106,9 @@ test("a pointer drag past the threshold proposes a move; a click does not", asyn
   await act(async () => {
     await new Promise((r) => setTimeout(r, 40));
   });
-  assert.ok(
-    container.querySelector("[data-drag-preview]"),
-    "preview renders mid-drag",
-  );
+  assert.ok(container.querySelector("[data-drag-preview]"), "preview renders mid-drag");
   assert.equal(
-    container
-      .querySelector("[data-chrono-root], [data-dragging]")
-      ?.hasAttribute("data-dragging"),
+    container.querySelector("[data-chrono-root], [data-dragging]")?.hasAttribute("data-dragging"),
     true,
   );
   press(event, "pointerup", 60, 10);

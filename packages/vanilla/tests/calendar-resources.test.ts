@@ -33,11 +33,7 @@ const base: CalendarOptions = {
     },
   ],
 };
-const el = (
-  tag: string,
-  attributes: object,
-  ...children: (Node | string)[]
-) => {
+const el = (tag: string, attributes: object, ...children: (Node | string)[]) => {
   const node = document.createElement(tag);
   applyAttributes(node, attributes as never);
   node.append(...children);
@@ -57,27 +53,17 @@ function render(root: HTMLElement, c: ReturnType<typeof createCalendar>) {
           controller.getTimelineAttributes(),
           ...l.axis.headerRows.flatMap((r: any) =>
             r.cells.map((cell: any) =>
-              el(
-                "div",
-                controller.getTimelineHeaderCellAttributes(cell),
-                cell.label,
-              ),
+              el("div", controller.getTimelineHeaderCellAttributes(cell), cell.label),
             ),
           ),
           ...l.rows.map((row: any) =>
             el(
               "div",
               controller.getTimelineRowAttributes(row),
-              el(
-                "div",
-                controller.getTimelineRowHeaderAttributes(row),
-                row.label,
-              ),
+              el("div", controller.getTimelineRowHeaderAttributes(row), row.label),
               ...l.pieces
                 .filter((p: any) => p.rowKey === row.key)
-                .map((p: any) =>
-                  el("div", controller.getResourcePieceAttributes(p)),
-                ),
+                .map((p: any) => el("div", controller.getResourcePieceAttributes(p))),
             ),
           ),
         )
@@ -117,13 +103,9 @@ test("timeline attributes: treegrid, levels, lanes and positioned events", () =>
 
 test("a delegated click on a group row header collapses it", () => {
   const root = open(base);
-  (
-    root.querySelector("[role=rowheader][data-resource-group]") as HTMLElement
-  ).click();
+  (root.querySelector("[role=rowheader][data-resource-group]") as HTMLElement).click();
   assert.equal(root.querySelectorAll("[role=row]").length, 2);
-  (
-    root.querySelector("[role=rowheader][data-resource-group]") as HTMLElement
-  ).click();
+  (root.querySelector("[role=rowheader][data-resource-group]") as HTMLElement).click();
   assert.equal(root.querySelectorAll("[role=row]").length, 3);
 });
 

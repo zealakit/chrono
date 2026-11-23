@@ -106,10 +106,7 @@ test("panel: composition, paging and levels", async () => {
   assert.equal(root.querySelectorAll("td[data-chrono-key]").length, 12);
   click(cell(root, "2026-03"));
   await tick();
-  assert.equal(
-    root.querySelector("button:nth-of-type(2)")?.textContent,
-    "March 2026",
-  );
+  assert.equal(root.querySelector("button:nth-of-type(2)")?.textContent, "March 2026");
 });
 
 test("range panel: two months, preview, blocked, commit", async () => {
@@ -122,18 +119,10 @@ test("range panel: two months, preview, blocked, commit", async () => {
   assert.equal(root.querySelectorAll("table").length, 2);
   click(cell(root, "2026-11-10"));
   await tick();
-  assert.equal(
-    cell(root, "2026-11-20").hasAttribute("data-range-blocked"),
-    true,
-  );
-  cell(root, "2026-11-12").dispatchEvent(
-    new window.MouseEvent("mouseenter", { bubbles: false }),
-  );
+  assert.equal(cell(root, "2026-11-20").hasAttribute("data-range-blocked"), true);
+  cell(root, "2026-11-12").dispatchEvent(new window.MouseEvent("mouseenter", { bubbles: false }));
   await tick();
-  assert.equal(
-    cell(root, "2026-11-11").hasAttribute("data-range-preview"),
-    true,
-  );
+  assert.equal(cell(root, "2026-11-11").hasAttribute("data-range-preview"), true);
   click(cell(root, "2026-11-12"));
   await tick();
   assert.deepEqual(commits, ["10-12"]);
@@ -290,8 +279,7 @@ test("input: hidden form value and reset", async () => {
   );
   mounted.push(wrapper);
   const form = wrapper.element as HTMLFormElement;
-  const hidden = () =>
-    form.querySelector("input[type=hidden]") as HTMLInputElement;
+  const hidden = () => form.querySelector("input[type=hidden]") as HTMLInputElement;
   assert.equal(hidden().value, "2026-05-01");
   segments(form)[0]?.focus();
   press(document.activeElement as Element, "End");

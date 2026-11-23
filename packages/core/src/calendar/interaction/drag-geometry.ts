@@ -59,32 +59,21 @@ export function fromSeconds(seconds: number): PlainDateTime {
 export const snapTo = (seconds: number, size: number): number =>
   Math.floor(seconds / size + 0.5) * size;
 
-const midnight = (date: PlainDate): PlainDateTime =>
-  plainDateTime(date, MIDNIGHT);
+const midnight = (date: PlainDate): PlainDateTime => plainDateTime(date, MIDNIGHT);
 const shiftDays = (value: PlainDateTime, days: number): PlainDateTime =>
   fromSeconds(toSeconds(value) + days * DAY);
-const dayDiff = (a: PlainDate, b: PlainDate): number =>
-  toEpochDay(a) - toEpochDay(b);
+const dayDiff = (a: PlainDate, b: PlainDate): number => toEpochDay(a) - toEpochDay(b);
 
 /** How far into the event (in days / minutes) the press happened. */
 export function grabOf(value: EditValue, target: DragTarget): Grab {
-  const press = target.time
-    ? plainDateTime(target.date, target.time)
-    : midnight(target.date);
+  const press = target.time ? plainDateTime(target.date, target.time) : midnight(target.date);
   const spanDays = Math.max(
     1,
-    dayDiff(value.end, value.start) +
-      (toSecondOfDay(value.end) > 0 && !value.allDay ? 1 : 0),
+    dayDiff(value.end, value.start) + (toSecondOfDay(value.end) > 0 && !value.allDay ? 1 : 0),
   );
   return {
-    dayOffset: Math.min(
-      Math.max(0, dayDiff(target.date, value.start)),
-      spanDays - 1,
-    ),
-    minuteOffset: Math.max(
-      0,
-      Math.round((toSeconds(press) - toSeconds(value.start)) / 60),
-    ),
+    dayOffset: Math.min(Math.max(0, dayDiff(target.date, value.start)), spanDays - 1),
+    minuteOffset: Math.max(0, Math.round((toSeconds(press) - toSeconds(value.start)) / 60)),
   };
 }
 
@@ -127,9 +116,7 @@ export function moveEvent(
       allDay: false,
     };
   }
-  const start = fromSeconds(
-    snapTo(targetSeconds - grab.minuteOffset * 60, options.snap * 60),
-  );
+  const start = fromSeconds(snapTo(targetSeconds - grab.minuteOffset * 60, options.snap * 60));
   return {
     start,
     end: fromSeconds(toSeconds(start) + duration),
@@ -148,15 +135,11 @@ export function resizeEvent(
   options: GeometryOptions,
 ): EditValue {
   const snap = options.snap * 60;
-  const timedGrid =
-    options.view === "time-grid" && !from.allDay && target.time !== undefined;
+  const timedGrid = options.view === "time-grid" && !from.allDay && target.time !== undefined;
   if (timedGrid && target.time) {
     const wall = toSeconds(plainDateTime(target.date, target.time));
     if (edge === "end") {
-      const end = Math.max(
-        snapTo(wall + options.slot * 60, snap),
-        toSeconds(from.start) + snap,
-      );
+      const end = Math.max(snapTo(wall + options.slot * 60, snap), toSeconds(from.start) + snap);
       return { ...from, end: fromSeconds(end) };
     }
     const start = Math.min(snapTo(wall, snap), toSeconds(from.end) - snap);
@@ -164,25 +147,16 @@ export function resizeEvent(
   }
   if (from.allDay) {
     if (edge === "end") {
-      const end = Math.max(
-        toSeconds(midnight(target.date)) + DAY,
-        toSeconds(from.start) + DAY,
-      );
+      const end = Math.max(toSeconds(midnight(target.date)) + DAY, toSeconds(from.start) + DAY);
       return { ...from, end: fromSeconds(end) };
     }
-    const start = Math.min(
-      toSeconds(midnight(target.date)),
-      toSeconds(from.end) - DAY,
-    );
+    const start = Math.min(toSeconds(midnight(target.date)), toSeconds(from.end) - DAY);
     return { ...from, start: fromSeconds(start) };
   }
   // A timed event in the month grid: move the edge's day, keep its time of day.
   if (edge === "end") {
     const wall = toSeconds(
-      plainDateTime(
-        target.date,
-        plainTime(from.end.hour, from.end.minute, from.end.second),
-      ),
+      plainDateTime(target.date, plainTime(from.end.hour, from.end.minute, from.end.second)),
     );
     return {
       ...from,
@@ -190,10 +164,7 @@ export function resizeEvent(
     };
   }
   const wall = toSeconds(
-    plainDateTime(
-      target.date,
-      plainTime(from.start.hour, from.start.minute, from.start.second),
-    ),
+    plainDateTime(target.date, plainTime(from.start.hour, from.start.minute, from.start.second)),
   );
   return {
     ...from,
@@ -218,15 +189,9 @@ export function nudgeEvent(
     };
   }
   if (kind === "resize-end") {
-    const end = Math.max(
-      toSeconds(from.end) + delta,
-      toSeconds(from.start) + unit,
-    );
+    const end = Math.max(toSeconds(from.end) + delta, toSeconds(from.start) + unit);
     return { ...from, end: fromSeconds(end) };
   }
-  const start = Math.min(
-    toSeconds(from.start) + delta,
-    toSeconds(from.end) - unit,
-  );
+  const start = Math.min(toSeconds(from.start) + delta, toSeconds(from.end) - unit);
   return { ...from, start: fromSeconds(start) };
 }

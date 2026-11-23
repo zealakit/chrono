@@ -32,19 +32,8 @@ import {
   type TimeSegmentView,
   createTimeInputController,
 } from "../../time/index.js";
-import {
-  type Draft,
-  type Zone,
-  compose,
-  decompose,
-  sameDateTime,
-} from "../compose.js";
-import {
-  type Bounds,
-  getBounds,
-  isDayDisabled,
-  timeBoundsFor,
-} from "../constraints.js";
+import { type Draft, type Zone, compose, decompose, sameDateTime } from "../compose.js";
+import { type Bounds, getBounds, isDayDisabled, timeBoundsFor } from "../constraints.js";
 import type { DateTimeValue } from "../types.js";
 import { formatOffset } from "../zone/day-instants.js";
 import { parseDateTime } from "./parse.js";
@@ -196,8 +185,7 @@ export function createDateTimeInputController(
   const control = createControllable<DateTimeValue>({
     value: options.value,
     defaultValue: options.defaultValue ?? null,
-    onChange: (value) =>
-      options.onValueChange?.(value, { adjusted: lastAdjusted }),
+    onChange: (value) => options.onValueChange?.(value, { adjusted: lastAdjusted }),
     equals: sameDateTime,
   });
   let lastAdjusted = false;
@@ -224,8 +212,7 @@ export function createDateTimeInputController(
       now: options.now,
       min: b.min,
       max: b.max,
-      isDateDisabled: (d) =>
-        isDayDisabled(d, b) || (options.isDateDisabled?.(d) ?? false),
+      isDateDisabled: (d) => isDayDisabled(d, b) || (options.isDateDisabled?.(d) ?? false),
       isDateUnavailable: options.isDateUnavailable,
       availability: options.availability,
       onInvalidInput: options.onInvalidInput,
@@ -252,15 +239,11 @@ export function createDateTimeInputController(
       step: options.step,
       min: limit.min,
       max: limit.max,
-      isTimeDisabled: date
-        ? (t) => options.isTimeDisabled?.(t, date) ?? false
-        : undefined,
+      isTimeDisabled: date ? (t) => options.isTimeDisabled?.(t, date) ?? false : undefined,
       isTimeUnavailable: date
         ? (t) => {
             const availability = availabilityOf();
-            return availability
-              ? !availability.isTimeAvailable(date, t)
-              : false;
+            return availability ? !availability.isTimeAvailable(date, t) : false;
           }
         : undefined,
       onInvalidInput: options.onInvalidInput,
@@ -275,11 +258,7 @@ export function createDateTimeInputController(
   const timeCtl = createTimeInputController(timeOptions());
 
   const firstLast = (group: "date" | "time", which: "first" | "last"): Part => {
-    const parts = (
-      group === "date"
-        ? dateCtl.getState().segments
-        : timeCtl.getState().segments
-    )
+    const parts = (group === "date" ? dateCtl.getState().segments : timeCtl.getState().segments)
       .filter((segment) => segment.type !== "literal")
       .map((segment) => segment.type as Part);
     return (which === "first" ? parts[0] : parts[parts.length - 1]) as Part;
@@ -329,14 +308,12 @@ export function createDateTimeInputController(
     const t = timeCtl.getState().validity;
     if (d === "empty" && t === "empty") return "empty";
     for (const v of [d, t]) {
-      if (v !== "valid" && v !== "empty" && v !== "incomplete")
-        return v as DateTimeValidity;
+      if (v !== "valid" && v !== "empty" && v !== "incomplete") return v as DateTimeValidity;
     }
     if (d !== "valid" || t !== "valid") return "incomplete";
     if (current.nonexistent) return "nonexistent-time";
     if (!current.value) {
-      const wall =
-        draft.time && draft.date ? timeBoundsFor(draft.date, bounds()) : {};
+      const wall = draft.time && draft.date ? timeBoundsFor(draft.date, bounds()) : {};
       return wall.min && draft.time && compare(draft.time, wall.min) < 0
         ? "before-min"
         : "after-max";
@@ -367,8 +344,7 @@ export function createDateTimeInputController(
       editable: false,
     };
     const value = control.get();
-    const at =
-      options.now ?? (value && "timeZone" in value ? toInstant(value) : 0);
+    const at = options.now ?? (value && "timeZone" in value ? toInstant(value) : 0);
     return {
       id,
       mode,
@@ -378,20 +354,15 @@ export function createDateTimeInputController(
       value,
       validity: validity(),
       adjusted: current.adjusted,
-      focusedPart:
-        focusedGroup === "date" ? dateState.focusedPart : timeState.focusedPart,
-      zoneLabel: options.timeZone
-        ? getTimeZoneLabel(options.timeZone, options.locale, at)
-        : null,
+      focusedPart: focusedGroup === "date" ? dateState.focusedPart : timeState.focusedPart,
+      zoneLabel: options.timeZone ? getTimeZoneLabel(options.timeZone, options.locale, at) : null,
       required: options.required ?? false,
       readOnly: options.readOnly ?? false,
       disabled: options.disabled ?? false,
       direction: dateState.direction,
       locale: dateState.locale,
       messages,
-      hidden: getHiddenInputs([
-        [options.name, value ? formString(value) : null],
-      ]),
+      hidden: getHiddenInputs([[options.name, value ? formString(value) : null]]),
     };
   };
   const emit = (): void => {
@@ -447,9 +418,7 @@ export function createDateTimeInputController(
     },
     focusPart(part) {
       focusedGroup = isDatePart(part) ? "date" : "time";
-      (groupOf(part) as unknown as { focusPart(part: Part): void }).focusPart(
-        part,
-      );
+      (groupOf(part) as unknown as { focusPart(part: Part): void }).focusPart(part);
       emit();
     },
     settle() {
@@ -476,11 +445,7 @@ export function createDateTimeInputController(
       dateCtl.commit();
       timeCtl.commit();
       const value = control.get();
-      if (
-        value &&
-        state.validity === "valid" &&
-        !sameDateTime(value, lastCommitted)
-      ) {
+      if (value && state.validity === "valid" && !sameDateTime(value, lastCommitted)) {
         lastCommitted = value;
         options.onValueCommit?.(value);
       }
@@ -515,8 +480,7 @@ export function createDateTimeInputController(
       dir: state.direction,
     }),
     getSegmentAttributes(segment) {
-      if (segment.type === "literal")
-        return dateCtl.getSegmentAttributes(segment as SegmentView);
+      if (segment.type === "literal") return dateCtl.getSegmentAttributes(segment as SegmentView);
       const base =
         groupOf(segment.type as Part) === dateCtl
           ? dateCtl.getSegmentAttributes(segment as SegmentView)
@@ -524,11 +488,7 @@ export function createDateTimeInputController(
       return {
         ...base,
         // One tab stop for the whole group, not one per sub-controller.
-        tabindex: state.disabled
-          ? undefined
-          : segment.type === state.focusedPart
-            ? 0
-            : -1,
+        tabindex: state.disabled ? undefined : segment.type === state.focusedPart ? 0 : -1,
       };
     },
     getDateFieldAttributes: () => ({

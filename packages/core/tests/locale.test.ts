@@ -51,25 +51,14 @@ test("fallback table agrees with Intl where the runtime has week info", () => {
       if (!native) continue;
       const fallback = getFallbackWeekInfo(region);
       assert.equal(fallback.firstDay, native.firstDay, `${region} firstDay`);
-      assert.deepEqual(
-        [...fallback.weekend],
-        native.weekend,
-        `${region} weekend`,
-      );
+      assert.deepEqual([...fallback.weekend], native.weekend, `${region} weekend`);
       if (native.minimalDays !== undefined) {
-        assert.equal(
-          fallback.minimalDays,
-          native.minimalDays,
-          `${region} minimalDays`,
-        );
+        assert.equal(fallback.minimalDays, native.minimalDays, `${region} minimalDays`);
       }
       compared += 1;
     }
   }
-  if (
-    typeof (new Intl.Locale("en-US") as { getWeekInfo?: unknown })
-      .getWeekInfo === "function"
-  ) {
+  if (typeof (new Intl.Locale("en-US") as { getWeekInfo?: unknown }).getWeekInfo === "function") {
     assert.ok(compared > 200);
   }
 });
@@ -82,14 +71,8 @@ test("month and weekday names", () => {
   assert.equal(getMonthNames("en-US", "short")[8], "Sep");
   assert.equal(getMonthNames("en-US", "narrow")[0], "J");
   assert.equal(getMonthNames("de-DE", "long")[2], "März");
-  assert.deepEqual([...getWeekdayNames("en-US", "long", 1)].slice(0, 2), [
-    "Monday",
-    "Tuesday",
-  ]);
-  assert.deepEqual([...getWeekdayNames("en-US", "short", 7)].slice(0, 2), [
-    "Sun",
-    "Mon",
-  ]);
+  assert.deepEqual([...getWeekdayNames("en-US", "long", 1)].slice(0, 2), ["Monday", "Tuesday"]);
+  assert.deepEqual([...getWeekdayNames("en-US", "short", 7)].slice(0, 2), ["Sun", "Mon"]);
   assert.equal(getWeekdayNames("en-US", "long")[0], "Sunday"); // locale first day
   assert.equal(getWeekdayNames("ar-EG", "long").length, 7);
 });
@@ -111,18 +94,9 @@ test("text direction", () => {
 });
 
 test("date part order", () => {
-  assert.deepEqual(
-    [...getDatePartOrder("en-US").order],
-    ["month", "day", "year"],
-  );
-  assert.deepEqual(
-    [...getDatePartOrder("vi-VN").order],
-    ["day", "month", "year"],
-  );
-  assert.deepEqual(
-    [...getDatePartOrder("zh-CN").order],
-    ["year", "month", "day"],
-  );
+  assert.deepEqual([...getDatePartOrder("en-US").order], ["month", "day", "year"]);
+  assert.deepEqual([...getDatePartOrder("vi-VN").order], ["day", "month", "year"]);
+  assert.deepEqual([...getDatePartOrder("zh-CN").order], ["year", "month", "day"]);
   assert.deepEqual([...getDatePartOrder("en-US").separators], ["/", "/"]);
   assert.equal(getDatePartOrder("ko-KR").suffix.trim(), ".");
 });

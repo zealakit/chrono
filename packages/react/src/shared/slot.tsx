@@ -12,9 +12,7 @@ import {
 
 type UnknownProps = Record<string, unknown>;
 
-export function composeRefs<T>(
-  ...refs: Array<Ref<T> | undefined>
-): (node: T | null) => void {
+export function composeRefs<T>(...refs: Array<Ref<T> | undefined>): (node: T | null) => void {
   return (node) => {
     for (const ref of refs) {
       if (!ref) {
@@ -46,29 +44,19 @@ export const Slot = forwardRef<HTMLElement, SlotProps>(function Slot(
   const childRef = isValidElement(children)
     ? (children as { ref?: Ref<HTMLElement> }).ref
     : undefined;
-  const mergedRef = useMemo(
-    () => composeRefs(childRef, forwardedRef),
-    [childRef, forwardedRef],
-  );
+  const mergedRef = useMemo(() => composeRefs(childRef, forwardedRef), [childRef, forwardedRef]);
 
   if (!isValidElement(children)) {
-    throw new Error(
-      "[chrono-react] asChild requires exactly one React element child.",
-    );
+    throw new Error("[chrono-react] asChild requires exactly one React element child.");
   }
 
   const child = children as ReactElement<UnknownProps>;
   const childProps = child.props;
   const merged: UnknownProps = { ...childProps, ...rest };
 
-  const childClassName =
-    typeof childProps.className === "string" ? childProps.className : "";
-  const slotClassName =
-    typeof rest.className === "string" ? rest.className : "";
-  const className = [childClassName, slotClassName]
-    .filter(Boolean)
-    .join(" ")
-    .trim();
+  const childClassName = typeof childProps.className === "string" ? childProps.className : "";
+  const slotClassName = typeof rest.className === "string" ? rest.className : "";
+  const className = [childClassName, slotClassName].filter(Boolean).join(" ").trim();
   if (className) {
     merged.className = className;
   }

@@ -43,14 +43,9 @@ export type DayContext = {
 };
 
 /** Outside `min` / `max`. */
-export function isOutside(
-  date: PlainDate,
-  min?: PlainDate,
-  max?: PlainDate,
-): boolean {
+export function isOutside(date: PlainDate, min?: PlainDate, max?: PlainDate): boolean {
   return (
-    (min !== undefined && compare(date, min) < 0) ||
-    (max !== undefined && compare(date, max) > 0)
+    (min !== undefined && compare(date, min) < 0) || (max !== undefined && compare(date, max) > 0)
   );
 }
 
@@ -59,15 +54,11 @@ export function makeDay(grid: GridDay, ctx: DayContext): CalendarDay {
   return {
     ...grid,
     key: toIsoString(date),
-    inRange:
-      ctx.inRangeOf === null
-        ? false
-        : isDateInRange(date, ctx.inRangeOf ?? ctx.range),
+    inRange: ctx.inRangeOf === null ? false : isDateInRange(date, ctx.inRangeOf ?? ctx.range),
     hidden: ctx.hiddenDays.includes(grid.dayOfWeek),
     disabled: isOutside(date, ctx.min, ctx.max),
     focused: isSameDay(date, ctx.focusedDate),
-    selected:
-      ctx.selectedDate !== undefined && isSameDay(date, ctx.selectedDate),
+    selected: ctx.selectedDate !== undefined && isSameDay(date, ctx.selectedDate),
     highlighted: ctx.isHighlighted?.(date) ?? false,
     marked: ctx.isMarked?.(date) ?? false,
   };

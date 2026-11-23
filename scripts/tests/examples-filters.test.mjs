@@ -11,8 +11,7 @@ test("every example folder lands in exactly one group", () => {
   const folders = readdirSync(join(root, "examples"), { withFileTypes: true })
     .filter(
       (entry) =>
-        entry.isDirectory() &&
-        existsSync(join(root, "examples", entry.name, "package.json")),
+        entry.isDirectory() && existsSync(join(root, "examples", entry.name, "package.json")),
     )
     .map((entry) => entry.name)
     .sort();
@@ -29,9 +28,7 @@ test("the core examples that exist are the documented ones", () => {
 });
 
 test("release:check is check + readme + audit + standalone, and audit:prod exists", () => {
-  const { scripts } = JSON.parse(
-    readFileSync(join(root, "package.json"), "utf8"),
-  );
+  const { scripts } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
   assert.equal(
     scripts["release:check"],
     "pnpm check && pnpm readme:check && pnpm audit:prod && pnpm check:standalone",

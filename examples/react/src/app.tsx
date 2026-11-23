@@ -200,9 +200,7 @@ export function App() {
     allDay: boolean;
   } | null>(null);
   // A recurring drag waits for the this/following/all choice.
-  const [change, setChange] = useState<EventChangeProposal<AppEvent> | null>(
-    null,
-  );
+  const [change, setChange] = useState<EventChangeProposal<AppEvent> | null>(null);
 
   const applyScope = (scope: RecurrenceScope) => {
     const current = change;
@@ -214,9 +212,7 @@ export function App() {
     setEvents((prev) => [
       ...prev.filter((event) => event.id !== series.id),
       ...(result.series ? [result.series] : []),
-      ...(result.newSeries
-        ? [{ ...result.newSeries, id: `series-${Date.now()}` }]
-        : []),
+      ...(result.newSeries ? [{ ...result.newSeries, id: `series-${Date.now()}` }] : []),
       ...(result.override
         ? [
             {
@@ -313,12 +309,8 @@ export function App() {
           timeGrid={{ start: "06:00", end: "22:00", step: 60 }}
           availability={AVAILABILITY}
           selectedEventId={selectedEventId}
-          onSelectedEventChange={(id) =>
-            setSelectedEventId(id as string | null)
-          }
-          onMoreActivate={(_date, hidden) =>
-            setMoreEvents(hidden as AppEvent[])
-          }
+          onSelectedEventChange={(id) => setSelectedEventId(id as string | null)}
+          onMoreActivate={(_date, hidden) => setMoreEvents(hidden as AppEvent[])}
           onSelectRange={(proposal) =>
             setDraft({
               start: isoValue(proposal.start),
@@ -345,11 +337,7 @@ export function App() {
       </main>
 
       {moreEvents && (
-        <dialog
-          open
-          className="more-dialog"
-          onClose={() => setMoreEvents(null)}
-        >
+        <dialog open className="more-dialog" onClose={() => setMoreEvents(null)}>
           <header>
             <strong>More events</strong>
             <button type="button" onClick={() => setMoreEvents(null)}>

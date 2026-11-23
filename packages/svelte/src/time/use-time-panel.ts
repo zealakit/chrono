@@ -13,6 +13,5 @@ export type TimePanelApi = ReturnType<typeof bindPanel>;
 export const useTimePanel = (options: TimePanelOptions = {}): TimePanelApi =>
   bindPanel(createTimePanelController(options));
 
-export const useTimeRangePanel = (
-  options: TimeRangePanelOptions = {},
-): TimePanelApi => bindPanel(createTimeRangePanelController(options));
+export const useTimeRangePanel = (options: TimeRangePanelOptions = {}): TimePanelApi =>
+  bindPanel(createTimeRangePanelController(options));

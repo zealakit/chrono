@@ -1,11 +1,6 @@
 "use client";
 
-import type {
-  PanelCell,
-  PanelController,
-  PanelDay,
-  PanelState,
-} from "@zealakit/chrono-core/date";
+import type { PanelCell, PanelController, PanelDay, PanelState } from "@zealakit/chrono-core/date";
 import {
   type WeekdayHeader,
   focusDateCell,
@@ -25,8 +20,7 @@ import {
 import { modifiersOf } from "../shared/modifiers.js";
 import { type ChronoProps, toReactProps } from "../shared/to-react-props.js";
 
-const useIsomorphicLayoutEffect =
-  typeof window === "undefined" ? useEffect : useLayoutEffect;
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /** The `data-chrono-key` of the cell that holds the tab stop at the current level. */
 function focusKeyOf(state: PanelState): string {

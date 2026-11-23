@@ -5,11 +5,7 @@ import {
   type WeekInfo,
   plainDate,
 } from "../../foundation/index.js";
-import {
-  type LayoutContext,
-  type MonthLayout,
-  getMonthLayout,
-} from "./month-layout.js";
+import { type LayoutContext, type MonthLayout, getMonthLayout } from "./month-layout.js";
 
 export type MiniCalendarLayoutOptions = {
   month: { year: number; month: number };
@@ -29,9 +25,7 @@ export type MiniCalendarLayoutOptions = {
 };
 
 /** One 6-row month grid. Every day adds `marked`, and `inRange` for the synced range. */
-export function getMiniCalendarLayout(
-  options: MiniCalendarLayoutOptions,
-): MonthLayout {
+export function getMiniCalendarLayout(options: MiniCalendarLayoutOptions): MonthLayout {
   const first = plainDate(options.month.year, options.month.month, 1);
   const ctx: LayoutContext = {
     definition: {

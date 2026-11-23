@@ -1,11 +1,5 @@
 import type { DateRange } from "../ranges/date-range.js";
-import {
-  addDays,
-  addMonths,
-  fromEpochDay,
-  plainDate,
-  toEpochDay,
-} from "../values/plain-date.js";
+import { addDays, addMonths, fromEpochDay, plainDate, toEpochDay } from "../values/plain-date.js";
 import { plainDateTime } from "../values/plain-date-time.js";
 import { plainTime } from "../values/plain-time.js";
 import { parseIsoDate, parseIsoDateTime } from "../values/iso.js";
@@ -96,31 +90,15 @@ export type Availability = {
     end: AvailabilityInput,
     resourceId?: string,
   ): AvailabilityInterval[];
-  isTimeAvailable(
-    date: PlainDate,
-    time: PlainTime,
-    resourceId?: string,
-  ): boolean;
-  isRangeAvailable(
-    start: AvailabilityInput,
-    end: AvailabilityInput,
-    resourceId?: string,
-  ): boolean;
+  isTimeAvailable(date: PlainDate, time: PlainTime, resourceId?: string): boolean;
+  isRangeAvailable(start: AvailabilityInput, end: AvailabilityInput, resourceId?: string): boolean;
   /** The nearest day strictly after (`1`) or before (`-1`) with some available time. */
-  nextAvailable(
-    date: PlainDate,
-    direction: 1 | -1,
-    resourceId?: string,
-  ): PlainDate | null;
+  nextAvailable(date: PlainDate, direction: 1 | -1, resourceId?: string): PlainDate | null;
   /** Legacy: `getDayStatus(date) !== "unavailable"` (plan 11 R1). */
   isAvailable(date: PlainDate): boolean;
 };
 
-export type AvailabilityInput =
-  | PlainDate
-  | PlainDateTime
-  | ZonedDateTime
-  | string;
+export type AvailabilityInput = PlainDate | PlainDateTime | ZonedDateTime | string;
 
 export type AvailabilityOptions = {
   /** The display zone; defaults to `spec.timeZone`. */
@@ -162,9 +140,7 @@ export function isLegacyAvailabilitySpec(
 }
 
 /** Convert the old shape into open/blocked rules (plan 11 R1). */
-export function legacyToAvailabilitySpec(
-  input: LegacyAvailabilitySpec,
-): AvailabilitySpec {
+export function legacyToAvailabilitySpec(input: LegacyAvailabilitySpec): AvailabilitySpec {
   const rules: AvailabilityRule[] = [];
   if (input.dates?.length) {
     rules.push({ type: "dates", dates: input.dates });
@@ -197,15 +173,11 @@ function instantOf(value: AvailabilityInput, zone: string): number {
   if ("hour" in value) {
     return toInstant(toZoned(value, zone, "compatible"));
   }
-  return toInstant(
-    toZoned(plainDateTime(value, plainTime(0, 0)), zone, "compatible"),
-  );
+  return toInstant(toZoned(plainDateTime(value, plainTime(0, 0)), zone, "compatible"));
 }
 
 function startOfDayInstant(date: PlainDate, zone: string): number {
-  return toInstant(
-    toZoned(plainDateTime(date, plainTime(0, 0)), zone, "compatible"),
-  );
+  return toInstant(toZoned(plainDateTime(date, plainTime(0, 0)), zone, "compatible"));
 }
 
 function parseRangeBound(value: PlainDate | string): {
@@ -229,9 +201,7 @@ function rangeSpan(rule: RangeAvailabilityRule, zone: string): Span {
   const start = parseRangeBound(rule.start);
   const end = parseRangeBound(rule.end);
   const startAt = start.time
-    ? toInstant(
-        toZoned(plainDateTime(start.date, start.time), zone, "compatible"),
-      )
+    ? toInstant(toZoned(plainDateTime(start.date, start.time), zone, "compatible"))
     : startOfDayInstant(start.date, zone);
   const endAt = end.time
     ? toInstant(toZoned(plainDateTime(end.date, end.time), zone, "compatible"))
@@ -285,11 +255,8 @@ function sweep(
     }
     const mid = (from + to) / 2;
     const isOpen = open.some((span) => span.start <= mid && mid < span.end);
-    const blocking = blocked.filter(
-      (span) => span.start <= mid && mid < span.end,
-    );
-    const status =
-      isOpen && blocking.length === 0 ? "available" : "unavailable";
+    const blocking = blocked.filter((span) => span.start <= mid && mid < span.end);
+    const status = isOpen && blocking.length === 0 ? "available" : "unavailable";
     const previous = pieces[pieces.length - 1];
     const rules = blocking
       .map((span) => span.rule)
@@ -308,10 +275,7 @@ function sweep(
   return pieces;
 }
 
-function sumMs(
-  pieces: readonly AvailabilityInterval[],
-  status: string,
-): number {
+function sumMs(pieces: readonly AvailabilityInterval[], status: string): number {
   return pieces
     .filter((piece) => piece.status === status)
     .reduce((total, piece) => total + (piece.end - piece.start), 0);
@@ -351,10 +315,7 @@ export function createAvailability(
   const cacheKey = (dayEpoch: number, resourceId: string | undefined): string =>
     `${dayEpoch}|${resourceId ?? ""}`;
 
-  const daySpans = (
-    dayEpoch: number,
-    resourceId: string | undefined,
-  ): Span[] => {
+  const daySpans = (dayEpoch: number, resourceId: string | undefined): Span[] => {
     const key = cacheKey(dayEpoch, resourceId);
     const cached = dayCache.get(key);
     if (cached) {
@@ -387,10 +348,7 @@ export function createAvailability(
   ): Span[] => {
     const spans: Span[] = [];
     // One-day margin on both sides so rules that cross midnight are included (V2 / §12.2).
-    const first = Math.max(
-      MIN_DAY,
-      toEpochDay(fromInstant(start, ruleZone)) - 1,
-    );
+    const first = Math.max(MIN_DAY, toEpochDay(fromInstant(start, ruleZone)) - 1);
     const last = Math.min(MAX_DAY, toEpochDay(fromInstant(end, ruleZone)) + 1);
     for (let dayEpoch = first; dayEpoch <= last; dayEpoch += 1) {
       for (const span of daySpans(dayEpoch, resourceId)) {
@@ -416,12 +374,8 @@ export function createAvailability(
 
   // The lead-time-free base, so business days never depend on lead time (plan 11 §12.2).
   const baseBusiness: Availability | undefined =
-    spec.leadTime?.businessDays !== undefined ||
-    spec.bookingWindow !== undefined
-      ? createAvailability(
-          { ...spec, leadTime: undefined, bookingWindow: undefined },
-          options,
-        )
+    spec.leadTime?.businessDays !== undefined || spec.bookingWindow !== undefined
+      ? createAvailability({ ...spec, leadTime: undefined, bookingWindow: undefined }, options)
       : undefined;
   const businessDay = (date: PlainDate): boolean =>
     (baseBusiness ?? self).getDayStatus(date) !== "unavailable";
@@ -464,18 +418,12 @@ export function createAvailability(
         notBefore = Math.max(notBefore, now + ms);
       }
       if (lead.days !== undefined) {
-        notBefore = Math.max(
-          notBefore,
-          startOfDayInstant(addDays(today, lead.days), ruleZone),
-        );
+        notBefore = Math.max(notBefore, startOfDayInstant(addDays(today, lead.days), ruleZone));
       }
       if (lead.businessDays !== undefined) {
         const cutoff =
-          spec.cutoffTime === undefined
-            ? Infinity
-            : timeTokenToSeconds(spec.cutoffTime);
-        const nowSeconds =
-          nowZoned.hour * 3600 + nowZoned.minute * 60 + nowZoned.second;
+          spec.cutoffTime === undefined ? Infinity : timeTokenToSeconds(spec.cutoffTime);
+        const nowSeconds = nowZoned.hour * 3600 + nowZoned.minute * 60 + nowZoned.second;
         let orderDay = today;
         if (!businessDay(today) || nowSeconds >= cutoff) {
           orderDay = shiftBusinessDay(today, 1);
@@ -495,11 +443,7 @@ export function createAvailability(
     }
   }
 
-  const blockedSpansFor = (
-    start: number,
-    end: number,
-    resourceId: string | undefined,
-  ): Span[] => {
+  const blockedSpansFor = (start: number, end: number, resourceId: string | undefined): Span[] => {
     const spans = spansBetween(blockedRules, start, end, resourceId);
     if (notBefore > -Infinity) {
       spans.push({ start: -Infinity, end: notBefore, rule: LEAD_TIME_RULE });
@@ -510,14 +454,8 @@ export function createAvailability(
     return spans;
   };
 
-  const openSpansFor = (
-    start: number,
-    end: number,
-    resourceId: string | undefined,
-  ): Span[] =>
-    hasOpen
-      ? mergeSpans(spansBetween(openRules, start, end, resourceId))
-      : [{ start, end }];
+  const openSpansFor = (start: number, end: number, resourceId: string | undefined): Span[] =>
+    hasOpen ? mergeSpans(spansBetween(openRules, start, end, resourceId)) : [{ start, end }];
 
   const piecesBetween = (
     start: number,
@@ -532,10 +470,7 @@ export function createAvailability(
     return sweep(open, blocked, start, end);
   };
 
-  const instantAvailable = (
-    at: number,
-    resourceId: string | undefined,
-  ): boolean => {
+  const instantAvailable = (at: number, resourceId: string | undefined): boolean => {
     const pieces = piecesBetween(at - 0.5, at + 0.5, resourceId);
     const piece = pieces.find((value) => value.start <= at && at < value.end);
     return piece?.status === "available";
@@ -562,9 +497,7 @@ export function createAvailability(
       const open = openSpansFor(start, end, resourceId);
       const blocked = blockedSpansFor(start, end, resourceId);
       const potential = open.reduce(
-        (total, span) =>
-          total +
-          Math.max(0, Math.min(span.end, end) - Math.max(span.start, start)),
+        (total, span) => total + Math.max(0, Math.min(span.end, end) - Math.max(span.start, start)),
         0,
       );
       if (potential <= 0) {
@@ -573,11 +506,7 @@ export function createAvailability(
       const available = sweep(open, blocked, start, end);
       const availableMs = sumMs(available, "available");
       const status: AvailabilityStatus =
-        availableMs <= 0
-          ? "unavailable"
-          : availableMs < potential
-            ? "partial"
-            : "available";
+        availableMs <= 0 ? "unavailable" : availableMs < potential ? "partial" : "available";
       if (statusCache.size >= CACHE_DAYS) {
         const oldest = statusCache.keys().next().value;
         if (oldest !== undefined) statusCache.delete(oldest);
@@ -591,10 +520,7 @@ export function createAvailability(
       return piecesBetween(from, to, resourceId);
     },
     isTimeAvailable(date, time, resourceId) {
-      return instantAvailable(
-        instantOf(plainDateTime(date, time), displayZone),
-        resourceId,
-      );
+      return instantAvailable(instantOf(plainDateTime(date, time), displayZone), resourceId);
     },
     isRangeAvailable(start, end, resourceId) {
       const from = instantOf(start, displayZone);
@@ -602,9 +528,7 @@ export function createAvailability(
       if (to <= from) {
         return instantAvailable(from, resourceId);
       }
-      return piecesBetween(from, to, resourceId).every(
-        (piece) => piece.status === "available",
-      );
+      return piecesBetween(from, to, resourceId).every((piece) => piece.status === "available");
     },
     nextAvailable(date, direction, resourceId) {
       let epochDay = toEpochDay(date) + direction;
@@ -628,10 +552,7 @@ export function createAvailability(
 }
 
 /** A day with some available time (plan 11 V14). */
-export function isBusinessDay(
-  date: PlainDate,
-  availability: Availability,
-): boolean {
+export function isBusinessDay(date: PlainDate, availability: Availability): boolean {
   return availability.getDayStatus(date) !== "unavailable";
 }
 
@@ -663,25 +584,16 @@ export function addBusinessDays(
 }
 
 /** Business days in an inclusive date range (plan 11 V14). */
-export function countBusinessDays(
-  range: DateRange,
-  availability: Availability,
-): number {
+export function countBusinessDays(range: DateRange, availability: Availability): number {
   let count = 0;
-  for (
-    let epochDay = toEpochDay(range.start);
-    epochDay <= toEpochDay(range.end);
-    epochDay += 1
-  ) {
+  for (let epochDay = toEpochDay(range.start); epochDay <= toEpochDay(range.end); epochDay += 1) {
     if (isBusinessDay(fromEpochDay(epochDay), availability)) count += 1;
   }
   return count;
 }
 
 /** The first rule's `reason`, if any (plan 11 V12). */
-export function getAvailabilityLabel(
-  rules: readonly AvailabilityRule[],
-): string {
+export function getAvailabilityLabel(rules: readonly AvailabilityRule[]): string {
   return rules[0]?.reason ?? "";
 }
 

@@ -13,20 +13,14 @@ function chronoStyle(value: string): string | null {
 /** Stable text form of a DOM tree: tag, contract attributes (sorted), text. */
 export function snapshot(root: Element, depth = 0): string {
   const attributes = [...root.attributes]
-    .filter(
-      (attribute) => KEPT.test(attribute.name) || attribute.name === "style",
-    )
+    .filter((attribute) => KEPT.test(attribute.name) || attribute.name === "style")
     .sort((a, b) => a.name.localeCompare(b.name))
     .flatMap((attribute) => {
       if (attribute.name === "style") {
         const chrono = chronoStyle(attribute.value);
         return chrono ? [`style="${chrono}"`] : [];
       }
-      return [
-        attribute.value === ""
-          ? attribute.name
-          : `${attribute.name}="${attribute.value}"`,
-      ];
+      return [attribute.value === "" ? attribute.name : `${attribute.name}="${attribute.value}"`];
     })
     .join(" ");
   const pad = "  ".repeat(depth);

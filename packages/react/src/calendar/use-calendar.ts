@@ -35,8 +35,7 @@ import {
 import { modifiersOf } from "../shared/modifiers.js";
 import { type ChronoProps, toReactProps } from "../shared/to-react-props.js";
 
-const useIsomorphicLayoutEffect =
-  typeof window === "undefined" ? useEffect : useLayoutEffect;
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /** Props of the elements `useCalendar` describes. Spread them onto your own elements. */
 export type CalendarPropGetters = ReturnType<typeof useCalendar>;
@@ -83,10 +82,7 @@ export function useCalendar(options: CalendarOptions = {}) {
   }, [state]);
 
   return useMemo(() => {
-    const dayProps = (
-      attributes: ChronoProps,
-      day: CalendarDay,
-    ): ChronoProps => ({
+    const dayProps = (attributes: ChronoProps, day: CalendarDay): ChronoProps => ({
       ...attributes,
       onClick: () => controller.activateDate(day.date, "pointer"),
       onKeyDown: (event: KeyboardEvent) => {
@@ -99,10 +95,7 @@ export function useCalendar(options: CalendarOptions = {}) {
       },
     });
 
-    const slotProps = (
-      attributes: ChronoProps,
-      day: CalendarDay,
-    ): ChronoProps => ({
+    const slotProps = (attributes: ChronoProps, day: CalendarDay): ChronoProps => ({
       ...attributes,
       onClick: () => controller.focusDate(day.date),
       onKeyDown: (event: KeyboardEvent) => {
@@ -147,8 +140,7 @@ export function useCalendar(options: CalendarOptions = {}) {
         ...toReactProps(controller.getViewButtonAttributes(view)),
         onClick: () => controller.setView(view),
       }),
-      getGridProps: (monthIndex = 0) =>
-        toReactProps(controller.getGridAttributes(monthIndex)),
+      getGridProps: (monthIndex = 0) => toReactProps(controller.getGridAttributes(monthIndex)),
       getColumnHeaderProps: (day: CalendarDay | WeekdayHeader): ChronoProps =>
         "date" in day
           ? toReactProps(controller.getColumnHeaderAttributes(day))
@@ -179,10 +171,7 @@ export function useCalendar(options: CalendarOptions = {}) {
           }
         },
       }),
-      getResizeHandleProps: (
-        segment: EventSegment,
-        edge: "start" | "end",
-      ): ChronoProps =>
+      getResizeHandleProps: (segment: EventSegment, edge: "start" | "end"): ChronoProps =>
         toReactProps(controller.getResizeHandleAttributes(segment, edge)),
       getDragPreviewProps: (piece: EventSegment): ChronoProps =>
         toReactProps(controller.getDragPreviewAttributes(piece)),
@@ -192,26 +181,18 @@ export function useCalendar(options: CalendarOptions = {}) {
         toReactProps(controller.getResourceHeaderAttributes(column)),
       getResourceGroupHeaderProps: (group: ResourceGroupHeader): ChronoProps =>
         toReactProps(controller.getResourceGroupHeaderAttributes(group)),
-      getTimelineProps: (): ChronoProps =>
-        toReactProps(controller.getTimelineAttributes()),
+      getTimelineProps: (): ChronoProps => toReactProps(controller.getTimelineAttributes()),
       getTimelineHeaderCellProps: (cell: TimelineHeaderCell): ChronoProps =>
         toReactProps(controller.getTimelineHeaderCellAttributes(cell)),
       getTimelineRowProps: (row: TimelineRow): ChronoProps =>
         toReactProps(controller.getTimelineRowAttributes(row)),
       getTimelineRowHeaderProps: (row: TimelineRow): ChronoProps => ({
         ...toReactProps(controller.getTimelineRowHeaderAttributes(row)),
-        onClick: row.group
-          ? () => controller.toggleResource(row.id)
-          : undefined,
+        onClick: row.group ? () => controller.toggleResource(row.id) : undefined,
       }),
-      getTimelineCellProps: (
-        row: TimelineRow,
-        slot: TimelineSlot,
-      ): ChronoProps =>
+      getTimelineCellProps: (row: TimelineRow, slot: TimelineSlot): ChronoProps =>
         toReactProps(controller.getTimelineCellAttributes(row, slot)),
-      getResourcePieceProps: (
-        piece: ResourcePieceLike<EventSegment["event"]>,
-      ): ChronoProps => ({
+      getResourcePieceProps: (piece: ResourcePieceLike<EventSegment["event"]>): ChronoProps => ({
         ...toReactProps(controller.getResourcePieceAttributes(piece)),
         onClick: (event: MouseEvent) => {
           event.stopPropagation();
@@ -227,13 +208,11 @@ export function useCalendar(options: CalendarOptions = {}) {
       }),
       getAllDayCellProps: (day: CalendarDay): ChronoProps =>
         toReactProps(controller.getAllDayCellAttributes(day)),
-      getNowIndicatorProps: (): ChronoProps =>
-        toReactProps(controller.getNowIndicatorAttributes()),
+      getNowIndicatorProps: (): ChronoProps => toReactProps(controller.getNowIndicatorAttributes()),
       getSelectionPreviewProps: (day: CalendarDay): ChronoProps =>
         toReactProps(controller.getSelectionPreviewAttributes(day)),
-      getBackgroundProps: (
-        piece: BackgroundPiece | TimelineBackgroundPiece,
-      ): ChronoProps => toReactProps(controller.getBackgroundAttributes(piece)),
+      getBackgroundProps: (piece: BackgroundPiece | TimelineBackgroundPiece): ChronoProps =>
+        toReactProps(controller.getBackgroundAttributes(piece)),
     };
   }, [controller, state]);
 }

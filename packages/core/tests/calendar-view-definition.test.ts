@@ -53,18 +53,9 @@ test("custom definitions merge over built-ins and add new views", () => {
 });
 
 test("a definition needs exactly one positive integer length", () => {
-  for (const length of [
-    {},
-    { days: 1, weeks: 1 },
-    { days: 0 },
-    { weeks: 1.5 },
-  ]) {
+  for (const length of [{}, { days: 1, weeks: 1 }, { days: 0 }, { weeks: 1.5 }]) {
     assert.throws(
-      () =>
-        resolveViews(
-          { bad: { layout: "list", length, align: "day" } },
-          weekend,
-        ),
+      () => resolveViews({ bad: { layout: "list", length, align: "day" } }, weekend),
       RangeError,
     );
   }

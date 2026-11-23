@@ -1,10 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  type RRule,
-  parseRRule,
-  stringifyRRule,
-} from "../dist/calendar/index.js";
+import { type RRule, parseRRule, stringifyRRule } from "../dist/calendar/index.js";
 
 const codes = (text: string): string => {
   try {

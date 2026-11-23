@@ -15,9 +15,7 @@ export type ParseContext = {
   today?: PlainDate;
   timeZone?: string;
 };
-export type ParseResult =
-  | { date: PlainDate }
-  | { error: "empty" | "unparseable" | "invalid-date" };
+export type ParseResult = { date: PlainDate } | { error: "empty" | "unparseable" | "invalid-date" };
 
 /**
  * Resolve a two-digit year to the nearest year within 50 years of `today`.
@@ -26,17 +24,10 @@ export type ParseResult =
 export function resolveTwoDigitYear(year: number, today: number): number {
   const century = Math.floor(today / 100) * 100;
   let best = century + year;
-  for (const candidate of [
-    century - 100 + year,
-    century + year,
-    century + 100 + year,
-  ]) {
+  for (const candidate of [century - 100 + year, century + year, century + 100 + year]) {
     const distance = Math.abs(candidate - today);
     const bestDistance = Math.abs(best - today);
-    if (
-      distance < bestDistance ||
-      (distance === bestDistance && candidate < best)
-    ) {
+    if (distance < bestDistance || (distance === bestDistance && candidate < best)) {
       best = candidate;
     }
   }
@@ -64,31 +55,20 @@ type Num = { type: "number"; text: string; value: number };
  * separators, month names (long or short, any case, accents ignored), CJK
  * `2026年11月17日`, and two-digit years.
  */
-export function parseDate(
-  text: string,
-  context: ParseContext = {},
-): ParseResult {
+export function parseDate(text: string, context: ParseContext = {}): ParseResult {
   const latin = toLatinDigits(text.trim(), context.locale);
   if (latin === "") return { error: "empty" };
   const todayYear = (context.today ?? readToday(context.timeZone)).year;
 
-  const finish = (
-    year: number,
-    yearText: string,
-    month: number,
-    day: number,
-  ): ParseResult => {
-    const fullYear =
-      yearText.length <= 2 ? resolveTwoDigitYear(year, todayYear) : year;
+  const finish = (year: number, yearText: string, month: number, day: number): ParseResult => {
+    const fullYear = yearText.length <= 2 ? resolveTwoDigitYear(year, todayYear) : year;
     return isValidDate(fullYear, month, day)
       ? { date: plainDate(fullYear, month, day) }
       : { error: "invalid-date" };
   };
 
   const tokens = tokenize(latin, context.locale);
-  const numbers = tokens.filter(
-    (token): token is Num => token.type === "number",
-  );
+  const numbers = tokens.filter((token): token is Num => token.type === "number");
   const words = tokens.filter((token) => token.type === "word");
   const { order } = getDatePartOrder(context.locale);
 
@@ -99,10 +79,7 @@ export function parseDate(
     let first = numbers[0] as Num;
     let second = numbers[1] as Num;
     const rest = order.filter((part) => part !== "month");
-    if (
-      first.text.length === 4 ||
-      (rest[0] === "year" && second.text.length !== 4)
-    ) {
+    if (first.text.length === 4 || (rest[0] === "year" && second.text.length !== 4)) {
       [first, second] = [second, first];
     }
     // `first` is the day, `second` the year.
@@ -117,10 +94,5 @@ export function parseDate(
     byPart[part] = [a, b, c][index] as Num;
   });
   const year = byPart.year as Num;
-  return finish(
-    year.value,
-    year.text,
-    (byPart.month as Num).value,
-    (byPart.day as Num).value,
-  );
+  return finish(year.value, year.text, (byPart.month as Num).value, (byPart.day as Num).value);
 }

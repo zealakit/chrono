@@ -51,11 +51,7 @@ function el(
 }
 
 /** Buttons carry `data-chrono-action`: the delegated listener finds them by it. */
-function actionButton(
-  attributes: Attributes,
-  action: string,
-  label: string,
-): HTMLElement {
+function actionButton(attributes: Attributes, action: string, label: string): HTMLElement {
   const button = el("button", attributes, undefined, label);
   button.dataset.chronoAction = action;
   return button;
@@ -73,25 +69,14 @@ function chip(segment: Segment): HTMLElement {
 }
 
 /** A time-grid or all-day event: the title between two resize handles (plan 09). */
-function block(
-  controller: VanillaCalendar["controller"],
-  segment: Segment,
-): HTMLElement {
+function block(controller: VanillaCalendar["controller"], segment: Segment): HTMLElement {
   const event = segment.event as AppEvent;
   const wrapper = el("span", undefined, "event-block");
   if (event.calendarId) wrapper.dataset.calendarId = event.calendarId;
   wrapper.append(
-    el(
-      "div",
-      controller.getResizeHandleAttributes(segment, "start"),
-      "resize-handle",
-    ),
+    el("div", controller.getResizeHandleAttributes(segment, "start"), "resize-handle"),
     event.title ?? "",
-    el(
-      "div",
-      controller.getResizeHandleAttributes(segment, "end"),
-      "resize-handle",
-    ),
+    el("div", controller.getResizeHandleAttributes(segment, "end"), "resize-handle"),
   );
   return wrapper;
 }
@@ -104,9 +89,7 @@ function previewsOf(
 ): HTMLElement[] {
   return controller
     .getCellDragPreviewSegments(day, allDay)
-    .map((piece) =>
-      el("div", controller.getDragPreviewAttributes(piece), "drag-preview"),
-    );
+    .map((piece) => el("div", controller.getDragPreviewAttributes(piece), "drag-preview"));
 }
 
 /** One cell's event list (E11): a `role="group"` wrapper with the segments. */
@@ -140,18 +123,10 @@ function moreOf(
 ): HTMLElement | null {
   const overflow = state.more.find((entry) => entry.dayKey === day.key);
   if (!overflow) return null;
-  return el(
-    "button",
-    controller.getMoreAttributes(day),
-    undefined,
-    `+${overflow.count} more`,
-  );
+  return el("button", controller.getMoreAttributes(day), undefined, `+${overflow.count} more`);
 }
 
-export function renderCalendar(
-  root: HTMLElement,
-  calendar: VanillaCalendar,
-): void {
+export function renderCalendar(root: HTMLElement, calendar: VanillaCalendar): void {
   const { controller } = calendar;
   const state = calendar.getState();
   const { layout } = state;
@@ -196,12 +171,7 @@ export function renderCalendar(
           undefined,
           layout.weekNumbers ? el("td", undefined, undefined) : null,
           ...layout.weekdays.map((header) =>
-            el(
-              "th",
-              controller.getColumnHeaderAttributes(header),
-              undefined,
-              header.short,
-            ),
+            el("th", controller.getColumnHeaderAttributes(header), undefined, header.short),
           ),
         ),
       ),
@@ -260,15 +230,8 @@ export function renderCalendar(
         "div",
         { role: "row" },
         "time-row",
-        el(
-          "span",
-          undefined,
-          "time-label",
-          slot.start.minute === 0 ? hhmm(slot.start) : "",
-        ),
-        ...layout.days.map((day) =>
-          el("div", controller.getSlotAttributes(slot, day), "slot"),
-        ),
+        el("span", undefined, "time-label", slot.start.minute === 0 ? hhmm(slot.start) : ""),
+        ...layout.days.map((day) => el("div", controller.getSlotAttributes(slot, day), "slot")),
       ),
     );
     const allDay = el(
@@ -277,12 +240,7 @@ export function renderCalendar(
       "all-day-row",
       ...layout.days.flatMap((day) => previewsOf(controller, day, true)),
       ...state.allDayRow.map((segment) =>
-        el(
-          "div",
-          controller.getEventAttributes(segment),
-          undefined,
-          block(controller, segment),
-        ),
+        el("div", controller.getEventAttributes(segment), undefined, block(controller, segment)),
       ),
     );
     const columns = layout.days.map((day) => {
@@ -293,13 +251,9 @@ export function renderCalendar(
         "day-col",
         ...state.backgrounds
           .filter((piece) => "dayKey" in piece && piece.dayKey === day.key)
-          .map((piece) =>
-            el("div", controller.getBackgroundAttributes(piece), undefined),
-          ),
+          .map((piece) => el("div", controller.getBackgroundAttributes(piece), undefined)),
         eventsOf(controller, state, day, true),
-        Object.keys(preview).length > 0
-          ? el("div", preview, "selection-preview")
-          : null,
+        Object.keys(preview).length > 0 ? el("div", preview, "selection-preview") : null,
         ...previewsOf(controller, day),
       );
     });
@@ -340,9 +294,7 @@ export function renderCalendar(
             el("span", undefined, undefined, shortDate(day.date)),
           ),
           eventsOf(controller, state, day),
-          segments.length > 0
-            ? null
-            : el("small", undefined, "agenda-empty", "No events"),
+          segments.length > 0 ? null : el("small", undefined, "agenda-empty", "No events"),
         );
       }),
     );
@@ -379,12 +331,7 @@ export function renderMini(root: HTMLElement, mini: VanillaMiniCalendar): void {
           undefined,
           undefined,
           ...layout.weekdays.map((header) =>
-            el(
-              "th",
-              controller.getColumnHeaderAttributes(header),
-              undefined,
-              header.short,
-            ),
+            el("th", controller.getColumnHeaderAttributes(header), undefined, header.short),
           ),
         ),
       ),
@@ -398,12 +345,7 @@ export function renderMini(root: HTMLElement, mini: VanillaMiniCalendar): void {
             undefined,
             undefined,
             ...week.days.map((day) =>
-              el(
-                "td",
-                controller.getCellAttributes(day),
-                undefined,
-                String(day.date.day),
-              ),
+              el("td", controller.getCellAttributes(day), undefined, String(day.date.day)),
             ),
           ),
         ),

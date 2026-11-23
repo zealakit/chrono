@@ -1,12 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { expandRecurrence } from "../dist/calendar/index.js";
-import {
-  type DateRange,
-  parseIsoDate,
-  toEpochDay,
-  toIsoString,
-} from "../dist/foundation/index.js";
+import { type DateRange, parseIsoDate, toEpochDay, toIsoString } from "../dist/foundation/index.js";
 
 const wide: DateRange = {
   start: parseIsoDate("2020-01-01"),

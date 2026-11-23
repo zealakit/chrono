@@ -42,12 +42,9 @@ for (const name of ["month-lanes.json", "month-week-splits.json"]) {
     const { segments } = runMonthFixture(fx);
     for (const expected of fx.expected as Expected[]) {
       const segment = find(segments, expected);
-      if (expected.days !== undefined)
-        assert.equal(segment.days, expected.days);
-      if (expected.lane !== undefined)
-        assert.equal(segment.lane, expected.lane);
-      if (expected.allDay !== undefined)
-        assert.equal(segment.allDay, expected.allDay);
+      if (expected.days !== undefined) assert.equal(segment.days, expected.days);
+      if (expected.lane !== undefined) assert.equal(segment.lane, expected.lane);
+      if (expected.allDay !== undefined) assert.equal(segment.allDay, expected.allDay);
       if (expected.continuesBefore !== undefined)
         assert.equal(segment.continuesBefore, expected.continuesBefore);
       if (expected.continuesAfter !== undefined)
@@ -149,10 +146,7 @@ test("month lane packing matches the oracle on seeded random sets", () => {
         });
       }
     }
-    const segments = layoutMonthEvents(
-      normalizeEvents(events, { visibleRange: range }),
-      layout,
-    );
+    const segments = layoutMonthEvents(normalizeEvents(events, { visibleRange: range }), layout);
     const groups = new Map<string, MonthSegment[]>();
     for (const segment of segments) {
       const key = `${segment.month}:${segment.week}`;
@@ -162,21 +156,15 @@ test("month lane packing matches the oracle on seeded random sets", () => {
     }
     for (const group of groups.values()) {
       group.sort(compareMonthSegments);
-      const lanes = packMonthLanes(
-        group.map((s) => ({ start: s.startColumn, days: s.days })),
-      );
+      const lanes = packMonthLanes(group.map((s) => ({ start: s.startColumn, days: s.days })));
       group.forEach((s, i) => {
         assert.equal(s.lane, lanes[i]);
       });
       for (let a = 0; a < group.length; a += 1) {
         for (let b = a + 1; b < group.length; b += 1) {
           if (group[a]?.lane === group[b]?.lane) {
-            const aEnd =
-              (group[a] as MonthSegment).startColumn +
-              (group[a] as MonthSegment).days;
-            const bEnd =
-              (group[b] as MonthSegment).startColumn +
-              (group[b] as MonthSegment).days;
+            const aEnd = (group[a] as MonthSegment).startColumn + (group[a] as MonthSegment).days;
+            const bEnd = (group[b] as MonthSegment).startColumn + (group[b] as MonthSegment).days;
             assert.ok(
               aEnd <= (group[b] as MonthSegment).startColumn ||
                 bEnd <= (group[a] as MonthSegment).startColumn,

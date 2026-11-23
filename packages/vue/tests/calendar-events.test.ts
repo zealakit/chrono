@@ -95,9 +95,7 @@ function mountMonth(options: Record<string, unknown>) {
 test("events render with data-chrono-event and --chrono-* custom properties", async () => {
   const wrapper = mountMonth({ ...base, events: EVENTS });
   await nextTick();
-  const events = (wrapper.element as Element).querySelectorAll(
-    "[data-chrono-event]",
-  );
+  const events = (wrapper.element as Element).querySelectorAll("[data-chrono-event]");
   assert.equal(events.length, 3);
   const style = (events[0] as HTMLElement).getAttribute("style") ?? "";
   assert.match(style, /--chrono-event-start/);
@@ -109,12 +107,10 @@ test("events render with data-chrono-event and --chrono-* custom properties", as
 test("clicking an event selects it", async () => {
   const wrapper = mountMonth({ ...base, events: EVENTS });
   await nextTick();
-  const holiday = [
-    ...(wrapper.element as Element).querySelectorAll("[data-chrono-event]"),
-  ].find((el) => el.textContent?.includes("Holiday")) as HTMLElement;
-  holiday.dispatchEvent(
-    new window.MouseEvent("click", { bubbles: true, cancelable: true }),
-  );
+  const holiday = [...(wrapper.element as Element).querySelectorAll("[data-chrono-event]")].find(
+    (el) => el.textContent?.includes("Holiday"),
+  ) as HTMLElement;
+  holiday.dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true }));
   await nextTick();
   await nextTick();
   assert.equal(holiday.getAttribute("data-selected"), "");
@@ -156,13 +152,9 @@ test("the +N more button emits moreActivate", async () => {
     ],
   });
   await nextTick();
-  const more = (wrapper.element as Element).querySelector(
-    "[data-overflow]",
-  ) as HTMLElement;
+  const more = (wrapper.element as Element).querySelector("[data-overflow]") as HTMLElement;
   assert.ok(more, "expected a +N more button");
-  more.dispatchEvent(
-    new window.MouseEvent("click", { bubbles: true, cancelable: true }),
-  );
+  more.dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true }));
   await nextTick();
   const emitted = wrapper.findComponent(Calendar).emitted("moreActivate");
   assert.ok(emitted, "moreActivate should be emitted");

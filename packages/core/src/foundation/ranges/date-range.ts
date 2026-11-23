@@ -24,10 +24,7 @@ export function dateRangesOverlap(a: DateRange, b: DateRange): boolean {
 }
 
 /** The shared days of two ranges, or `null`. */
-export function intersectDateRanges(
-  a: DateRange,
-  b: DateRange,
-): DateRange | null {
+export function intersectDateRanges(a: DateRange, b: DateRange): DateRange | null {
   if (!dateRangesOverlap(a, b)) {
     return null;
   }
@@ -46,9 +43,7 @@ export function clampDate(date: PlainDate, range: DateRange): PlainDate {
 }
 
 /** Every day of the range, in order. */
-export function* eachDay(
-  range: DateRange,
-): Generator<PlainDate, void, undefined> {
+export function* eachDay(range: DateRange): Generator<PlainDate, void, undefined> {
   const last = toEpochDay(range.end);
   for (let day = toEpochDay(range.start); day <= last; day += 1) {
     yield fromEpochDay(day);

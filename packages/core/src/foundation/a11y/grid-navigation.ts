@@ -62,15 +62,7 @@ export function nextFocusedDate(
   const rtl = ctx.direction === "rtl";
   const columns = ctx.columns ?? 4;
   const horizontal =
-    key === "ArrowLeft"
-      ? rtl
-        ? 1
-        : -1
-      : key === "ArrowRight"
-        ? rtl
-          ? -1
-          : 1
-        : 0;
+    key === "ArrowLeft" ? (rtl ? 1 : -1) : key === "ArrowRight" ? (rtl ? -1 : 1) : 0;
   const vertical = key === "ArrowUp" ? -1 : key === "ArrowDown" ? 1 : 0;
   const page = key === "PageUp" ? -1 : key === "PageDown" ? 1 : 0;
   const forward = horizontal > 0 || vertical > 0 || page > 0 || key === "End";
@@ -81,9 +73,7 @@ export function nextFocusedDate(
       if (vertical) return addDays(current, vertical * 7);
       if (key === "Home") return startOfWeek(current, ctx.weekStartsOn);
       if (key === "End") return endOfWeek(current, ctx.weekStartsOn);
-      return modifiers.shift
-        ? addYears(current, page)
-        : addMonths(current, page);
+      return modifiers.shift ? addYears(current, page) : addMonths(current, page);
     }
     if (ctx.level === "month") {
       if (horizontal) return addMonths(current, horizontal);

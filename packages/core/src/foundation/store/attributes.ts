@@ -6,9 +6,7 @@
 export type Attributes = Record<string, string | number | boolean | undefined>;
 
 /** Later records win. `undefined` values never override. */
-export function mergeAttributes(
-  ...records: (Attributes | undefined)[]
-): Attributes {
+export function mergeAttributes(...records: (Attributes | undefined)[]): Attributes {
   const merged: Attributes = {};
   for (const record of records) {
     for (const [key, value] of Object.entries(record ?? {})) {
@@ -21,9 +19,7 @@ export function mergeAttributes(
 }
 
 /** Drop absent attributes and turn every value into a string (`true` becomes `""`). */
-export function normalizeAttributes(
-  record: Attributes,
-): Record<string, string> {
+export function normalizeAttributes(record: Attributes): Record<string, string> {
   const normalized: Record<string, string> = {};
   for (const [key, value] of Object.entries(record)) {
     if (value === undefined || value === false) {

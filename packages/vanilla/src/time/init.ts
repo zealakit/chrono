@@ -1,16 +1,8 @@
 import type { TimeRangeValue, TimeValue } from "@zealakit/chrono-core/time";
-import {
-  type PlainTime,
-  focusDateCell,
-  parseIsoTime,
-} from "@zealakit/chrono-core/foundation";
+import { type PlainTime, focusDateCell, parseIsoTime } from "@zealakit/chrono-core/foundation";
 import { createTimeInput, createTimeRangeInput } from "./create-time-input.js";
 import { createTimePanel, createTimeRangePanel } from "./create-time-panel.js";
-import {
-  renderTimeInput,
-  renderTimePanel,
-  renderTimeRangeInput,
-} from "./render.js";
+import { renderTimeInput, renderTimePanel, renderTimeRangeInput } from "./render.js";
 
 type Kind = "input" | "range-input" | "panel" | "range-panel";
 
@@ -18,8 +10,7 @@ const SELECTORS: Record<Kind, string> = {
   input: "[data-chrono-time-input]",
   "range-input": "[data-chrono-time-range-input]",
   panel: "[data-chrono-time-panel]:not([data-chrono-time-panel=range])",
-  "range-panel":
-    "[data-chrono-time-range-panel], [data-chrono-time-panel=range]",
+  "range-panel": "[data-chrono-time-range-panel], [data-chrono-time-panel=range]",
 };
 
 const STRINGS = [
@@ -151,15 +142,11 @@ export function initTimeElements(root: ParentNode = document): () => void {
           emit(element, "chrono:valuechange", value);
           for (const member of instance.group) member.setValue(value);
         },
-        onValueCommit: (value: unknown) =>
-          emit(element, "chrono:valuecommit", value),
+        onValueCommit: (value: unknown) => emit(element, "chrono:valuecommit", value),
       };
       const value = readValue(kind, element.getAttribute("data-value"));
       if (value !== undefined) options.value = value;
-      const defaultValue = readValue(
-        kind,
-        element.getAttribute("data-default-value"),
-      );
+      const defaultValue = readValue(kind, element.getAttribute("data-default-value"));
       if (defaultValue !== undefined) options.defaultValue = defaultValue;
 
       if (kind === "input") {
@@ -171,8 +158,7 @@ export function initTimeElements(root: ParentNode = document): () => void {
           });
         paint();
         const stop = field.subscribe(paint);
-        instance.setValue = (next) =>
-          field.setOptions({ value: next as TimeValue });
+        instance.setValue = (next) => field.setOptions({ value: next as TimeValue });
         cleanups.push(() => {
           stop();
           field.destroy();
@@ -186,8 +172,7 @@ export function initTimeElements(root: ParentNode = document): () => void {
           });
         paint();
         const stop = field.subscribe(paint);
-        instance.setValue = (next) =>
-          field.setOptions({ value: next as TimeRangeValue });
+        instance.setValue = (next) => field.setOptions({ value: next as TimeRangeValue });
         cleanups.push(() => {
           stop();
           field.destroy();
@@ -203,8 +188,7 @@ export function initTimeElements(root: ParentNode = document): () => void {
         };
         paint();
         const stop = panel.subscribe(paint);
-        instance.setValue = (next) =>
-          panel.setOptions({ value: next } as never);
+        instance.setValue = (next) => panel.setOptions({ value: next } as never);
         if (panel.getState().autoFocus) {
           focusDateCell(element, panel.getState().focusKey);
         }
@@ -219,9 +203,7 @@ export function initTimeElements(root: ParentNode = document): () => void {
   for (const instance of instances.values()) {
     const targetId = instance.element.getAttribute("data-chrono-for");
     if (!targetId) continue;
-    const target = [...instances.values()].find(
-      (other) => other.element.id === targetId,
-    );
+    const target = [...instances.values()].find((other) => other.element.id === targetId);
     if (!target || target === instance) continue;
     const merged = [...new Set([...target.group, ...instance.group])];
     for (const member of merged) member.group = merged;

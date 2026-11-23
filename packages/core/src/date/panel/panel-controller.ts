@@ -48,12 +48,7 @@ import {
   previewRange,
 } from "../selection/range.js";
 import { addBetween, toggleDate } from "../selection/multiple.js";
-import type {
-  DateRangeValue,
-  DateValue,
-  MultiDateValue,
-  PanelLevel,
-} from "../types.js";
+import type { DateRangeValue, DateValue, MultiDateValue, PanelLevel } from "../types.js";
 
 export type PanelModifiers = { shift: boolean; ctrl: boolean; meta: boolean };
 export type PanelMonthValue = { year: number; month: number };
@@ -212,13 +207,9 @@ const sameNullable = (a: PlainDate | null, b: PlainDate | null): boolean =>
   a === b || (a !== null && b !== null && isSameDay(a, b));
 const sameRangeValue = (a: DateRangeValue, b: DateRangeValue): boolean =>
   a === b ||
-  (a !== null &&
-    b !== null &&
-    sameNullable(a.start, b.start) &&
-    sameNullable(a.end, b.end));
+  (a !== null && b !== null && sameNullable(a.start, b.start) && sameNullable(a.end, b.end));
 const sameMulti = (a: MultiDateValue, b: MultiDateValue): boolean =>
-  a.length === b.length &&
-  a.every((date, index) => isSameDay(date, b[index] as PlainDate));
+  a.length === b.length && a.every((date, index) => isSameDay(date, b[index] as PlainDate));
 const isDraft = (value: DateRangeValue): boolean =>
   value !== null && value.start !== null && value.end === null;
 
@@ -293,8 +284,7 @@ function createPanel<V, O>(kind: PanelKind, initial: O): PanelController<V, O> {
         plainDateTime(date, plainTime(0, 0)),
         plainDateTime(addDays(date, 1), plainTime(0, 0)),
       )
-      .find((piece) => piece.status === "unavailable" && piece.rules.length > 0)
-      ?.rules[0]?.reason;
+      .find((piece) => piece.status === "unavailable" && piece.rules.length > 0)?.rules[0]?.reason;
   };
   const constraints = (): DateConstraints => ({
     min: bound(options.min),
@@ -317,13 +307,11 @@ function createPanel<V, O>(kind: PanelKind, initial: O): PanelController<V, O> {
     LEVELS.indexOf(options.maxLevel ?? "year"),
   ];
 
-  const emptyValue = (): unknown =>
-    kind === "single" ? null : kind === "range" ? null : [];
+  const emptyValue = (): unknown => (kind === "single" ? null : kind === "range" ? null : []);
   const valueControl = createControllable<unknown>({
     value: options.value,
     defaultValue: options.defaultValue ?? emptyValue(),
-    onChange: (value) =>
-      (options.onValueChange as (v: unknown) => void)?.(value),
+    onChange: (value) => (options.onValueChange as (v: unknown) => void)?.(value),
     equals: (a, b) =>
       kind === "single"
         ? sameNullable(a as DateValue, b as DateValue)
@@ -360,11 +348,7 @@ function createPanel<V, O>(kind: PanelKind, initial: O): PanelController<V, O> {
     const month = monthControl.get();
     const first = plainDate(month.year, month.month, 1);
     const c = constraints();
-    for (
-      let offset = 0;
-      offset < daysInMonth(month.year, month.month);
-      offset += 1
-    ) {
+    for (let offset = 0; offset < daysInMonth(month.year, month.month); offset += 1) {
       const day = plainDate(month.year, month.month, 1 + offset);
       if (getDateStatus(day, c).selectable) return day;
     }
@@ -375,8 +359,7 @@ function createPanel<V, O>(kind: PanelKind, initial: O): PanelController<V, O> {
     if (anchor) return anchor;
     const today = todayNow();
     const month = monthControl.get();
-    return sameMonth(monthOf(today), month) &&
-      getDateStatus(today, constraints()).selectable
+    return sameMonth(monthOf(today), month) && getDateStatus(today, constraints()).selectable
       ? today
       : firstSelectable();
   })();
@@ -395,15 +378,9 @@ function createPanel<V, O>(kind: PanelKind, initial: O): PanelController<V, O> {
     const level = levelControl.get();
     const month = monthControl.get();
     if (level === "day") {
-      const last = addMonths(
-        plainDate(month.year, month.month, 1),
-        monthCount() - 1,
-      );
+      const last = addMonths(plainDate(month.year, month.month, 1), monthCount() - 1);
       const first = plainDate(month.year, month.month, 1);
-      if (
-        compare(focusedDate, first) < 0 ||
-        compare(focusedDate, endOfMonth(last)) > 0
-      ) {
+      if (compare(focusedDate, first) < 0 || compare(focusedDate, endOfMonth(last)) > 0) {
         focusedDate = plainDate(
           month.year,
           month.month,
@@ -417,8 +394,7 @@ function createPanel<V, O>(kind: PanelKind, initial: O): PanelController<V, O> {
 
   const compute = (): PanelState => {
     fix();
-    const locale =
-      options.locale === undefined ? undefined : resolveLocale(options.locale);
+    const locale = options.locale === undefined ? undefined : resolveLocale(options.locale);
     const weekInfo = getWeekInfo(locale);
     const weekStartsOn = options.weekStartsOn ?? weekInfo.firstDay;
     const messages = mergeMessages(defaultMessages, options.messages);
@@ -506,8 +482,7 @@ function createPanel<V, O>(kind: PanelKind, initial: O): PanelController<V, O> {
                   disabled: status.disabled,
                   unavailable: status.unavailable,
                   partiallyAvailable:
-                    !status.unavailable &&
-                    availabilityOf()?.getDayStatus(day.date) === "partial",
+                    !status.unavailable && availabilityOf()?.getDayStatus(day.date) === "partial",
                   blocked: !hidden && blockedFor(day.date),
                   focused: !hidden && isSameDay(day.date, focusedDate),
                   rangeStart: isStart,
@@ -541,13 +516,9 @@ function createPanel<V, O>(kind: PanelKind, initial: O): PanelController<V, O> {
             year: "numeric",
           }),
           text: names[index] as string,
-          selected:
-            anchor !== undefined &&
-            anchor.year === month.year &&
-            anchor.month === m,
+          selected: anchor !== undefined && anchor.year === month.year && anchor.month === m,
           disabled:
-            (minDate !== undefined &&
-              compare(endOfMonth(monthStart), minDate) < 0) ||
+            (minDate !== undefined && compare(endOfMonth(monthStart), minDate) < 0) ||
             (maxDate !== undefined && compare(monthStart, maxDate) > 0),
           focused: focusedDate.year === month.year && focusedDate.month === m,
           current: today.year === month.year && today.month === m,
@@ -582,14 +553,10 @@ function createPanel<V, O>(kind: PanelKind, initial: O): PanelController<V, O> {
       level === "day"
         ? count === 1
           ? formatDate(first, locale, { month: "long", year: "numeric" })
-          : formatDateRange(
-              { start: first, end: endOfMonth(lastMonth) },
-              locale,
-              {
-                month: "long",
-                year: "numeric",
-              },
-            )
+          : formatDateRange({ start: first, end: endOfMonth(lastMonth) }, locale, {
+              month: "long",
+              year: "numeric",
+            })
         : level === "month"
           ? String(month.year)
           : `${Math.max(decade, 1)} – ${Math.min(decade + 9, 9999)}`;
@@ -636,12 +603,10 @@ function createPanel<V, O>(kind: PanelKind, initial: O): PanelController<V, O> {
       weekdays: getWeekdayHeaders(locale, { weekStartsOn }),
       weekNumbers: Boolean(options.weekNumbers),
       months,
-      cells:
-        level === "month" ? monthCells() : level === "year" ? yearCells() : [],
+      cells: level === "month" ? monthCells() : level === "year" ? yearCells() : [],
       canGoPrev,
       canGoNext,
-      canGoUp:
-        LEVELS.indexOf(level) < maxIndex && LEVELS.indexOf(level) >= minIndex,
+      canGoUp: LEVELS.indexOf(level) < maxIndex && LEVELS.indexOf(level) >= minIndex,
       readOnly: options.readOnly ?? false,
       disabled: options.disabled ?? false,
       autoFocus: options.autoFocus ?? false,
@@ -677,9 +642,7 @@ function createPanel<V, O>(kind: PanelKind, initial: O): PanelController<V, O> {
     if (compare(date, first) < 0) {
       monthControl.set(monthOf(date));
     } else if (compare(date, endOfMonth(last)) > 0) {
-      monthControl.set(
-        monthOf(addMonths(startOfMonth(date), -(monthCount() - 1))),
-      );
+      monthControl.set(monthOf(addMonths(startOfMonth(date), -(monthCount() - 1))));
     }
   };
 
@@ -731,9 +694,7 @@ function createPanel<V, O>(kind: PanelKind, initial: O): PanelController<V, O> {
       if (level !== "day") {
         // Drill down: a month goes to the day level of that month, a year to its months.
         monthControl.set(
-          level === "month"
-            ? monthOf(date)
-            : { year: date.year, month: monthControl.get().month },
+          level === "month" ? monthOf(date) : { year: date.year, month: monthControl.get().month },
         );
         setLevelClamped(LEVELS[LEVELS.indexOf(level) - 1] as PanelLevel);
         refresh();
@@ -747,9 +708,7 @@ function createPanel<V, O>(kind: PanelKind, initial: O): PanelController<V, O> {
       if (kind === "single") {
         if (getDateStatus(date, constraints()).selectable) {
           setValue(date);
-          (options.onValueCommit as ((v: PlainDate) => void) | undefined)?.(
-            date,
-          );
+          (options.onValueCommit as ((v: PlainDate) => void) | undefined)?.(date);
         }
       } else if (kind === "range") {
         const current = valueControl.get() as DateRangeValue;
@@ -759,20 +718,13 @@ function createPanel<V, O>(kind: PanelKind, initial: O): PanelController<V, O> {
           setValue(result.value);
         } else if (result.kind === "complete") {
           setValue(result.value);
-          (options.onValueCommit as ((v: DateRange) => void) | undefined)?.(
-            result.value,
-          );
+          (options.onValueCommit as ((v: DateRange) => void) | undefined)?.(result.value);
         } else {
           options.onInvalidRange?.(result.reason);
         }
       } else {
         const current = valueControl.get() as MultiDateValue;
-        const next = toggleDate(
-          current,
-          date,
-          constraints(),
-          options.maxSelected,
-        );
+        const next = toggleDate(current, date, constraints(), options.maxSelected);
         lastToggled = date;
         if (next !== current) setValue(next);
       }
@@ -798,8 +750,7 @@ function createPanel<V, O>(kind: PanelKind, initial: O): PanelController<V, O> {
       refresh();
     },
     cancelDraft() {
-      if (kind !== "range" || !isDraft(valueControl.get() as DateRangeValue))
-        return;
+      if (kind !== "range" || !isDraft(valueControl.get() as DateRangeValue)) return;
       hoverDate = null;
       setValue(beforeDraft);
       beforeDraft = null;
@@ -830,9 +781,7 @@ function createPanel<V, O>(kind: PanelKind, initial: O): PanelController<V, O> {
         getDateStatus(today, constraints()).selectable
       ) {
         setValue(today);
-        (options.onValueCommit as ((v: PlainDate) => void) | undefined)?.(
-          today,
-        );
+        (options.onValueCommit as ((v: PlainDate) => void) | undefined)?.(today);
       }
       refresh();
     },
@@ -919,10 +868,7 @@ function createPanel<V, O>(kind: PanelKind, initial: O): PanelController<V, O> {
     getTitleAttributes: () => ({ id: titleId, "aria-live": "polite" }),
     getLevelButtonAttributes: () => ({
       type: "button",
-      "aria-label":
-        state.level === "day"
-          ? state.messages.chooseMonth
-          : state.messages.chooseYear,
+      "aria-label": state.level === "day" ? state.messages.chooseMonth : state.messages.chooseYear,
       "aria-disabled": state.canGoUp ? undefined : "true",
       "data-disabled": !state.canGoUp,
       "data-level": state.level,
@@ -931,8 +877,7 @@ function createPanel<V, O>(kind: PanelKind, initial: O): PanelController<V, O> {
       const disabled = kind === "prev" ? !state.canGoPrev : !state.canGoNext;
       return {
         type: "button",
-        "aria-label":
-          kind === "prev" ? state.messages.previous : state.messages.next,
+        "aria-label": kind === "prev" ? state.messages.previous : state.messages.next,
         "aria-disabled": disabled ? "true" : undefined,
         "data-disabled": disabled,
       };
@@ -955,10 +900,7 @@ function createPanel<V, O>(kind: PanelKind, initial: O): PanelController<V, O> {
     }),
     getWeekNumberAttributes: (weekNumber) => ({
       role: "rowheader",
-      "aria-label": state.messages.weekNumber.replace(
-        "{number}",
-        String(weekNumber),
-      ),
+      "aria-label": state.messages.weekNumber.replace("{number}", String(weekNumber)),
     }),
     getCellAttributes(day) {
       if (day.hidden) {
@@ -972,8 +914,7 @@ function createPanel<V, O>(kind: PanelKind, initial: O): PanelController<V, O> {
           state.locale,
           {
             today: day.today,
-            selected:
-              day.selected && !day.rangeStart && !day.rangeEnd && !day.inRange,
+            selected: day.selected && !day.rangeStart && !day.rangeEnd && !day.inRange,
             unavailable: day.unavailable,
             partiallyAvailable: day.partiallyAvailable,
             disabled: day.disabled,
@@ -984,11 +925,7 @@ function createPanel<V, O>(kind: PanelKind, initial: O): PanelController<V, O> {
           },
           state.messages,
         ),
-        "aria-selected": day.selected
-          ? "true"
-          : unselectable
-            ? undefined
-            : "false",
+        "aria-selected": day.selected ? "true" : unselectable ? undefined : "false",
         "aria-current": day.today ? "date" : undefined,
         "aria-disabled": unselectable ? "true" : undefined,
         tabindex: day.focused ? 0 : -1,
@@ -1011,11 +948,7 @@ function createPanel<V, O>(kind: PanelKind, initial: O): PanelController<V, O> {
     getLevelCellAttributes: (cell) => ({
       role: "gridcell",
       "aria-label": cell.label,
-      "aria-selected": cell.selected
-        ? "true"
-        : cell.disabled
-          ? undefined
-          : "false",
+      "aria-selected": cell.selected ? "true" : cell.disabled ? undefined : "false",
       "aria-current": cell.current ? "date" : undefined,
       "aria-disabled": cell.disabled ? "true" : undefined,
       tabindex: cell.focused ? 0 : -1,
@@ -1054,15 +987,12 @@ function createPanel<V, O>(kind: PanelKind, initial: O): PanelController<V, O> {
 
 export const createDatePanelController = (
   options: DatePanelOptions = {},
-): PanelController<DateValue, DatePanelOptions> =>
-  createPanel("single", options);
+): PanelController<DateValue, DatePanelOptions> => createPanel("single", options);
 
 export const createDateRangePanelController = (
   options: DateRangePanelOptions = {},
-): PanelController<DateRangeValue, DateRangePanelOptions> =>
-  createPanel("range", options);
+): PanelController<DateRangeValue, DateRangePanelOptions> => createPanel("range", options);
 
 export const createMultiDatePanelController = (
   options: MultiDatePanelOptions = {},
-): PanelController<MultiDateValue, MultiDatePanelOptions> =>
-  createPanel("multi", options);
+): PanelController<MultiDateValue, MultiDatePanelOptions> => createPanel("multi", options);

@@ -1,21 +1,11 @@
-import {
-  DateInput,
-  DatePanel,
-  DateRangeInput,
-  DateRangePanel,
-} from "@zealakit/chrono-vue/date";
+import { DateInput, DatePanel, DateRangeInput, DateRangePanel } from "@zealakit/chrono-vue/date";
 import {
   DateTimeInput,
   DateTimePanel,
   DateTimeRangeInput,
   DateTimeRangePanel,
 } from "@zealakit/chrono-vue/datetime";
-import {
-  TimeInput,
-  TimePanel,
-  TimeRangeInput,
-  TimeRangePanel,
-} from "@zealakit/chrono-vue/time";
+import { TimeInput, TimePanel, TimeRangeInput, TimeRangePanel } from "@zealakit/chrono-vue/time";
 import { createPicker } from "./create-picker.js";
 
 const date = createPicker({

@@ -1,8 +1,4 @@
-import {
-  type PlainTime,
-  type TimeConstraints,
-  getTimeStatus,
-} from "../../foundation/index.js";
+import { type PlainTime, type TimeConstraints, getTimeStatus } from "../../foundation/index.js";
 
 export type TimeValidity =
   | "empty"

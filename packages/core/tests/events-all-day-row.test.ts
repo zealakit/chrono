@@ -14,21 +14,11 @@ const days = [
 ].map((key) => ({ date: toPlainDate(key), key }));
 const range = { start: plainDate(2026, 11, 16), end: plainDate(2026, 11, 22) };
 
-function run(
-  events: { id: string; start: string; end: string; allDay?: boolean }[],
-  options = {},
-) {
-  return layoutAllDayRow(
-    normalizeEvents(events, { visibleRange: range }),
-    days,
-    options,
-  );
+function run(events: { id: string; start: string; end: string; allDay?: boolean }[], options = {}) {
+  return layoutAllDayRow(normalizeEvents(events, { visibleRange: range }), days, options);
 }
 
-function laneOf(
-  segments: { event: { id: string }; lane: number }[],
-  id: string,
-) {
+function laneOf(segments: { event: { id: string }; lane: number }[], id: string) {
   const segment = segments.find((s) => s.event.id === id);
   assert.ok(segment, `missing ${id}`);
   return segment.lane;
@@ -60,9 +50,7 @@ test("long timed events join the all-day row (E5)", () => {
 });
 
 test("timed events under 24h stay out of the all-day row", () => {
-  const { segments } = run([
-    { id: "T", start: "2026-11-16T09:00", end: "2026-11-16T10:00" },
-  ]);
+  const { segments } = run([{ id: "T", start: "2026-11-16T09:00", end: "2026-11-16T10:00" }]);
   assert.equal(segments.length, 0);
 });
 
@@ -75,8 +63,7 @@ test("overflow hides lanes beyond the all-day limit", () => {
     ],
     { eventLimit: 2 },
   );
-  const hidden = (id: string) =>
-    segments.find((s) => s.event.id === id)?.hidden;
+  const hidden = (id: string) => segments.find((s) => s.event.id === id)?.hidden;
   assert.equal(hidden("A"), false);
   assert.equal(hidden("B"), true);
   assert.equal(hidden("C"), true);

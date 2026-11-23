@@ -29,10 +29,7 @@ type Case = {
   expected: [string, string, boolean] | null;
 };
 const fixture = JSON.parse(
-  readFileSync(
-    new URL("./fixtures/drag/geometry.json", import.meta.url),
-    "utf8",
-  ),
+  readFileSync(new URL("./fixtures/drag/geometry.json", import.meta.url), "utf8"),
 ) as {
   cases: Case[];
   resize: Case[];
@@ -50,13 +47,7 @@ const value = ([s, e, allDay]: [string, string, boolean]): EditValue => ({
   allDay,
 });
 const show = (v: EditValue | null) =>
-  v
-    ? [
-        toIsoString(v.start).slice(0, 16),
-        toIsoString(v.end).slice(0, 16),
-        v.allDay,
-      ]
-    : null;
+  v ? [toIsoString(v.start).slice(0, 16), toIsoString(v.end).slice(0, 16), v.allDay] : null;
 const target = (t: Case["target"]) => ({
   date: parseIsoDate(t.date),
   time: t.time ? parseIsoTime(t.time) : undefined,
@@ -76,12 +67,10 @@ for (const c of fixture.cases) {
 }
 for (const c of fixture.resize) {
   test(`resize: ${c.name}`, () => {
-    const result = resizeEvent(
-      value(c.from),
-      c.edge as "start" | "end",
-      target(c.target),
-      { ...defaults, ...c.options },
-    );
+    const result = resizeEvent(value(c.from), c.edge as "start" | "end", target(c.target), {
+      ...defaults,
+      ...c.options,
+    });
     assert.deepEqual(show(result), c.expected);
   });
 }
@@ -95,63 +84,43 @@ test("snapTo rounds to the nearest multiple and an exact tie up", () => {
 });
 
 test("auto-scroll speed by distance (plan 09 §13.2)", () => {
-  assert.deepEqual(
-    [0, 10, 20, 39, 40, 80, -5].map(autoScrollSpeed),
-    [20, 15, 10, 1, 0, 0, 20],
-  );
+  assert.deepEqual([0, 10, 20, 39, 40, 80, -5].map(autoScrollSpeed), [20, 15, 10, 1, 0, 0, 20]);
 });
 
 test("keyboard nudges: move, resize clamps, month steps", () => {
   const grid = { ...defaults, snap: 15 };
   const from = value(["2026-11-17T10:00", "2026-11-17T11:00", false]);
   const moved = nudgeEvent(from, "move", { days: 1, minutes: 15 }, grid);
-  assert.deepEqual(show(moved), [
-    "2026-11-18T10:15",
-    "2026-11-18T11:15",
-    false,
-  ]);
-  const squeezed = nudgeEvent(
-    from,
-    "resize-end",
-    { days: 0, minutes: -120 },
-    grid,
-  );
-  assert.deepEqual(show(squeezed), [
-    "2026-11-17T10:00",
-    "2026-11-17T10:15",
-    false,
-  ]);
-  const start = nudgeEvent(
-    from,
-    "resize-start",
-    { days: 0, minutes: 120 },
-    grid,
-  );
-  assert.deepEqual(show(start), [
-    "2026-11-17T10:45",
-    "2026-11-17T11:00",
-    false,
-  ]);
-  assert.deepEqual(
-    editStep("move", "ArrowDown", { timeGrid: true, snap: 15 }),
-    { type: "step", days: 0, minutes: 15 },
-  );
-  assert.deepEqual(
-    editStep("move", "ArrowRight", { timeGrid: true, snap: 15 }),
-    { type: "step", days: 1, minutes: 0 },
-  );
-  assert.deepEqual(
-    editStep("move", "ArrowDown", { timeGrid: false, snap: 15 }),
-    { type: "step", days: 7, minutes: 0 },
-  );
-  assert.deepEqual(
-    editStep("resize-end", "ArrowRight", { timeGrid: true, snap: 15 }),
-    { type: "step", days: 0, minutes: 0 },
-  );
-  assert.deepEqual(
-    editStep("move", "ArrowRight", { timeGrid: false, snap: 15, rtl: true }),
-    { type: "step", days: -1, minutes: 0 },
-  );
+  assert.deepEqual(show(moved), ["2026-11-18T10:15", "2026-11-18T11:15", false]);
+  const squeezed = nudgeEvent(from, "resize-end", { days: 0, minutes: -120 }, grid);
+  assert.deepEqual(show(squeezed), ["2026-11-17T10:00", "2026-11-17T10:15", false]);
+  const start = nudgeEvent(from, "resize-start", { days: 0, minutes: 120 }, grid);
+  assert.deepEqual(show(start), ["2026-11-17T10:45", "2026-11-17T11:00", false]);
+  assert.deepEqual(editStep("move", "ArrowDown", { timeGrid: true, snap: 15 }), {
+    type: "step",
+    days: 0,
+    minutes: 15,
+  });
+  assert.deepEqual(editStep("move", "ArrowRight", { timeGrid: true, snap: 15 }), {
+    type: "step",
+    days: 1,
+    minutes: 0,
+  });
+  assert.deepEqual(editStep("move", "ArrowDown", { timeGrid: false, snap: 15 }), {
+    type: "step",
+    days: 7,
+    minutes: 0,
+  });
+  assert.deepEqual(editStep("resize-end", "ArrowRight", { timeGrid: true, snap: 15 }), {
+    type: "step",
+    days: 0,
+    minutes: 0,
+  });
+  assert.deepEqual(editStep("move", "ArrowRight", { timeGrid: false, snap: 15, rtl: true }), {
+    type: "step",
+    days: -1,
+    minutes: 0,
+  });
   assert.deepEqual(editStep("move", "Enter", { timeGrid: true, snap: 15 }), {
     type: "drop",
   });
@@ -167,10 +136,7 @@ test("shortcuts: case-insensitive, R vs Shift+R, ignored with Ctrl/Meta/Alt, con
   assert.equal(matchShortcut("m", none, defaultsOn), "move");
   assert.equal(matchShortcut("M", none, defaultsOn), "move");
   assert.equal(matchShortcut("r", none, defaultsOn), "resize-end");
-  assert.equal(
-    matchShortcut("R", { ...none, shift: true }, defaultsOn),
-    "resize-start",
-  );
+  assert.equal(matchShortcut("R", { ...none, shift: true }, defaultsOn), "resize-start");
   assert.equal(matchShortcut("m", { ...none, ctrl: true }, defaultsOn), null);
   assert.equal(matchShortcut("m", { ...none, alt: true }, defaultsOn), null);
   assert.equal(matchShortcut("m", none, false), null);

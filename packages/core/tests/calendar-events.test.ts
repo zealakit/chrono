@@ -1,9 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  createCalendarController,
-  type CalendarOptions,
-} from "../dist/calendar/index.js";
+import { createCalendarController, type CalendarOptions } from "../dist/calendar/index.js";
 import { plainDate, plainTime, toIsoString } from "../dist/foundation/index.js";
 
 const NOW = Date.UTC(2026, 10, 17, 12);
@@ -56,9 +53,7 @@ test("event attributes carry --chrono-* properties (plan 05 E10)", () => {
   const controller = createCalendarController({
     ...base,
     defaultView: "day",
-    events: [
-      { id: "timed", start: "2026-11-17T09:00", end: "2026-11-17T10:00" },
-    ],
+    events: [{ id: "timed", start: "2026-11-17T09:00", end: "2026-11-17T10:00" }],
   });
   const segment = controller.getState().events[0];
   assert.ok(segment);
@@ -81,9 +76,7 @@ test("selectEvent updates the selected id", () => {
 });
 
 test("selection confirms a proposal (E14)", () => {
-  let proposal:
-    | { kind: string; allDay: boolean; start: unknown; end: unknown }
-    | undefined;
+  let proposal: { kind: string; allDay: boolean; start: unknown; end: unknown } | undefined;
   const controller = createCalendarController({
     ...base,
     selectable: true,
@@ -111,10 +104,7 @@ test("a timed selection starts at the clicked slot, not midnight (E14)", () => {
       proposal = p as never;
     },
   });
-  controller.startSelection(
-    { date: plainDate(2026, 11, 17), time: plainTime(9, 0) },
-    "pointer",
-  );
+  controller.startSelection({ date: plainDate(2026, 11, 17), time: plainTime(9, 0) }, "pointer");
   controller.confirmSelection();
   assert.ok(proposal);
   assert.equal(proposal.allDay, false);
@@ -163,9 +153,7 @@ test("enterCell and interaction keyboard navigation", () => {
 });
 
 test("re-rendering with the same events array does not notify (R1)", () => {
-  const events = [
-    { id: "A", start: "2026-11-17T09:00", end: "2026-11-17T10:00" },
-  ];
+  const events = [{ id: "A", start: "2026-11-17T09:00", end: "2026-11-17T10:00" }];
   const controller = createCalendarController({ ...base, events });
   const before = controller.getState().events;
   let notified = 0;

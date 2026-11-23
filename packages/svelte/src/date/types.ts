@@ -36,71 +36,47 @@ type PanelBindings = {
   children?: Snippet;
 };
 
-export type DatePanelProps = Without<
-  HTMLAttributes<HTMLDivElement>,
-  DatePanelOptions
-> &
+export type DatePanelProps = Without<HTMLAttributes<HTMLDivElement>, DatePanelOptions> &
   Omit<DatePanelOptions, Controlled> &
   PanelBindings & {
     /** Use `bind:value` to control the date. */
     value?: DateValue;
   };
 
-export type DateRangePanelProps = Without<
-  HTMLAttributes<HTMLDivElement>,
-  DateRangePanelOptions
-> &
+export type DateRangePanelProps = Without<HTMLAttributes<HTMLDivElement>, DateRangePanelOptions> &
   Omit<DateRangePanelOptions, Controlled> &
   PanelBindings & {
     value?: DateRangeValue;
   };
 
-export type MultiDatePanelProps = Without<
-  HTMLAttributes<HTMLDivElement>,
-  MultiDatePanelOptions
-> &
+export type MultiDatePanelProps = Without<HTMLAttributes<HTMLDivElement>, MultiDatePanelOptions> &
   Omit<MultiDatePanelOptions, Controlled> &
   PanelBindings & {
     value?: MultiDateValue;
   };
 
-export type DateInputProps = Without<
-  HTMLAttributes<HTMLDivElement>,
-  DateInputOptions
-> &
+export type DateInputProps = Without<HTMLAttributes<HTMLDivElement>, DateInputOptions> &
   Omit<DateInputOptions, "value"> & {
     /** Use `bind:value` to control the date. */
     value?: DateValue;
     children?: Snippet<[DateInputState]>;
   };
 
-export type DateRangeInputProps = Without<
-  HTMLAttributes<HTMLDivElement>,
-  DateRangeInputOptions
-> &
+export type DateRangeInputProps = Without<HTMLAttributes<HTMLDivElement>, DateRangeInputOptions> &
   Omit<DateRangeInputOptions, "value"> & {
     value?: DateRangeValue;
     children?: Snippet;
   };
 
-export type DateRangeInputFieldProps = Without<
-  HTMLAttributes<HTMLDivElement>,
-  object
-> & {
+export type DateRangeInputFieldProps = Without<HTMLAttributes<HTMLDivElement>, object> & {
   children?: Snippet<[DateInputState]>;
 };
 
-export type DateInputSegmentProps = Without<
-  HTMLAttributes<HTMLSpanElement>,
-  object
-> & {
+export type DateInputSegmentProps = Without<HTMLAttributes<HTMLSpanElement>, object> & {
   segment: SegmentView;
   children?: Snippet<[SegmentView]>;
 };
-export type DateInputLiteralProps = Without<
-  HTMLAttributes<HTMLSpanElement>,
-  object
-> & {
+export type DateInputLiteralProps = Without<HTMLAttributes<HTMLSpanElement>, object> & {
   segment: SegmentView;
   children?: Snippet;
 };
@@ -108,10 +84,7 @@ export type DateInputTextFieldProps = Without<HTMLInputAttributes, object>;
 export type DateButtonProps = Without<HTMLButtonAttributes, object> & {
   children?: Snippet;
 };
-export type DatePanelTitleProps = Without<
-  HTMLAttributes<HTMLHeadingElement>,
-  object
-> & {
+export type DatePanelTitleProps = Without<HTMLAttributes<HTMLHeadingElement>, object> & {
   children?: Snippet;
 };
 export type DatePanelWeekdayHeaderProps = Without<HTMLThAttributes, object> & {

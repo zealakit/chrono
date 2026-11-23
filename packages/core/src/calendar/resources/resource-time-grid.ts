@@ -23,14 +23,8 @@ const encode = (key: string): string => encodeURIComponent(key);
 export function layoutResourceTimeGrid<
   TEvent extends CalendarEventInput,
   TResource extends ResourceInput,
->(
-  ctx: ResourceBuildContext<TEvent, TResource>,
-): ResourceTimeGridLayout<TEvent, TResource> {
-  const { rows } = buildResourceTree(
-    ctx.resources,
-    ctx.collapsed,
-    ctx.getLabel,
-  );
+>(ctx: ResourceBuildContext<TEvent, TResource>): ResourceTimeGridLayout<TEvent, TResource> {
+  const { rows } = buildResourceTree(ctx.resources, ctx.collapsed, ctx.getLabel);
   const leafRows = rows.filter((row) => !row.group);
   const days = ctx.days;
   const dayCount = days.length;
@@ -128,11 +122,7 @@ export function layoutResourceTimeGrid<
 
   const rowStart = leafRows.length
     ? Math.floor(
-        window.start /
-          Math.max(
-            1,
-            ctx.grouping === "date-first" ? leafRows.length : dayCount,
-          ),
+        window.start / Math.max(1, ctx.grouping === "date-first" ? leafRows.length : dayCount),
       )
     : 0;
   return {
@@ -143,12 +133,7 @@ export function layoutResourceTimeGrid<
     groups,
     pieces,
     allDay,
-    window: windowInfo(
-      leafRows.length,
-      totalColumns,
-      { start: rowStart },
-      { start: window.start },
-    ),
+    window: windowInfo(leafRows.length, totalColumns, { start: rowStart }, { start: window.start }),
   };
 }
 

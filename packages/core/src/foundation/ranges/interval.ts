@@ -2,17 +2,11 @@ import { compare } from "../values/compare.js";
 import { plainDateTime, wallSeconds } from "../values/plain-date-time.js";
 import { addDays, fromEpochDay, toEpochDay } from "../values/plain-date.js";
 import { plainTime } from "../values/plain-time.js";
-import type {
-  PlainDate,
-  PlainDateTime,
-  ZonedDateTime,
-} from "../values/types.js";
+import type { PlainDate, PlainDateTime, ZonedDateTime } from "../values/types.js";
 import { toInstant, toZoned, withTimeZone } from "../values/zoned.js";
 
 /** Half-open `[start, end)` (D9). Both ends are the same kind of value. */
-export type Interval<
-  T extends PlainDateTime | ZonedDateTime = PlainDateTime | ZonedDateTime,
-> = {
+export type Interval<T extends PlainDateTime | ZonedDateTime = PlainDateTime | ZonedDateTime> = {
   start: T;
   end: T;
 };
@@ -60,9 +54,7 @@ export function splitIntervalByDay<T extends PlainDateTime | ZonedDateTime>(
     return [];
   }
   const zoned = isZoned(interval.start);
-  const zone = zoned
-    ? (timeZone ?? (interval.start as ZonedDateTime).timeZone)
-    : "";
+  const zone = zoned ? (timeZone ?? (interval.start as ZonedDateTime).timeZone) : "";
   const start = (
     zoned ? withTimeZone(interval.start as ZonedDateTime, zone) : interval.start
   ) as PlainDateTime;
@@ -82,8 +74,7 @@ export function splitIntervalByDay<T extends PlainDateTime | ZonedDateTime>(
   for (let day = firstDay; day <= lastDay; day += 1) {
     const date = fromEpochDay(day);
     const begin = day === firstDay ? interval.start : (dayStart(date) as T);
-    const finish =
-      day === lastDay ? interval.end : (dayStart(addDays(date, 1)) as T);
+    const finish = day === lastDay ? interval.end : (dayStart(addDays(date, 1)) as T);
     pieces.push({
       date,
       start: begin,

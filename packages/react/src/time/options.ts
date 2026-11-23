@@ -35,8 +35,7 @@ const BASE_PANEL_KEYS = [
   "onValueCommit",
 ] as const;
 
-const PANEL_KEYS =
-  BASE_PANEL_KEYS satisfies readonly (keyof TimePanelOptions)[];
+const PANEL_KEYS = BASE_PANEL_KEYS satisfies readonly (keyof TimePanelOptions)[];
 
 const RANGE_PANEL_KEYS = [
   ...BASE_PANEL_KEYS,
@@ -96,11 +95,9 @@ function split<O extends object>(
   return [options as O, rest];
 }
 
-export const splitTimePanelProps = (props: object) =>
-  split<TimePanelOptions>(props, PANEL_KEYS);
+export const splitTimePanelProps = (props: object) => split<TimePanelOptions>(props, PANEL_KEYS);
 export const splitTimeRangePanelProps = (props: object) =>
   split<TimeRangePanelOptions>(props, RANGE_PANEL_KEYS);
-export const splitTimeInputProps = (props: object) =>
-  split<TimeInputOptions>(props, INPUT_KEYS);
+export const splitTimeInputProps = (props: object) => split<TimeInputOptions>(props, INPUT_KEYS);
 export const splitTimeRangeInputProps = (props: object) =>
   split<TimeRangeInputOptions>(props, RANGE_INPUT_KEYS);

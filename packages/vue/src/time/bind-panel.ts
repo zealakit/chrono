@@ -5,10 +5,7 @@ import type {
   TimePanelOptionState,
   TimePanelSetState,
 } from "@zealakit/chrono-core/time";
-import {
-  focusDateCell,
-  scrollOptionIntoView,
-} from "@zealakit/chrono-core/foundation";
+import { focusDateCell, scrollOptionIntoView } from "@zealakit/chrono-core/foundation";
 import {
   type MaybeRefOrGetter,
   nextTick,
@@ -62,9 +59,7 @@ export function bindPanel(
   // Keep the selected options visible when the value changes (T15).
   const selectedOf = (): string =>
     [
-      ...state.value.sets.flatMap((set) =>
-        set.columns.flatMap((column) => column.options),
-      ),
+      ...state.value.sets.flatMap((set) => set.columns.flatMap((column) => column.options)),
       ...state.value.groups.flatMap((group) => group.options),
     ]
       .filter((option) => option.selected)
@@ -74,15 +69,13 @@ export function bindPanel(
     if (!state.value.scrollToSelected || !keys) return;
     await nextTick();
     for (const key of keys.split("|")) {
-      if (rootRef.value)
-        scrollOptionIntoView(optionElement(rootRef.value, key));
+      if (rootRef.value) scrollOptionIntoView(optionElement(rootRef.value, key));
     }
   });
   // autoFocus is opt-in and runs after mount, never during setup or SSR.
   onMounted(() => {
     const first = controller.getState();
-    if (first.autoFocus && rootRef.value)
-      focusDateCell(rootRef.value, first.focusKey);
+    if (first.autoFocus && rootRef.value) focusDateCell(rootRef.value, first.focusKey);
   });
   onScopeDispose(() => {
     stop();
@@ -94,48 +87,39 @@ export function bindPanel(
     controller,
     rootRef,
     actions: { clear: controller.clear, commit: controller.commit },
-    getRootProps: tracked(
-      (): Props => ({
-        ...toVueProps(controller.getRootAttributes()),
-        onKeyup: () => {
-          keyboardMove = false;
-        },
-        onMouseleave: () => {
-          if (state.value.draft) controller.setPreview(null);
-        },
-      }),
+    getRootProps: tracked((): Props => ({
+      ...toVueProps(controller.getRootAttributes()),
+      onKeyup: () => {
+        keyboardMove = false;
+      },
+      onMouseleave: () => {
+        if (state.value.draft) controller.setPreview(null);
+      },
+    })),
+    getSetProps: tracked((set: TimePanelSetState): Props =>
+      toVueProps(controller.getSetAttributes(set)),
     ),
-    getSetProps: tracked(
-      (set: TimePanelSetState): Props =>
-        toVueProps(controller.getSetAttributes(set)),
+    getColumnProps: tracked((column: TimePanelColumnState): Props =>
+      toVueProps(controller.getColumnAttributes(column)),
     ),
-    getColumnProps: tracked(
-      (column: TimePanelColumnState): Props =>
-        toVueProps(controller.getColumnAttributes(column)),
+    getGroupProps: tracked((group: TimePanelGroupState): Props =>
+      toVueProps(controller.getGroupAttributes(group)),
     ),
-    getGroupProps: tracked(
-      (group: TimePanelGroupState): Props =>
-        toVueProps(controller.getGroupAttributes(group)),
-    ),
-    getListProps: tracked(
-      (): Props => toVueProps(controller.getListAttributes()),
-    ),
-    getOptionProps: tracked(
-      (option: TimePanelOptionState): Props => ({
-        ...toVueProps(controller.getOptionAttributes(option)),
-        onClick: () => controller.pick(option.key, "pointer"),
-        onMouseenter: () => {
-          if (state.value.draft) controller.setPreview(option.key);
-        },
-        onKeydown: (event: KeyboardEvent) => {
-          controller.focusOption(option.key);
-          if (controller.handleKeyDown(event.key, modifiersOf(event))) {
-            event.preventDefault();
-            if (event.key === "Escape") event.stopPropagation();
-            keyboardMove = true;
-          }
-        },
-      }),
-    ),
+    getListProps: tracked((): Props => toVueProps(controller.getListAttributes())),
+    getOptionProps: tracked((option: TimePanelOptionState): Props => ({
+      ...toVueProps(controller.getOptionAttributes(option)),
+      onClick: () => controller.pick(option.key, "pointer"),
+      onMouseenter: () => {
+        if (state.value.draft) controller.setPreview(option.key);
+      },
+      onKeydown: (event: KeyboardEvent) => {
+        controller.focusOption(option.key);
+        if (controller.handleKeyDown(event.key, modifiersOf(event))) {
+          event.preventDefault();
+          if (event.key === "Escape") event.stopPropagation();
+          keyboardMove = true;
+        }
+      },
+    })),
   };
 }

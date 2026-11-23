@@ -25,8 +25,7 @@ export type MonthGrid = { year: number; month: number; weeks: GridWeek[] };
 export type MonthGridOptions = {
   weekStartsOn: DayOfWeek;
   /** Source of the weekend days (default Saturday and Sunday) and of locale week numbers. */
-  weekInfo?: Pick<WeekInfo, "weekend"> &
-    Partial<Pick<WeekInfo, "firstDay" | "minimalDays">>;
+  weekInfo?: Pick<WeekInfo, "weekend"> & Partial<Pick<WeekInfo, "firstDay" | "minimalDays">>;
   /** Always render 6 rows so the grid height is stable. */
   fixedWeeks?: boolean;
   today?: PlainDate;
@@ -35,15 +34,10 @@ export type MonthGridOptions = {
 
 const DEFAULT_WEEKEND: readonly DayOfWeek[] = [6, 7];
 
-export function getMonthGrid(
-  year: number,
-  month: number,
-  options: MonthGridOptions,
-): MonthGrid {
+export function getMonthGrid(year: number, month: number, options: MonthGridOptions): MonthGrid {
   const first = plainDate(year, month, 1);
   const firstEpoch = toEpochDay(first);
-  const lead =
-    (dayOfWeekFromEpochDay(firstEpoch) - options.weekStartsOn + 7) % 7;
+  const lead = (dayOfWeekFromEpochDay(firstEpoch) - options.weekStartsOn + 7) % 7;
   const startEpoch = firstEpoch - lead;
   const used = lead + daysInMonth(year, month);
   const rows = options.fixedWeeks ? 6 : Math.ceil(used / 7);

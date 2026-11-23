@@ -11,8 +11,7 @@ import type { MultiDateValue } from "../types.js";
 export const sortUnique = (dates: readonly PlainDate[]): PlainDate[] => {
   const sorted = [...dates].sort(compare);
   return sorted.filter(
-    (date, index) =>
-      index === 0 || !isSameDay(date, sorted[index - 1] as PlainDate),
+    (date, index) => index === 0 || !isSameDay(date, sorted[index - 1] as PlainDate),
   );
 };
 
@@ -39,17 +38,11 @@ export function addBetween(
   constraints: DateConstraints,
   maxSelected?: number,
 ): MultiDateValue {
-  const range =
-    compare(from, to) <= 0
-      ? { start: from, end: to }
-      : { start: to, end: from };
+  const range = compare(from, to) <= 0 ? { start: from, end: to } : { start: to, end: from };
   const next = [...value];
   for (const day of eachDay(range)) {
     if (maxSelected !== undefined && next.length >= maxSelected) break;
-    if (
-      getDateStatus(day, constraints).selectable &&
-      !next.some((item) => isSameDay(item, day))
-    ) {
+    if (getDateStatus(day, constraints).selectable && !next.some((item) => isSameDay(item, day))) {
       next.push(day);
     }
   }

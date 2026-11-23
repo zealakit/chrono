@@ -103,10 +103,7 @@ export type DateTimeRangePanelController = {
 
 const sameRange = (a: DateTimeRangeValue, b: DateTimeRangeValue): boolean =>
   a === b ||
-  (a !== null &&
-    b !== null &&
-    sameDateTime(a.start, b.start) &&
-    sameDateTime(a.end, b.end));
+  (a !== null && b !== null && sameDateTime(a.start, b.start) && sameDateTime(a.end, b.end));
 
 /** A date range panel and two time panels composed by one controller (plan 08 X9). */
 export function createDateTimeRangePanelController(
@@ -151,10 +148,7 @@ export function createDateTimeRangePanelController(
       { date: draft.range?.start ?? null, time: draft.startTime },
       zone(),
     ).value;
-    const end = compose(
-      { date: draft.range?.end ?? null, time: draft.endTime },
-      zone(),
-    ).value;
+    const end = compose({ date: draft.range?.end ?? null, time: draft.endTime }, zone()).value;
     return { start, end };
   };
   const checkNow = (start: Value, end: Value) =>
@@ -187,14 +181,10 @@ export function createDateTimeRangePanelController(
       min: limit.min,
       max: limit.max,
       isTimeDisabled: (t) =>
-        (date ? options.isTimeDisabled?.(t, date) : false) ||
-        (kind === "end" && endBreaks(t)),
+        (date ? options.isTimeDisabled?.(t, date) : false) || (kind === "end" && endBreaks(t)),
       value: time,
       onValueChange: (next) => {
-        draft =
-          kind === "start"
-            ? { ...draft, startTime: next }
-            : { ...draft, endTime: next };
+        draft = kind === "start" ? { ...draft, startTime: next } : { ...draft, endTime: next };
         update();
       },
       onValueCommit: kind === "end" ? () => commitNow() : undefined,
@@ -213,8 +203,7 @@ export function createDateTimeRangePanelController(
       now: options.now,
       min: b.min,
       max: b.max,
-      isDateDisabled: (d) =>
-        isDayDisabled(d, b) || (options.isDateDisabled?.(d) ?? false),
+      isDateDisabled: (d) => isDayDisabled(d, b) || (options.isDateDisabled?.(d) ?? false),
       isDateUnavailable: options.isDateUnavailable,
       value: draft.range,
       onValueChange: (range) => {
@@ -244,15 +233,11 @@ export function createDateTimeRangePanelController(
     duration: number | null;
   } => {
     const { start, end } = composeBoth();
-    const filled = [
-      draft.range?.start,
-      draft.range?.end,
-      draft.startTime,
-      draft.endTime,
-    ].filter(Boolean).length;
+    const filled = [draft.range?.start, draft.range?.end, draft.startTime, draft.endTime].filter(
+      Boolean,
+    ).length;
     if (filled === 0) return { value: null, validity: "empty", duration: null };
-    if (!start || !end)
-      return { value: null, validity: "incomplete", duration: null };
+    if (!start || !end) return { value: null, validity: "incomplete", duration: null };
     const check = checkNow(start, end);
     return check.valid
       ? { value: { start, end }, validity: "valid", duration: check.duration }
@@ -279,12 +264,8 @@ export function createDateTimeRangePanelController(
   };
   function update(): void {
     dateCtl.setOptions(dateOpts());
-    startCtl.setOptions(
-      timeOpts("start", draft.range?.start, draft.startTime, options.startTime),
-    );
-    endCtl.setOptions(
-      timeOpts("end", draft.range?.end, draft.endTime, options.endTime),
-    );
+    startCtl.setOptions(timeOpts("start", draft.range?.start, draft.startTime, options.startTime));
+    endCtl.setOptions(timeOpts("end", draft.range?.end, draft.endTime, options.endTime));
     current = evaluate();
     if (!sameRange(control.get(), current.value)) control.set(current.value);
     emit();
@@ -317,8 +298,7 @@ export function createDateTimeRangePanelController(
     setOptions(next) {
       options = { ...options, ...next };
       control.sync({ value: options.value });
-      if (!sameRange(current.value, control.get()))
-        draft = initialDraft(control.get());
+      if (!sameRange(current.value, control.get())) draft = initialDraft(control.get());
       update();
     },
     getDate: () => dateCtl as never,

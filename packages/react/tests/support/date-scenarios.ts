@@ -10,12 +10,7 @@ export const DATE_FIXTURE = fileURLToPath(
 export type DateStep = { click?: string; press?: string; type?: string };
 export type DateScenario = {
   name: string;
-  kind:
-    | "date-panel"
-    | "date-range-panel"
-    | "multi-date-panel"
-    | "date-input"
-    | "date-range-input";
+  kind: "date-panel" | "date-range-panel" | "multi-date-panel" | "date-input" | "date-range-input";
   options: Record<string, unknown>;
   steps: DateStep[];
   snapshot?: string;

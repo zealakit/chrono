@@ -17,15 +17,8 @@ test("fromEpochDay(toEpochDay(d)) round-trips every day of 0001-01-01 .. 9999-12
       for (let day = 1; day <= length; day += 1) {
         const epoch = toEpochDay({ year, month, day });
         const back = fromEpochDay(epoch);
-        if (
-          epoch !== expected ||
-          back.year !== year ||
-          back.month !== month ||
-          back.day !== day
-        ) {
-          assert.fail(
-            `mismatch at ${year}-${month}-${day}: epoch ${epoch}, expected ${expected}`,
-          );
+        if (epoch !== expected || back.year !== year || back.month !== month || back.day !== day) {
+          assert.fail(`mismatch at ${year}-${month}-${day}: epoch ${epoch}, expected ${expected}`);
         }
         expected += 1;
       }
@@ -40,8 +33,7 @@ test("agrees with Date.UTC for 1900-2100", () => {
       for (const day of [1, 15, daysInMonth(year, month)]) {
         const oracle = Math.floor(Date.UTC(year, month - 1, day) / 86400000);
         assert.equal(toEpochDay({ year, month, day }), oracle);
-        const weekday =
-          new Date(Date.UTC(year, month - 1, day)).getUTCDay() || 7;
+        const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay() || 7;
         assert.equal(dayOfWeek({ year, month, day }), weekday);
       }
     }
@@ -54,10 +46,5 @@ test("fromEpochDay rejects years outside 1-9999", () => {
 });
 
 test("leap years", () => {
-  assert.deepEqual([1900, 2000, 2024, 2100].map(isLeapYear), [
-    false,
-    true,
-    true,
-    false,
-  ]);
+  assert.deepEqual([1900, 2000, 2024, 2100].map(isLeapYear), [false, true, true, false]);
 });

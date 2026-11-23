@@ -33,8 +33,7 @@ test("datetime/ imports only date/, time/ and foundation/ (and itself), never ca
       if (!specifier.startsWith(".")) continue;
       const resolved = join(file, "..", specifier);
       const inside = resolved.startsWith(root);
-      const ok =
-        inside || /\/(foundation|date|time)\/index\.js$/.test(resolved);
+      const ok = inside || /\/(foundation|date|time)\/index\.js$/.test(resolved);
       assert.ok(ok, `${file} imports ${specifier}`);
     }
   }

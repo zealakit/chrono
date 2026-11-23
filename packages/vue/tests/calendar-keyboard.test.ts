@@ -14,10 +14,7 @@ const base = {
   weekStartsOn: 1,
 };
 const mounted: VueWrapper[] = [];
-const mountRef = (
-  options: Record<string, unknown> = base,
-  extra: object = {},
-) => {
+const mountRef = (options: Record<string, unknown> = base, extra: object = {}) => {
   const wrapper = mount(ReferenceCalendar, {
     props: { options, ...extra },
     attachTo: document.body,
@@ -26,9 +23,7 @@ const mountRef = (
   return wrapper.element as Element;
 };
 const cell = (root: Element, key: string) =>
-  root.querySelector(
-    `[data-chrono-key="${key}"]:not([data-outside-month])`,
-  ) as HTMLElement;
+  root.querySelector(`[data-chrono-key="${key}"]:not([data-outside-month])`) as HTMLElement;
 const tabStops = (root: Element) =>
   [...root.querySelectorAll('[data-chrono-key][tabindex="0"]')].map((x) =>
     x.getAttribute("data-chrono-key"),
@@ -93,10 +88,8 @@ test("unhandled keys are not prevented; handled keys are", async () => {
 test("Enter activates the focused day", async () => {
   const calls: string[] = [];
   const root = mountRef(base, {
-    onDateActivate: (
-      date: { day: number },
-      info: { source: string; view: string },
-    ) => calls.push(`${date.day} ${info.source} ${info.view}`),
+    onDateActivate: (date: { day: number }, info: { source: string; view: string }) =>
+      calls.push(`${date.day} ${info.source} ${info.view}`),
   });
   cell(root, "2026-11-17").focus();
   await key(document.activeElement as Element, "ArrowRight");
@@ -118,31 +111,17 @@ test("time grid slots are the focusable row (E13)", () => {
   const root = mountRef({ ...base, defaultView: "week" });
   // One focused slot, keyed YYYY-MM-DDTHH:mm (R3); headers are no longer focusable.
   assert.deepEqual(tabStops(root), ["2026-11-17T00:00:00"]);
-  assert.equal(
-    root.querySelectorAll('[role="columnheader"][data-chrono-key]').length,
-    0,
-  );
-  assert.equal(
-    root.querySelectorAll('[role="columnheader"][tabindex]').length,
-    0,
-  );
-  assert.equal(
-    root.querySelectorAll('[data-chrono-key*="T"][tabindex]').length,
-    7 * 48,
-  );
+  assert.equal(root.querySelectorAll('[role="columnheader"][data-chrono-key]').length, 0);
+  assert.equal(root.querySelectorAll('[role="columnheader"][tabindex]').length, 0);
+  assert.equal(root.querySelectorAll('[data-chrono-key*="T"][tabindex]').length, 7 * 48);
 });
 
 test("agenda days take focus with up and down; RTL swaps left and right", async () => {
   const agenda = mountRef({ ...base, defaultView: "agenda" });
-  const first = agenda.querySelector(
-    'li[data-chrono-key="2026-11-17"]',
-  ) as HTMLElement;
+  const first = agenda.querySelector('li[data-chrono-key="2026-11-17"]') as HTMLElement;
   first.focus();
   await key(first, "ArrowDown");
-  assert.equal(
-    document.activeElement,
-    agenda.querySelector('li[data-chrono-key="2026-11-18"]'),
-  );
+  assert.equal(document.activeElement, agenda.querySelector('li[data-chrono-key="2026-11-18"]'));
   const rtl = mountRef({ ...base, locale: "ar-EG" });
   const start = cell(rtl, "2026-11-17");
   start.focus();

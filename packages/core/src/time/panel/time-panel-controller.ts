@@ -67,11 +67,7 @@ export type TimePanelBaseOptions = {
   /** Minutes: each entry becomes a slot `[start, start + slotDuration)`. */
   slotDuration?: number;
   slots?: readonly BookingSlotInput[];
-  groupBy?:
-    | false
-    | "hour"
-    | "dayPeriod"
-    | ((time: PlainTime) => { key: string; label: string });
+  groupBy?: false | "hour" | "dayPeriod" | ((time: PlainTime) => { key: string; label: string });
   min?: TimeInput;
   max?: TimeInput;
   disabledRanges?: readonly { start: TimeInput; end: TimeInput }[];
@@ -108,9 +104,7 @@ export type TimeRangePanelOptions = TimePanelBaseOptions & {
   defaultValue?: TimeRangeValue;
   onValueChange?: (value: TimeRangeValue) => void;
   onValueCommit?: (value: { start: PlainTime; end: PlainTime }) => void;
-  onRangePreviewChange?: (
-    preview: { start: PlainTime; end: PlainTime } | null,
-  ) => void;
+  onRangePreviewChange?: (preview: { start: PlainTime; end: PlainTime } | null) => void;
   onInvalidRange?: (reason: TimeRangeInvalidReason) => void;
   allowOvernight?: boolean;
   /** Minutes. */
@@ -187,8 +181,7 @@ const EMPTY: P = { hour: null, minute: null, second: null, period: null };
 const sameT = (a: TimeValue, b: TimeValue): boolean =>
   a === b || (a !== null && b !== null && isSameTime(a, b));
 const sameR = (a: TimeRangeValue, b: TimeRangeValue): boolean =>
-  a === b ||
-  (a !== null && b !== null && sameT(a.start, b.start) && sameT(a.end, b.end));
+  a === b || (a !== null && b !== null && sameT(a.start, b.start) && sameT(a.end, b.end));
 
 export type TimePanelController<V, O> = {
   getState(): TimePanelState;
@@ -218,9 +211,7 @@ type AnyOptions = TimePanelBaseOptions & {
   defaultValue?: unknown;
   onValueChange?: (value: never, info?: never) => void;
   onValueCommit?: (value: never, info?: never) => void;
-  onRangePreviewChange?: (
-    preview: { start: PlainTime; end: PlainTime } | null,
-  ) => void;
+  onRangePreviewChange?: (preview: { start: PlainTime; end: PlainTime } | null) => void;
   onInvalidRange?: (reason: TimeRangeInvalidReason) => void;
   allowOvernight?: boolean;
   minDuration?: number;
@@ -236,15 +227,11 @@ type Entry = {
   slot?: BookingSlot;
 };
 
-function createPanel<V, O>(
-  kind: TimePanelKind,
-  initial: O,
-): TimePanelController<V, O> {
+function createPanel<V, O>(kind: TimePanelKind, initial: O): TimePanelController<V, O> {
   let options = initial as unknown as AnyOptions;
   const id = options.id ?? createId("chrono-time-panel");
   const range = kind === "range";
-  const layout = (): "columns" | "list" =>
-    options.layout ?? (range ? "list" : "columns");
+  const layout = (): "columns" | "list" => options.layout ?? (range ? "list" : "columns");
   const localeOf = (): string | undefined =>
     options.locale === undefined ? undefined : resolveLocale(options.locale);
   const gran = (): TimeGranularity => options.granularity ?? "minute";
@@ -279,9 +266,7 @@ function createPanel<V, O>(
     const availability = availabilityOf();
     return (
       (options.isTimeUnavailable?.(time) ?? false) ||
-      (availability
-        ? !availability.isTimeAvailable(referenceDate(), time)
-        : false)
+      (availability ? !availability.isTimeAvailable(referenceDate(), time) : false)
     );
   };
   const selectable = (time: PlainTime): boolean =>
@@ -313,8 +298,7 @@ function createPanel<V, O>(
   // ---- entries (list layout)
   let entryCache: { sig: string; entries: Entry[] } | undefined;
   const entries = (): Entry[] => {
-    const stepSeconds =
-      (options.step?.minutes ?? 0) * 60 + (options.step?.seconds ?? 0) || 1800;
+    const stepSeconds = (options.step?.minutes ?? 0) * 60 + (options.step?.seconds ?? 0) || 1800;
     const sig = JSON.stringify([
       options.start,
       options.end,
@@ -334,8 +318,7 @@ function createPanel<V, O>(
     ) {
       return entryCache.entries;
     }
-    const slotMode =
-      options.slots !== undefined || options.slotDuration !== undefined;
+    const slotMode = options.slots !== undefined || options.slotDuration !== undefined;
     let list: Entry[];
     if (slotMode) {
       list = getBookingSlots({
@@ -358,14 +341,8 @@ function createPanel<V, O>(
         slot,
       }));
     } else {
-      const first =
-        options.start === undefined
-          ? 0
-          : toSecondOfDay(toPlainTime(options.start));
-      const last =
-        options.end === undefined
-          ? DAY
-          : toSecondOfDay(toPlainTime(options.end)) || DAY;
+      const first = options.start === undefined ? 0 : toSecondOfDay(toPlainTime(options.start));
+      const last = options.end === undefined ? DAY : toSecondOfDay(toPlainTime(options.end)) || DAY;
       list = [];
       for (let at = first; at < last; at += stepSeconds) {
         const time = fromSecondOfDay(at);
@@ -409,9 +386,7 @@ function createPanel<V, O>(
   const toTime = (p: P): PlainTime | null => {
     const need = requiredParts();
     const has = (part: TimePartName) =>
-      part === "dayPeriod"
-        ? p.period !== null
-        : p[part as "hour" | "minute" | "second"] !== null;
+      part === "dayPeriod" ? p.period !== null : p[part as "hour" | "minute" | "second"] !== null;
     if (!need.every(has)) return null;
     return plainTime(
       to24(p.hour as number, p.period),
@@ -423,10 +398,8 @@ function createPanel<V, O>(
     const value = control.get();
     if (range) {
       const r = value as TimeRangeValue;
-      if (!sameT(toTime(parts.start), r?.start ?? null))
-        parts.start = fromTime(r?.start ?? null);
-      if (!sameT(toTime(parts.end), r?.end ?? null))
-        parts.end = fromTime(r?.end ?? null);
+      if (!sameT(toTime(parts.start), r?.start ?? null)) parts.start = fromTime(r?.start ?? null);
+      if (!sameT(toTime(parts.end), r?.end ?? null)) parts.end = fromTime(r?.end ?? null);
     } else if (!sameT(toTime(parts.value), value as TimeValue)) {
       parts.value = fromTime(value as TimeValue);
     }
@@ -479,10 +452,7 @@ function createPanel<V, O>(
       hourCycle: cycle(),
     });
 
-  const buildColumns = (
-    setKey: SetKey,
-    messages: Messages,
-  ): TimePanelColumnState[] => {
+  const buildColumns = (setKey: SetKey, messages: Messages): TimePanelColumnState[] => {
     const p = parts[setKey];
     const names = getDayPeriodNames(localeOf());
     const isEnd = range && setKey === "end";
@@ -495,8 +465,7 @@ function createPanel<V, O>(
     const hoursFor = (hour: number | null, period: 0 | 1 | null): number[] => {
       if (hour === null)
         return Array.from({ length: 24 }, (_, i) => i).filter(
-          (h) =>
-            cycle() !== "h12" || period === null || h >= 12 === (period === 1),
+          (h) => cycle() !== "h12" || period === null || h >= 12 === (period === 1),
         );
       return cycle() === "h12"
         ? period === null
@@ -506,10 +475,7 @@ function createPanel<V, O>(
     };
     const mark = (hours: number[], minutes: number[], seconds: number[]) => {
       const free = anyOk(hours, minutes, seconds, ok);
-      const blocked =
-        isEnd && start
-          ? !anyOk(hours, minutes, seconds, (t) => rangeOk(t))
-          : false;
+      const blocked = isEnd && start ? !anyOk(hours, minutes, seconds, (t) => rangeOk(t)) : false;
       return { disabled: !free && !isEnd, blocked };
     };
     const columns: TimePanelColumnState[] = [];
@@ -582,11 +548,7 @@ function createPanel<V, O>(
             s,
             messages.second,
             pad(s),
-            mark(
-              hoursFor(p.hour, p.period),
-              p.minute === null ? restMinutes : [p.minute],
-              [s],
-            ),
+            mark(hoursFor(p.hour, p.period), p.minute === null ? restMinutes : [p.minute], [s]),
             p.second === s,
           ),
         ),
@@ -625,9 +587,7 @@ function createPanel<V, O>(
     const messages = mergeMessages(defaultMessages, options.messages);
     const value = control.get();
     const draft =
-      range &&
-      (value as TimeRangeValue)?.start != null &&
-      (value as TimeRangeValue)?.end == null;
+      range && (value as TimeRangeValue)?.start != null && (value as TimeRangeValue)?.end == null;
     const rv = range ? (value as TimeRangeValue) : null;
     const lay = layout();
     let sets: TimePanelSetState[] = [];
@@ -644,23 +604,15 @@ function createPanel<V, O>(
     }
 
     if (lay === "columns") {
-      sets = (range ? (["start", "end"] as const) : (["value"] as const)).map(
-        (key) => ({
-          key,
-          label:
-            key === "start"
-              ? messages.startTime
-              : key === "end"
-                ? messages.endTime
-                : messages.time,
-          columns: buildColumns(key, messages),
-        }),
-      );
+      sets = (range ? (["start", "end"] as const) : (["value"] as const)).map((key) => ({
+        key,
+        label:
+          key === "start" ? messages.startTime : key === "end" ? messages.endTime : messages.time,
+        columns: buildColumns(key, messages),
+      }));
       if (
         !focusKey ||
-        !sets.some((s) =>
-          s.columns.some((c) => c.options.some((o) => o.key === focusKey)),
-        )
+        !sets.some((s) => s.columns.some((c) => c.options.some((o) => o.key === focusKey)))
       ) {
         const firstSet = sets[0] as TimePanelSetState;
         const chosen = firstSet.columns[0]?.options.find((o) => o.selected);
@@ -685,9 +637,7 @@ function createPanel<V, O>(
             })();
       const target = hover ?? focusKey;
       const startEntry = draft
-        ? (draftStart ??
-          list.find((e) => e.key === timeKey(rv?.start as PlainTime)) ??
-          null)
+        ? (draftStart ?? list.find((e) => e.key === timeKey(rv?.start as PlainTime)) ?? null)
         : null;
       const rangeFor = (
         a: Entry,
@@ -700,10 +650,8 @@ function createPanel<V, O>(
       } => {
         let from = a;
         let to = b;
-        if (to.startSecond < from.startSecond && !options.allowOvernight)
-          [from, to] = [to, from];
-        const endSecond =
-          to.endSecond % DAY === 0 && to.endSecond > 0 ? DAY : to.endSecond;
+        if (to.startSecond < from.startSecond && !options.allowOvernight) [from, to] = [to, from];
+        const endSecond = to.endSecond % DAY === 0 && to.endSecond > 0 ? DAY : to.endSecond;
         const end = fromSecondOfDay(endSecond % DAY);
         const check = checkTimeRangeValue(from.time, end, limits(), endSecond);
         return { start: from.time, end, endSecond, valid: check.valid };
@@ -719,11 +667,9 @@ function createPanel<V, O>(
         rv?.start && rv.end ? { start: rv.start, end: rv.end } : preview;
       const startSec = shown ? toSecondOfDay(shown.start) : null;
       let endSec = shown ? toSecondOfDay(shown.end) : null;
-      if (startSec !== null && endSec !== null && endSec === 0 && startSec > 0)
-        endSec = DAY;
+      if (startSec !== null && endSec !== null && endSec === 0 && startSec > 0) endSec = DAY;
       const flat: TimePanelOptionState[] = list.map((e) => {
-        const selectedSingle =
-          !range && value !== null && timeKey(value as PlainTime) === e.key;
+        const selectedSingle = !range && value !== null && timeKey(value as PlainTime) === e.key;
         const inShown =
           startSec !== null &&
           endSec !== null &&
@@ -779,8 +725,7 @@ function createPanel<V, O>(
       for (let i = 0; i < list.length; i += 1) {
         const g = groupOf(list[i] as Entry);
         const last = groups[groups.length - 1];
-        if (last && last.key === g.key)
-          last.options.push(flat[i] as TimePanelOptionState);
+        if (last && last.key === g.key) last.options.push(flat[i] as TimePanelOptionState);
         else
           groups.push({
             key: g.key,
@@ -790,20 +735,14 @@ function createPanel<V, O>(
       }
       if (!focusKey || !flat.some((o) => o.key === focusKey)) {
         focusKey =
-          (
-            flat.find((o) => o.selected) ??
-            flat.find((o) => !o.unavailable) ??
-            flat[0]
-          )?.key ?? "";
+          (flat.find((o) => o.selected) ?? flat.find((o) => !o.unavailable) ?? flat[0])?.key ?? "";
         for (const o of flat) o.focused = o.key === focusKey;
       }
     }
     function endMatches(e: Entry, end: PlainTime | null): boolean {
       if (!end) return false;
       const endSecond = toSecondOfDay(end);
-      return e.slot
-        ? e.endSecond % DAY === endSecond
-        : e.startSecond === endSecond;
+      return e.slot ? e.endSecond % DAY === endSecond : e.startSecond === endSecond;
     }
     return {
       id,
@@ -832,9 +771,7 @@ function createPanel<V, O>(
     if (state && JSON.stringify(state) === JSON.stringify(next)) return;
     state = next;
     if (range) {
-      const key = next.preview
-        ? `${timeKey(next.preview.start)}|${timeKey(next.preview.end)}`
-        : "";
+      const key = next.preview ? `${timeKey(next.preview.start)}|${timeKey(next.preview.end)}` : "";
       if (key !== lastPreview) {
         lastPreview = key;
         options.onRangePreviewChange?.(next.preview);
@@ -851,9 +788,7 @@ function createPanel<V, O>(
       ? state.groups.flatMap((g) => g.options)
       : state.sets.flatMap((s) => s.columns.flatMap((c) => c.options));
 
-  const parseColumnKey = (
-    key: string,
-  ): { set: SetKey; part: TimePartName; value: number } => {
+  const parseColumnKey = (key: string): { set: SetKey; part: TimePartName; value: number } => {
     const bits = key.split(":");
     const set = (bits.length === 3 ? bits[0] : "value") as SetKey;
     return {
@@ -864,11 +799,10 @@ function createPanel<V, O>(
   };
 
   const commitSingle = (time: PlainTime): void => {
-    (
-      options.onValueCommit as
-        | ((v: PlainTime, i: { slot?: BookingSlot }) => void)
-        | undefined
-    )?.(time, { slot: slotOf(time) });
+    (options.onValueCommit as ((v: PlainTime, i: { slot?: BookingSlot }) => void) | undefined)?.(
+      time,
+      { slot: slotOf(time) },
+    );
   };
 
   const pickColumn = (key: string): void => {
@@ -899,8 +833,7 @@ function createPanel<V, O>(
       const start = toTime(parts.start);
       const end = toTime(parts.end);
       const current = control.get() as TimeRangeValue;
-      const nextValue: TimeRangeValue =
-        start === null && end === null ? null : { start, end };
+      const nextValue: TimeRangeValue = start === null && end === null ? null : { start, end };
       if (!sameR(current, nextValue)) setValue(nextValue);
       if (set === "end" && part === last && start && end) {
         const check = checkTimeRangeValue(start, end, limits());
@@ -940,15 +873,11 @@ function createPanel<V, O>(
       return;
     }
     const first =
-      draftStart ??
-      list.find((e) => e.key === timeKey(current.start as PlainTime)) ??
-      entry;
+      draftStart ?? list.find((e) => e.key === timeKey(current.start as PlainTime)) ?? entry;
     let from = first;
     let to = entry;
-    if (to.startSecond < from.startSecond && !options.allowOvernight)
-      [from, to] = [to, from];
-    const endSecond =
-      to.endSecond % DAY === 0 && to.endSecond > 0 ? DAY : to.endSecond;
+    if (to.startSecond < from.startSecond && !options.allowOvernight) [from, to] = [to, from];
+    const endSecond = to.endSecond % DAY === 0 && to.endSecond > 0 ? DAY : to.endSecond;
     const end = fromSecondOfDay(endSecond % DAY);
     const check = checkTimeRangeValue(from.time, end, limits(), endSecond);
     if (!check.valid) {
@@ -1054,18 +983,14 @@ function createPanel<V, O>(
         const now = (options.timer ?? Date.now)();
         typeBuffer = now - typeAt > 700 ? digit : typeBuffer + digit;
         typeAt = now;
-        const norm = (value: string) =>
-          toLatinDigits(value, localeOf()).replace(/^0+(?=\d)/, "");
+        const norm = (value: string) => toLatinDigits(value, localeOf()).replace(/^0+(?=\d)/, "");
         const scope =
           state.layout === "columns"
             ? (state.sets
                 .flatMap((s) => s.columns)
-                .find((c) => c.options.some((o) => o.key === focusKey))
-                ?.options ?? all)
+                .find((c) => c.options.some((o) => o.key === focusKey))?.options ?? all)
             : all;
-        const found = scope.find((o) =>
-          norm(o.text).startsWith(norm(typeBuffer)),
-        );
+        const found = scope.find((o) => norm(o.text).startsWith(norm(typeBuffer)));
         return move(found?.key);
       }
       if (state.layout === "list") {
@@ -1073,8 +998,7 @@ function createPanel<V, O>(
           1,
           Math.round(
             3600 /
-              ((options.step?.minutes ?? 0) * 60 +
-                (options.step?.seconds ?? 0) ||
+              ((options.step?.minutes ?? 0) * 60 + (options.step?.seconds ?? 0) ||
                 (options.slotDuration
                   ? (options.step?.minutes ?? options.slotDuration) * 60
                   : 1800)),
@@ -1087,45 +1011,32 @@ function createPanel<V, O>(
           PageUp: -perHour,
         };
         if (key in by)
-          return move(
-            all[
-              Math.max(0, Math.min(all.length - 1, index + (by[key] as number)))
-            ]?.key,
-          );
+          return move(all[Math.max(0, Math.min(all.length - 1, index + (by[key] as number)))]?.key);
         if (key === "Home") return move(all[0]?.key);
         if (key === "End") return move(all[all.length - 1]?.key);
         return false;
       }
       // columns: flat list of columns across sets
       const columns = state.sets.flatMap((s) => s.columns);
-      const ci = columns.findIndex((c) =>
-        c.options.some((o) => o.key === focusKey),
-      );
+      const ci = columns.findIndex((c) => c.options.some((o) => o.key === focusKey));
       const column = columns[ci];
       if (!column || !current) return false;
       const at = column.options.findIndex((o) => o.key === focusKey);
       const rtl = state.direction === "rtl";
-      const clamp = (n: number) =>
-        Math.max(0, Math.min(column.options.length - 1, n));
+      const clamp = (n: number) => Math.max(0, Math.min(column.options.length - 1, n));
       if (key === "ArrowDown") return move(column.options[clamp(at + 1)]?.key);
       if (key === "ArrowUp") return move(column.options[clamp(at - 1)]?.key);
       if (key === "Home") return move(column.options[0]?.key);
-      if (key === "End")
-        return move(column.options[column.options.length - 1]?.key);
+      if (key === "End") return move(column.options[column.options.length - 1]?.key);
       if (key === "PageDown" || key === "PageUp") {
-        const size =
-          column.part === "hour" ? 3 : column.part === "dayPeriod" ? 1 : 15;
-        return move(
-          column.options[clamp(at + (key === "PageDown" ? size : -size))]?.key,
-        );
+        const size = column.part === "hour" ? 3 : column.part === "dayPeriod" ? 1 : 15;
+        return move(column.options[clamp(at + (key === "PageDown" ? size : -size))]?.key);
       }
       if (key === "ArrowLeft" || key === "ArrowRight") {
         const step = (key === "ArrowRight") !== rtl ? 1 : -1;
         const target = columns[ci + step];
         if (!target) return true;
-        return move(
-          target.options[Math.min(at, target.options.length - 1)]?.key,
-        );
+        return move(target.options[Math.min(at, target.options.length - 1)]?.key);
       }
       return false;
     },
@@ -1164,10 +1075,7 @@ function createPanel<V, O>(
         : option.disabled || option.unavailable
           ? undefined
           : "false",
-      "aria-disabled":
-        option.disabled || option.unavailable || option.blocked
-          ? "true"
-          : undefined,
+      "aria-disabled": option.disabled || option.unavailable || option.blocked ? "true" : undefined,
       "aria-label": option.label,
       tabindex: option.focused ? 0 : -1,
       "data-chrono-key": option.key,
@@ -1191,10 +1099,8 @@ function createPanel<V, O>(
 
 export const createTimePanelController = (
   options: TimePanelOptions = {},
-): TimePanelController<TimeValue, TimePanelOptions> =>
-  createPanel("single", options);
+): TimePanelController<TimeValue, TimePanelOptions> => createPanel("single", options);
 
 export const createTimeRangePanelController = (
   options: TimeRangePanelOptions = {},
-): TimePanelController<TimeRangeValue, TimeRangePanelOptions> =>
-  createPanel("range", options);
+): TimePanelController<TimeRangeValue, TimeRangePanelOptions> => createPanel("range", options);

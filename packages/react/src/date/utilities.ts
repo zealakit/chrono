@@ -1,10 +1,6 @@
 // Pure utilities and value helpers re-exported from core. No "use client":
 // they stay ordinary functions in Server Components and server actions.
-export {
-  getPresetRange,
-  matchPreset,
-  parseDate,
-} from "@zealakit/chrono-core/date";
+export { getPresetRange, matchPreset, parseDate } from "@zealakit/chrono-core/date";
 export {
   checkDateRange,
   compare,

@@ -24,12 +24,9 @@ const open = async (options: object = base) => {
   return mounted.target;
 };
 const cell = (root: Element, key: string) =>
-  root.querySelector(
-    `[data-chrono-key="${key}"]:not([data-outside-month])`,
-  ) as HTMLElement;
+  root.querySelector(`[data-chrono-key="${key}"]:not([data-outside-month])`) as HTMLElement;
 const activeKey = () =>
-  document.activeElement?.getAttribute("data-chrono-key") ??
-  document.activeElement?.tagName;
+  document.activeElement?.getAttribute("data-chrono-key") ?? document.activeElement?.tagName;
 const tabStops = (root: Element) =>
   [...root.querySelectorAll('[data-chrono-key][tabindex="0"]')].map((x) =>
     x.getAttribute("data-chrono-key"),
@@ -95,10 +92,8 @@ test("Enter activates the focused day", async () => {
   const calls: string[] = [];
   const root = await open({
     ...base,
-    onDateActivate: (
-      date: { day: number },
-      info: { source: string; view: string },
-    ) => calls.push(`${date.day} ${info.source} ${info.view}`),
+    onDateActivate: (date: { day: number }, info: { source: string; view: string }) =>
+      calls.push(`${date.day} ${info.source} ${info.view}`),
   });
   cell(root, "2026-11-17").focus();
   await key(document.activeElement as Element, "ArrowRight");
@@ -118,25 +113,14 @@ test("pressing a nav button never steals focus into the grid", async () => {
 test("time grid slots are the focusable row (E13)", async () => {
   const root = await open({ ...base, defaultView: "week" });
   assert.deepEqual(tabStops(root), ["2026-11-17T00:00:00"]);
-  assert.equal(
-    root.querySelectorAll('[role="columnheader"][data-chrono-key]').length,
-    0,
-  );
-  assert.equal(
-    root.querySelectorAll('[role="columnheader"][tabindex]').length,
-    0,
-  );
-  assert.equal(
-    root.querySelectorAll('[data-chrono-key*="T"][tabindex]').length,
-    7 * 48,
-  );
+  assert.equal(root.querySelectorAll('[role="columnheader"][data-chrono-key]').length, 0);
+  assert.equal(root.querySelectorAll('[role="columnheader"][tabindex]').length, 0);
+  assert.equal(root.querySelectorAll('[data-chrono-key*="T"][tabindex]').length, 7 * 48);
 });
 
 test("agenda days take focus with up and down; RTL swaps left and right", async () => {
   const agenda = await open({ ...base, defaultView: "agenda" });
-  const first = agenda.querySelector(
-    'li[data-chrono-key="2026-11-17"]',
-  ) as HTMLElement;
+  const first = agenda.querySelector('li[data-chrono-key="2026-11-17"]') as HTMLElement;
   first.focus();
   await key(first, "ArrowDown");
   assert.equal(activeKey(), "2026-11-18");

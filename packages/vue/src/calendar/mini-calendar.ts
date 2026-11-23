@@ -1,7 +1,4 @@
-import type {
-  CalendarDay,
-  CalendarMessages,
-} from "@zealakit/chrono-core/calendar";
+import type { CalendarDay, CalendarMessages } from "@zealakit/chrono-core/calendar";
 import type {
   DateInput,
   DateRange,
@@ -51,11 +48,7 @@ export const MiniCalendar = defineComponent({
     );
     provide(MiniCalendarKey, mini);
     return () =>
-      h(
-        "div",
-        mergeProps(attrs, { ...mini.getRootProps(), ref: mini.rootRef }),
-        slots.default?.(),
-      );
+      h("div", mergeProps(attrs, { ...mini.getRootProps(), ref: mini.rootRef }), slots.default?.());
   },
 });
 
@@ -91,14 +84,8 @@ function navButton(name: string, kind: "prev" | "next") {
   });
 }
 
-export const MiniCalendarPrevButton = navButton(
-  "MiniCalendarPrevButton",
-  "prev",
-);
-export const MiniCalendarNextButton = navButton(
-  "MiniCalendarNextButton",
-  "next",
-);
+export const MiniCalendarPrevButton = navButton("MiniCalendarPrevButton", "prev");
+export const MiniCalendarNextButton = navButton("MiniCalendarNextButton", "next");
 
 export const MiniCalendarWeekdayHeader = defineComponent({
   name: "MiniCalendarWeekdayHeader",
@@ -154,11 +141,7 @@ export const MiniCalendarGrid = defineComponent({
           model?.weeks.map((week) =>
             h("tr", { key: week.days[0]?.key }, [
               layout.weekNumbers
-                ? h(
-                    "th",
-                    mini.getWeekNumberProps(week.weekNumber),
-                    String(week.weekNumber),
-                  )
+                ? h("th", mini.getWeekNumberProps(week.weekNumber), String(week.weekNumber))
                 : null,
               ...week.days.map((d) =>
                 h(

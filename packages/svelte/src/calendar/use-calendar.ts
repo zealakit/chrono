@@ -60,8 +60,7 @@ export function useCalendar(options: CalendarOptions = {}) {
       controller.focusDate(day.date);
       // Set before handling: the subscriber above runs synchronously with the state change.
       keyboardMove = true;
-      if (controller.handleKeyDown(event.key, modifiersOf(event)))
-        event.preventDefault();
+      if (controller.handleKeyDown(event.key, modifiersOf(event))) event.preventDefault();
       else keyboardMove = false;
     },
   });
@@ -72,8 +71,7 @@ export function useCalendar(options: CalendarOptions = {}) {
     onkeydown: (event: KeyboardEvent) => {
       controller.focusDate(day.date);
       keyboardMove = true;
-      if (controller.handleKeyDown(event.key, modifiersOf(event)))
-        event.preventDefault();
+      if (controller.handleKeyDown(event.key, modifiersOf(event))) event.preventDefault();
       else keyboardMove = false;
     },
   });
@@ -111,8 +109,7 @@ export function useCalendar(options: CalendarOptions = {}) {
       ...toProps(controller.getViewButtonAttributes(view)),
       onclick: () => controller.setView(view),
     }),
-    getGridProps: (monthIndex = 0): Props =>
-      toProps(controller.getGridAttributes(monthIndex)),
+    getGridProps: (monthIndex = 0): Props => toProps(controller.getGridAttributes(monthIndex)),
     getColumnHeaderProps: (day: CalendarDay | WeekdayHeader): Props =>
       "date" in day
         ? toProps(controller.getColumnHeaderAttributes(day))
@@ -138,8 +135,7 @@ export function useCalendar(options: CalendarOptions = {}) {
         controller.activateEvent(segment.key, "pointer");
       },
       onkeydown: (event: KeyboardEvent) => {
-        if (controller.handleKeyDown(event.key, modifiersOf(event)))
-          event.preventDefault();
+        if (controller.handleKeyDown(event.key, modifiersOf(event))) event.preventDefault();
       },
     }),
     getResourceHeaderProps: (column: ResourceColumn): Props =>
@@ -157,9 +153,7 @@ export function useCalendar(options: CalendarOptions = {}) {
     }),
     getTimelineCellProps: (row: TimelineRow, slot: TimelineSlot): Props =>
       toProps(controller.getTimelineCellAttributes(row, slot)),
-    getResourcePieceProps: (
-      piece: ResourcePieceLike<CalendarEventInput>,
-    ): Props => ({
+    getResourcePieceProps: (piece: ResourcePieceLike<CalendarEventInput>): Props => ({
       ...toProps(controller.getResourcePieceAttributes(piece)),
       onclick: (event: MouseEvent) => {
         event.stopPropagation();
@@ -169,10 +163,8 @@ export function useCalendar(options: CalendarOptions = {}) {
     toggleResource: controller.toggleResource,
     zoomIn: controller.zoomIn,
     zoomOut: controller.zoomOut,
-    getResizeHandleProps: (
-      segment: EventSegment,
-      edge: "start" | "end",
-    ): Props => toProps(controller.getResizeHandleAttributes(segment, edge)),
+    getResizeHandleProps: (segment: EventSegment, edge: "start" | "end"): Props =>
+      toProps(controller.getResizeHandleAttributes(segment, edge)),
     getDragPreviewProps: (piece: EventSegment): Props =>
       toProps(controller.getDragPreviewAttributes(piece)),
     getDragPreviewPieces: (day: CalendarDay, allDay = false) =>
@@ -186,13 +178,11 @@ export function useCalendar(options: CalendarOptions = {}) {
     }),
     getAllDayCellProps: (day: CalendarDay): Props =>
       toProps(controller.getAllDayCellAttributes(day)),
-    getNowIndicatorProps: (): Props =>
-      toProps(controller.getNowIndicatorAttributes()),
+    getNowIndicatorProps: (): Props => toProps(controller.getNowIndicatorAttributes()),
     getSelectionPreviewProps: (day: CalendarDay): Props =>
       toProps(controller.getSelectionPreviewAttributes(day)),
-    getBackgroundProps: (
-      piece: BackgroundPiece | TimelineBackgroundPiece,
-    ): Props => toProps(controller.getBackgroundAttributes(piece)),
+    getBackgroundProps: (piece: BackgroundPiece | TimelineBackgroundPiece): Props =>
+      toProps(controller.getBackgroundAttributes(piece)),
   };
 }
 

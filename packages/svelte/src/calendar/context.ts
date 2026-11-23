@@ -15,19 +15,13 @@ export function setMiniCalendarContext(api: MiniCalendarApi): void {
 /** Internal: parts read their calendar from the nearest `Calendar` (no global Provider). */
 export function getCalendarContext(part: string): CalendarApi {
   const value = getContext<CalendarApi | undefined>(calendarKey);
-  if (!value)
-    throw new Error(
-      `[chrono-svelte] <${part}> must be used inside <Calendar>.`,
-    );
+  if (!value) throw new Error(`[chrono-svelte] <${part}> must be used inside <Calendar>.`);
   return value;
 }
 
 export function getMiniCalendarContext(part: string): MiniCalendarApi {
   const value = getContext<MiniCalendarApi | undefined>(miniKey);
-  if (!value)
-    throw new Error(
-      `[chrono-svelte] <${part}> must be used inside <MiniCalendar>.`,
-    );
+  if (!value) throw new Error(`[chrono-svelte] <${part}> must be used inside <MiniCalendar>.`);
   return value;
 }
 

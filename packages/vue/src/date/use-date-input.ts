@@ -58,20 +58,18 @@ function bindField(
     state,
     controller,
     rootRef,
-    getRootProps: tracked(
-      (): Props => ({
-        ...toVueProps(controller.getRootAttributes()),
-        onKeyup: () => {
-          move = false;
-        },
-        onFocusout: (event: FocusEvent) => {
-          const next = event.relatedTarget as Node | null;
-          if (!next || !(event.currentTarget as Node).contains(next)) {
-            onBlurOutside();
-          }
-        },
-      }),
-    ),
+    getRootProps: tracked((): Props => ({
+      ...toVueProps(controller.getRootAttributes()),
+      onKeyup: () => {
+        move = false;
+      },
+      onFocusout: (event: FocusEvent) => {
+        const next = event.relatedTarget as Node | null;
+        if (!next || !(event.currentTarget as Node).contains(next)) {
+          onBlurOutside();
+        }
+      },
+    })),
     getSegmentProps: tracked((segment: SegmentView): Props => {
       const attributes = toVueProps(controller.getSegmentAttributes(segment));
       if (segment.type === "literal") return attributes;
@@ -103,8 +101,7 @@ function bindField(
         value: state.value.text,
         disabled: state.value.disabled || undefined,
         readonly: state.value.readOnly || undefined,
-        onInput: (event: Event) =>
-          controller.setText((event.target as HTMLInputElement).value),
+        onInput: (event: Event) => controller.setText((event.target as HTMLInputElement).value),
         onBlur: () => {
           controller.commitText();
           onBlurOutside();
@@ -122,15 +119,13 @@ function bindField(
         },
       };
     }),
-    getClearButtonProps: tracked(
-      (): Props => ({
-        ...toVueProps(controller.getClearButtonAttributes()),
-        onClick: () => {
-          controller.clear();
-          move = true;
-        },
-      }),
-    ),
+    getClearButtonProps: tracked((): Props => ({
+      ...toVueProps(controller.getClearButtonAttributes()),
+      onClick: () => {
+        controller.clear();
+        move = true;
+      },
+    })),
   };
 }
 
@@ -169,9 +164,7 @@ export function useDateInput(
 }
 
 /** Headless date range input: two fields in one group. */
-export function useDateRangeInput(
-  options: MaybeRefOrGetter<DateRangeInputOptions> = {},
-) {
+export function useDateRangeInput(options: MaybeRefOrGetter<DateRangeInputOptions> = {}) {
   const initial = toValue(options);
   const controller = createDateRangeInputController({
     ...initial,

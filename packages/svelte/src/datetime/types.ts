@@ -9,18 +9,11 @@ import type {
   DateTimeValue,
 } from "@zealakit/chrono-core/datetime";
 import type { Snippet } from "svelte";
-import type {
-  HTMLAttributes,
-  HTMLButtonAttributes,
-  HTMLInputAttributes,
-} from "svelte/elements";
+import type { HTMLAttributes, HTMLButtonAttributes, HTMLInputAttributes } from "svelte/elements";
 
 type Without<T, K> = Omit<T, keyof K | "children">;
 
-export type DateTimePanelProps = Without<
-  HTMLAttributes<HTMLDivElement>,
-  DateTimePanelOptions
-> &
+export type DateTimePanelProps = Without<HTMLAttributes<HTMLDivElement>, DateTimePanelOptions> &
   Omit<DateTimePanelOptions, "value"> & {
     /** Use `bind:value` to control the date-time. */
     value?: DateTimeValue;
@@ -36,10 +29,7 @@ export type DateTimeRangePanelProps = Without<
     children?: Snippet;
   };
 
-export type DateTimeInputProps = Without<
-  HTMLAttributes<HTMLDivElement>,
-  DateTimeInputOptions
-> &
+export type DateTimeInputProps = Without<HTMLAttributes<HTMLDivElement>, DateTimeInputOptions> &
   Omit<DateTimeInputOptions, "value"> & {
     value?: DateTimeValue;
     children?: Snippet<[DateTimeInputState]>;
@@ -54,16 +44,10 @@ export type DateTimeRangeInputProps = Without<
     children?: Snippet;
   };
 
-export type DateTimeRangeInputFieldProps = Without<
-  HTMLAttributes<HTMLDivElement>,
-  object
-> & {
+export type DateTimeRangeInputFieldProps = Without<HTMLAttributes<HTMLDivElement>, object> & {
   children?: Snippet<[DateTimeInputState]>;
 };
-export type DateTimeInputSegmentProps = Without<
-  HTMLAttributes<HTMLSpanElement>,
-  object
-> & {
+export type DateTimeInputSegmentProps = Without<HTMLAttributes<HTMLSpanElement>, object> & {
   segment: DateTimeSegmentView;
   children?: Snippet<[DateTimeSegmentView]>;
 };
@@ -71,15 +55,9 @@ export type DateTimeInputFieldProps = Without<HTMLInputAttributes, object>;
 export type DateTimeButtonProps = Without<HTMLButtonAttributes, object> & {
   children?: Snippet;
 };
-export type DateTimeContainerProps = Without<
-  HTMLAttributes<HTMLDivElement>,
-  object
-> & {
+export type DateTimeContainerProps = Without<HTMLAttributes<HTMLDivElement>, object> & {
   children?: Snippet;
 };
-export type DateTimeTimeZoneProps = Without<
-  HTMLAttributes<HTMLSpanElement>,
-  object
-> & {
+export type DateTimeTimeZoneProps = Without<HTMLAttributes<HTMLSpanElement>, object> & {
   children?: Snippet<[string]>;
 };

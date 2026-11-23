@@ -31,18 +31,12 @@ test("root entry re-exports every domain entry (names are the union, same bindin
     assert.equal((root as Record<string, unknown>)[name], value, name);
   }
   for (const domain of [date, time, datetime, calendar]) {
-    assert.equal(
-      Object.keys(foundation).filter((name) => name in domain).length,
-      0,
-    );
+    assert.equal(Object.keys(foundation).filter((name) => name in domain).length, 0);
   }
   assert.equal(Object.keys(date).filter((name) => name in calendar).length, 0);
   assert.equal(Object.keys(date).filter((name) => name in time).length, 0);
   assert.equal(Object.keys(time).filter((name) => name in calendar).length, 0);
   for (const other of [date, time, calendar]) {
-    assert.equal(
-      Object.keys(datetime).filter((name) => name in other).length,
-      0,
-    );
+    assert.equal(Object.keys(datetime).filter((name) => name in other).length, 0);
   }
 });

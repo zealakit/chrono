@@ -18,9 +18,7 @@ export type AutoScroll = {
 
 const hasFrames = typeof requestAnimationFrame === "function";
 const frame = (callback: () => void): number =>
-  hasFrames
-    ? requestAnimationFrame(callback)
-    : (setTimeout(callback, 16) as unknown as number);
+  hasFrames ? requestAnimationFrame(callback) : (setTimeout(callback, 16) as unknown as number);
 const unframe = (handle: number): void =>
   hasFrames
     ? cancelAnimationFrame(handle)
@@ -40,9 +38,7 @@ export function scrollParent(element: Element | null): HTMLElement | null {
 }
 
 /** A rAF loop that scrolls `getContainer()` toward the pointer; stops when asked. */
-export function createAutoScroll(
-  getContainer: () => HTMLElement | null,
-): AutoScroll {
+export function createAutoScroll(getContainer: () => HTMLElement | null): AutoScroll {
   let point: { x: number; y: number } | null = null;
   let handle = 0;
 
@@ -51,12 +47,8 @@ export function createAutoScroll(
     const container = getContainer();
     if (!point || !container) return;
     const rect = container.getBoundingClientRect();
-    const dy =
-      autoScrollSpeed(point.y - rect.top) * -1 +
-      autoScrollSpeed(rect.bottom - point.y);
-    const dx =
-      autoScrollSpeed(point.x - rect.left) * -1 +
-      autoScrollSpeed(rect.right - point.x);
+    const dy = autoScrollSpeed(point.y - rect.top) * -1 + autoScrollSpeed(rect.bottom - point.y);
+    const dx = autoScrollSpeed(point.x - rect.left) * -1 + autoScrollSpeed(rect.right - point.x);
     if (dx !== 0 || dy !== 0) {
       container.scrollLeft += dx;
       container.scrollTop += dy;

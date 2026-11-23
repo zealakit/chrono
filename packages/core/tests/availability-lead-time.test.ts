@@ -9,35 +9,25 @@ import {
   type PlainDate,
 } from "../dist/foundation/index.js";
 
-const d = (year: number, month: number, day: number): PlainDate =>
-  plainDate(year, month, day);
+const d = (year: number, month: number, day: number): PlainDate => plainDate(year, month, day);
 const t = (hour: number, minute = 0) => plainTime(hour, minute);
 
 const weekends = [{ type: "weekly", days: [6, 7] }] as const;
 
 test("leadTime minutes and hours push the first available instant", () => {
   const now = Date.UTC(2026, 10, 20, 13, 0); // Fri 13:00 UTC
-  const minutes = createAvailability(
-    { timeZone: "UTC", leadTime: { minutes: 90 } },
-    { now },
-  );
+  const minutes = createAvailability({ timeZone: "UTC", leadTime: { minutes: 90 } }, { now });
   assert.equal(minutes.isTimeAvailable(d(2026, 11, 20), t(14, 29)), false);
   assert.equal(minutes.isTimeAvailable(d(2026, 11, 20), t(14, 30)), true);
 
-  const hours = createAvailability(
-    { timeZone: "UTC", leadTime: { hours: 2 } },
-    { now },
-  );
+  const hours = createAvailability({ timeZone: "UTC", leadTime: { hours: 2 } }, { now });
   assert.equal(hours.isTimeAvailable(d(2026, 11, 20), t(14, 59)), false);
   assert.equal(hours.isTimeAvailable(d(2026, 11, 20), t(15, 0)), true);
 });
 
 test("leadTime days start at midnight of today + n", () => {
   const now = Date.UTC(2026, 10, 20, 13, 0);
-  const availability = createAvailability(
-    { timeZone: "UTC", leadTime: { days: 2 } },
-    { now },
-  );
+  const availability = createAvailability({ timeZone: "UTC", leadTime: { days: 2 } }, { now });
   assert.equal(availability.getDayStatus(d(2026, 11, 21)), "unavailable");
   assert.equal(availability.getDayStatus(d(2026, 11, 22)), "available");
 });
@@ -81,17 +71,11 @@ test("leadTime businessDays honours cutoffTime (the plan's example)", () => {
 
 test("bookingWindow caps the last available day", () => {
   const now = Date.UTC(2026, 10, 20, 9, 0); // Fri Nov 20 09:00 UTC
-  const days = createAvailability(
-    { timeZone: "UTC", bookingWindow: { days: 1 } },
-    { now },
-  );
+  const days = createAvailability({ timeZone: "UTC", bookingWindow: { days: 1 } }, { now });
   assert.equal(days.getDayStatus(d(2026, 11, 21)), "available");
   assert.equal(days.getDayStatus(d(2026, 11, 22)), "unavailable");
 
-  const months = createAvailability(
-    { timeZone: "UTC", bookingWindow: { months: 1 } },
-    { now },
-  );
+  const months = createAvailability({ timeZone: "UTC", bookingWindow: { months: 1 } }, { now });
   assert.equal(months.getDayStatus(d(2026, 12, 20)), "available");
   assert.equal(months.getDayStatus(d(2026, 12, 21)), "unavailable");
 });
@@ -145,10 +129,7 @@ test("business-day helpers match a naive walk", () => {
     }
   }
   assert.equal(
-    countBusinessDays(
-      { start: d(2026, 11, 16), end: d(2026, 11, 22) },
-      availability,
-    ),
+    countBusinessDays({ start: d(2026, 11, 16), end: d(2026, 11, 22) }, availability),
     5,
   );
 });

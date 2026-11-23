@@ -49,10 +49,7 @@ function isDateOnlyValue(value: DateTimeInput | DateInput): boolean {
 }
 
 /** `allDay` is explicit, else inferred from a date-only `start` (plan 05 E2/R4). */
-function resolveAllDay(
-  event: CalendarEventInput,
-  start: DateTimeInput | DateInput,
-): boolean {
+function resolveAllDay(event: CalendarEventInput, start: DateTimeInput | DateInput): boolean {
   return event.allDay === undefined ? isDateOnlyValue(start) : event.allDay;
 }
 
@@ -75,9 +72,7 @@ function resourceIdsOf(
   if (value === undefined) {
     return undefined;
   }
-  const list = Array.isArray(value)
-    ? (value as readonly EventId[])
-    : [value as EventId];
+  const list = Array.isArray(value) ? (value as readonly EventId[]) : [value as EventId];
   const seen = new Set<string>();
   return list.filter((id) => {
     const key = String(id);
@@ -97,9 +92,7 @@ export function coveredDays(
 ): { firstDay: number; lastDay: number } {
   const firstDay = toEpochDay(start);
   const endsAtMidnight = end.hour === 0 && end.minute === 0 && end.second === 0;
-  const lastDay = allDay
-    ? toEpochDay(end) - 1
-    : toEpochDay(end) - (endsAtMidnight ? 1 : 0);
+  const lastDay = allDay ? toEpochDay(end) - 1 : toEpochDay(end) - (endsAtMidnight ? 1 : 0);
   return { firstDay, lastDay };
 }
 
@@ -142,17 +135,13 @@ export function normalizeEventInput<T extends CalendarEventInput>(
       const tmp = start;
       start = end;
       end = tmp;
-      warnOnce(
-        `[chrono] All-day event "${String(event.id)}" has end before start; swapped.`,
-      );
+      warnOnce(`[chrono] All-day event "${String(event.id)}" has end before start; swapped.`);
     }
   } else if (compare(end, start) < 0) {
     const tmp = start;
     start = end;
     end = tmp;
-    warnOnce(
-      `[chrono] Event "${String(event.id)}" has end before start; swapped.`,
-    );
+    warnOnce(`[chrono] Event "${String(event.id)}" has end before start; swapped.`);
   }
 
   return {
@@ -206,11 +195,7 @@ export function normalizeEvents<T extends CalendarEventInput>(
 
   for (const event of events) {
     const parsed = normalizeEventInput(event, timeZone);
-    const { firstDay, lastDay } = coveredDays(
-      parsed.start,
-      parsed.end,
-      parsed.allDay,
-    );
+    const { firstDay, lastDay } = coveredDays(parsed.start, parsed.end, parsed.allDay);
     if (lastDay < rangeStart || firstDay > rangeEnd) {
       continue; // fully outside the visible range
     }

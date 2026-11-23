@@ -10,12 +10,7 @@ export const DATE_FIXTURE = fileURLToPath(
 export type DateStep = { click?: string; press?: string; type?: string };
 export type DateScenario = {
   name: string;
-  kind:
-    | "date-panel"
-    | "date-range-panel"
-    | "multi-date-panel"
-    | "date-input"
-    | "date-range-input";
+  kind: "date-panel" | "date-range-panel" | "multi-date-panel" | "date-input" | "date-range-input";
   options: Record<string, unknown>;
   steps: DateStep[];
   snapshot?: string;
@@ -66,8 +61,7 @@ export function applyDateStep(container: Element, step: DateStep): void {
 
 /** The `data-*` options `initDateElements` reads, as attributes (kebab-case). */
 export function toDataAttributes(options: Record<string, unknown>): string {
-  const kebab = (name: string) =>
-    name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+  const kebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
   return Object.entries(options)
     .filter(([key]) => key !== "id")
     .map(([key, value]) => {
@@ -75,8 +69,7 @@ export function toDataAttributes(options: Record<string, unknown>): string {
         const range = value as { start: string; end: string };
         return `data-${kebab(key)}="${range.start}/${range.end}"`;
       }
-      if (Array.isArray(value))
-        return `data-${kebab(key)}="${value.join(",")}"`;
+      if (Array.isArray(value)) return `data-${kebab(key)}="${value.join(",")}"`;
       return `data-${kebab(key)}="${String(value)}"`;
     })
     .join(" ");

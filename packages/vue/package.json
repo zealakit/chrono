@@ -3,38 +3,38 @@
   "version": "1.0.0-beta.1",
   "description": "Headless Calendar, Date, Time and DateTime components for Vue.",
   "keywords": [
-    "chrono",
-    "date",
-    "time",
-    "datetime",
     "calendar",
+    "chrono",
+    "composable",
+    "date",
+    "datetime",
     "headless",
-    "zealakit",
+    "time",
     "vue",
     "vue3",
-    "composable"
+    "zealakit"
   ],
-  "author": "nqhed - Huy Ed. Nguyen",
+  "homepage": "https://github.com/zealakit/chrono#readme",
+  "bugs": {
+    "url": "https://github.com/zealakit/chrono/issues"
+  },
   "license": "MIT",
+  "author": "nqhed - Huy Ed. Nguyen",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/zealakit/chrono.git",
     "directory": "packages/vue"
   },
-  "homepage": "https://github.com/zealakit/chrono#readme",
-  "bugs": {
-    "url": "https://github.com/zealakit/chrono/issues"
-  },
-  "type": "module",
-  "engines": {
-    "node": ">=20"
-  },
-  "sideEffects": false,
   "files": [
     "dist",
     "README.md",
     "LICENSE"
   ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -63,16 +63,8 @@
     },
     "./package.json": "./package.json"
   },
-  "dependencies": {
-    "@zealakit/chrono-core": "workspace:^"
-  },
-  "peerDependencies": {
-    "vue": "^3.5.0"
-  },
-  "devDependencies": {
-    "@vue/test-utils": "^2.6.0",
-    "happy-dom": "^21.0.4",
-    "vue": "^3.5.45"
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.json",
@@ -83,10 +75,18 @@
     "clean": "rm -rf dist",
     "prepack": "pnpm run build"
   },
-  "main": "./dist/index.js",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "publishConfig": {
-    "access": "public"
+  "dependencies": {
+    "@zealakit/chrono-core": "workspace:^"
+  },
+  "devDependencies": {
+    "@vue/test-utils": "^2.6.0",
+    "happy-dom": "^21.0.4",
+    "vue": "^3.5.45"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

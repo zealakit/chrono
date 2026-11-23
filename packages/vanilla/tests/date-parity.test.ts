@@ -1,11 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, test } from "node:test";
 import { initDateElements } from "../dist/date/index.js";
-import {
-  applyDateStep,
-  readDateScenarios,
-  toDataAttributes,
-} from "./support/date-scenarios.ts";
+import { applyDateStep, readDateScenarios, toDataAttributes } from "./support/date-scenarios.ts";
 import { resetDom } from "./support/dom.ts";
 import { snapshot } from "./support/snapshot.ts";
 

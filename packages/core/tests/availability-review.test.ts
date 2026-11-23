@@ -38,18 +38,9 @@ test("compileAvailability keys its cache by options, not only by spec identity",
   const early = compileAvailability(lead, { now: Date.UTC(2026, 10, 17, 8) });
   const late = compileAvailability(lead, { now: Date.UTC(2026, 10, 17, 20) });
   assert.notEqual(early, late);
-  assert.equal(
-    early.isTimeAvailable(plainDate(2026, 11, 17), plainTime(9, 0)),
-    false,
-  );
-  assert.equal(
-    early.isTimeAvailable(plainDate(2026, 11, 17), plainTime(11, 0)),
-    true,
-  );
-  assert.equal(
-    late.isTimeAvailable(plainDate(2026, 11, 17), plainTime(11, 0)),
-    false,
-  );
+  assert.equal(early.isTimeAvailable(plainDate(2026, 11, 17), plainTime(9, 0)), false);
+  assert.equal(early.isTimeAvailable(plainDate(2026, 11, 17), plainTime(11, 0)), true);
+  assert.equal(late.isTimeAvailable(plainDate(2026, 11, 17), plainTime(11, 0)), false);
 });
 
 test("availabilityFromEvents reads offsets in the given zone", () => {
@@ -64,14 +55,8 @@ test("availabilityFromEvents reads offsets in the given zone", () => {
   const availability = createAvailability(spec, {
     timeZone: "America/New_York",
   });
-  assert.equal(
-    availability.isTimeAvailable(plainDate(2026, 11, 17), plainTime(9, 30)),
-    false,
-  );
-  assert.equal(
-    availability.isTimeAvailable(plainDate(2026, 11, 17), plainTime(10, 0)),
-    true,
-  );
+  assert.equal(availability.isTimeAvailable(plainDate(2026, 11, 17), plainTime(9, 30)), false);
+  assert.equal(availability.isTimeAvailable(plainDate(2026, 11, 17), plainTime(10, 0)), true);
   assert.equal(wallIso("2026-11-17T09:00"), "2026-11-17T09:00");
 });
 
@@ -105,11 +90,8 @@ test("cells and slots carry data-unavailable, data-partially-available and a lab
     ],
   } as never;
   const c = createCalendarController({ ...base, availability } as never);
-  const days = (c.getState().layout as any).months[0].weeks
-    .flat()
-    .flatMap((w: any) => w.days ?? w);
-  const cell = (key: string) =>
-    c.getCellAttributes(days.find((d: any) => d.key === key));
+  const days = (c.getState().layout as any).months[0].weeks.flat().flatMap((w: any) => w.days ?? w);
+  const cell = (key: string) => c.getCellAttributes(days.find((d: any) => d.key === key));
   const holiday = cell("2026-11-18");
   assert.equal(holiday["data-unavailable"], true);
   assert.match(String(holiday["aria-label"]), /unavailable: Holiday/);
@@ -123,17 +105,9 @@ test("cells and slots carry data-unavailable, data-partially-available and a lab
   } as never);
   const layout = grid.getState().layout as any;
   const slot = (hour: number) =>
-    layout.slots.find(
-      (s: any) => s.start.hour === hour && s.start.minute === 0,
-    );
-  assert.equal(
-    grid.getSlotAttributes(slot(12), layout.days[0])["data-unavailable"],
-    true,
-  );
-  assert.equal(
-    grid.getSlotAttributes(slot(10), layout.days[0])["data-unavailable"],
-    false,
-  );
+    layout.slots.find((s: any) => s.start.hour === hour && s.start.minute === 0);
+  assert.equal(grid.getSlotAttributes(slot(12), layout.days[0])["data-unavailable"], true);
+  assert.equal(grid.getSlotAttributes(slot(10), layout.days[0])["data-unavailable"], false);
 });
 
 test("getAvailabilityLabel customizes the reason", () => {
@@ -144,12 +118,8 @@ test("getAvailabilityLabel customizes the reason", () => {
     },
     getAvailabilityLabel: () => "Closed for the day",
   } as never);
-  const days = (c.getState().layout as any).months[0].weeks
-    .flat()
-    .flatMap((w: any) => w.days ?? w);
-  const label = c.getCellAttributes(
-    days.find((d: any) => d.key === "2026-11-18"),
-  )["aria-label"];
+  const days = (c.getState().layout as any).months[0].weeks.flat().flatMap((w: any) => w.days ?? w);
+  const label = c.getCellAttributes(days.find((d: any) => d.key === "2026-11-18"))["aria-label"];
   assert.match(String(label), /Closed for the day/);
 });
 
@@ -173,9 +143,7 @@ test("getResourceAvailability shades each resource with its own hours", () => {
   } as never);
   const pieces = c.getState().backgrounds as any[];
   const firstOpen = (key: string) =>
-    pieces
-      .filter((p) => p.resourceKey === key)
-      .sort((a, b) => a.top - b.top)[0];
+    pieces.filter((p) => p.resourceKey === key).sort((a, b) => a.top - b.top)[0];
   assert.equal(firstOpen("A").height, 9 / 24, "A is closed until 09:00");
   assert.equal(firstOpen("B").height, 12 / 24, "B is closed until 12:00");
 });

@@ -50,10 +50,9 @@ test("all-day with a missing end is one day", () => {
 });
 
 test("a date-only string infers all-day", () => {
-  const [event] = normalizeEvents(
-    [{ id: "a", start: "2026-11-17", end: "2026-11-19" }],
-    { visibleRange: NOV },
-  );
+  const [event] = normalizeEvents([{ id: "a", start: "2026-11-17", end: "2026-11-19" }], {
+    visibleRange: NOV,
+  });
   assert.equal(event.allDay, true);
   assert.equal(toIsoString(event.end), "2026-11-19T00:00:00");
 });
@@ -103,17 +102,11 @@ test("duplicate ids get suffixed keys", () => {
 
 test("fromInclusiveEndDate returns the exclusive end date", () => {
   assert.equal(toIsoString(fromInclusiveEndDate("2026-11-20")), "2026-11-21");
-  assert.equal(
-    toIsoString(fromInclusiveEndDate(plainDate(2026, 11, 20))),
-    "2026-11-21",
-  );
+  assert.equal(toIsoString(fromInclusiveEndDate(plainDate(2026, 11, 20))), "2026-11-21");
 });
 
 test("toPlainDateTime accepts plain, zoned and string inputs", () => {
-  assert.equal(
-    toIsoString(toPlainDateTime("2026-11-17T09:30")),
-    "2026-11-17T09:30:00",
-  );
+  assert.equal(toIsoString(toPlainDateTime("2026-11-17T09:30")), "2026-11-17T09:30:00");
   assert.equal(
     toIsoString(toPlainDateTime("2026-11-17T09:30:00+02:00", "UTC")),
     "2026-11-17T07:30:00",

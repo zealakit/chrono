@@ -8,9 +8,7 @@ export function dateOf(
   const element = (target as Element | null)?.closest?.("[data-chrono-key]");
   if (!element || !root.contains(element)) return null;
   try {
-    const { date } = parseCellKey(
-      element.getAttribute("data-chrono-key") ?? "",
-    );
+    const { date } = parseCellKey(element.getAttribute("data-chrono-key") ?? "");
     return { element, date };
   } catch {
     return null;
@@ -22,9 +20,7 @@ export function eventKeyOf(
   target: EventTarget | null,
   root: Element,
 ): { element: Element; key: string } | null {
-  const element = (target as Element | null)?.closest?.(
-    "[data-chrono-event-key]",
-  );
+  const element = (target as Element | null)?.closest?.("[data-chrono-event-key]");
   if (!element || !root.contains(element)) return null;
   const key = element.getAttribute("data-chrono-event-key");
   return key ? { element, key } : null;

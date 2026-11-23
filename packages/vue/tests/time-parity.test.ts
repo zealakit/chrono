@@ -2,17 +2,8 @@ import assert from "node:assert/strict";
 import { afterEach, beforeEach, test } from "node:test";
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { nextTick } from "vue";
-import {
-  TimeInput,
-  TimePanel,
-  TimeRangeInput,
-  TimeRangePanel,
-} from "../dist/time/index.js";
-import {
-  applyTimeStep,
-  readTimeScenarios,
-  toTimeOptions,
-} from "./support/time-scenarios.ts";
+import { TimeInput, TimePanel, TimeRangeInput, TimeRangePanel } from "../dist/time/index.js";
+import { applyTimeStep, readTimeScenarios, toTimeOptions } from "./support/time-scenarios.ts";
 import { resetDom } from "./support/dom.ts";
 import { snapshot } from "./support/snapshot.ts";
 

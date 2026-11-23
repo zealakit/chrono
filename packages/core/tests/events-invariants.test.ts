@@ -1,9 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  layoutTimeGridEvents,
-  normalizeEvents,
-} from "../dist/calendar/index.js";
+import { layoutTimeGridEvents, normalizeEvents } from "../dist/calendar/index.js";
 import { plainDate } from "../dist/foundation/index.js";
 import { mulberry32, packTimeGridColumns } from "./support/oracle.ts";
 
@@ -30,10 +27,7 @@ test("time-grid columns match the oracle on 1,000 seeded sets", () => {
       });
     }
 
-    const segments = layoutTimeGridEvents(
-      normalizeEvents(events, { visibleRange: range }),
-      [day],
-    );
+    const segments = layoutTimeGridEvents(normalizeEvents(events, { visibleRange: range }), [day]);
 
     const ordered = events
       .map((event) => {
@@ -53,9 +47,7 @@ test("time-grid columns match the oracle on 1,000 seeded sets", () => {
           (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
       );
 
-    const oracle = packTimeGridColumns(
-      ordered.map((o) => ({ start: o.start, end: o.end })),
-    );
+    const oracle = packTimeGridColumns(ordered.map((o) => ({ start: o.start, end: o.end })));
     const byId = new Map(ordered.map((o, i) => [o.id, oracle[i]]));
 
     for (const segment of segments) {

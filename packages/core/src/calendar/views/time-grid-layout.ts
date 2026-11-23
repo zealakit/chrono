@@ -37,10 +37,7 @@ export function getTimeGridLayout(
   const days = visibleDays(ctx);
 
   const headers = new Map(
-    getWeekdayHeaders(ctx.locale, { weekStartsOn: 1 }).map((header) => [
-      header.dayOfWeek,
-      header,
-    ]),
+    getWeekdayHeaders(ctx.locale, { weekStartsOn: 1 }).map((header) => [header.dayOfWeek, header]),
   );
   const workingHours = options.workingHours;
   const slots = getTimeAxis({

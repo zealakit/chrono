@@ -5,34 +5,34 @@
   "keywords": [
     "chrono",
     "datepicker",
-    "timepicker",
     "datetime",
-    "picker",
     "headless",
-    "zealakit",
-    "vanilla"
+    "picker",
+    "timepicker",
+    "vanilla",
+    "zealakit"
   ],
-  "author": "nqhed - Huy Ed. Nguyen",
+  "homepage": "https://github.com/zealakit/chrono#readme",
+  "bugs": {
+    "url": "https://github.com/zealakit/chrono/issues"
+  },
   "license": "MIT",
+  "author": "nqhed - Huy Ed. Nguyen",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/zealakit/chrono.git",
     "directory": "packages/picker-vanilla"
   },
-  "homepage": "https://github.com/zealakit/chrono#readme",
-  "bugs": {
-    "url": "https://github.com/zealakit/chrono/issues"
-  },
-  "type": "module",
-  "engines": {
-    "node": ">=20"
-  },
-  "sideEffects": false,
   "files": [
     "dist",
     "README.md",
     "LICENSE"
   ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -41,14 +41,8 @@
     },
     "./package.json": "./package.json"
   },
-  "peerDependencies": {
-    "@zealakit/chrono-vanilla": "workspace:^",
-    "@zealakit/overlay-vanilla": "^1.0.0"
-  },
-  "devDependencies": {
-    "@zealakit/chrono-vanilla": "workspace:^",
-    "@zealakit/overlay-vanilla": "^1.0.0",
-    "happy-dom": "^21.0.4"
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.json",
@@ -58,10 +52,16 @@
     "clean": "rm -rf dist",
     "prepack": "pnpm run build"
   },
-  "main": "./dist/index.js",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "publishConfig": {
-    "access": "public"
+  "devDependencies": {
+    "@zealakit/chrono-vanilla": "workspace:^",
+    "@zealakit/overlay-vanilla": "^1.0.0",
+    "happy-dom": "^21.0.4"
+  },
+  "peerDependencies": {
+    "@zealakit/chrono-vanilla": "workspace:^",
+    "@zealakit/overlay-vanilla": "^1.0.0"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

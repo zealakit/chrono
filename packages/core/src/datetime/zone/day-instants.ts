@@ -23,9 +23,7 @@ const wallEquals = (
   zoned: { hour: number; minute: number; second: number },
   time: PlainTime,
 ): boolean =>
-  zoned.hour === time.hour &&
-  zoned.minute === time.minute &&
-  zoned.second === time.second;
+  zoned.hour === time.hour && zoned.minute === time.minute && zoned.second === time.second;
 
 const pad = (n: number) => String(n).padStart(2, "0");
 

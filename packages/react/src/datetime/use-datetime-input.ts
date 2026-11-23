@@ -26,8 +26,7 @@ import {
 import { modifiersOf } from "../shared/modifiers.js";
 import { type ChronoProps, toReactProps } from "../shared/to-react-props.js";
 
-const useIsomorphicLayoutEffect =
-  typeof window === "undefined" ? useEffect : useLayoutEffect;
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /** Prop getters for one date-time field (a single input, or one end of a range). */
 function useField(
@@ -57,8 +56,7 @@ function useField(
 
   return useMemo(() => {
     const textProps = (which: "date" | "time"): Record<string, unknown> => {
-      const sub =
-        which === "date" ? controller.getDate() : controller.getTime();
+      const sub = which === "date" ? controller.getDate() : controller.getTime();
       const attributes =
         which === "date"
           ? controller.getDateFieldAttributes()
@@ -74,8 +72,7 @@ function useField(
         value: subState.text,
         disabled: state.disabled,
         readOnly: state.readOnly,
-        onChange: (event: { target: { value: string } }) =>
-          sub.setText(event.target.value),
+        onChange: (event: { target: { value: string } }) => sub.setText(event.target.value),
         onBlur: () => {
           sub.commitText();
           onBlurOutside();
@@ -107,9 +104,7 @@ function useField(
         },
       }),
       getSegmentProps: (segment: DateTimeSegmentView): ChronoProps => {
-        const attributes = toReactProps(
-          controller.getSegmentAttributes(segment),
-        );
+        const attributes = toReactProps(controller.getSegmentAttributes(segment));
         if (segment.type === "literal") return attributes;
         const part = segment.type;
         return {
@@ -194,8 +189,7 @@ export function useDateTimeRangeInput(options: DateTimeRangeInputOptions = {}) {
       controller,
       start,
       end,
-      getRootProps: (): ChronoProps =>
-        toReactProps(controller.getRootAttributes()),
+      getRootProps: (): ChronoProps => toReactProps(controller.getRootAttributes()),
     }),
     [controller, state, start, end],
   );

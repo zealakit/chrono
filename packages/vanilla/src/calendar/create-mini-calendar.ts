@@ -4,10 +4,7 @@ import {
   type MiniCalendarState,
   createMiniCalendarController,
 } from "@zealakit/chrono-core/calendar";
-import {
-  focusDateCell,
-  syncRovingTabIndex,
-} from "@zealakit/chrono-core/foundation";
+import { focusDateCell, syncRovingTabIndex } from "@zealakit/chrono-core/foundation";
 import { actionOf, dateOf } from "./delegate.js";
 
 export type VanillaMiniCalendar = {
@@ -33,8 +30,7 @@ export function createMiniCalendar(
   const onClick = (event: Event): void => {
     const action = actionOf(event.target, root);
     if (action) {
-      if (action.action === "prev" || action.action === "next")
-        controller[action.action]();
+      if (action.action === "prev" || action.action === "next") controller[action.action]();
       return;
     }
     const hit = dateOf(event.target, root);

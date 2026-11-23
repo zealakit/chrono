@@ -56,19 +56,15 @@ function bindField(
   const textProps = (which: "date" | "time"): Props => {
     const sub = which === "date" ? controller.getDate() : controller.getTime();
     const attributes =
-      which === "date"
-        ? controller.getDateFieldAttributes()
-        : controller.getTimeFieldAttributes();
+      which === "date" ? controller.getDateFieldAttributes() : controller.getTimeFieldAttributes();
     const { disabled: _d, readonly: _r, ...rest } = toVueProps(attributes);
-    const subState =
-      which === "date" ? state.value.dateField : state.value.timeField;
+    const subState = which === "date" ? state.value.dateField : state.value.timeField;
     return {
       ...rest,
       value: subState.text,
       disabled: state.value.disabled || undefined,
       readonly: state.value.readOnly || undefined,
-      onInput: (event: Event) =>
-        sub.setText((event.target as HTMLInputElement).value),
+      onInput: (event: Event) => sub.setText((event.target as HTMLInputElement).value),
       onBlur: () => {
         sub.commitText();
         onBlurOutside();
@@ -90,19 +86,16 @@ function bindField(
     state,
     controller,
     rootRef,
-    getRootProps: tracked(
-      (): Props => ({
-        ...toVueProps(controller.getRootAttributes()),
-        onKeyup: () => {
-          move = false;
-        },
-        onFocusout: (event: FocusEvent) => {
-          const next = event.relatedTarget as Node | null;
-          if (!next || !(event.currentTarget as Node).contains(next))
-            onBlurOutside();
-        },
-      }),
-    ),
+    getRootProps: tracked((): Props => ({
+      ...toVueProps(controller.getRootAttributes()),
+      onKeyup: () => {
+        move = false;
+      },
+      onFocusout: (event: FocusEvent) => {
+        const next = event.relatedTarget as Node | null;
+        if (!next || !(event.currentTarget as Node).contains(next)) onBlurOutside();
+      },
+    })),
     getSegmentProps: tracked((segment: DateTimeSegmentView): Props => {
       const attributes = toVueProps(controller.getSegmentAttributes(segment));
       if (segment.type === "literal") return attributes;
@@ -125,15 +118,13 @@ function bindField(
     }),
     getDateFieldProps: tracked((): Props => textProps("date")),
     getTimeFieldProps: tracked((): Props => textProps("time")),
-    getClearButtonProps: tracked(
-      (): Props => ({
-        ...toVueProps(controller.getClearButtonAttributes()),
-        onClick: () => {
-          controller.clear();
-          move = true;
-        },
-      }),
-    ),
+    getClearButtonProps: tracked((): Props => ({
+      ...toVueProps(controller.getClearButtonAttributes()),
+      onClick: () => {
+        controller.clear();
+        move = true;
+      },
+    })),
   };
 }
 
@@ -172,9 +163,7 @@ export function useDateTimeInput(
 }
 
 /** Headless date-time range input: two fields in one group. */
-export function useDateTimeRangeInput(
-  options: MaybeRefOrGetter<DateTimeRangeInputOptions> = {},
-) {
+export function useDateTimeRangeInput(options: MaybeRefOrGetter<DateTimeRangeInputOptions> = {}) {
   const initial = toValue(options);
   const controller = createDateTimeRangeInputController({
     ...initial,
@@ -212,6 +201,4 @@ export function useDateTimeRangeInput(
   };
 }
 
-export type DateTimeRangeInputComposable = ReturnType<
-  typeof useDateTimeRangeInput
->;
+export type DateTimeRangeInputComposable = ReturnType<typeof useDateTimeRangeInput>;

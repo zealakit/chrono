@@ -68,9 +68,7 @@ const calendarProps = {
   >,
   events: Array as PropType<readonly CalendarEventInput[]>,
   recurrence: Object as PropType<RecurrencePack>,
-  onRecurrenceError: Function as PropType<
-    (event: CalendarEventInput, error: RRuleError) => void
-  >,
+  onRecurrenceError: Function as PropType<(event: CalendarEventInput, error: RRuleError) => void>,
   eventLimit: [Number, String] as PropType<number | "auto">,
   allDayEventLimit: Number,
   minEventDuration: Number,
@@ -80,12 +78,8 @@ const calendarProps = {
   getEventLabel: Function as PropType<(event: CalendarEventInput) => string>,
   selectable: Boolean,
   maxSelectionDuration: Number,
-  validateSelection: Function as PropType<
-    (proposal: SelectionProposal) => boolean
-  >,
-  hitTest: Function as PropType<
-    (point: { x: number; y: number }) => { cellKey: string } | null
-  >,
+  validateSelection: Function as PropType<(proposal: SelectionProposal) => boolean>,
+  hitTest: Function as PropType<(point: { x: number; y: number }) => { cellKey: string } | null>,
   announcer: [Object, Boolean] as PropType<HTMLElement | false>,
   editable: Boolean,
   isEventEditable: Function as PropType<(event: CalendarEventInput) => boolean>,
@@ -96,9 +90,7 @@ const calendarProps = {
   onEventChange: Function as PropType<
     (proposal: EventChangeProposal) => void | boolean | Promise<boolean>
   >,
-  validateEventChange: Function as PropType<
-    (proposal: EventChangeProposal) => boolean
-  >,
+  validateEventChange: Function as PropType<(proposal: EventChangeProposal) => boolean>,
   pendingTimeout: Number,
   resources: Array as PropType<readonly ResourceInput[]>,
   getResourceLabel: Function as PropType<(resource: ResourceInput) => string>,
@@ -111,12 +103,8 @@ const calendarProps = {
   availability: [Object, Function] as PropType<CalendarAvailabilityInput>,
   backgrounds: [String, Boolean] as PropType<BackgroundMode>,
   availabilityBlocksInteraction: { type: Boolean, default: undefined },
-  getResourceAvailability: Function as PropType<
-    (resource: ResourceInput) => AvailabilitySpec
-  >,
-  getAvailabilityLabel: Function as PropType<
-    (rules: readonly AvailabilityRule[]) => string
-  >,
+  getResourceAvailability: Function as PropType<(resource: ResourceInput) => AvailabilitySpec>,
+  getAvailabilityLabel: Function as PropType<(rules: readonly AvailabilityRule[]) => string>,
   autoScroll: { type: Boolean, default: undefined },
   scrollContainer: Object as PropType<HTMLElement>,
   keyboardShortcuts: {
@@ -155,24 +143,17 @@ export const Calendar = defineComponent({
           onDateChange: (date: object) => emit("update:date", date),
           onVisibleRangeChange: (range: object, info: object) =>
             emit("visibleRangeChange", range, info),
-          onDateActivate: (date: object, info: object) =>
-            emit("dateActivate", date, info),
-          onSelectedEventChange: (
-            id: string | number | null,
-            event: unknown,
-          ) => {
+          onDateActivate: (date: object, info: object) => emit("dateActivate", date, info),
+          onSelectedEventChange: (id: string | number | null, event: unknown) => {
             emit("update:selectedEventId", id);
             emit("selectedEventChange", id, event);
           },
-          onEventActivate: (event: unknown, info: object) =>
-            emit("eventActivate", event, info),
-          onMoreActivate: (date: object, events: unknown[]) =>
-            emit("moreActivate", date, events),
+          onEventActivate: (event: unknown, info: object) => emit("eventActivate", event, info),
+          onMoreActivate: (date: object, events: unknown[]) => emit("moreActivate", date, events),
           onCollapsedResourceIdsChange: (ids: readonly (string | number)[]) =>
             emit("update:collapsedResourceIds", ids),
           onSelectRange: (proposal: object) => emit("selectRange", proposal),
-          onSelectionChange: (selection: object) =>
-            emit("selectionChange", selection),
+          onSelectionChange: (selection: object) => emit("selectionChange", selection),
         }) as never,
     );
     provide(CalendarKey, calendar);
@@ -312,9 +293,7 @@ export const CalendarMonthGrid = defineComponent({
         const cellHeight = (cell as HTMLElement).clientHeight;
         const eventHeight = (event as HTMLElement).offsetHeight;
         if (cellHeight > 0 && eventHeight > 0) {
-          calendar.controller.setEventLimit(
-            Math.max(1, Math.floor(cellHeight / eventHeight)),
-          );
+          calendar.controller.setEventLimit(Math.max(1, Math.floor(cellHeight / eventHeight)));
         }
       };
       measure();
@@ -325,8 +304,7 @@ export const CalendarMonthGrid = defineComponent({
 
     return () => {
       const { layout } = calendar.state.value;
-      const model =
-        layout.kind === "month" ? layout.months[props.month] : undefined;
+      const model = layout.kind === "month" ? layout.months[props.month] : undefined;
       if (layout.kind !== "month" || !model) return null;
       return h(
         "table",
@@ -347,18 +325,14 @@ export const CalendarMonthGrid = defineComponent({
             "tbody",
             model.weeks.map((week) =>
               h("tr", { key: week.days[0]?.key }, [
-                layout.weekNumbers
-                  ? h(CalendarWeekNumber, { weekNumber: week.weekNumber })
-                  : null,
+                layout.weekNumbers ? h(CalendarWeekNumber, { weekNumber: week.weekNumber }) : null,
                 ...week.days
                   .filter((d) => !d.hidden)
                   .map((d) =>
                     h(
                       CalendarCell,
                       { key: d.key, day: d },
-                      slots.default
-                        ? () => slots.default?.({ day: d })
-                        : undefined,
+                      slots.default ? () => slots.default?.({ day: d }) : undefined,
                     ),
                   ),
               ]),
@@ -409,11 +383,7 @@ export const CalendarTimeGridSlot = defineComponent({
   setup(props, { slots, attrs }) {
     const calendar = useCalendarContext("CalendarTimeGridSlot");
     return () =>
-      h(
-        "div",
-        mergeProps(attrs, calendar.getSlotProps(props.slot, props.day)),
-        slots.default?.(),
-      );
+      h("div", mergeProps(attrs, calendar.getSlotProps(props.slot, props.day)), slots.default?.());
   },
 });
 
@@ -462,8 +432,7 @@ export const CalendarEvents = defineComponent({
       const state = calendar.state.value;
       const segments = calendar.controller.getCellEventSegments(props.day);
       const interacting =
-        state.focus.mode === "interaction" &&
-        state.focus.cellKey === props.day.key;
+        state.focus.mode === "interaction" && state.focus.cellKey === props.day.key;
       return h(
         "div",
         mergeProps(attrs, {
@@ -487,11 +456,7 @@ export const CalendarEvent = defineComponent({
   setup(props, { slots, attrs }) {
     const calendar = useCalendarContext("CalendarEvent");
     return () =>
-      h(
-        "div",
-        mergeProps(attrs, calendar.getEventProps(props.segment)),
-        slots.default?.(),
-      );
+      h("div", mergeProps(attrs, calendar.getEventProps(props.segment)), slots.default?.());
   },
 });
 
@@ -508,10 +473,7 @@ export const CalendarEventResizeHandle = defineComponent({
     return () =>
       h(
         "div",
-        mergeProps(
-          attrs,
-          calendar.getResizeHandleProps(props.segment, props.edge),
-        ),
+        mergeProps(attrs, calendar.getResizeHandleProps(props.segment, props.edge)),
         slots.default?.(),
       );
   },
@@ -588,11 +550,7 @@ export const CalendarResourceGrid = defineComponent({
     return () => {
       const layout = calendar.state.value.resources;
       if (!layout || layout.kind !== "resource-time-grid") return null;
-      return h(
-        "div",
-        mergeProps(attrs, { role: "grid" }),
-        slots.default?.({ layout }),
-      );
+      return h("div", mergeProps(attrs, { role: "grid" }), slots.default?.({ layout }));
     };
   },
 });
@@ -606,11 +564,7 @@ export const CalendarTimeline = defineComponent({
     return () => {
       const layout = calendar.state.value.resources;
       if (!layout || layout.kind !== "timeline") return null;
-      return h(
-        "div",
-        mergeProps(attrs, calendar.getTimelineProps()),
-        slots.default?.({ layout }),
-      );
+      return h("div", mergeProps(attrs, calendar.getTimelineProps()), slots.default?.({ layout }));
     };
   },
 });
@@ -641,11 +595,7 @@ export const CalendarTimelineRow = defineComponent({
   setup(props, { slots, attrs }) {
     const calendar = useCalendarContext("CalendarTimelineRow");
     return () =>
-      h(
-        "div",
-        mergeProps(attrs, calendar.getTimelineRowProps(props.row)),
-        slots.default?.(),
-      );
+      h("div", mergeProps(attrs, calendar.getTimelineRowProps(props.row)), slots.default?.());
   },
 });
 
@@ -697,11 +647,7 @@ export const CalendarResourceEvent = defineComponent({
   setup(props, { slots, attrs }) {
     const calendar = useCalendarContext("CalendarResourceEvent");
     return () =>
-      h(
-        "div",
-        mergeProps(attrs, calendar.getResourcePieceProps(props.piece)),
-        slots.default?.(),
-      );
+      h("div", mergeProps(attrs, calendar.getResourcePieceProps(props.piece)), slots.default?.());
   },
 });
 
@@ -713,9 +659,7 @@ export const CalendarMoreButton = defineComponent({
   setup(props, { slots, attrs }) {
     const calendar = useCalendarContext("CalendarMoreButton");
     return () => {
-      const overflow = calendar.state.value.more.find(
-        (m) => m.dayKey === props.day.key,
-      );
+      const overflow = calendar.state.value.more.find((m) => m.dayKey === props.day.key);
       if (!overflow) return null;
       return h(
         "button",

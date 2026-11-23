@@ -59,10 +59,7 @@ test("columns panel: listboxes, one tab stop, commit on the last column", async 
     onValueCommit: (v: { hour: number }) => commits.push(v.hour),
   });
   assert.equal(root.querySelectorAll('[role="listbox"]').length, 3);
-  assert.equal(
-    root.querySelectorAll('[role="option"][tabindex="0"]').length,
-    1,
-  );
+  assert.equal(root.querySelectorAll('[role="option"][tabindex="0"]').length, 1);
   click(opt(root, "hour:9"));
   await tick();
   click(opt(root, "minute:30"));
@@ -93,10 +90,7 @@ test("list panel and range list panel", async () => {
     slotDuration: 30,
     groupBy: "hour",
   });
-  assert.equal(
-    root.querySelectorAll('[role="group"] [role="option"]').length,
-    6,
-  );
+  assert.equal(root.querySelectorAll('[role="group"] [role="option"]').length, 6);
   assert.equal(root.querySelectorAll('[role="group"]').length, 3);
   const commits: string[] = [];
   const range = mountIt(TimeRangePanel, {
@@ -105,17 +99,13 @@ test("list panel and range list panel", async () => {
     end: "13:00",
     slotDuration: 30,
     maxDuration: 150,
-    onValueCommit: (r: {
-      start: { hour: number };
-      end: { hour: number; minute: number };
-    }) => commits.push(`${r.start.hour}-${r.end.hour}:${r.end.minute}`),
+    onValueCommit: (r: { start: { hour: number }; end: { hour: number; minute: number } }) =>
+      commits.push(`${r.start.hour}-${r.end.hour}:${r.end.minute}`),
   });
   click(opt(range, "10:00"));
   await tick();
   assert.ok(opt(range, "12:30").hasAttribute("data-range-blocked"));
-  opt(range, "11:00").dispatchEvent(
-    new window.MouseEvent("mouseenter", { bubbles: false }),
-  );
+  opt(range, "11:00").dispatchEvent(new window.MouseEvent("mouseenter", { bubbles: false }));
   await tick();
   assert.ok(opt(range, "10:30").hasAttribute("data-range-preview"));
   click(opt(range, "12:00"));
@@ -129,10 +119,7 @@ test("range columns panel", async () => {
     hourCycle: "h23",
     minDuration: 60,
   });
-  assert.equal(
-    root.querySelectorAll('[role="group"][data-chrono-set]').length,
-    2,
-  );
+  assert.equal(root.querySelectorAll('[role="group"][data-chrono-set]').length, 2);
   click(opt(root, "start:hour:9"));
   await tick();
   click(opt(root, "start:minute:0"));
@@ -250,16 +237,10 @@ test("input: typing, clear button, hidden value, text mode, range input", async 
     { defaultValue: plainTime(8, 0), name: "opens" },
     { default: () => h(TimeInputClearButton) },
   );
-  assert.equal(
-    (root.querySelector("input[type=hidden]") as HTMLInputElement).value,
-    "08:00",
-  );
+  assert.equal((root.querySelector("input[type=hidden]") as HTMLInputElement).value, "08:00");
   click(root.querySelector("button") as Element);
   await tick();
-  assert.equal(
-    (root.querySelector("input[type=hidden]") as HTMLInputElement).value,
-    "",
-  );
+  assert.equal((root.querySelector("input[type=hidden]") as HTMLInputElement).value, "");
   const fresh = mountIt(TimeInput, { id: "f" });
   assert.deepEqual(
     segments(fresh).map((s) => s.textContent),
@@ -287,9 +268,7 @@ test("input: typing, clear button, hidden value, text mode, range input", async 
   });
   assert.equal(range.querySelectorAll("[data-chrono-time-input]").length, 2);
   assert.deepEqual(
-    [...range.querySelectorAll("input[type=hidden]")].map(
-      (i) => (i as HTMLInputElement).value,
-    ),
+    [...range.querySelectorAll("input[type=hidden]")].map((i) => (i as HTMLInputElement).value),
     ["23:00", "02:00"],
   );
 });

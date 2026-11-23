@@ -8,9 +8,7 @@ import { checkDomains, parseImports } from "../check-domains.mjs";
 /** Build a throwaway repo: `files` maps "<pkg>/<tree>/<path>" to source text. */
 function fixture(files) {
   const root = mkdtempSync(join(tmpdir(), "chrono-domains-"));
-  const packages = new Set(
-    Object.keys(files).map((path) => path.split("/")[0]),
-  );
+  const packages = new Set(Object.keys(files).map((path) => path.split("/")[0]));
   for (const id of packages) {
     mkdirSync(join(root, "packages", id), { recursive: true });
     writeFileSync(join(root, "packages", id, "package.json"), "{}");
@@ -69,8 +67,7 @@ test("allowed imports pass", () => {
     run({
       ...base,
       "core/src/date/index.ts": 'export * from "./date.js";\n',
-      "core/src/date/date.ts":
-        'import { a } from "../foundation/index.js";\nexport const d = a;\n',
+      "core/src/date/date.ts": 'import { a } from "../foundation/index.js";\nexport const d = a;\n',
       "core/src/time/index.ts":
         'import { a } from "../foundation/index.js";\nexport const t = a;\n',
       "core/src/datetime/index.ts":
@@ -86,17 +83,14 @@ test("time importing date is a violation, directly and by reachability", () => {
   const violations = run({
     ...base,
     "core/src/date/index.ts": "export const d = 1;\n",
-    "core/src/time/index.ts":
-      'import { d } from "../date/index.js";\nexport const t = d;\n',
+    "core/src/time/index.ts": 'import { d } from "../date/index.js";\nexport const t = d;\n',
   });
   assert.ok(
     violations.some((line) => line.includes("time/ may not import date/")),
     violations.join("\n"),
   );
   assert.ok(
-    violations.some((line) =>
-      line.includes("entry reaches forbidden domain date/"),
-    ),
+    violations.some((line) => line.includes("entry reaches forbidden domain date/")),
     violations.join("\n"),
   );
 });
@@ -105,12 +99,9 @@ test("calendar may use date and time; nothing may import calendar", () => {
   const violations = run({
     ...base,
     "core/src/calendar/index.ts": "export const c = 1;\n",
-    "core/src/date/index.ts":
-      'import { c } from "../calendar/index.js";\nexport const d = c;\n',
+    "core/src/date/index.ts": 'import { c } from "../calendar/index.js";\nexport const d = c;\n',
   });
-  assert.ok(
-    violations.some((line) => line.includes("date/ may not import calendar/")),
-  );
+  assert.ok(violations.some((line) => line.includes("date/ may not import calendar/")));
 });
 
 test("importing the package's own root index is a violation", () => {
@@ -119,9 +110,7 @@ test("importing the package's own root index is a violation", () => {
     "core/src/date/index.ts": 'import "../index.js";\nexport const d = 1;\n',
   });
   assert.ok(
-    violations.some((line) =>
-      line.includes("imports the package's own root index"),
-    ),
+    violations.some((line) => line.includes("imports the package's own root index")),
     violations.join("\n"),
   );
 });
@@ -130,13 +119,10 @@ test("the root index may only re-export domain entries", () => {
   const violations = run({
     ...base,
     "core/src/helper.ts": "export const h = 1;\n",
-    "core/src/index.ts":
-      'export * from "./foundation/index.js";\nexport * from "./helper.js";\n',
+    "core/src/index.ts": 'export * from "./foundation/index.js";\nexport * from "./helper.js";\n',
   });
   assert.ok(
-    violations.some((line) =>
-      line.includes("root index may only re-export domain entries"),
-    ),
+    violations.some((line) => line.includes("root index may only re-export domain entries")),
     violations.join("\n"),
   );
 });
@@ -144,10 +130,8 @@ test("the root index may only re-export domain entries", () => {
 test("import cycles are reported", () => {
   const violations = run({
     ...base,
-    "core/src/foundation/a.ts":
-      'import { b } from "./b.js";\nexport const a = b;\n',
-    "core/src/foundation/b.ts":
-      'import { a } from "./a.js";\nexport const b = a;\n',
+    "core/src/foundation/a.ts": 'import { b } from "./b.js";\nexport const a = b;\n',
+    "core/src/foundation/b.ts": 'import { a } from "./a.js";\nexport const b = a;\n',
   });
   assert.ok(
     violations.some((line) => line.includes("import cycle")),
@@ -174,8 +158,7 @@ test("adapter domain folders use matching core subpaths", () => {
   );
   const bad = run({
     ...files,
-    "react/src/time/index.ts":
-      'import "@zealakit/chrono-core/date";\nexport const x = 1;\n',
+    "react/src/time/index.ts": 'import "@zealakit/chrono-core/date";\nexport const x = 1;\n',
   });
   assert.ok(
     bad.some((line) => line.includes("time/ may not import date/")),
@@ -183,8 +166,7 @@ test("adapter domain folders use matching core subpaths", () => {
   );
   const root = run({
     ...files,
-    "react/src/time/index.ts":
-      'import "@zealakit/chrono-core";\nexport const x = 1;\n',
+    "react/src/time/index.ts": 'import "@zealakit/chrono-core";\nexport const x = 1;\n',
   });
   assert.ok(
     root.some((line) => line.includes("must import a core subpath")),
@@ -198,9 +180,7 @@ test("adapters never import another adapter or themselves by name", () => {
     ...files,
     "react/src/shared/x.ts": 'import "@zealakit/chrono-vue";\n',
   });
-  assert.ok(
-    other.some((line) => line.includes("an adapter imports another adapter")),
-  );
+  assert.ok(other.some((line) => line.includes("an adapter imports another adapter")));
   const self = run({
     ...files,
     "react/src/shared/x.ts": 'import "@zealakit/chrono-react";\n',
@@ -216,9 +196,7 @@ test("dist is checked too (compiled JavaScript)", () => {
     "core/dist/time/index.js": 'export { d } from "../date/index.js";\n',
   });
   assert.ok(
-    violations.some((line) =>
-      line.startsWith("packages/core/dist/time/index.js"),
-    ),
+    violations.some((line) => line.startsWith("packages/core/dist/time/index.js")),
     violations.join("\n"),
   );
 });

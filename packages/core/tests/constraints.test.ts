@@ -64,10 +64,7 @@ test("checkDateRange reports every reason", () => {
     isDateUnavailable: (x: PlainDate) => x.day === 20 || x.day === 25,
   };
   const check = (a: number, b: number, extra = {}) =>
-    checkDateRange(
-      { start: d(2026, 5, a), end: d(2026, 5, b) },
-      { ...c, ...extra },
-    );
+    checkDateRange({ start: d(2026, 5, a), end: d(2026, 5, b) }, { ...c, ...extra });
   assert.deepEqual(check(3, 6), { valid: true });
   assert.deepEqual(check(12, 14), { valid: false, reason: "start-invalid" });
   assert.deepEqual(check(10, 20), { valid: false, reason: "end-invalid" });
@@ -111,8 +108,7 @@ test("time status, step and snapping", () => {
     max: plainTime(18, 0),
     step: { minutes: 15 },
     disabledRanges: [{ start: plainTime(12, 0), end: plainTime(13, 0) }],
-    isTimeDisabled: (t: { hour: number; minute: number }) =>
-      t.hour === 16 && t.minute === 30,
+    isTimeDisabled: (t: { hour: number; minute: number }) => t.hour === 16 && t.minute === 30,
   };
   assert.equal(getTimeStatus(plainTime(7, 45), c).reason, "before-min");
   assert.equal(getTimeStatus(plainTime(18, 15), c).reason, "after-max");
@@ -126,23 +122,11 @@ test("time status, step and snapping", () => {
   assert.deepEqual(snapTime(plainTime(9, 7), step, "floor"), plainTime(9, 0));
   assert.deepEqual(snapTime(plainTime(9, 7), step, "ceil"), plainTime(9, 15));
   assert.deepEqual(snapTime(plainTime(9, 7), step, "nearest"), plainTime(9, 0));
-  assert.deepEqual(
-    snapTime(plainTime(9, 8), step, "nearest"),
-    plainTime(9, 15),
-  );
+  assert.deepEqual(snapTime(plainTime(9, 8), step, "nearest"), plainTime(9, 15));
   assert.deepEqual(snapTime(plainTime(9, 15), step, "ceil"), plainTime(9, 15));
-  assert.deepEqual(
-    snapTime(plainTime(23, 59), step, "ceil"),
-    plainTime(23, 45),
-  );
-  assert.deepEqual(
-    snapTime(plainTime(10, 0, 20), { seconds: 30 }, "floor"),
-    plainTime(10, 0, 0),
-  );
-  assert.deepEqual(
-    snapTime(plainTime(10, 0, 20), {}, "floor"),
-    plainTime(10, 0, 20),
-  );
+  assert.deepEqual(snapTime(plainTime(23, 59), step, "ceil"), plainTime(23, 45));
+  assert.deepEqual(snapTime(plainTime(10, 0, 20), { seconds: 30 }, "floor"), plainTime(10, 0, 0));
+  assert.deepEqual(snapTime(plainTime(10, 0, 20), {}, "floor"), plainTime(10, 0, 20));
 });
 
 test("checkTimeRange", () => {
@@ -226,13 +210,10 @@ test("createAvailability matches a brute-force day loop on random data", () => {
     const listed = (day: PlainDate): boolean =>
       dates.some((x) => toEpochDay(x) === toEpochDay(day)) ||
       ranges.some(
-        (r) =>
-          toEpochDay(r.start) <= toEpochDay(day) &&
-          toEpochDay(day) <= toEpochDay(r.end),
+        (r) => toEpochDay(r.start) <= toEpochDay(day) && toEpochDay(day) <= toEpochDay(r.end),
       ) ||
       weekdays.includes(dayOfWeek(day));
-    const expected = (day: PlainDate): boolean =>
-      mode === "blocked" ? !listed(day) : listed(day);
+    const expected = (day: PlainDate): boolean => (mode === "blocked" ? !listed(day) : listed(day));
 
     for (let offset = -10; offset < 150; offset += 1) {
       const day = at(offset);

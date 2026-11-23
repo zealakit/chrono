@@ -47,9 +47,6 @@ for (const scenario of readDateTimeScenarios().scenarios) {
       await applyDateTimeStep(mounted.target, step, settle);
     }
     assert.ok(scenario.snapshot, `no snapshot stored for "${scenario.name}"`);
-    assert.equal(
-      snapshot(mounted.target.firstElementChild as Element),
-      scenario.snapshot,
-    );
+    assert.equal(snapshot(mounted.target.firstElementChild as Element), scenario.snapshot);
   });
 }

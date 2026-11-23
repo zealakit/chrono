@@ -12,16 +12,13 @@ import {
   type PlainDate,
 } from "../dist/foundation/index.js";
 
-const d = (year: number, month: number, day: number): PlainDate =>
-  plainDate(year, month, day);
+const d = (year: number, month: number, day: number): PlainDate => plainDate(year, month, day);
 const t = (hour: number, minute = 0) => plainTime(hour, minute);
 
 test("the plan's worked fixtures: open hours, lunch, weekends", () => {
   const availability = createAvailability({
     timeZone: "Asia/Ho_Chi_Minh",
-    open: [
-      { type: "weekly", days: [1, 2, 3, 4, 5], start: "09:00", end: "17:00" },
-    ],
+    open: [{ type: "weekly", days: [1, 2, 3, 4, 5], start: "09:00", end: "17:00" }],
     blocked: [{ type: "daily", start: "12:00", end: "13:00", reason: "Lunch" }],
   });
 
@@ -31,10 +28,7 @@ test("the plan's worked fixtures: open hours, lunch, weekends", () => {
     plainDateTime(d(2026, 11, 17), t(0)),
   );
   assert.deepEqual(
-    pieces.map((piece) => [
-      piece.status,
-      piece.rules.map((rule) => rule.reason),
-    ]),
+    pieces.map((piece) => [piece.status, piece.rules.map((rule) => rule.reason)]),
     [
       ["unavailable", []],
       ["available", []],
@@ -50,9 +44,7 @@ test("the plan's worked fixtures: open hours, lunch, weekends", () => {
 test("open without blocked: weekdays available, weekend unavailable", () => {
   const availability = createAvailability({
     timeZone: "Asia/Ho_Chi_Minh",
-    open: [
-      { type: "weekly", days: [1, 2, 3, 4, 5], start: "09:00", end: "17:00" },
-    ],
+    open: [{ type: "weekly", days: [1, 2, 3, 4, 5], start: "09:00", end: "17:00" }],
   });
   assert.equal(availability.getDayStatus(d(2026, 11, 16)), "available");
   assert.equal(availability.getDayStatus(d(2026, 11, 21)), "unavailable");
@@ -62,9 +54,7 @@ test("blocked wins over open", () => {
   const availability = createAvailability({
     timeZone: "UTC",
     open: [{ type: "daily", start: "09:00", end: "17:00" }],
-    blocked: [
-      { type: "range", start: "2026-11-16T10:00", end: "2026-11-16T11:00" },
-    ],
+    blocked: [{ type: "range", start: "2026-11-16T10:00", end: "2026-11-16T11:00" }],
   });
   assert.equal(availability.isTimeAvailable(d(2026, 11, 16), t(10, 30)), false);
   assert.equal(availability.isTimeAvailable(d(2026, 11, 16), t(9, 30)), true);
@@ -127,18 +117,9 @@ test("rules filter by resource, and rules without one apply to all", () => {
       },
     ],
   });
-  assert.equal(
-    availability.isTimeAvailable(d(2026, 11, 16), t(9, 30), "room-a"),
-    true,
-  );
-  assert.equal(
-    availability.isTimeAvailable(d(2026, 11, 16), t(9, 30), "room-b"),
-    false,
-  );
-  assert.equal(
-    availability.isTimeAvailable(d(2026, 11, 16), t(11), "room-b"),
-    true,
-  );
+  assert.equal(availability.isTimeAvailable(d(2026, 11, 16), t(9, 30), "room-a"), true);
+  assert.equal(availability.isTimeAvailable(d(2026, 11, 16), t(9, 30), "room-b"), false);
+  assert.equal(availability.isTimeAvailable(d(2026, 11, 16), t(11), "room-b"), true);
 });
 
 test("isRangeAvailable and getDayStatus agree", () => {
@@ -147,8 +128,7 @@ test("isRangeAvailable and getDayStatus agree", () => {
     open: [{ type: "daily", start: "09:00", end: "17:00" }],
     blocked: [{ type: "daily", start: "12:00", end: "13:00" }],
   });
-  const at = (hour: number, minute = 0) =>
-    plainDateTime(d(2026, 11, 16), t(hour, minute));
+  const at = (hour: number, minute = 0) => plainDateTime(d(2026, 11, 16), t(hour, minute));
   assert.equal(availability.isRangeAvailable(at(9), at(12)), true);
   assert.equal(availability.isRangeAvailable(at(9), at(13)), false);
   assert.equal(availability.isRangeAvailable(at(12, 30), at(12, 45)), false);
@@ -159,14 +139,8 @@ test("nextAvailable skips fully unavailable days", () => {
     timeZone: "UTC",
     blocked: [{ type: "weekly", days: [6, 7] }],
   });
-  assert.deepEqual(
-    availability.nextAvailable(d(2026, 11, 20), 1),
-    d(2026, 11, 23),
-  );
-  assert.deepEqual(
-    availability.nextAvailable(d(2026, 11, 23), -1),
-    d(2026, 11, 20),
-  );
+  assert.deepEqual(availability.nextAvailable(d(2026, 11, 20), 1), d(2026, 11, 23));
+  assert.deepEqual(availability.nextAvailable(d(2026, 11, 23), -1), d(2026, 11, 20));
 });
 
 test("business-day helpers use day status", () => {
@@ -176,28 +150,17 @@ test("business-day helpers use day status", () => {
   });
   assert.equal(isBusinessDay(d(2026, 11, 16), availability), true);
   assert.equal(isBusinessDay(d(2026, 11, 21), availability), false);
-  assert.deepEqual(
-    addBusinessDays(d(2026, 11, 20), 2, availability),
-    d(2026, 11, 24),
-  );
-  assert.deepEqual(
-    addBusinessDays(d(2026, 11, 24), -2, availability),
-    d(2026, 11, 20),
-  );
+  assert.deepEqual(addBusinessDays(d(2026, 11, 20), 2, availability), d(2026, 11, 24));
+  assert.deepEqual(addBusinessDays(d(2026, 11, 24), -2, availability), d(2026, 11, 20));
   assert.equal(
-    countBusinessDays(
-      { start: d(2026, 11, 16), end: d(2026, 11, 22) },
-      availability,
-    ),
+    countBusinessDays({ start: d(2026, 11, 16), end: d(2026, 11, 22) }, availability),
     5,
   );
 });
 
 test("getAvailabilityLabel returns the first reason", () => {
   assert.equal(
-    getAvailabilityLabel([
-      { type: "daily", start: "00:00", end: "01:00", reason: "Closed" },
-    ]),
+    getAvailabilityLabel([{ type: "daily", start: "00:00", end: "01:00", reason: "Closed" }]),
     "Closed",
   );
   assert.equal(getAvailabilityLabel([]), "");

@@ -2,17 +2,11 @@ import assert from "node:assert/strict";
 import { afterEach, beforeEach, test } from "node:test";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { createElement as h } from "react";
-import {
-  DatePicker,
-  DateRangePicker,
-  DateTimePicker,
-  TimePicker,
-} from "../dist/index.js";
+import { DatePicker, DateRangePicker, DateTimePicker, TimePicker } from "../dist/index.js";
 import { resetDom } from "./support/dom.ts";
 
 const NOW = Date.UTC(2026, 10, 17, 12);
-const wait = (ms = 30) =>
-  act(() => new Promise<void>((r) => setTimeout(r, ms)));
+const wait = (ms = 30) => act(() => new Promise<void>((r) => setTimeout(r, ms)));
 const base = { locale: "en-US", timeZone: "UTC", now: NOW };
 
 const datePicker = (props: Record<string, unknown> = {}) =>
@@ -88,18 +82,11 @@ test("picking a day commits, closes, fills the field and returns focus to the tr
 
 test("a press on an input segment while open keeps it open (O1); a press outside closes", async () => {
   const { getByTestId, queryByTestId } = render(
-    h(
-      "div",
-      null,
-      datePicker(),
-      h("p", { "data-testid": "outside" }, "outside"),
-    ),
+    h("div", null, datePicker(), h("p", { "data-testid": "outside" }, "outside")),
   );
   fireEvent.click(getByTestId("trigger"));
   await wait();
-  const segment = getByTestId("input").querySelector(
-    "[role=spinbutton]",
-  ) as HTMLElement;
+  const segment = getByTestId("input").querySelector("[role=spinbutton]") as HTMLElement;
   fireEvent.pointerDown(segment);
   await wait();
   assert.ok(queryByTestId("content"), "still open");
@@ -162,10 +149,7 @@ test("Escape during a range preview cancels the preview only, then closes", asyn
   await wait();
   fireEvent.keyDown(day("2026-11-10"), { key: "Escape" });
   await wait();
-  assert.ok(
-    queryByTestId("content"),
-    "the draft is cancelled, the popup stays",
-  );
+  assert.ok(queryByTestId("content"), "the draft is cancelled, the popup stays");
   fireEvent.keyDown(day("2026-11-10"), { key: "Escape" });
   await wait();
   assert.equal(queryByTestId("content"), null);
@@ -186,10 +170,7 @@ test("time and date-time pickers open with their own labels", async () => {
   );
   fireEvent.click(time.getByTestId("trigger"));
   await wait();
-  assert.equal(
-    time.getByTestId("content").getAttribute("aria-label"),
-    "Choose time",
-  );
+  assert.equal(time.getByTestId("content").getAttribute("aria-label"), "Choose time");
   cleanup();
   const dateTime = render(
     h(
@@ -205,8 +186,5 @@ test("time and date-time pickers open with their own labels", async () => {
   );
   fireEvent.click(dateTime.getByTestId("trigger"));
   await wait();
-  assert.equal(
-    dateTime.getByTestId("content").getAttribute("aria-label"),
-    "Choose date and time",
-  );
+  assert.equal(dateTime.getByTestId("content").getAttribute("aria-label"), "Choose date and time");
 });

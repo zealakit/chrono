@@ -58,9 +58,7 @@ const grid = () =>
       h(CalendarEvents, {
         day,
         children: (segments: any[]) =>
-          segments.map((segment: any) =>
-            h(CalendarEvent, { key: segment.key, segment }),
-          ),
+          segments.map((segment: any) => h(CalendarEvent, { key: segment.key, segment })),
       }),
   });
 
@@ -71,17 +69,12 @@ test("the recurrence pack flows through React props and renders occurrences", ()
   const nodes = [...container.querySelectorAll("[data-chrono-event]")];
   assert.equal(nodes.length, 4);
   assert.equal(container.querySelectorAll("[data-override]").length, 1);
-  assert.equal(
-    nodes.length,
-    container.querySelectorAll("[data-recurring]").length,
-  );
+  assert.equal(nodes.length, container.querySelectorAll("[data-recurring]").length);
   assert.equal(nodes[0]?.getAttribute("aria-label"), "recurring event");
 });
 
 test("without the pack React shows only the first occurrence", () => {
-  const { container } = render(
-    h(Calendar, { ...base, events } as CalendarOptions, grid()),
-  );
+  const { container } = render(h(Calendar, { ...base, events } as CalendarOptions, grid()));
   const nodes = [...container.querySelectorAll("[data-chrono-event]")];
   assert.equal(nodes.length, 2);
   // The override carries recurringId, so it keeps data-recurring (05 E21).

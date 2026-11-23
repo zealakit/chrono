@@ -37,17 +37,11 @@ export type NavigationAction =
   | { view: string }
   | { range: DateRange };
 
-export function getDefinition(
-  state: NavigationState,
-  ctx: NavigationContext,
-): ViewDefinition {
+export function getDefinition(state: NavigationState, ctx: NavigationContext): ViewDefinition {
   return state.custom ?? resolveView(ctx.views, state.view);
 }
 
-export function getHiddenDays(
-  definition: ViewDefinition,
-  ctx: NavigationContext,
-): DayOfWeek[] {
+export function getHiddenDays(definition: ViewDefinition, ctx: NavigationContext): DayOfWeek[] {
   return [...(definition.hiddenDays ?? []), ...ctx.hiddenDays];
 }
 
@@ -59,10 +53,7 @@ function clampToBounds(date: PlainDate, ctx: NavigationContext): PlainDate {
 }
 
 /** First non-hidden day of the range (or the first day when all are hidden). */
-export function firstVisibleDay(
-  range: DateRange,
-  hidden: readonly DayOfWeek[],
-): PlainDate {
+export function firstVisibleDay(range: DateRange, hidden: readonly DayOfWeek[]): PlainDate {
   for (const date of eachDay(range)) {
     if (!hidden.includes(dayOfWeek(date))) return date;
   }
@@ -78,9 +69,7 @@ function settleFocus(
 ): PlainDate {
   const inside = clampDate(focused, range);
   return clampToBounds(
-    hidden.includes(dayOfWeek(inside))
-      ? firstVisibleDay(range, hidden)
-      : inside,
+    hidden.includes(dayOfWeek(inside)) ? firstVisibleDay(range, hidden) : inside,
     ctx,
   );
 }
@@ -111,10 +100,7 @@ export function navigate(
     if (!canNavigate(state, sign, ctx)) {
       return state;
     }
-    const anchor = clampToBounds(
-      addLength(state.anchor, definition.length, sign),
-      ctx,
-    );
+    const anchor = clampToBounds(addLength(state.anchor, definition.length, sign), ctx);
     const range = getRange(definition, anchor, ctx);
     const focused = settleFocus(
       addLength(state.focusedDate, definition.length, sign),
@@ -138,12 +124,7 @@ export function navigate(
   if ("view" in action) {
     const next = resolveView(ctx.views, action.view);
     const range = getRange(next, state.anchor, ctx);
-    const focused = settleFocus(
-      state.focusedDate,
-      range,
-      getHiddenDays(next, ctx),
-      ctx,
-    );
+    const focused = settleFocus(state.focusedDate, range, getHiddenDays(next, ctx), ctx);
     return { view: action.view, anchor: state.anchor, focusedDate: focused };
   }
 

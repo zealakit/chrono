@@ -33,16 +33,11 @@ const wallOf = (value: PlainDateTime | ZonedDateTime): number =>
 
 export function getBounds(options: BoundsOptions): Bounds {
   const zone = options.timeZone ?? "UTC";
-  let min =
-    options.min === undefined ? undefined : toPlainDateTime(options.min, zone);
-  const max =
-    options.max === undefined ? undefined : toPlainDateTime(options.max, zone);
+  let min = options.min === undefined ? undefined : toPlainDateTime(options.min, zone);
+  const max = options.max === undefined ? undefined : toPlainDateTime(options.max, zone);
   if (options.disablePast) {
     const now = nowZoned(zone, options.now);
-    const wall = plainDateTime(
-      now,
-      plainTime(now.hour, now.minute, now.second),
-    );
+    const wall = plainDateTime(now, plainTime(now.hour, now.minute, now.second));
     if (!min || wallOf(wall) > wallOf(min)) min = wall;
   }
   return { min, max };
@@ -63,18 +58,10 @@ export function timeBoundsFor(
 ): { min?: PlainTime; max?: PlainTime } {
   const result: { min?: PlainTime; max?: PlainTime } = {};
   if (bounds.min && isSameDay(date, bounds.min)) {
-    result.min = plainTime(
-      bounds.min.hour,
-      bounds.min.minute,
-      bounds.min.second,
-    );
+    result.min = plainTime(bounds.min.hour, bounds.min.minute, bounds.min.second);
   }
   if (bounds.max && isSameDay(date, bounds.max)) {
-    result.max = plainTime(
-      bounds.max.hour,
-      bounds.max.minute,
-      bounds.max.second,
-    );
+    result.max = plainTime(bounds.max.hour, bounds.max.minute, bounds.max.second);
   }
   return result;
 }

@@ -17,10 +17,7 @@ test("collects downloads and repository stats from public endpoints only", async
       ? reply({ downloads: 42 })
       : reply({ stargazers_count: 7, forks_count: 2, open_issues_count: 3 });
   };
-  const report = await collectMetrics(
-    fetchImpl,
-    new Date("2026-11-18T10:00:00Z"),
-  );
+  const report = await collectMetrics(fetchImpl, new Date("2026-11-18T10:00:00Z"));
   assert.equal(report.date, "2026-11-18");
   assert.equal(Object.keys(report.downloadsLastWeek).length, PACKAGES.length);
   assert.deepEqual(report.github, { stars: 7, forks: 2, openIssues: 3 });

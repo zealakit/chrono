@@ -99,9 +99,7 @@ test("timeline renders a treegrid with levels, spans and positioned events", asy
 
 test("clicking a group row header collapses it", async () => {
   const root = await open({ ...base, defaultView: "timelineDay" });
-  (
-    root.querySelector("[role=rowheader][data-resource-group]") as HTMLElement
-  ).click();
+  (root.querySelector("[role=rowheader][data-resource-group]") as HTMLElement).click();
   await settle();
   assert.equal(root.querySelectorAll("[role=row]").length, 2);
 });

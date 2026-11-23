@@ -10,23 +10,10 @@ import {
   toEpochDay,
   toIsoString,
 } from "../../foundation/index.js";
-import {
-  normalizeEventInput,
-  normalizeEvents,
-  warnOnce,
-} from "../events/normalize.js";
+import { normalizeEventInput, normalizeEvents, warnOnce } from "../events/normalize.js";
 import type { CalendarEventInput, NormalizedEvent } from "../events/types.js";
-import {
-  expandRecurrence,
-  overrideInfo,
-  overrideOf,
-  recurrenceWall,
-} from "./series.js";
-import type {
-  RecurrenceErrorHandler,
-  RecurrenceOccurrence,
-  RecurrencePack,
-} from "./types.js";
+import { expandRecurrence, overrideInfo, overrideOf, recurrenceWall } from "./series.js";
+import type { RecurrenceErrorHandler, RecurrenceOccurrence, RecurrencePack } from "./types.js";
 
 const CACHE_LIMIT = 500;
 const cache = new Map<string, RecurrenceOccurrence<CalendarEventInput>[]>();
@@ -60,10 +47,7 @@ function report<T extends CalendarEventInput>(
   onError?.(event, error as Parameters<RecurrenceErrorHandler>[1]);
 }
 
-function cacheSet(
-  key: string,
-  value: RecurrenceOccurrence<CalendarEventInput>[],
-): void {
+function cacheSet(key: string, value: RecurrenceOccurrence<CalendarEventInput>[]): void {
   cache.set(key, value);
   if (cache.size > CACHE_LIMIT) {
     const first = cache.keys().next().value;
@@ -73,11 +57,7 @@ function cacheSet(
   }
 }
 
-function overlaps(
-  start: PlainDateTime,
-  end: PlainDateTime,
-  range: DateRange,
-): boolean {
+function overlaps(start: PlainDateTime, end: PlainDateTime, range: DateRange): boolean {
   const from = plainDateTime(range.start, {
     hour: 0,
     minute: 0,
@@ -95,10 +75,7 @@ function overlaps(
 }
 
 /** Widen the expansion so overrides can be matched wherever they sit. */
-function bounds(
-  visibleRange: DateRange,
-  overrides: readonly PlainDateTime[],
-): DateRange {
+function bounds(visibleRange: DateRange, overrides: readonly PlainDateTime[]): DateRange {
   let start = visibleRange.start;
   let end = visibleRange.end;
   for (const occurrence of overrides) {
@@ -174,10 +151,7 @@ function expand<T extends CalendarEventInput>(
     }
   }
 
-  const overridesBySeries = new Map<
-    string,
-    { event: T; start: PlainDateTime }[]
-  >();
+  const overridesBySeries = new Map<string, { event: T; start: PlainDateTime }[]>();
   for (const event of overrides) {
     const override = overrideOf(event, timeZone);
     if (!override) {
@@ -217,9 +191,7 @@ function expand<T extends CalendarEventInput>(
       (shape.exdates ?? []).map(valueKey).join(","),
       (shape.rdates ?? []).map(valueKey).join(","),
     ].join("|");
-    let cached = cache.get(key) as
-      | RecurrenceOccurrence<CalendarEventInput>[]
-      | undefined;
+    let cached = cache.get(key) as RecurrenceOccurrence<CalendarEventInput>[] | undefined;
     if (!cached) {
       cached = expandRecurrence(value, range, {
         timeZone,
@@ -230,9 +202,7 @@ function expand<T extends CalendarEventInput>(
     const occurrences = cached.map((occurrence) => ({
       ...occurrence,
       event: value,
-      recurrence: occurrence.recurrence
-        ? { ...occurrence.recurrence, series: value }
-        : undefined,
+      recurrence: occurrence.recurrence ? { ...occurrence.recurrence, series: value } : undefined,
     })) as RecurrenceOccurrence<T>[];
 
     const byStart = new Map<string, T>();
@@ -291,8 +261,7 @@ function expand<T extends CalendarEventInput>(
     const shape = event as T & OverrideShape;
     if (
       matched.has(event) ||
-      (shape.recurringId !== undefined &&
-        seriesById.has(String(shape.recurringId)))
+      (shape.recurringId !== undefined && seriesById.has(String(shape.recurringId)))
     ) {
       continue;
     }

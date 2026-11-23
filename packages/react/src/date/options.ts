@@ -38,8 +38,7 @@ const BASE_PANEL_KEYS = [
   "onValueCommit",
 ] as const;
 
-const PANEL_KEYS =
-  BASE_PANEL_KEYS satisfies readonly (keyof DatePanelOptions)[];
+const PANEL_KEYS = BASE_PANEL_KEYS satisfies readonly (keyof DatePanelOptions)[];
 
 const RANGE_PANEL_KEYS = [
   ...BASE_PANEL_KEYS,
@@ -103,13 +102,11 @@ function split<O extends object>(
 }
 
 /** Separate the controller options from the element props a part receives. */
-export const splitDatePanelProps = (props: object) =>
-  split<DatePanelOptions>(props, PANEL_KEYS);
+export const splitDatePanelProps = (props: object) => split<DatePanelOptions>(props, PANEL_KEYS);
 export const splitDateRangePanelProps = (props: object) =>
   split<DateRangePanelOptions>(props, RANGE_PANEL_KEYS);
 export const splitMultiDatePanelProps = (props: object) =>
   split<MultiDatePanelOptions>(props, MULTI_PANEL_KEYS);
-export const splitDateInputProps = (props: object) =>
-  split<DateInputOptions>(props, INPUT_KEYS);
+export const splitDateInputProps = (props: object) => split<DateInputOptions>(props, INPUT_KEYS);
 export const splitDateRangeInputProps = (props: object) =>
   split<DateRangeInputOptions>(props, RANGE_INPUT_KEYS);

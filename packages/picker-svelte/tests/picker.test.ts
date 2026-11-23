@@ -1,13 +1,7 @@
 import assert from "node:assert/strict";
 import { after, afterEach, test } from "node:test";
 import { resetDom } from "./support/dom.ts";
-import {
-  cleanupFixtures,
-  entryUrl,
-  mountSource,
-  settle,
-  type Mounted,
-} from "./support/mount.ts";
+import { cleanupFixtures, entryUrl, mountSource, settle, type Mounted } from "./support/mount.ts";
 
 const source = (name: string) => `
 <script>
@@ -40,14 +34,13 @@ const day = (key: string) =>
   document.body.querySelector(
     `[data-chrono-key="${key}"]:not([data-outside-month])`,
   ) as HTMLElement;
-const click = (el: Element) =>
-  el.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+const click = (el: Element) => el.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
 const pointer = (el: Element) =>
   el.dispatchEvent(
-    new (window as never as { PointerEvent: typeof PointerEvent }).PointerEvent(
-      "pointerdown",
-      { bubbles: true, button: 0 },
-    ),
+    new (window as never as { PointerEvent: typeof PointerEvent }).PointerEvent("pointerdown", {
+      bubbles: true,
+      button: 0,
+    }),
   );
 const key = (el: Element, init: KeyboardEventInit) =>
   el.dispatchEvent(
@@ -67,10 +60,7 @@ test("the trigger opens a labelled dialog and the ARIA contract is set", async (
   assert.equal(isOpen(), true);
   assert.equal(content.getAttribute("role"), "dialog");
   assert.equal(content.getAttribute("aria-label"), "Choose date");
-  assert.equal(
-    (q("trigger") as HTMLElement).getAttribute("aria-haspopup"),
-    "dialog",
-  );
+  assert.equal((q("trigger") as HTMLElement).getAttribute("aria-haspopup"), "dialog");
 });
 
 test("Alt+ArrowDown on the input opens it, plain keys do not", async () => {
@@ -100,9 +90,7 @@ test("a press on an input segment keeps it open; a press outside closes", async 
   await open();
   click(q("trigger") as HTMLElement);
   await settle();
-  pointer(
-    (q("input") as HTMLElement).querySelector("[role=spinbutton]") as Element,
-  );
+  pointer((q("input") as HTMLElement).querySelector("[role=spinbutton]") as Element);
   await settle();
   assert.equal(isOpen(), true, "still open");
   pointer(document.body);
@@ -144,17 +132,11 @@ test("time and date-time pickers open with their own labels", async () => {
   await open("TimePicker");
   click(q("trigger") as HTMLElement);
   await settle();
-  assert.equal(
-    (q("content") as HTMLElement).getAttribute("aria-label"),
-    "Choose time",
-  );
+  assert.equal((q("content") as HTMLElement).getAttribute("aria-label"), "Choose time");
   live.pop()?.destroy();
   resetDom();
   await open("DateTimePicker");
   click(q("trigger") as HTMLElement);
   await settle();
-  assert.equal(
-    (q("content") as HTMLElement).getAttribute("aria-label"),
-    "Choose date and time",
-  );
+  assert.equal((q("content") as HTMLElement).getAttribute("aria-label"), "Choose date and time");
 });

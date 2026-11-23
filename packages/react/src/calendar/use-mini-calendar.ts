@@ -5,10 +5,7 @@ import {
   type MiniCalendarOptions,
   createMiniCalendarController,
 } from "@zealakit/chrono-core/calendar";
-import {
-  type WeekdayHeader,
-  focusDateCell,
-} from "@zealakit/chrono-core/foundation";
+import { type WeekdayHeader, focusDateCell } from "@zealakit/chrono-core/foundation";
 import {
   type KeyboardEvent,
   type RefObject,
@@ -23,8 +20,7 @@ import {
 import { type ChronoProps, toReactProps } from "../shared/to-react-props.js";
 import { modifiersOf } from "../shared/modifiers.js";
 
-const useIsomorphicLayoutEffect =
-  typeof window === "undefined" ? useEffect : useLayoutEffect;
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /** Headless Mini Calendar for React: its own month, optionally synced with a main calendar. */
 export function useMiniCalendar(options: MiniCalendarOptions = {}) {

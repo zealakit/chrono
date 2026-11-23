@@ -12,10 +12,7 @@ test("resolves @zealakit/chrono-core from the workspace build", async () => {
 
 test("the public surface is the documented set", async () => {
   const names = Object.keys(await import("../dist/index.js")).sort();
-  assert.deepEqual(
-    names.filter((name) => /^(Calendar|MiniCalendar)/.test(name)).length,
-    40,
-  );
+  assert.deepEqual(names.filter((name) => /^(Calendar|MiniCalendar)/.test(name)).length, 40);
   for (const name of [
     "useCalendar",
     "useMiniCalendar",
@@ -33,9 +30,7 @@ test("the public surface is the documented set", async () => {
     assert.ok(names.includes(name), name);
   }
   assert.equal(
-    names.filter(
-      (name) => /^(Date|MultiDate)/.test(name) && !/^DateTime/.test(name),
-    ).length,
+    names.filter((name) => /^(Date|MultiDate)/.test(name) && !/^DateTime/.test(name)).length,
     20,
   );
   for (const name of [

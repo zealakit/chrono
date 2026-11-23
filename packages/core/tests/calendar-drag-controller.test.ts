@@ -18,9 +18,7 @@ const base: CalendarOptions = {
   defaultView: "day",
   snapDuration: 15,
 };
-const events = [
-  { id: "A", start: "2026-11-17T10:00", end: "2026-11-17T11:00" },
-];
+const events = [{ id: "A", start: "2026-11-17T10:00", end: "2026-11-17T11:00" }];
 const wait = (ms = 5) => new Promise((r) => setTimeout(r, ms));
 const key = (c: { getState(): { events: unknown } }) =>
   (c.getState().events as { key: string }[])[0]?.key as string;
@@ -99,8 +97,7 @@ test("1,000 identical updateDrag calls notify once", () => {
   controller.subscribe(() => {
     count += 1;
   });
-  for (let i = 0; i < 1000; i += 1)
-    controller.updateDrag(hit("14:07") as never);
+  for (let i = 0; i < 1000; i += 1) controller.updateDrag(hit("14:07") as never);
   assert.equal(count, 0);
   controller.updateDrag(hit("15:00") as never);
   assert.equal(count, 1);
@@ -173,10 +170,7 @@ test("attributes: editable, dragging, shortcuts and handle", () => {
   const during = controller.getEventAttributes(seg) as Record<string, unknown>;
   assert.equal(during["data-dragging"], true);
   assert.equal(controller.getRootAttributes()["data-dragging"], true);
-  const handle = controller.getResizeHandleAttributes(seg, "end") as Record<
-    string,
-    unknown
-  >;
+  const handle = controller.getResizeHandleAttributes(seg, "end") as Record<string, unknown>;
   assert.equal(handle["data-chrono-resize"], "end");
   const off = createCalendarController({
     ...base,
@@ -185,9 +179,7 @@ test("attributes: editable, dragging, shortcuts and handle", () => {
   });
   const offSeg = (off.getState().events as never[])[0]!;
   assert.equal(
-    (off.getEventAttributes(offSeg) as Record<string, unknown>)[
-      "aria-keyshortcuts"
-    ],
+    (off.getEventAttributes(offSeg) as Record<string, unknown>)["aria-keyshortcuts"],
     undefined,
   );
 });

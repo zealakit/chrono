@@ -43,7 +43,9 @@ function run(command, args, cwd) {
   if (result.status !== 0) {
     throw new Error(
       `${command} ${args.join(" ")} failed (${result.status}): ${(
-        result.stderr || result.stdout || ""
+        result.stderr ||
+        result.stdout ||
+        ""
       ).trim()}`,
     );
   }
@@ -68,8 +70,7 @@ function toPosix(path) {
  */
 export function resolveCoreExport(exportsMap, key) {
   const entry = exportsMap?.[key];
-  const target =
-    typeof entry === "string" ? entry : (entry?.import ?? entry?.default);
+  const target = typeof entry === "string" ? entry : (entry?.import ?? entry?.default);
   if (typeof target !== "string" || !target.startsWith("./dist/")) {
     throw new Error(
       `${CORE_NAME} does not export "${key}" as a ./dist/ file; add it to packages/core/package.json "exports".`,
@@ -159,9 +160,7 @@ export function bundleCoreIntoTarball(tarball) {
   if (!existsSync(join(coreDist, "index.js"))) {
     throw new Error("Core is not built; run `pnpm build` first.");
   }
-  const coreManifest = JSON.parse(
-    readFileSync(join(CORE_DIR, "package.json"), "utf8"),
-  );
+  const coreManifest = JSON.parse(readFileSync(join(CORE_DIR, "package.json"), "utf8"));
 
   const outDir = dirname(tarball);
   const staging = mkdtempSync(join(outDir, ".bundle-core-"));

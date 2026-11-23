@@ -1,11 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  enterCell,
-  isExitKey,
-  stepFocus,
-  type FocusState,
-} from "../dist/calendar/index.js";
+import { enterCell, isExitKey, stepFocus, type FocusState } from "../dist/calendar/index.js";
 
 const items = ["evt-a", "evt-b", "more"];
 
@@ -33,19 +28,9 @@ test("ArrowUp and Shift+Tab move to the previous item, wrapping", () => {
     cellKey: "c",
     itemKey: "evt-a",
   };
-  const prev = stepFocus(
-    focus,
-    "ArrowUp",
-    { shift: false },
-    items,
-  ) as FocusState;
+  const prev = stepFocus(focus, "ArrowUp", { shift: false }, items) as FocusState;
   assert.equal(prev.itemKey, "more");
-  const shiftTab = stepFocus(
-    focus,
-    "Tab",
-    { shift: true },
-    items,
-  ) as FocusState;
+  const shiftTab = stepFocus(focus, "Tab", { shift: true }, items) as FocusState;
   assert.equal(shiftTab.itemKey, "more");
 });
 
@@ -55,14 +40,8 @@ test("Home and End jump to the first and last item", () => {
     cellKey: "c",
     itemKey: "evt-b",
   };
-  assert.equal(
-    (stepFocus(focus, "Home", { shift: false }, items) as FocusState).itemKey,
-    "evt-a",
-  );
-  assert.equal(
-    (stepFocus(focus, "End", { shift: false }, items) as FocusState).itemKey,
-    "more",
-  );
+  assert.equal((stepFocus(focus, "Home", { shift: false }, items) as FocusState).itemKey, "evt-a");
+  assert.equal((stepFocus(focus, "End", { shift: false }, items) as FocusState).itemKey, "more");
 });
 
 test("Escape and F2 return to navigation mode on the owning cell", () => {
@@ -96,12 +75,7 @@ test("Space and Enter are not focus-movement keys", () => {
 
 test("an empty cell has no interaction focus", () => {
   assert.equal(
-    stepFocus(
-      { mode: "interaction", cellKey: "c" },
-      "ArrowDown",
-      { shift: false },
-      [],
-    ),
+    stepFocus({ mode: "interaction", cellKey: "c" }, "ArrowDown", { shift: false }, []),
     null,
   );
 });

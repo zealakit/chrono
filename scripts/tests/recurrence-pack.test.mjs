@@ -24,23 +24,25 @@ const inputs = async (contents) => {
     .map(([file]) => file);
 };
 
-test("plan 12 R1: the base calendar reaches no recurrence code, the pack does", {
-  skip: !existsSync(entry),
-}, async () => {
-  const base = await inputs(
-    `export { createCalendarController } from ${JSON.stringify(entry)};`,
-  );
-  assert.ok(base.length > 0);
-  assert.deepEqual(
-    base.filter((file) => file.includes("calendar/recurrence/")),
-    [],
-    "base bundle must not include the recurrence engine",
-  );
-  const pack = await inputs(
-    `export { createCalendarController, recurrence } from ${JSON.stringify(entry)};`,
-  );
-  assert.ok(pack.some((file) => file.includes("calendar/recurrence/rrule")));
-  assert.ok(pack.some((file) => file.includes("calendar/recurrence/expand")));
-  assert.ok(pack.some((file) => file.includes("calendar/recurrence/series")));
-  assert.ok(pack.some((file) => file.includes("calendar/recurrence/pack")));
-});
+test(
+  "plan 12 R1: the base calendar reaches no recurrence code, the pack does",
+  {
+    skip: !existsSync(entry),
+  },
+  async () => {
+    const base = await inputs(`export { createCalendarController } from ${JSON.stringify(entry)};`);
+    assert.ok(base.length > 0);
+    assert.deepEqual(
+      base.filter((file) => file.includes("calendar/recurrence/")),
+      [],
+      "base bundle must not include the recurrence engine",
+    );
+    const pack = await inputs(
+      `export { createCalendarController, recurrence } from ${JSON.stringify(entry)};`,
+    );
+    assert.ok(pack.some((file) => file.includes("calendar/recurrence/rrule")));
+    assert.ok(pack.some((file) => file.includes("calendar/recurrence/expand")));
+    assert.ok(pack.some((file) => file.includes("calendar/recurrence/series")));
+    assert.ok(pack.some((file) => file.includes("calendar/recurrence/pack")));
+  },
+);

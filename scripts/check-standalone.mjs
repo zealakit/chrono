@@ -14,13 +14,7 @@
  * Needs network access to the npm registry for the framework peer and Vite.
  */
 import { spawnSync } from "node:child_process";
-import {
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -45,7 +39,9 @@ function run(command, args, cwd) {
   if (result.status !== 0) {
     throw new Error(
       `${command} ${args.join(" ")} failed in ${cwd} (${result.status}):\n${(
-        result.stderr || result.stdout || String(result.error ?? "")
+        result.stderr ||
+        result.stdout ||
+        String(result.error ?? "")
       ).trim()}`,
     );
   }
@@ -53,9 +49,7 @@ function run(command, args, cwd) {
 }
 
 function entrySpecifiers(name, tarball) {
-  const manifest = JSON.parse(
-    run("tar", ["-xOzf", tarball, "package/package.json"], root),
-  );
+  const manifest = JSON.parse(run("tar", ["-xOzf", tarball, "package/package.json"], root));
   return Object.keys(manifest.exports ?? { ".": {} })
     .filter((key) => key !== "./package.json")
     .map((key) => (key === "." ? name : `${name}/${key.slice(2)}`));
@@ -75,9 +69,7 @@ function checkFramework(id, peers, tarball, workDir) {
         dependencies: { [name]: `file:${tarball}`, ...peers },
         devDependencies: {
           vite: VITE,
-          ...(id === "svelte"
-            ? { "@sveltejs/vite-plugin-svelte": "^6.2.1" }
-            : {}),
+          ...(id === "svelte" ? { "@sveltejs/vite-plugin-svelte": "^6.2.1" } : {}),
         },
       },
       null,
@@ -144,9 +136,7 @@ function checkPicker(id, peers, adapterTarball, pickerTarball, workDir) {
         },
         devDependencies: {
           vite: VITE,
-          ...(id === "svelte"
-            ? { "@sveltejs/vite-plugin-svelte": "^6.2.1" }
-            : {}),
+          ...(id === "svelte" ? { "@sveltejs/vite-plugin-svelte": "^6.2.1" } : {}),
         },
       },
       null,
@@ -181,9 +171,7 @@ function checkPicker(id, peers, adapterTarball, pickerTarball, workDir) {
     `${imports}\nconsole.log([${list}].map((entry) => Object.keys(entry)));\n`,
   );
   run("npx", ["--no-install", "vite", "build", "--logLevel", "error"], project);
-  console.log(
-    `${name}: ${specifiers.join(", ")} import and build with Overlay`,
-  );
+  console.log(`${name}: ${specifiers.join(", ")} import and build with Overlay`);
 }
 
 const pack = spawnSync("node", [join(root, "scripts", "pack-packages.mjs")], {
@@ -199,9 +187,7 @@ const workDir = mkdtempSync(join(tmpdir(), "chrono-standalone-"));
 let failed = false;
 try {
   for (const [id, peers] of Object.entries(FRAMEWORKS)) {
-    const file = tarballs.find((name) =>
-      name.startsWith(`zealakit-chrono-${id}-`),
-    );
+    const file = tarballs.find((name) => name.startsWith(`zealakit-chrono-${id}-`));
     if (!file) {
       console.error(`missing tarball for @zealakit/chrono-${id} in artifacts/`);
       failed = true;
@@ -215,27 +201,15 @@ try {
     }
   }
   for (const [id, peers] of Object.entries(FRAMEWORKS)) {
-    const adapter = tarballs.find((name) =>
-      name.startsWith(`zealakit-chrono-${id}-`),
-    );
-    const picker = tarballs.find((name) =>
-      name.startsWith(`zealakit-chrono-picker-${id}-`),
-    );
+    const adapter = tarballs.find((name) => name.startsWith(`zealakit-chrono-${id}-`));
+    const picker = tarballs.find((name) => name.startsWith(`zealakit-chrono-picker-${id}-`));
     if (!adapter || !picker) {
-      console.error(
-        `missing picker tarball for @zealakit/chrono-picker-${id} in artifacts/`,
-      );
+      console.error(`missing picker tarball for @zealakit/chrono-picker-${id} in artifacts/`);
       failed = true;
       continue;
     }
     try {
-      checkPicker(
-        id,
-        peers,
-        join(artifacts, adapter),
-        join(artifacts, picker),
-        workDir,
-      );
+      checkPicker(id, peers, join(artifacts, adapter), join(artifacts, picker), workDir);
     } catch (error) {
       console.error(error instanceof Error ? error.message : String(error));
       failed = true;

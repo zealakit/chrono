@@ -1,10 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  parseCellKey,
-  splitProperties,
-  type Attributes,
-} from "../dist/foundation/index.js";
+import { parseCellKey, splitProperties, type Attributes } from "../dist/foundation/index.js";
 
 test("parseCellKey parses a day key and a slot key", () => {
   assert.deepEqual(parseCellKey("2026-11-17"), {

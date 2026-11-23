@@ -41,10 +41,7 @@ test("marked days carry data-marked and a label suffix", () => {
   });
   const marked = root.querySelectorAll("[data-marked]");
   assert.equal(marked.length, 1);
-  assert.equal(
-    marked[0]?.getAttribute("aria-label"),
-    "Friday, November 20, 2026, has events",
-  );
+  assert.equal(marked[0]?.getAttribute("aria-label"), "Friday, November 20, 2026, has events");
 });
 
 test("onNavigate fires on click and Enter", () => {
@@ -54,9 +51,7 @@ test("onNavigate fires on click and Enter", () => {
     onNavigate: (date) => calls.push(`${date.month}/${date.day}`),
   });
   click(root.querySelector('[data-chrono-key="2026-11-20"]') as Element);
-  const cell = root.querySelector(
-    '[data-chrono-key="2026-11-20"]',
-  ) as HTMLElement;
+  const cell = root.querySelector('[data-chrono-key="2026-11-20"]') as HTMLElement;
   cell.focus();
   press(cell, "ArrowRight");
   press(document.activeElement as Element, "Enter");

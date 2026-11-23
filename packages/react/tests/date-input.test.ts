@@ -3,12 +3,7 @@ import { afterEach, beforeEach, test } from "node:test";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { plainDate } from "@zealakit/chrono-core/foundation";
 import { createElement as h, useState } from "react";
-import {
-  DateInput,
-  DateInputClearButton,
-  DatePanel,
-  DateRangeInput,
-} from "../dist/date/index.js";
+import { DateInput, DateInputClearButton, DatePanel, DateRangeInput } from "../dist/date/index.js";
 import { resetDom } from "./support/dom.ts";
 
 const base = {
@@ -40,10 +35,7 @@ test("segments are spinbuttons with one tab stop and placeholders", () => {
     parts.map((p) => p.textContent),
     ["mm", "dd", "yyyy"],
   );
-  assert.equal(
-    parts.filter((p) => p.getAttribute("tabindex") === "0").length,
-    1,
-  );
+  assert.equal(parts.filter((p) => p.getAttribute("tabindex") === "0").length, 1);
   assert.ok(parts.every((p) => p.getAttribute("role") === "spinbutton"));
   assert.equal(container.querySelectorAll("[aria-hidden=true]").length, 2);
 });
@@ -53,8 +45,7 @@ test("typing a date advances focus and fires change", () => {
   const { container } = render(
     h(DateInput, {
       ...base,
-      onValueChange: (v: { day: number } | null) =>
-        changes.push(v?.day ?? null),
+      onValueChange: (v: { day: number } | null) => changes.push(v?.day ?? null),
     } as never),
   );
   segments(container)[0]?.focus();
@@ -91,20 +82,12 @@ test("arrows step, an invalid date marks the group", () => {
       defaultValue: plainDate(2026, 5, 1),
     } as never),
   );
-  assert.equal(
-    bad.container.firstElementChild?.hasAttribute("data-invalid"),
-    true,
-  );
-  assert.equal(
-    segments(bad.container)[0]?.getAttribute("aria-invalid"),
-    "true",
-  );
+  assert.equal(bad.container.firstElementChild?.hasAttribute("data-invalid"), true);
+  assert.equal(segments(bad.container)[0]?.getAttribute("aria-invalid"), "true");
 });
 
 test("text mode parses on blur, keeps invalid text, Escape reverts", () => {
-  const { container } = render(
-    h(DateInput, { ...base, mode: "text" } as never),
-  );
+  const { container } = render(h(DateInput, { ...base, mode: "text" } as never));
   const input = container.querySelector("input[type=text]") as HTMLInputElement;
   assert.equal(input.getAttribute("placeholder"), "mm/dd/yyyy");
   fireEvent.change(input, { target: { value: "Nov 17 2026" } });
@@ -128,17 +111,9 @@ test("clear button, disabled and read-only", () => {
   );
   fireEvent.click(container.querySelector("button") as Element);
   assert.equal(container.querySelectorAll("[data-chrono-part]").length, 0);
-  const off = render(
-    h(DateInput, { ...base, id: "f", disabled: true } as never),
-  );
-  assert.equal(
-    off.container.firstElementChild?.getAttribute("aria-disabled"),
-    "true",
-  );
-  assert.equal(
-    off.container.querySelector("[data-chrono-part]")?.hasAttribute("tabindex"),
-    false,
-  );
+  const off = render(h(DateInput, { ...base, id: "f", disabled: true } as never));
+  assert.equal(off.container.firstElementChild?.getAttribute("aria-disabled"), "true");
+  assert.equal(off.container.querySelector("[data-chrono-part]")?.hasAttribute("tabindex"), false);
 });
 
 test("forms: hidden input value, and form reset restores the default", () => {
@@ -154,8 +129,7 @@ test("forms: hidden input value, and form reset restores the default", () => {
     ),
   );
   const form = container.querySelector("form") as HTMLFormElement;
-  const hidden = () =>
-    form.querySelector("input[type=hidden]") as HTMLInputElement;
+  const hidden = () => form.querySelector("input[type=hidden]") as HTMLInputElement;
   assert.equal(hidden().name, "when");
   assert.equal(hidden().value, "2026-05-01");
   segments(container)[0]?.focus();
@@ -184,10 +158,7 @@ test("range input: two groups, names and shared validity", () => {
     ),
     ["stay-start=2026-06-01", "stay-end=2026-06-09"],
   );
-  assert.equal(
-    container.firstElementChild?.hasAttribute("data-invalid"),
-    false,
-  );
+  assert.equal(container.firstElementChild?.hasAttribute("data-invalid"), false);
 });
 
 test("input + panel share a value: typing moves the panel, picking fills the input", () => {
@@ -205,9 +176,7 @@ test("input + panel share a value: typing moves the panel, picking fills the inp
   segments(container)[0]?.focus();
   press("03092027");
   assert.equal(container.querySelector("h2")?.textContent, "March 2027");
-  fireEvent.click(
-    container.querySelector('[data-chrono-key="2027-03-15"]') as Element,
-  );
+  fireEvent.click(container.querySelector('[data-chrono-key="2027-03-15"]') as Element);
   assert.deepEqual(
     segments(container).map((p) => p.textContent),
     ["03", "15", "2027"],

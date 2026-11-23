@@ -78,15 +78,11 @@ export function timeTokenToSeconds(token: string): number {
 }
 
 /** Normalize `dates` (strings or values) once, at compile time. */
-export function normalizeRule(
-  rule: AvailabilityRule,
-): NormalizedAvailabilityRule {
+export function normalizeRule(rule: AvailabilityRule): NormalizedAvailabilityRule {
   if (rule.type === "dates") {
     return {
       ...rule,
-      dates: rule.dates.map((date) =>
-        typeof date === "string" ? parseIsoDate(date) : date,
-      ),
+      dates: rule.dates.map((date) => (typeof date === "string" ? parseIsoDate(date) : date)),
     };
   }
   return rule;
@@ -104,9 +100,7 @@ export function ruleMatchesResource(
   if (resourceId === undefined) {
     return false;
   }
-  return typeof target === "string"
-    ? target === resourceId
-    : target.includes(resourceId);
+  return typeof target === "string" ? target === resourceId : target.includes(resourceId);
 }
 
 /** The wall-time window of a day-scoped rule on `day`, as instants in `zone`. */
@@ -120,36 +114,23 @@ export function expandRuleDay(
   }
   if (
     rule.type === "dates" &&
-    !(rule.dates as readonly PlainDate[]).some(
-      (value) => toEpochDay(value) === toEpochDay(day),
-    )
+    !(rule.dates as readonly PlainDate[]).some((value) => toEpochDay(value) === toEpochDay(day))
   ) {
     return { start: 0, end: 0 };
   }
-  const startSeconds =
-    rule.start === undefined ? 0 : timeTokenToSeconds(rule.start);
-  const rawEnd =
-    rule.end === undefined ? SECONDS_PER_DAY : timeTokenToSeconds(rule.end);
+  const startSeconds = rule.start === undefined ? 0 : timeTokenToSeconds(rule.start);
+  const rawEnd = rule.end === undefined ? SECONDS_PER_DAY : timeTokenToSeconds(rule.end);
   if (rawEnd === startSeconds) {
     throw new RangeError(
       `Availability ${rule.type} rule start and end are equal ("${rule.start}").`,
     );
   }
-  const endDay =
-    rawEnd >= SECONDS_PER_DAY || rawEnd < startSeconds ? addDays(day, 1) : day;
+  const endDay = rawEnd >= SECONDS_PER_DAY || rawEnd < startSeconds ? addDays(day, 1) : day;
   const start = toInstant(
-    toZoned(
-      plainDateTime(day, fromSecondOfDay(startSeconds)),
-      zone,
-      "compatible",
-    ),
+    toZoned(plainDateTime(day, fromSecondOfDay(startSeconds)), zone, "compatible"),
   );
   const end = toInstant(
-    toZoned(
-      plainDateTime(endDay, fromSecondOfDay(rawEnd % SECONDS_PER_DAY)),
-      zone,
-      "compatible",
-    ),
+    toZoned(plainDateTime(endDay, fromSecondOfDay(rawEnd % SECONDS_PER_DAY)), zone, "compatible"),
   );
   return { start, end };
 }

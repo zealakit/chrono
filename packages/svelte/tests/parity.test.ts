@@ -28,9 +28,6 @@ for (const scenario of readScenarios().scenarios) {
     live.push(mounted);
     for (const step of scenario.steps) await applyStep(mounted.target, step);
     assert.ok(scenario.snapshot, `no snapshot stored for "${scenario.name}"`);
-    assert.equal(
-      snapshot(mounted.target.firstElementChild as Element),
-      scenario.snapshot,
-    );
+    assert.equal(snapshot(mounted.target.firstElementChild as Element), scenario.snapshot);
   });
 }

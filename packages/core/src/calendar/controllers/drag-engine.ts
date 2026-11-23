@@ -49,9 +49,7 @@ export type ChangeValue = {
 };
 
 /** The proposal a drop emits (plan 09 M2). Values use the types the event used; all-day ends are exclusive. */
-export type EventChangeProposal<
-  TEvent extends CalendarEventInput = CalendarEventInput,
-> = {
+export type EventChangeProposal<TEvent extends CalendarEventInput = CalendarEventInput> = {
   kind: EditKind;
   event: TEvent;
   from: ChangeValue;
@@ -61,24 +59,23 @@ export type EventChangeProposal<
   recurrence?: RecurrenceInfo<TEvent>;
 };
 
-export type DragState<TEvent extends CalendarEventInput = CalendarEventInput> =
-  {
-    kind: EditKind;
-    /** The segment key the drag started on. */
-    segmentKey: string;
-    /** The normalized event key. */
-    eventKey: string;
-    eventId: string | number;
-    source: "pointer" | "keyboard";
-    from: EditValue;
-    to: EditValue;
-    /** `false`: the target is not allowed, or `validateEventChange` said no. */
-    valid: boolean;
-    preview: {
-      events: CalendarEvents<TEvent>;
-      allDayRow: AllDayRowSegment<TEvent>[];
-    };
+export type DragState<TEvent extends CalendarEventInput = CalendarEventInput> = {
+  kind: EditKind;
+  /** The segment key the drag started on. */
+  segmentKey: string;
+  /** The normalized event key. */
+  eventKey: string;
+  eventId: string | number;
+  source: "pointer" | "keyboard";
+  from: EditValue;
+  to: EditValue;
+  /** `false`: the target is not allowed, or `validateEventChange` said no. */
+  valid: boolean;
+  preview: {
+    events: CalendarEvents<TEvent>;
+    allDayRow: AllDayRowSegment<TEvent>[];
   };
+};
 
 export type DragOptions<TEvent extends CalendarEventInput> = {
   editable?: boolean;
@@ -86,9 +83,7 @@ export type DragOptions<TEvent extends CalendarEventInput> = {
   snapDuration?: number;
   allowAllDayConversion?: boolean;
   defaultTimedDuration?: number;
-  onEventChange?: (
-    proposal: EventChangeProposal<TEvent>,
-  ) => void | boolean | Promise<boolean>;
+  onEventChange?: (proposal: EventChangeProposal<TEvent>) => void | boolean | Promise<boolean>;
   validateEventChange?: (proposal: EventChangeProposal<TEvent>) => boolean;
   pendingTimeout?: number;
   keyboardShortcuts?: Partial<Shortcuts> | false;
@@ -116,9 +111,7 @@ const isZonedInput = (value: unknown): boolean =>
   (typeof value === "string" && /\[|Z$|[+-]\d{2}:?\d{2}$/.test(value));
 
 /** Pointer and keyboard editing of events, and the accepted changes still pending (plan 09). */
-export function createDragEngine<TEvent extends CalendarEventInput>(
-  ctx: DragContext<TEvent>,
-) {
+export function createDragEngine<TEvent extends CalendarEventInput>(ctx: DragContext<TEvent>) {
   let drag: DragState<TEvent> | null = null;
   let pending: PendingChange[] = [];
   let grab = { dayOffset: 0, minuteOffset: 0 };
@@ -128,9 +121,7 @@ export function createDragEngine<TEvent extends CalendarEventInput>(
 
   const shortcuts = (): Shortcuts | false => {
     const configured = ctx.options().keyboardShortcuts;
-    return configured === false
-      ? false
-      : { ...DEFAULT_SHORTCUTS, ...configured };
+    return configured === false ? false : { ...DEFAULT_SHORTCUTS, ...configured };
   };
   const geometry = (): GeometryOptions => {
     const options = ctx.options();
@@ -144,20 +135,16 @@ export function createDragEngine<TEvent extends CalendarEventInput>(
     };
   };
 
-  const normalizedOf = (
-    segmentKey: string,
-  ): NormalizedEvent<TEvent> | undefined => ctx.segmentNormalized(segmentKey);
+  const normalizedOf = (segmentKey: string): NormalizedEvent<TEvent> | undefined =>
+    ctx.segmentNormalized(segmentKey);
 
   const canEdit = (norm: NormalizedEvent<TEvent>, kind: EditKind): boolean => {
     const options = ctx.options();
     if (!options.editable || ctx.layoutKind() === "list") return false;
     const event = norm.event;
     if (event.editable === false) return false;
-    if (kind === "move" ? event.movable === false : event.resizable === false)
-      return false;
-    return options.isEventEditable
-      ? options.isEventEditable(event, kind)
-      : true;
+    if (kind === "move" ? event.movable === false : event.resizable === false) return false;
+    return options.isEventEditable ? options.isEventEditable(event, kind) : true;
   };
 
   const editValueOf = (norm: NormalizedEvent<TEvent>): EditValue => ({
@@ -166,12 +153,8 @@ export function createDragEngine<TEvent extends CalendarEventInput>(
     allDay: norm.allDay,
   });
 
-  const toChange = (
-    norm: NormalizedEvent<TEvent>,
-    value: EditValue,
-  ): ChangeValue => {
-    const date = (v: PlainDateTime): PlainDate =>
-      plainDate(v.year, v.month, v.day);
+  const toChange = (norm: NormalizedEvent<TEvent>, value: EditValue): ChangeValue => {
+    const date = (v: PlainDateTime): PlainDate => plainDate(v.year, v.month, v.day);
     if (value.allDay) {
       return { start: date(value.start), end: date(value.end), allDay: true };
     }
@@ -199,14 +182,10 @@ export function createDragEngine<TEvent extends CalendarEventInput>(
   });
 
   /** A zoned event keeps its real duration across DST (plan 09 §13.2); plain events keep wall time. */
-  const keepRealDuration = (
-    norm: NormalizedEvent<TEvent>,
-    to: EditValue,
-  ): EditValue => {
+  const keepRealDuration = (norm: NormalizedEvent<TEvent>, to: EditValue): EditValue => {
     if (to.allDay || !isZonedInput(norm.event.start)) return to;
     const zone = ctx.timeZone();
-    const duration =
-      toInstant(toZoned(norm.end, zone)) - toInstant(toZoned(norm.start, zone));
+    const duration = toInstant(toZoned(norm.end, zone)) - toInstant(toZoned(norm.start, zone));
     const start = toZoned(to.start, zone);
     const end = fromInstant(toInstant(start) + duration, zone);
     return { ...to, end: plainDateTime(end, end) };
@@ -232,9 +211,7 @@ export function createDragEngine<TEvent extends CalendarEventInput>(
     value: EditValue,
     norm?: NormalizedEvent<TEvent>,
   ): void => {
-    const label = norm
-      ? (ctx.options().getEventLabel?.(norm.event) ?? String(norm.id))
-      : "";
+    const label = norm ? (ctx.options().getEventLabel?.(norm.event) ?? String(norm.id)) : "";
     announce(
       formatMessage(ctx.messages()[template], {
         event: label,
@@ -252,11 +229,7 @@ export function createDragEngine<TEvent extends CalendarEventInput>(
     candidate: EditValue | null,
     source: "pointer" | "keyboard",
   ): DragState<TEvent> => {
-    const to = candidate
-      ? kind === "move"
-        ? keepRealDuration(norm, candidate)
-        : candidate
-      : from;
+    const to = candidate ? (kind === "move" ? keepRealDuration(norm, candidate) : candidate) : from;
     const partial = { kind, from, to, source };
     const valid =
       candidate !== null &&
@@ -300,19 +273,13 @@ export function createDragEngine<TEvent extends CalendarEventInput>(
   };
   const tokens = new Map<string, number>();
 
-  const commit = (
-    state: DragState<TEvent>,
-    norm: NormalizedEvent<TEvent>,
-  ): void => {
+  const commit = (state: DragState<TEvent>, norm: NormalizedEvent<TEvent>): void => {
     const proposal = proposalOf(state, norm);
     let result: void | boolean | Promise<boolean>;
     try {
       result = ctx.options().onEventChange?.(proposal);
     } catch (error) {
-      console.error(
-        "[chrono] onEventChange threw; the change is rejected.",
-        error,
-      );
+      console.error("[chrono] onEventChange threw; the change is rejected.", error);
       say("changeCancelled", state.from);
       return;
     }
@@ -330,10 +297,7 @@ export function createDragEngine<TEvent extends CalendarEventInput>(
     if (timer !== undefined) clearTimeout(timer);
     timers.set(
       norm.key,
-      setTimeout(
-        () => removePending(norm.key, mine),
-        ctx.options().pendingTimeout ?? 10_000,
-      ),
+      setTimeout(() => removePending(norm.key, mine), ctx.options().pendingTimeout ?? 10_000),
     );
     say(state.kind === "move" ? "movedTo" : "resizedTo", state.to);
     if (result && typeof (result as Promise<boolean>).then === "function") {
@@ -342,10 +306,7 @@ export function createDragEngine<TEvent extends CalendarEventInput>(
           if (ok === false) removePending(norm.key, mine);
         },
         (error) => {
-          console.error(
-            "[chrono] onEventChange rejected; the change is dropped.",
-            error,
-          );
+          console.error("[chrono] onEventChange rejected; the change is dropped.", error);
           removePending(norm.key, mine);
         },
       );
@@ -375,9 +336,7 @@ export function createDragEngine<TEvent extends CalendarEventInput>(
       const norm = normalizedOf(segmentKey);
       if (!norm || !canEdit(norm, kind) || drag) return false;
       const from = editValueOf(norm);
-      grab = hit
-        ? grabOf(from, targetOf(hit))
-        : { dayOffset: 0, minuteOffset: 0 };
+      grab = hit ? grabOf(from, targetOf(hit)) : { dayOffset: 0, minuteOffset: 0 };
       drag = build(kind, segmentKey, norm, from, from, source);
       say(kind === "move" ? "moving" : "resizing", from, norm);
       ctx.refresh();
@@ -392,20 +351,8 @@ export function createDragEngine<TEvent extends CalendarEventInput>(
       const candidate =
         drag.kind === "move"
           ? moveEvent(drag.from, grab, target, g)
-          : resizeEvent(
-              drag.from,
-              drag.kind === "resize-start" ? "start" : "end",
-              target,
-              g,
-            );
-      const next = build(
-        drag.kind,
-        drag.segmentKey,
-        norm,
-        drag.from,
-        candidate,
-        drag.source,
-      );
+          : resizeEvent(drag.from, drag.kind === "resize-start" ? "start" : "end", target, g);
+      const next = build(drag.kind, drag.segmentKey, norm, drag.from, candidate, drag.source);
       if (
         toSeconds(next.to.start) === toSeconds(drag.to.start) &&
         toSeconds(next.to.end) === toSeconds(drag.to.end) &&
@@ -419,11 +366,7 @@ export function createDragEngine<TEvent extends CalendarEventInput>(
       if (now - lastAnnounce >= 500) {
         lastAnnounce = now;
         say(
-          drag.valid
-            ? drag.kind === "move"
-              ? "moving"
-              : "resizing"
-            : "notAllowedHere",
+          drag.valid ? (drag.kind === "move" ? "moving" : "resizing") : "notAllowedHere",
           drag.to,
           norm,
         );
@@ -482,20 +425,9 @@ export function createDragEngine<TEvent extends CalendarEventInput>(
         return true;
       }
       const moved = nudgeEvent(current.to, current.kind, step, geometry());
-      drag = build(
-        current.kind,
-        current.segmentKey,
-        norm,
-        current.from,
-        moved,
-        "keyboard",
-      );
+      drag = build(current.kind, current.segmentKey, norm, current.from, moved, "keyboard");
       say(
-        drag.valid
-          ? drag.kind === "move"
-            ? "moving"
-            : "resizing"
-          : "notAllowedHere",
+        drag.valid ? (drag.kind === "move" ? "moving" : "resizing") : "notAllowedHere",
         drag.to,
         norm,
       );
@@ -503,10 +435,7 @@ export function createDragEngine<TEvent extends CalendarEventInput>(
       return true;
     },
     /** The edit a shortcut starts for the focused event, or `null`. */
-    shortcut(
-      key: string,
-      modifiers: Modifiers & { alt?: boolean },
-    ): EditKind | null {
+    shortcut(key: string, modifiers: Modifiers & { alt?: boolean }): EditKind | null {
       return matchShortcut(key, modifiers, shortcuts());
     },
     /** A pending change shows the event at its new position (plan 09 M3). */
@@ -548,8 +477,7 @@ export function createDragEngine<TEvent extends CalendarEventInput>(
     },
     attributes(segmentKey: string): Attributes {
       const norm = ctx.segmentNormalized(segmentKey);
-      const editable =
-        !!norm && (canEdit(norm, "move") || canEdit(norm, "resize-end"));
+      const editable = !!norm && (canEdit(norm, "move") || canEdit(norm, "resize-end"));
       const keys = shortcuts();
       return {
         "data-editable": editable,
@@ -559,9 +487,7 @@ export function createDragEngine<TEvent extends CalendarEventInput>(
           editable && keys
             ? `${keys.move.toUpperCase()} ${keys.resizeEnd.toUpperCase()} Shift+${keys.resizeEnd.toUpperCase()}`
             : undefined,
-        "aria-description": editable
-          ? ctx.messages().editInstructions
-          : undefined,
+        "aria-description": editable ? ctx.messages().editInstructions : undefined,
       };
     },
     resizeHandle(segmentKey: string, edge: "start" | "end"): Attributes {
@@ -569,9 +495,7 @@ export function createDragEngine<TEvent extends CalendarEventInput>(
       return {
         "data-chrono-resize": edge,
         "aria-hidden": "true",
-        "data-disabled":
-          !norm ||
-          !canEdit(norm, edge === "start" ? "resize-start" : "resize-end"),
+        "data-disabled": !norm || !canEdit(norm, edge === "start" ? "resize-start" : "resize-end"),
       };
     },
     dispose(): void {

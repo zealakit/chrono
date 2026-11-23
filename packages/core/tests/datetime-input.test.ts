@@ -20,20 +20,14 @@ import {
 const keys = { shift: false, ctrl: false, meta: false };
 const base = { locale: "en-US", now: Date.UTC(2026, 10, 17, 9, 10) };
 const fmt = (
-  v:
-    | { year: number; month: number; day: number; hour: number; minute: number }
-    | null
-    | undefined,
+  v: { year: number; month: number; day: number; hour: number; minute: number } | null | undefined,
 ) =>
   v
     ? `${v.year}-${String(v.month).padStart(2, "0")}-${String(v.day).padStart(2, "0")} ${String(v.hour).padStart(2, "0")}:${String(v.minute).padStart(2, "0")}`
     : null;
 
 const fixture = JSON.parse(
-  readFileSync(
-    new URL("./fixtures/datetime-parse.json", import.meta.url),
-    "utf8",
-  ),
+  readFileSync(new URL("./fixtures/datetime-parse.json", import.meta.url), "utf8"),
 ) as {
   timeZone: string;
   cases: { locale: string; input: string; result: string }[];
@@ -164,9 +158,7 @@ test("text mode: two fields, each parses alone, paste fills both", () => {
   c.getTime().setText("9:30");
   c.getTime().commitText();
   assert.equal(fmt(c.getState().value), "2026-11-17 09:30");
-  assert.deepEqual(c.getState().hidden, [
-    { name: "when", value: "2026-11-17T09:30" },
-  ]);
+  assert.deepEqual(c.getState().hidden, [{ name: "when", value: "2026-11-17T09:30" }]);
   assert.equal(c.getDateFieldAttributes()["aria-label"], "Date");
   assert.equal(c.getTimeFieldAttributes()["aria-label"], "Time");
   assert.equal(c.paste("12/25/2026 6:15 PM"), true);
@@ -187,9 +179,7 @@ test("forms: offset in the hidden value, formValue override, clear and reset", (
       "Asia/Ho_Chi_Minh",
     ).zoned,
   });
-  assert.deepEqual(c.getState().hidden, [
-    { name: "at", value: "2026-11-17T09:30+07:00" },
-  ]);
+  assert.deepEqual(c.getState().hidden, [{ name: "at", value: "2026-11-17T09:30+07:00" }]);
   c.setOptions({ formValue: (v) => `${toInstant(v as never)}` });
   assert.match(c.getState().hidden[0]?.value ?? "", /^\d+$/);
   c.clear();

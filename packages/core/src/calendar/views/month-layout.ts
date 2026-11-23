@@ -16,10 +16,7 @@ import {
   startOfWeek,
   toEpochDay,
 } from "../../foundation/index.js";
-import {
-  type ViewDefinition,
-  getMonthCount,
-} from "../navigation/view-definition.js";
+import { type ViewDefinition, getMonthCount } from "../navigation/view-definition.js";
 import { type CalendarDay, type DayContext, makeDay } from "./day.js";
 
 export type CalendarWeek = { weekNumber: number; days: CalendarDay[] };
@@ -52,8 +49,7 @@ function weekNumberOf(days: CalendarDay[], ctx: LayoutContext): number {
   if (ctx.weekNumbers === "locale") {
     return getLocaleWeek((days[0] as CalendarDay).date, ctx.weekInfo).week;
   }
-  const thursday =
-    days.find((day) => day.dayOfWeek === 4) ?? (days[0] as CalendarDay);
+  const thursday = days.find((day) => day.dayOfWeek === 4) ?? (days[0] as CalendarDay);
   return getIsoWeek(thursday.date).week;
 }
 

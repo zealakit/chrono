@@ -22,8 +22,7 @@ type State = {
 };
 
 const hourOptions = (c: { getState(): State }): Option[] =>
-  c.getState().sets[0]?.columns.find((column) => column.part === "hour")
-    ?.options ?? [];
+  c.getState().sets[0]?.columns.find((column) => column.part === "hour")?.options ?? [];
 const listOptions = (c: { getState(): State }): Option[] =>
   c.getState().groups.flatMap((group) => group.options);
 
@@ -41,10 +40,7 @@ test("list options inside a blocked window are unavailable", () => {
   const noon = options.find((option) => option.key === "12:00");
   assert.ok(noon);
   assert.equal(noon.unavailable, true);
-  assert.equal(
-    options.find((option) => option.key === "11:00")?.unavailable,
-    false,
-  );
+  assert.equal(options.find((option) => option.key === "11:00")?.unavailable, false);
   const attributes = c.getOptionAttributes(noon as never);
   assert.equal(attributes["data-unavailable"], true);
   assert.match(attributes["aria-label"] as string, /unavailable/);
@@ -85,16 +81,7 @@ test("the existing isTimeUnavailable predicate is still combined", () => {
     availability: lunch,
   });
   const options = listOptions(c);
-  assert.equal(
-    options.find((option) => option.key === "12:00")?.unavailable,
-    true,
-  );
-  assert.equal(
-    options.find((option) => option.key === "15:00")?.unavailable,
-    true,
-  );
-  assert.equal(
-    options.find((option) => option.key === "11:00")?.unavailable,
-    false,
-  );
+  assert.equal(options.find((option) => option.key === "12:00")?.unavailable, true);
+  assert.equal(options.find((option) => option.key === "15:00")?.unavailable, true);
+  assert.equal(options.find((option) => option.key === "11:00")?.unavailable, false);
 });

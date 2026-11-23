@@ -43,26 +43,22 @@ const date = createPicker<DateValue, DateInputProps, DatePanelProps>({
   Panel: DatePanel,
   label: "Choose date",
 });
-const dateRange = createPicker<
-  DateRangeValue,
-  DateRangeInputProps,
-  DateRangePanelProps
->({ Input: DateRangeInput, Panel: DateRangePanel, label: "Choose dates" });
+const dateRange = createPicker<DateRangeValue, DateRangeInputProps, DateRangePanelProps>({
+  Input: DateRangeInput,
+  Panel: DateRangePanel,
+  label: "Choose dates",
+});
 const time = createPicker<TimeValue, TimeInputProps, TimePanelProps>({
   Input: TimeInput,
   Panel: TimePanel,
   label: "Choose time",
 });
-const timeRange = createPicker<
-  TimeRangeValue,
-  TimeRangeInputProps,
-  TimeRangePanelProps
->({ Input: TimeRangeInput, Panel: TimeRangePanel, label: "Choose times" });
-const dateTime = createPicker<
-  DateTimeValue,
-  DateTimeInputProps,
-  DateTimePanelProps
->({
+const timeRange = createPicker<TimeRangeValue, TimeRangeInputProps, TimeRangePanelProps>({
+  Input: TimeRangeInput,
+  Panel: TimeRangePanel,
+  label: "Choose times",
+});
+const dateTime = createPicker<DateTimeValue, DateTimeInputProps, DateTimePanelProps>({
   Input: DateTimeInput,
   Panel: DateTimePanel,
   label: "Choose date and time",
@@ -78,11 +74,7 @@ const dateTimeRange = createPicker<
 });
 
 /** The parts of the Date picker (named so declarations never expand adapter types). */
-export type DatePickerParts = PickerParts<
-  DateValue,
-  DateInputProps,
-  DatePanelProps
->;
+export type DatePickerParts = PickerParts<DateValue, DateInputProps, DatePanelProps>;
 /** The parts of the DateRange picker (named so declarations never expand adapter types). */
 export type DateRangePickerParts = PickerParts<
   DateRangeValue,
@@ -90,11 +82,7 @@ export type DateRangePickerParts = PickerParts<
   DateRangePanelProps
 >;
 /** The parts of the Time picker (named so declarations never expand adapter types). */
-export type TimePickerParts = PickerParts<
-  TimeValue,
-  TimeInputProps,
-  TimePanelProps
->;
+export type TimePickerParts = PickerParts<TimeValue, TimeInputProps, TimePanelProps>;
 /** The parts of the TimeRange picker (named so declarations never expand adapter types). */
 export type TimeRangePickerParts = PickerParts<
   TimeRangeValue,
@@ -128,14 +116,10 @@ export const DatePicker: DatePickerParts = {
 };
 
 export const DateRangePickerRoot: DateRangePickerParts["Root"] = dateRange.Root;
-export const DateRangePickerInput: DateRangePickerParts["Input"] =
-  dateRange.Input;
-export const DateRangePickerTrigger: DateRangePickerParts["Trigger"] =
-  dateRange.Trigger;
-export const DateRangePickerContent: DateRangePickerParts["Content"] =
-  dateRange.Content;
-export const DateRangePickerPanel: DateRangePickerParts["Panel"] =
-  dateRange.Panel;
+export const DateRangePickerInput: DateRangePickerParts["Input"] = dateRange.Input;
+export const DateRangePickerTrigger: DateRangePickerParts["Trigger"] = dateRange.Trigger;
+export const DateRangePickerContent: DateRangePickerParts["Content"] = dateRange.Content;
+export const DateRangePickerPanel: DateRangePickerParts["Panel"] = dateRange.Panel;
 export const DateRangePicker: DateRangePickerParts = {
   Root: dateRange.Root,
   Input: dateRange.Input,
@@ -158,14 +142,10 @@ export const TimePicker: TimePickerParts = {
 };
 
 export const TimeRangePickerRoot: TimeRangePickerParts["Root"] = timeRange.Root;
-export const TimeRangePickerInput: TimeRangePickerParts["Input"] =
-  timeRange.Input;
-export const TimeRangePickerTrigger: TimeRangePickerParts["Trigger"] =
-  timeRange.Trigger;
-export const TimeRangePickerContent: TimeRangePickerParts["Content"] =
-  timeRange.Content;
-export const TimeRangePickerPanel: TimeRangePickerParts["Panel"] =
-  timeRange.Panel;
+export const TimeRangePickerInput: TimeRangePickerParts["Input"] = timeRange.Input;
+export const TimeRangePickerTrigger: TimeRangePickerParts["Trigger"] = timeRange.Trigger;
+export const TimeRangePickerContent: TimeRangePickerParts["Content"] = timeRange.Content;
+export const TimeRangePickerPanel: TimeRangePickerParts["Panel"] = timeRange.Panel;
 export const TimeRangePicker: TimeRangePickerParts = {
   Root: timeRange.Root,
   Input: timeRange.Input,
@@ -176,10 +156,8 @@ export const TimeRangePicker: TimeRangePickerParts = {
 
 export const DateTimePickerRoot: DateTimePickerParts["Root"] = dateTime.Root;
 export const DateTimePickerInput: DateTimePickerParts["Input"] = dateTime.Input;
-export const DateTimePickerTrigger: DateTimePickerParts["Trigger"] =
-  dateTime.Trigger;
-export const DateTimePickerContent: DateTimePickerParts["Content"] =
-  dateTime.Content;
+export const DateTimePickerTrigger: DateTimePickerParts["Trigger"] = dateTime.Trigger;
+export const DateTimePickerContent: DateTimePickerParts["Content"] = dateTime.Content;
 export const DateTimePickerPanel: DateTimePickerParts["Panel"] = dateTime.Panel;
 export const DateTimePicker: DateTimePickerParts = {
   Root: dateTime.Root,
@@ -189,16 +167,13 @@ export const DateTimePicker: DateTimePickerParts = {
   Panel: dateTime.Panel,
 };
 
-export const DateTimeRangePickerRoot: DateTimeRangePickerParts["Root"] =
-  dateTimeRange.Root;
-export const DateTimeRangePickerInput: DateTimeRangePickerParts["Input"] =
-  dateTimeRange.Input;
+export const DateTimeRangePickerRoot: DateTimeRangePickerParts["Root"] = dateTimeRange.Root;
+export const DateTimeRangePickerInput: DateTimeRangePickerParts["Input"] = dateTimeRange.Input;
 export const DateTimeRangePickerTrigger: DateTimeRangePickerParts["Trigger"] =
   dateTimeRange.Trigger;
 export const DateTimeRangePickerContent: DateTimeRangePickerParts["Content"] =
   dateTimeRange.Content;
-export const DateTimeRangePickerPanel: DateTimeRangePickerParts["Panel"] =
-  dateTimeRange.Panel;
+export const DateTimeRangePickerPanel: DateTimeRangePickerParts["Panel"] = dateTimeRange.Panel;
 export const DateTimeRangePicker: DateTimeRangePickerParts = {
   Root: dateTimeRange.Root,
   Input: dateTimeRange.Input,

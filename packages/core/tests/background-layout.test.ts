@@ -13,15 +13,12 @@ import {
   type PlainDate,
 } from "../dist/index.js";
 
-const d = (year: number, month: number, day: number): PlainDate =>
-  plainDate(year, month, day);
+const d = (year: number, month: number, day: number): PlainDate => plainDate(year, month, day);
 const t = (hour: number, minute = 0) => plainTime(hour, minute);
 
 const spec = {
   timeZone: "UTC",
-  open: [
-    { type: "weekly", days: [1, 2, 3, 4, 5], start: "09:00", end: "17:00" },
-  ],
+  open: [{ type: "weekly", days: [1, 2, 3, 4, 5], start: "09:00", end: "17:00" }],
   blocked: [{ type: "daily", start: "12:00", end: "13:00", reason: "Lunch" }],
 } as const;
 
@@ -59,10 +56,7 @@ test("backgrounds clip to the visible axis", () => {
     dayEnd: t(18),
   });
   assert.deepEqual(
-    pieces.map((piece) => [
-      Math.round(piece.top * 10 * 60),
-      Math.round(piece.height * 10 * 60),
-    ]),
+    pieces.map((piece) => [Math.round(piece.top * 10 * 60), Math.round(piece.height * 10 * 60)]),
     [
       [0, 60],
       [4 * 60, 60],

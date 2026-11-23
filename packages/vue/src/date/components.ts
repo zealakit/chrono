@@ -1,22 +1,11 @@
-import type {
-  PanelCell,
-  PanelDay,
-  SegmentView,
-} from "@zealakit/chrono-core/date";
+import type { PanelCell, PanelDay, SegmentView } from "@zealakit/chrono-core/date";
 import type {
   DateInput as DateInputValue,
   DayOfWeek,
   PlainDate,
   WeekdayHeader,
 } from "@zealakit/chrono-core/foundation";
-import {
-  type PropType,
-  type VNodeChild,
-  defineComponent,
-  h,
-  mergeProps,
-  provide,
-} from "vue";
+import { type PropType, type VNodeChild, defineComponent, h, mergeProps, provide } from "vue";
 import {
   DateFieldKey,
   DatePanelKey,
@@ -26,11 +15,7 @@ import {
   useDateRangeContext,
 } from "./context.js";
 import { useDateInput, useDateRangeInput } from "./use-date-input.js";
-import {
-  useDatePanel,
-  useDateRangePanel,
-  useMultiDatePanel,
-} from "./use-date-panel.js";
+import { useDatePanel, useDateRangePanel, useMultiDatePanel } from "./use-date-panel.js";
 
 const dateInput = [String, Date, Object] as PropType<DateInputValue>;
 const bool = { type: Boolean, default: undefined } as const;
@@ -72,12 +57,8 @@ const panelProps = {
 
 const rangePanelProps = {
   ...panelProps,
-  minDays: [Number, Function] as PropType<
-    number | ((start: PlainDate) => number)
-  >,
-  maxDays: [Number, Function] as PropType<
-    number | ((start: PlainDate) => number)
-  >,
+  minDays: [Number, Function] as PropType<number | ((start: PlainDate) => number)>,
+  maxDays: [Number, Function] as PropType<number | ((start: PlainDate) => number)>,
   allowUnavailableInside: bool,
   allowDisabledInside: bool,
 } as const;
@@ -101,21 +82,15 @@ const rangeInputProps = {
   ...inputProps,
   startName: String,
   endName: String,
-  minDays: [Number, Function] as PropType<
-    number | ((start: PlainDate) => number)
-  >,
-  maxDays: [Number, Function] as PropType<
-    number | ((start: PlainDate) => number)
-  >,
+  minDays: [Number, Function] as PropType<number | ((start: PlainDate) => number)>,
+  maxDays: [Number, Function] as PropType<number | ((start: PlainDate) => number)>,
   allowUnavailableInside: bool,
   allowDisabledInside: bool,
 } as const;
 
 /** Drop `undefined` props so the controller sees them as not passed. */
 function defined(props: object): Record<string, unknown> {
-  return Object.fromEntries(
-    Object.entries(props).filter(([, value]) => value !== undefined),
-  );
+  return Object.fromEntries(Object.entries(props).filter(([, value]) => value !== undefined));
 }
 
 type Emit = (event: string, ...args: unknown[]) => void;
@@ -127,12 +102,7 @@ const panelCallbacks = (emit: Emit) => ({
   onLevelChange: (level: string) => emit("update:level", level),
 });
 
-const PANEL_EMITS = [
-  "update:value",
-  "valueCommit",
-  "update:visibleMonth",
-  "update:level",
-];
+const PANEL_EMITS = ["update:value", "valueCommit", "update:visibleMonth", "update:level"];
 
 const weekNumbersOf = (props: { weekNumbers?: unknown }) =>
   props.weekNumbers === undefined ? undefined : props.weekNumbers || false;
@@ -244,14 +214,10 @@ export const DateInput = defineComponent({
     );
     provide(DateFieldKey, field);
     return () =>
-      h(
-        "div",
-        mergeProps(attrs, { ...field.getRootProps(), ref: field.rootRef }),
-        [
-          slots.default ? slots.default(field.state.value) : h(FieldContent),
-          ...hidden(field.state.value.hidden),
-        ],
-      );
+      h("div", mergeProps(attrs, { ...field.getRootProps(), ref: field.rootRef }), [
+        slots.default ? slots.default(field.state.value) : h(FieldContent),
+        ...hidden(field.state.value.hidden),
+      ]);
   },
 });
 
@@ -269,10 +235,7 @@ function rangeField(name: string, side: "start" | "end") {
           mergeProps(attrs, {
             ...field.getRootProps(),
             role: "group",
-            "aria-label":
-              field.state.value.messages[
-                side === "start" ? "startDate" : "endDate"
-              ],
+            "aria-label": field.state.value.messages[side === "start" ? "startDate" : "endDate"],
             ref: field.rootRef,
           }),
           slots.default ? slots.default(field.state.value) : h(FieldContent),
@@ -476,9 +439,7 @@ export const DatePanelGrid = defineComponent({
                     h(
                       DatePanelCell,
                       { key: `${day.date.month}-${day.date.day}`, day },
-                      day.hidden || !slots.default
-                        ? undefined
-                        : () => slots.default?.(day),
+                      day.hidden || !slots.default ? undefined : () => slots.default?.(day),
                     ),
                   ),
                 ],
@@ -577,8 +538,7 @@ export const DateRangePanel = defineComponent({
           ...defined(props),
           weekNumbers: weekNumbersOf(props),
           ...panelCallbacks(emit),
-          onRangePreviewChange: (preview: object | null) =>
-            emit("rangePreviewChange", preview),
+          onRangePreviewChange: (preview: object | null) => emit("rangePreviewChange", preview),
           onInvalidRange: (reason: string) => emit("invalidRange", reason),
         }) as never,
     );

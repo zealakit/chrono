@@ -26,10 +26,7 @@ export type SortableSegment = {
  * span first, all-day before timed, start time, then id (and the unique key as
  * the final tie-break so output is deterministic).
  */
-export function compareMonthSegments(
-  a: SortableSegment,
-  b: SortableSegment,
-): number {
+export function compareMonthSegments(a: SortableSegment, b: SortableSegment): number {
   if (a.startColumn !== b.startColumn) {
     return a.startColumn - b.startColumn;
   }

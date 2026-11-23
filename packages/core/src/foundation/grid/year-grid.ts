@@ -4,10 +4,7 @@ export type MonthCell = { year: number; month: number };
 export type YearGrid = { year: number; columns: number; rows: MonthCell[][] };
 
 /** The 12 months of `year`, split into rows (default 4 columns, 3 rows). */
-export function getYearGrid(
-  year: number,
-  options: { columns?: number } = {},
-): YearGrid {
+export function getYearGrid(year: number, options: { columns?: number } = {}): YearGrid {
   const columns = options.columns ?? 4;
   if (!Number.isInteger(columns) || columns < 1 || columns > 12) {
     throw new RangeError("columns must be an integer from 1 to 12.");
@@ -33,10 +30,7 @@ export type DecadeGrid = {
  * `size` years around `year` (default 12): the decade containing it plus one
  * year before and the rest after, so the grid fills evenly.
  */
-export function getDecadeGrid(
-  year: number,
-  options: { size?: number } = {},
-): DecadeGrid {
+export function getDecadeGrid(year: number, options: { size?: number } = {}): DecadeGrid {
   const size = options.size ?? 12;
   if (!Number.isInteger(size) || size < 1) {
     throw new RangeError("size must be a positive integer.");

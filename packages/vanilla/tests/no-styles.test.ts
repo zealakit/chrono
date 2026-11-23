@@ -17,22 +17,14 @@ beforeEach(resetDom);
 afterEach(resetDom);
 
 test("markup of every view has no style attribute and no class", () => {
-  for (const view of [
-    "month",
-    "week",
-    "workWeek",
-    "day",
-    "agenda",
-    "multiMonth",
-  ]) {
+  for (const view of ["month", "week", "workWeek", "day", "agenda", "multiMonth"]) {
     const { root, calendar } = mountCalendar({
       ...options,
       defaultView: view,
       selectedDate: "2026-11-18",
     });
     assert.equal(
-      root.querySelectorAll("[style], [class]").length +
-        (root.hasAttribute("class") ? 1 : 0),
+      root.querySelectorAll("[style], [class]").length + (root.hasAttribute("class") ? 1 : 0),
       0,
       view,
     );

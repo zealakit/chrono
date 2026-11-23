@@ -28,9 +28,7 @@ const type = (text: string) => {
 };
 
 test("panel: renders a grid with roving tabindex and selection from data-value", () => {
-  const root = mount(
-    `<div data-chrono-date-panel data-value="2026-11-20" ${base}></div>`,
-  );
+  const root = mount(`<div data-chrono-date-panel data-value="2026-11-20" ${base}></div>`);
   assert.equal(title(root), "November 2026");
   const stops = root.querySelectorAll('[data-chrono-key][tabindex="0"]');
   assert.equal(stops.length, 1);
@@ -68,26 +66,14 @@ test("panel: keyboard moves focus, paging and levels", () => {
 });
 
 test("range panel: two months, preview, blocked, commit", () => {
-  const root = mount(
-    `<div data-chrono-date-range-panel data-max-days="5" ${base}></div>`,
-  );
+  const root = mount(`<div data-chrono-date-range-panel data-max-days="5" ${base}></div>`);
   assert.equal(root.querySelectorAll("table").length, 2);
   const commits: unknown[] = [];
-  root.addEventListener("chrono:valuecommit", (e) =>
-    commits.push((e as CustomEvent).detail.value),
-  );
+  root.addEventListener("chrono:valuecommit", (e) => commits.push((e as CustomEvent).detail.value));
   click(cell(root, "2026-11-10"));
-  assert.equal(
-    cell(root, "2026-11-20").hasAttribute("data-range-blocked"),
-    true,
-  );
-  cell(root, "2026-11-12").dispatchEvent(
-    new window.MouseEvent("mouseover", { bubbles: true }),
-  );
-  assert.equal(
-    cell(root, "2026-11-11").hasAttribute("data-range-preview"),
-    true,
-  );
+  assert.equal(cell(root, "2026-11-20").hasAttribute("data-range-blocked"), true);
+  cell(root, "2026-11-12").dispatchEvent(new window.MouseEvent("mouseover", { bubbles: true }));
+  assert.equal(cell(root, "2026-11-11").hasAttribute("data-range-preview"), true);
   click(cell(root, "2026-11-12"));
   assert.deepEqual(commits, [{ start: "2026-11-10", end: "2026-11-12" }]);
 });
@@ -108,9 +94,7 @@ test("Escape bubbles unless it cancels a draft", () => {
 });
 
 test("multi panel: shift-click adds a span", () => {
-  const root = mount(
-    `<div data-chrono-multi-date-panel data-max-selected="4" ${base}></div>`,
-  );
+  const root = mount(`<div data-chrono-multi-date-panel data-max-selected="4" ${base}></div>`);
   click(cell(root, "2026-11-03"));
   cell(root, "2026-11-05").dispatchEvent(
     new window.MouseEvent("click", { bubbles: true, shiftKey: true }),
@@ -123,9 +107,7 @@ test("autoFocus is opt-in", () => {
   assert.notEqual(document.activeElement, cell(off, "2026-11-17"));
   stop?.();
   resetDom();
-  const on = mount(
-    `<div data-chrono-date-panel data-auto-focus ${base}></div>`,
-  );
+  const on = mount(`<div data-chrono-date-panel data-auto-focus ${base}></div>`);
   assert.equal(document.activeElement, cell(on, "2026-11-17"));
 });
 
@@ -136,9 +118,7 @@ test("input: typing advances focus even though the markup is re-rendered", () =>
     ["mm", "dd", "yyyy"],
   );
   const changes: unknown[] = [];
-  root.addEventListener("chrono:valuechange", (e) =>
-    changes.push((e as CustomEvent).detail.value),
-  );
+  root.addEventListener("chrono:valuechange", (e) => changes.push((e as CustomEvent).detail.value));
   segments(root)[0]?.focus();
   type("11");
   assert.equal(document.activeElement, segments(root)[1]);
@@ -148,18 +128,12 @@ test("input: typing advances focus even though the markup is re-rendered", () =>
     segments(root).map((p) => p.textContent),
     ["11", "17", "2026"],
   );
-  assert.equal(
-    segments(root).filter((p) => p.getAttribute("tabindex") === "0").length,
-    1,
-  );
+  assert.equal(segments(root).filter((p) => p.getAttribute("tabindex") === "0").length, 1);
 });
 
 test("input: text mode parses on blur and keeps invalid text", () => {
-  const root = mount(
-    `<div data-chrono-date-input data-mode="text" ${base}></div>`,
-  );
-  const field = () =>
-    root.querySelector("input[type=text]") as HTMLInputElement;
+  const root = mount(`<div data-chrono-date-input data-mode="text" ${base}></div>`);
+  const field = () => root.querySelector("input[type=text]") as HTMLInputElement;
   field().value = "Nov 17 2026";
   field().dispatchEvent(new window.Event("input", { bubbles: true }));
   field().dispatchEvent(new window.FocusEvent("focusout", { bubbles: true }));
@@ -175,8 +149,7 @@ test("input: hidden form value and form reset", () => {
   const root = mount(
     `<form><div data-chrono-date-input data-name="when" data-default-value="2026-05-01" ${base}></div></form>`,
   );
-  const hidden = () =>
-    root.querySelector("input[type=hidden]") as HTMLInputElement;
+  const hidden = () => root.querySelector("input[type=hidden]") as HTMLInputElement;
   assert.equal(hidden().name, "when");
   assert.equal(hidden().value, "2026-05-01");
   segments(root)[0]?.focus();

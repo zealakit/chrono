@@ -9,8 +9,7 @@ import type { ViewDefinition } from "./view-definition.js";
 
 export type CalendarTitle = { text: string; parts: Intl.DateTimeFormatPart[] };
 
-const join = (parts: Intl.DateTimeFormatPart[]): string =>
-  parts.map((part) => part.value).join("");
+const join = (parts: Intl.DateTimeFormatPart[]): string => parts.map((part) => part.value).join("");
 
 /**
  * Title of a range: "November 2026" for one month, "Nov 2026 - Jan 2027" for
@@ -23,8 +22,7 @@ export function getCalendarTitle(
   locale?: string,
 ): CalendarTitle {
   let parts: Intl.DateTimeFormatPart[];
-  const wholeMonths =
-    definition.layout === "month" && definition.length.months !== undefined;
+  const wholeMonths = definition.layout === "month" && definition.length.months !== undefined;
   if (wholeMonths && isSameMonth(range.start, range.end)) {
     parts = formatDateToParts(range.start, locale, {
       month: "long",

@@ -13,16 +13,8 @@ export type { VanillaTimePanel } from "./bind-panel.js";
  * and stamp `controller.get*Attributes()` with `applyAttributes`. Listeners are
  * delegated on `root` for click, key and hover on `[role="option"]`.
  */
-export const createTimePanel = (
-  root: HTMLElement,
-  options: TimePanelOptions = {},
-) => bindPanel<TimePanelOptions>(root, createTimePanelController(options));
+export const createTimePanel = (root: HTMLElement, options: TimePanelOptions = {}) =>
+  bindPanel<TimePanelOptions>(root, createTimePanelController(options));
 
-export const createTimeRangePanel = (
-  root: HTMLElement,
-  options: TimeRangePanelOptions = {},
-) =>
-  bindPanel<TimeRangePanelOptions>(
-    root,
-    createTimeRangePanelController(options),
-  );
+export const createTimeRangePanel = (root: HTMLElement, options: TimeRangePanelOptions = {}) =>
+  bindPanel<TimeRangePanelOptions>(root, createTimeRangePanelController(options));

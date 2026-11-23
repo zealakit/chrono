@@ -23,22 +23,13 @@ import { build } from "esbuild";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DOMAINS = ["foundation", "calendar", "date", "time", "datetime"];
 const ADAPTERS = ["vanilla", "react", "vue", "svelte"];
-const PEERS = [
-  "react",
-  "react-dom",
-  "react/jsx-runtime",
-  "vue",
-  "svelte",
-  "svelte/*",
-];
+const PEERS = ["react", "react-dom", "react/jsx-runtime", "vue", "svelte", "svelte/*"];
 /** A picker's peers: its Chrono adapter and Overlay stay external (plan 14 §4). */
 const PICKER_PEERS = ["@zealakit/chrono-*", "@zealakit/overlay-*"];
 
 /** Compile `.svelte` files (adapter parts) the way a consumer's bundler would. */
 function sveltePlugin(rootDir) {
-  const require = createRequire(
-    join(rootDir, "packages", "svelte", "package.json"),
-  );
+  const require = createRequire(join(rootDir, "packages", "svelte", "package.json"));
   return {
     name: "svelte",
     setup(b) {
@@ -61,19 +52,11 @@ export function discoverEntries(rootDir = root) {
   const core = join(rootDir, "packages", "core", "dist");
   for (const domain of DOMAINS) {
     const file = join(core, domain, "index.js");
-    if (existsSync(file))
-      entries.push({ name: `core/${domain}`, file, own: domain });
+    if (existsSync(file)) entries.push({ name: `core/${domain}`, file, own: domain });
   }
   for (const adapter of ADAPTERS) {
-    const file = join(
-      rootDir,
-      "packages",
-      `picker-${adapter}`,
-      "dist",
-      "index.js",
-    );
-    if (existsSync(file))
-      entries.push({ name: `picker-${adapter}`, file, picker: true });
+    const file = join(rootDir, "packages", `picker-${adapter}`, "dist", "index.js");
+    if (existsSync(file)) entries.push({ name: `picker-${adapter}`, file, picker: true });
   }
   // Without the opt-in resource pack (plan 10 R4, IG3): the named import measures what an
   // app that does not import `resourceViews` really ships.
@@ -100,8 +83,7 @@ export function discoverEntries(rootDir = root) {
     const dist = join(rootDir, "packages", adapter, "dist");
     const calendar = join(dist, "calendar", "index.js");
     if (existsSync(calendar)) {
-      const calendarExport =
-        adapter === "vanilla" ? "createCalendar" : "Calendar";
+      const calendarExport = adapter === "vanilla" ? "createCalendar" : "Calendar";
       entries.push({
         name: `${adapter}/calendar-base`,
         stdin: `export { ${calendarExport} } from ${JSON.stringify(calendar)};`,
@@ -120,8 +102,7 @@ export function discoverEntries(rootDir = root) {
     }
     for (const domain of DOMAINS) {
       const file = join(dist, domain, "index.js");
-      if (existsSync(file))
-        entries.push({ name: `${adapter}/${domain}`, file });
+      if (existsSync(file)) entries.push({ name: `${adapter}/${domain}`, file });
     }
   }
   return entries;
@@ -202,9 +183,7 @@ async function main() {
           `${entry.name}: no budget in size-budgets.json (measured ${kb(size)} KB, suggested ${suggested} KB)`,
         );
       else if (size / 1024 > budget)
-        failures.push(
-          `${entry.name}: ${kb(size)} KB gzip is over the ${budget} KB budget`,
-        );
+        failures.push(`${entry.name}: ${kb(size)} KB gzip is over the ${budget} KB budget`);
     }
   }
   console.table(rows);
@@ -215,9 +194,6 @@ async function main() {
   if (!report) console.log("Size check passed.");
 }
 
-if (
-  process.argv[1] &&
-  import.meta.url === pathToFileURL(process.argv[1]).href
-) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   await main();
 }

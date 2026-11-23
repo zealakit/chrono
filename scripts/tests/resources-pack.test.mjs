@@ -25,29 +25,26 @@ const inputs = async (contents) => {
     .map(([file]) => file);
 };
 
-test("plan 10 R4: the base calendar reaches no resource code, the pack does", {
-  skip: !existsSync(entry),
-}, async () => {
-  const base = await inputs(
-    `export { createCalendarController } from ${JSON.stringify(entry)};`,
-  );
-  assert.ok(base.length > 0);
-  const leaked = base.filter(
-    (file) =>
-      file.includes("calendar/resources/") && !file.endsWith("/keys.js"),
-  );
-  assert.deepEqual(
-    leaked,
-    [],
-    "base bundle must not include resource layouts (keys.js is the shared cell-key helper)",
-  );
-  const pack = await inputs(
-    `export { createCalendarController, resourceViews } from ${JSON.stringify(entry)};`,
-  );
-  assert.ok(
-    pack.some((file) => file.includes("calendar/resources/timeline-layout")),
-  );
-  assert.ok(
-    pack.some((file) => file.includes("calendar/resources/resource-time-grid")),
-  );
-});
+test(
+  "plan 10 R4: the base calendar reaches no resource code, the pack does",
+  {
+    skip: !existsSync(entry),
+  },
+  async () => {
+    const base = await inputs(`export { createCalendarController } from ${JSON.stringify(entry)};`);
+    assert.ok(base.length > 0);
+    const leaked = base.filter(
+      (file) => file.includes("calendar/resources/") && !file.endsWith("/keys.js"),
+    );
+    assert.deepEqual(
+      leaked,
+      [],
+      "base bundle must not include resource layouts (keys.js is the shared cell-key helper)",
+    );
+    const pack = await inputs(
+      `export { createCalendarController, resourceViews } from ${JSON.stringify(entry)};`,
+    );
+    assert.ok(pack.some((file) => file.includes("calendar/resources/timeline-layout")));
+    assert.ok(pack.some((file) => file.includes("calendar/resources/resource-time-grid")));
+  },
+);

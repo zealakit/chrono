@@ -1,11 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, test } from "node:test";
 import { mount, type VueWrapper } from "@vue/test-utils";
-import {
-  plainDate,
-  plainDateTime,
-  plainTime,
-} from "@zealakit/chrono-core/foundation";
+import { plainDate, plainDateTime, plainTime } from "@zealakit/chrono-core/foundation";
 import { h, nextTick } from "vue";
 import { DatePanel, DatePanelGrid } from "../dist/date/index.js";
 import {
@@ -64,10 +60,7 @@ test("input: one segment group, focus crosses the date/time boundary", async () 
     segments(root).map((s) => s.getAttribute("data-chrono-part")),
     ["month", "day", "year", "hour", "minute"],
   );
-  assert.equal(
-    segments(root).filter((s) => s.getAttribute("tabindex") === "0").length,
-    1,
-  );
+  assert.equal(segments(root).filter((s) => s.getAttribute("tabindex") === "0").length, 1);
   segments(root)[0]?.focus();
   await type("11172026");
   assert.equal(document.activeElement, segments(root)[3]);
@@ -81,10 +74,7 @@ test("input: zone label, adjusted marker and hidden offset value", async () => {
     { id: "l", timeZone: "America/New_York" },
     { default: () => h(DateTimeInputTimeZone) },
   );
-  assert.equal(
-    labelled.querySelector("span")?.getAttribute("aria-hidden"),
-    null,
-  );
+  assert.equal(labelled.querySelector("span")?.getAttribute("aria-hidden"), null);
   assert.ok(labelled.textContent?.length);
   const root = mountIt(DateTimeInput, {
     id: "z",
@@ -103,9 +93,7 @@ test("input: zone label, adjusted marker and hidden offset value", async () => {
 
 test("input: text mode paste fills both fields; clear button; range input", async () => {
   const root = mountIt(DateTimeInput, { mode: "text", hourCycle: "h23" });
-  const fields = [
-    ...root.querySelectorAll("input[type=text]"),
-  ] as HTMLInputElement[];
+  const fields = [...root.querySelectorAll("input[type=text]")] as HTMLInputElement[];
   assert.deepEqual(
     fields.map((f) => f.getAttribute("aria-label")),
     ["Date", "Time"],
@@ -135,14 +123,9 @@ test("input: text mode paste fills both fields; clear button; range input", asyn
     timeZone: "UTC",
     name: "stay",
   });
-  assert.equal(
-    range.querySelectorAll("[data-chrono-datetime-input]").length,
-    2,
-  );
+  assert.equal(range.querySelectorAll("[data-chrono-datetime-input]").length, 2);
   assert.deepEqual(
-    [...range.querySelectorAll("input[type=hidden]")].map(
-      (i) => (i as HTMLInputElement).name,
-    ),
+    [...range.querySelectorAll("input[type=hidden]")].map((i) => (i as HTMLInputElement).name),
     ["stay-start", "stay-end"],
   );
 });
@@ -153,9 +136,10 @@ test("panel: Date parts inside the container render like the standalone panel", 
     { id: "p", date: { weekStartsOn: 1 } },
     { default: () => h(DateTimePanelDate, null, () => h(DatePanelGrid)) },
   );
-  const grid = (
-    composed.querySelector("table") as HTMLElement
-  ).outerHTML.replace(/p-date|dt/g, "x");
+  const grid = (composed.querySelector("table") as HTMLElement).outerHTML.replace(
+    /p-date|dt/g,
+    "x",
+  );
   const alone = mountIt(
     DatePanel,
     { id: "p-date", weekStartsOn: 1 },
@@ -163,10 +147,7 @@ test("panel: Date parts inside the container render like the standalone panel", 
   );
   assert.equal(
     grid,
-    (alone.querySelector("table") as HTMLElement).outerHTML.replace(
-      /p-date|dt/g,
-      "x",
-    ),
+    (alone.querySelector("table") as HTMLElement).outerHTML.replace(/p-date|dt/g, "x"),
   );
 });
 
@@ -177,9 +158,8 @@ test("panel: pick a day then a time; commit only from the time part; disablePast
     timeZone: "UTC",
     time: { hourCycle: "h23" },
     disablePast: true,
-    "onUpdate:value": (
-      v: { day: number; hour: number; minute: number } | null,
-    ) => changes.push(v ? `${v.day} ${v.hour}:${v.minute}` : "null"),
+    "onUpdate:value": (v: { day: number; hour: number; minute: number } | null) =>
+      changes.push(v ? `${v.day} ${v.hour}:${v.minute}` : "null"),
     onValueCommit: (v: { day: number; hour: number; minute: number }) =>
       commits.push(`${v.day} ${v.hour}:${v.minute}`),
   });
@@ -206,10 +186,8 @@ test("range panel: commit on the end time", async () => {
     date: { months: 1 },
     startTime: { hourCycle: "h23" },
     endTime: { hourCycle: "h23" },
-    onValueCommit: (v: {
-      start: { hour: number };
-      end: { hour: number; minute: number };
-    }) => commits.push(`${v.start.hour}-${v.end.hour}:${v.end.minute}`),
+    onValueCommit: (v: { start: { hour: number }; end: { hour: number; minute: number } }) =>
+      commits.push(`${v.start.hour}-${v.end.hour}:${v.end.minute}`),
   });
   const panels = root.querySelectorAll("[data-chrono-time-panel]");
   assert.equal(panels.length, 2);
@@ -221,10 +199,7 @@ test("range panel: commit on the end time", async () => {
   await tick();
   click(key(panels[0] as Element, "minute:0"));
   await tick();
-  assert.equal(
-    key(panels[1] as Element, "hour:13").getAttribute("aria-disabled"),
-    "true",
-  );
+  assert.equal(key(panels[1] as Element, "hour:13").getAttribute("aria-disabled"), "true");
   click(key(panels[1] as Element, "hour:15"));
   await tick();
   click(key(panels[1] as Element, "minute:30"));

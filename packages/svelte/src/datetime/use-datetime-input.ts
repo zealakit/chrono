@@ -39,9 +39,7 @@ function bindField(
   const textProps = (which: "date" | "time"): Props => {
     const sub = which === "date" ? controller.getDate() : controller.getTime();
     const attributes =
-      which === "date"
-        ? controller.getDateFieldAttributes()
-        : controller.getTimeFieldAttributes();
+      which === "date" ? controller.getDateFieldAttributes() : controller.getTimeFieldAttributes();
     const { disabled: _d, readonly: _r, ...rest } = toProps(attributes);
     const current = controller.getState();
     const subState = which === "date" ? current.dateField : current.timeField;
@@ -50,8 +48,7 @@ function bindField(
       value: subState.text,
       disabled: current.disabled || undefined,
       readonly: current.readOnly || undefined,
-      oninput: (event: Event) =>
-        sub.setText((event.target as HTMLInputElement).value),
+      oninput: (event: Event) => sub.setText((event.target as HTMLInputElement).value),
       onblur: () => {
         sub.commitText();
         onBlurOutside();
@@ -90,8 +87,7 @@ function bindField(
       },
       onfocusout: (event: FocusEvent) => {
         const next = event.relatedTarget as Node | null;
-        if (!next || !(event.currentTarget as Node).contains(next))
-          onBlurOutside();
+        if (!next || !(event.currentTarget as Node).contains(next)) onBlurOutside();
       },
     }),
     getSegmentProps: (segment: DateTimeSegmentView): Props => {
@@ -131,9 +127,7 @@ function bindField(
 export type DateTimeFieldApi = ReturnType<typeof bindField>;
 
 /** Headless date-time input (segmented or two text fields) for Svelte. */
-export function useDateTimeInput(
-  options: DateTimeInputOptions = {},
-): DateTimeFieldApi {
+export function useDateTimeInput(options: DateTimeInputOptions = {}): DateTimeFieldApi {
   const controller = createDateTimeInputController(options);
   return bindField(
     controller,

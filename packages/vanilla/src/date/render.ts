@@ -50,9 +50,7 @@ export function renderPanel(
             make(doc, "tr", {}, [
               state.weekNumbers ? make(doc, "td", {}) : null,
               ...state.weekdays.map((header) =>
-                make(doc, "th", controller.getColumnHeaderAttributes(header), [
-                  header.short,
-                ]),
+                make(doc, "th", controller.getColumnHeaderAttributes(header), [header.short]),
               ),
             ]),
           ]),
@@ -63,12 +61,9 @@ export function renderPanel(
             month.weeks.map((week) =>
               make(doc, "tr", {}, [
                 state.weekNumbers
-                  ? make(
-                      doc,
-                      "th",
-                      controller.getWeekNumberAttributes(week.weekNumber),
-                      [String(week.weekNumber)],
-                    )
+                  ? make(doc, "th", controller.getWeekNumberAttributes(week.weekNumber), [
+                      String(week.weekNumber),
+                    ])
                   : null,
                 ...week.days.map((day) =>
                   cell(
@@ -93,19 +88,11 @@ export function renderPanel(
           {},
           state.cells
             .slice(index, index + 4)
-            .map((item) =>
-              make(doc, "td", controller.getLevelCellAttributes(item), [
-                item.text,
-              ]),
-            ),
+            .map((item) => make(doc, "td", controller.getLevelCellAttributes(item), [item.text])),
         ),
       );
     }
-    grids.push(
-      make(doc, "table", controller.getGridAttributes(), [
-        make(doc, "tbody", {}, rows),
-      ]),
-    );
+    grids.push(make(doc, "table", controller.getGridAttributes(), [make(doc, "tbody", {}, rows)]));
   }
 
   applyAttributes(root, controller.getRootAttributes());
@@ -135,10 +122,7 @@ function renderField(
 }
 
 /** Unstyled markup for a single date input. */
-export function renderInput(
-  root: HTMLElement,
-  controller: DateInputController,
-): void {
+export function renderInput(root: HTMLElement, controller: DateInputController): void {
   const doc = root.ownerDocument;
   const state = controller.getState();
   applyAttributes(root, controller.getRootAttributes());
@@ -174,8 +158,7 @@ export function renderRangeInput(
       {
         ...sub.getRootAttributes(),
         role: "group",
-        "aria-label":
-          state.messages[side === "start" ? "startDate" : "endDate"],
+        "aria-label": state.messages[side === "start" ? "startDate" : "endDate"],
       },
       renderField(doc, sub, state),
       { "data-chrono-field": side },

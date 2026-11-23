@@ -127,11 +127,7 @@ function treeInfo(treeRoot, file) {
 
 function isDomainIndex(treeRoot, file) {
   const parts = relative(treeRoot, file).split(sep);
-  return (
-    parts.length === 2 &&
-    DOMAINS.includes(parts[0]) &&
-    /^index\./.test(parts[1])
-  );
+  return parts.length === 2 && DOMAINS.includes(parts[0]) && /^index\./.test(parts[1]);
 }
 
 /** Adapters also have a `shared/` folder that every domain may use. */
@@ -166,8 +162,7 @@ function checkTree(pkg, kind, coreRoot, report) {
 
       if (specifier.startsWith(".")) {
         const resolved = resolveRelative(file, specifier);
-        if (!resolved || relative(treeRoot, resolved).startsWith(".."))
-          continue;
+        if (!resolved || relative(treeRoot, resolved).startsWith("..")) continue;
         const info = treeInfo(treeRoot, resolved);
         target = {
           domain: info.domain,
@@ -175,12 +170,8 @@ function checkTree(pkg, kind, coreRoot, report) {
           rootIndex: info.domain === "root" && info.isIndex,
           entry: isDomainIndex(treeRoot, resolved),
         };
-      } else if (
-        specifier === CORE_NAME ||
-        specifier.startsWith(`${CORE_NAME}/`)
-      ) {
-        const sub =
-          specifier === CORE_NAME ? "" : specifier.slice(CORE_NAME.length + 1);
+      } else if (specifier === CORE_NAME || specifier.startsWith(`${CORE_NAME}/`)) {
+        const sub = specifier === CORE_NAME ? "" : specifier.slice(CORE_NAME.length + 1);
         if (pkg.kind === "core") {
           report(file, specifier, "imports its own root index");
           continue;
@@ -191,9 +182,7 @@ function checkTree(pkg, kind, coreRoot, report) {
           continue;
         }
         const entry =
-          sub && coreRoot
-            ? resolveRelative(join(coreRoot, "x"), `./${sub}/index.js`)
-            : null;
+          sub && coreRoot ? resolveRelative(join(coreRoot, "x"), `./${sub}/index.js`) : null;
         target = {
           domain: sub || "root",
           file: entry ?? undefined,
@@ -201,14 +190,11 @@ function checkTree(pkg, kind, coreRoot, report) {
           entry: sub !== "",
         };
       } else if (specifier.startsWith(ADAPTER_PREFIX)) {
-        const own =
-          specifier === pkg.name || specifier.startsWith(`${pkg.name}/`);
+        const own = specifier === pkg.name || specifier.startsWith(`${pkg.name}/`);
         report(
           file,
           specifier,
-          own
-            ? "imports its own root index"
-            : "an adapter imports another adapter",
+          own ? "imports its own root index" : "an adapter imports another adapter",
         );
         continue;
       } else {
@@ -225,26 +211,14 @@ function checkTree(pkg, kind, coreRoot, report) {
       }
       if (from.domain === "root") {
         if (!target.entry) {
-          report(
-            file,
-            specifier,
-            "the root index may only re-export domain entries",
-          );
+          report(file, specifier, "the root index may only re-export domain entries");
         }
       } else if (target.coreRoot) {
-        report(
-          file,
-          specifier,
-          `${from.domain}/ must import a core subpath, not the core root`,
-        );
+        report(file, specifier, `${from.domain}/ must import a core subpath, not the core root`);
       } else if (target.domain === "root") {
         report(file, specifier, `${from.domain}/ may not import root files`);
       } else if (!allowedFor(from.domain, pkg.kind).has(target.domain)) {
-        report(
-          file,
-          specifier,
-          `${from.domain}/ may not import ${target.domain}/`,
-        );
+        report(file, specifier, `${from.domain}/ may not import ${target.domain}/`);
       }
     }
   }
@@ -331,8 +305,7 @@ export function checkPickers(root, report) {
     const framework = id.slice("picker-".length);
     const frameworkPackages = PICKER_FRAMEWORKS[framework] ?? [];
     const allowed = (specifier) => {
-      if (specifier.startsWith(".") || specifier.startsWith("node:"))
-        return true;
+      if (specifier.startsWith(".") || specifier.startsWith("node:")) return true;
       const pkg = specifier.startsWith("@")
         ? specifier.split("/").slice(0, 2).join("/")
         : specifier.split("/")[0];
@@ -347,10 +320,8 @@ export function checkPickers(root, report) {
       for (const file of walk(join(packagesDir, id, kind))) {
         if (!SOURCE_EXT.test(file)) continue;
         for (const specifier of parseImports(readFileSync(file, "utf8"))) {
-          if (specifier.startsWith("svelte/") && framework === "svelte")
-            continue;
-          if (specifier === "react/jsx-runtime" && framework === "react")
-            continue;
+          if (specifier.startsWith("svelte/") && framework === "svelte") continue;
+          if (specifier === "react/jsx-runtime" && framework === "react") continue;
           if (!allowed(specifier)) {
             report(
               file,
@@ -371,9 +342,7 @@ export function checkDomains(root) {
   const packages = discoverPackages(root);
   const violations = [];
   const report = (file, specifier, rule) =>
-    violations.push(
-      `${relative(root, file).split(sep).join("/")} -> ${specifier} (${rule})`,
-    );
+    violations.push(`${relative(root, file).split(sep).join("/")} -> ${specifier} (${rule})`);
 
   for (const kind of ["src", "dist"]) {
     const coreRoot = join(root, "packages", "core", kind);
@@ -396,8 +365,7 @@ export function checkDomains(root) {
   return [...new Set(violations)];
 }
 
-const invoked =
-  process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+const invoked = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (invoked) {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
   const violations = checkDomains(root);
@@ -407,7 +375,5 @@ if (invoked) {
     process.exit(1);
   }
   const built = existsSync(join(root, "packages", "core", "dist"));
-  console.log(
-    `Domain check passed${built ? "" : " (source only; dist is not built)"}.`,
-  );
+  console.log(`Domain check passed${built ? "" : " (source only; dist is not built)"}.`);
 }

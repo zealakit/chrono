@@ -21,8 +21,7 @@ import {
   startOfYear,
 } from "../dist/foundation/index.js";
 
-const ymd = (d: { year: number; month: number; day: number }) =>
-  `${d.year}-${d.month}-${d.day}`;
+const ymd = (d: { year: number; month: number; day: number }) => `${d.year}-${d.month}-${d.day}`;
 
 test("plainDate validates and freezes", () => {
   const date = plainDate(2026, 11, 17);
@@ -39,14 +38,8 @@ test("plainDate validates and freezes", () => {
     assert.throws(() => plainDate(...bad), RangeError, bad.join("-"));
     assert.equal(isValidDate(...bad), false);
   }
-  assert.equal(
-    ymd(plainDate(2026, 2, 31, { overflow: "constrain" })),
-    "2026-2-28",
-  );
-  assert.throws(
-    () => plainDate(2026, 13, 1, { overflow: "constrain" }),
-    RangeError,
-  );
+  assert.equal(ymd(plainDate(2026, 2, 31, { overflow: "constrain" })), "2026-2-28");
+  assert.throws(() => plainDate(2026, 13, 1, { overflow: "constrain" }), RangeError);
 });
 
 test("calendar facts", () => {
@@ -66,10 +59,7 @@ test("addMonths constrains month-end overflow (D5)", () => {
   assert.equal(ymd(addMonths(plainDate(2026, 3, 31), -1)), "2026-2-28");
   assert.equal(ymd(addMonths(plainDate(2026, 11, 15), 3)), "2027-2-15");
   assert.equal(ymd(addMonths(plainDate(2026, 1, 15), -13)), "2024-12-15");
-  assert.throws(
-    () => addMonths(plainDate(2026, 1, 31), 1, { overflow: "reject" }),
-    RangeError,
-  );
+  assert.throws(() => addMonths(plainDate(2026, 1, 31), 1, { overflow: "reject" }), RangeError);
 });
 
 test("Feb 29 plus a year, and negative amounts", () => {

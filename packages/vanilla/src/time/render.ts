@@ -1,7 +1,4 @@
-import type {
-  TimeInputController,
-  TimePanelController,
-} from "@zealakit/chrono-core/time";
+import type { TimeInputController, TimePanelController } from "@zealakit/chrono-core/time";
 import { applyAttributes } from "../shared/apply-attributes.js";
 
 type Child = Node | string | null;
@@ -15,8 +12,7 @@ function make(
 ): HTMLElement {
   const element = doc.createElement(tag);
   applyAttributes(element, attributes);
-  for (const [name, value] of Object.entries(extra))
-    element.setAttribute(name, value);
+  for (const [name, value] of Object.entries(extra)) element.setAttribute(name, value);
   for (const child of children) if (child !== null) element.append(child);
   return element;
 }
@@ -28,16 +24,10 @@ export function renderTimePanel(
 ): void {
   const doc = root.ownerDocument;
   const state = controller.getState();
-  const optionNode = (
-    option: Parameters<typeof controller.getOptionAttributes>[0],
-  ) => make(doc, "div", controller.getOptionAttributes(option), [option.text]);
+  const optionNode = (option: Parameters<typeof controller.getOptionAttributes>[0]) =>
+    make(doc, "div", controller.getOptionAttributes(option), [option.text]);
   const columnNode = (column: (typeof state.sets)[number]["columns"][number]) =>
-    make(
-      doc,
-      "div",
-      controller.getColumnAttributes(column),
-      column.options.map(optionNode),
-    );
+    make(doc, "div", controller.getColumnAttributes(column), column.options.map(optionNode));
   let children: HTMLElement[];
   if (state.layout === "list") {
     children = [
@@ -55,12 +45,7 @@ export function renderTimePanel(
     ];
   } else if (state.kind === "range") {
     children = state.sets.map((set) =>
-      make(
-        doc,
-        "div",
-        controller.getSetAttributes(set),
-        set.columns.map(columnNode),
-      ),
+      make(doc, "div", controller.getSetAttributes(set), set.columns.map(columnNode)),
     );
   } else {
     children = state.sets.flatMap((set) => set.columns.map(columnNode));
@@ -88,10 +73,7 @@ function renderField(doc: Document, controller: FieldController): Node[] {
   );
 }
 
-const hiddenNodes = (
-  doc: Document,
-  inputs: { name: string; value: string }[],
-) =>
+const hiddenNodes = (doc: Document, inputs: { name: string; value: string }[]) =>
   inputs.map((input) =>
     make(doc, "input", {
       type: "hidden",
@@ -100,10 +82,7 @@ const hiddenNodes = (
     }),
   );
 
-export function renderTimeInput(
-  root: HTMLElement,
-  controller: TimeInputController,
-): void {
+export function renderTimeInput(root: HTMLElement, controller: TimeInputController): void {
   const doc = root.ownerDocument;
   applyAttributes(root, controller.getRootAttributes());
   root.replaceChildren(
@@ -130,8 +109,7 @@ export function renderTimeRangeInput(
       {
         ...sub.getRootAttributes(),
         role: "group",
-        "aria-label":
-          sub.getState().messages[side === "start" ? "startTime" : "endTime"],
+        "aria-label": sub.getState().messages[side === "start" ? "startTime" : "endTime"],
       },
       renderField(doc, sub),
       { "data-chrono-field": side },

@@ -71,13 +71,9 @@ export type TimeRangeInputController = {
 const same = (a: TimeValue, b: TimeValue): boolean =>
   a === b || (a !== null && b !== null && isSameTime(a, b));
 const sameRange = (a: TimeRangeValue, b: TimeRangeValue): boolean =>
-  a === b ||
-  (a !== null && b !== null && same(a.start, b.start) && same(a.end, b.end));
+  a === b || (a !== null && b !== null && same(a.start, b.start) && same(a.end, b.end));
 
-const iso = (
-  time: PlainTime | null | undefined,
-  seconds: boolean,
-): string | null =>
+const iso = (time: PlainTime | null | undefined, seconds: boolean): string | null =>
   time
     ? `${String(time.hour).padStart(2, "0")}:${String(time.minute).padStart(2, "0")}${seconds ? `:${String(time.second).padStart(2, "0")}` : ""}`
     : null;
@@ -160,20 +156,12 @@ export function createTimeRangeInputController(
     let validity: TimeRangeValidity;
     let duration: number | null = null;
     let crossesMidnight = false;
-    if (start.validity === "empty" && end.validity === "empty")
-      validity = "empty";
-    else if (start.validity !== "valid" && start.validity !== "empty")
-      validity = start.validity;
-    else if (end.validity !== "valid" && end.validity !== "empty")
-      validity = end.validity;
-    else if (start.validity === "empty" || end.validity === "empty")
-      validity = "incomplete";
+    if (start.validity === "empty" && end.validity === "empty") validity = "empty";
+    else if (start.validity !== "valid" && start.validity !== "empty") validity = start.validity;
+    else if (end.validity !== "valid" && end.validity !== "empty") validity = end.validity;
+    else if (start.validity === "empty" || end.validity === "empty") validity = "incomplete";
     else {
-      const check = checkTimeRangeValue(
-        start.value as PlainTime,
-        end.value as PlainTime,
-        limits(),
-      );
+      const check = checkTimeRangeValue(start.value as PlainTime, end.value as PlainTime, limits());
       if (check.valid) {
         validity = "valid";
         duration = check.duration;
@@ -196,14 +184,8 @@ export function createTimeRangeInputController(
       disabled: start.disabled,
       readOnly: start.readOnly,
       hidden: getHiddenInputs([
-        [
-          options.startName ?? (name ? `${name}-start` : undefined),
-          iso(value?.start, seconds),
-        ],
-        [
-          options.endName ?? (name ? `${name}-end` : undefined),
-          iso(value?.end, seconds),
-        ],
+        [options.startName ?? (name ? `${name}-start` : undefined), iso(value?.start, seconds)],
+        [options.endName ?? (name ? `${name}-end` : undefined), iso(value?.end, seconds)],
       ]),
       messages: start.messages,
     };

@@ -31,9 +31,7 @@ export const PACKAGE_DIRS = [
  */
 export function planVersionChange(manifests, version, { force = false } = {}) {
   if (!parseVersion(version)) {
-    throw new Error(
-      `"${version}" is not a valid version (major.minor.patch[-prerelease]).`,
-    );
+    throw new Error(`"${version}" is not a valid version (major.minor.patch[-prerelease]).`);
   }
   const current = new Set(Object.values(manifests).map((m) => m.version));
   if (current.size > 1 && !force) {
@@ -52,9 +50,7 @@ export function planVersionChange(manifests, version, { force = false } = {}) {
     };
   }
   if (order < 0 && !force) {
-    throw new Error(
-      `${version} is lower than the current ${from}; pass --force to go back.`,
-    );
+    throw new Error(`${version} is lower than the current ${from}; pass --force to go back.`);
   }
   return {
     from,
@@ -66,16 +62,10 @@ export function planVersionChange(manifests, version, { force = false } = {}) {
 
 export function setVersion(rootDir, version, options = {}) {
   const files = Object.fromEntries(
-    PACKAGE_DIRS.map((dir) => [
-      dir,
-      join(rootDir, "packages", dir, "package.json"),
-    ]),
+    PACKAGE_DIRS.map((dir) => [dir, join(rootDir, "packages", dir, "package.json")]),
   );
   const manifests = Object.fromEntries(
-    Object.entries(files).map(([dir, file]) => [
-      dir,
-      JSON.parse(readFileSync(file, "utf8")),
-    ]),
+    Object.entries(files).map(([dir, file]) => [dir, JSON.parse(readFileSync(file, "utf8"))]),
   );
   const plan = planVersionChange(manifests, version, options);
   for (const dir of plan.changes) {
@@ -85,10 +75,7 @@ export function setVersion(rootDir, version, options = {}) {
   return plan;
 }
 
-if (
-  process.argv[1] &&
-  resolve(process.argv[1]) === fileURLToPath(import.meta.url)
-) {
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   const version = args.find((arg) => !arg.startsWith("--"));
   if (!version) {

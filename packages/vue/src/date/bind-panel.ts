@@ -1,9 +1,4 @@
-import type {
-  PanelCell,
-  PanelController,
-  PanelDay,
-  PanelState,
-} from "@zealakit/chrono-core/date";
+import type { PanelCell, PanelController, PanelDay, PanelState } from "@zealakit/chrono-core/date";
 import {
   type WeekdayHeader,
   focusDateCell,
@@ -99,53 +94,39 @@ export function bindPanel(
       commit: controller.commit,
       setLevel: controller.setLevel,
     },
-    getRootProps: tracked(
-      (): Props => ({
-        ...toVueProps(controller.getRootAttributes()),
-        onKeyup: () => {
-          keyboardMove = false;
-        },
-        onMouseleave: () => {
-          if (state.value.draft) controller.setPreview(null);
-        },
-      }),
+    getRootProps: tracked((): Props => ({
+      ...toVueProps(controller.getRootAttributes()),
+      onKeyup: () => {
+        keyboardMove = false;
+      },
+      onMouseleave: () => {
+        if (state.value.draft) controller.setPreview(null);
+      },
+    })),
+    getTitleProps: tracked((): Props => toVueProps(controller.getTitleAttributes())),
+    getLevelButtonProps: tracked((): Props => ({
+      ...toVueProps(controller.getLevelButtonAttributes()),
+      onClick: () => {
+        const current = controller.getState();
+        if (current.canGoUp) {
+          controller.setLevel(current.level === "day" ? "month" : "year");
+        }
+      },
+    })),
+    getNavProps: tracked((kind: "prev" | "next"): Props => ({
+      ...toVueProps(controller.getNavAttributes(kind)),
+      onClick: controller[kind],
+    })),
+    getTodayButtonProps: tracked((): Props => ({
+      ...toVueProps(controller.getTodayButtonAttributes()),
+      onClick: controller.today,
+    })),
+    getGridProps: tracked((): Props => toVueProps(controller.getGridAttributes())),
+    getColumnHeaderProps: tracked((header: WeekdayHeader): Props =>
+      toVueProps(controller.getColumnHeaderAttributes(header)),
     ),
-    getTitleProps: tracked(
-      (): Props => toVueProps(controller.getTitleAttributes()),
-    ),
-    getLevelButtonProps: tracked(
-      (): Props => ({
-        ...toVueProps(controller.getLevelButtonAttributes()),
-        onClick: () => {
-          const current = controller.getState();
-          if (current.canGoUp) {
-            controller.setLevel(current.level === "day" ? "month" : "year");
-          }
-        },
-      }),
-    ),
-    getNavProps: tracked(
-      (kind: "prev" | "next"): Props => ({
-        ...toVueProps(controller.getNavAttributes(kind)),
-        onClick: controller[kind],
-      }),
-    ),
-    getTodayButtonProps: tracked(
-      (): Props => ({
-        ...toVueProps(controller.getTodayButtonAttributes()),
-        onClick: controller.today,
-      }),
-    ),
-    getGridProps: tracked(
-      (): Props => toVueProps(controller.getGridAttributes()),
-    ),
-    getColumnHeaderProps: tracked(
-      (header: WeekdayHeader): Props =>
-        toVueProps(controller.getColumnHeaderAttributes(header)),
-    ),
-    getWeekNumberProps: tracked(
-      (weekNumber: number): Props =>
-        toVueProps(controller.getWeekNumberAttributes(weekNumber)),
+    getWeekNumberProps: tracked((weekNumber: number): Props =>
+      toVueProps(controller.getWeekNumberAttributes(weekNumber)),
     ),
     getCellProps: tracked((day: PanelDay): Props => {
       const attributes = toVueProps(controller.getCellAttributes(day));

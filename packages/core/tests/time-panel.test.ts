@@ -1,9 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  createTimePanelController,
-  createTimeRangePanelController,
-} from "../dist/time/index.js";
+import { createTimePanelController, createTimeRangePanelController } from "../dist/time/index.js";
 import { plainTime } from "../dist/foundation/index.js";
 
 const base = {
@@ -13,9 +10,7 @@ const base = {
 };
 const keys = { shift: false, ctrl: false, meta: false };
 const iso = (t: { hour: number; minute: number } | null | undefined) =>
-  t
-    ? `${String(t.hour).padStart(2, "0")}:${String(t.minute).padStart(2, "0")}`
-    : null;
+  t ? `${String(t.hour).padStart(2, "0")}:${String(t.minute).padStart(2, "0")}` : null;
 type Opt = {
   key: string;
   text: string;
@@ -38,9 +33,8 @@ const columns = (
 ) => c.getState().sets[set]?.columns ?? [];
 const column = (c: Parameters<typeof columns>[0], part: string, set = 0) =>
   columns(c, set).find((x) => x.part === part)!.options;
-const list = (c: {
-  getState(): { groups: { key: string; label: string; options: Opt[] }[] };
-}) => c.getState().groups.flatMap((g) => g.options);
+const list = (c: { getState(): { groups: { key: string; label: string; options: Opt[] }[] } }) =>
+  c.getState().groups.flatMap((g) => g.options);
 
 test("columns: hour, minute and period columns; one focused option", () => {
   const c = createTimePanelController({ ...base, step: { minutes: 15 } });
@@ -116,8 +110,7 @@ test("columns: disabled rules per column (T14)", () => {
   assert.equal(minutes.find((o) => o.key === "minute:30")?.disabled, false);
   c.pick("hour:12", "pointer");
   assert.equal(
-    c.getState().sets[0]?.columns[0]?.options.find((o) => o.key === "hour:12")
-      ?.selected,
+    c.getState().sets[0]?.columns[0]?.options.find((o) => o.key === "hour:12")?.selected,
     false,
   );
 });
@@ -168,8 +161,7 @@ test("columns: keyboard (one tab stop, arrows, paging, type-ahead, Enter)", () =
   assert.equal(focus(), "hour:9");
   c.handleKeyDown("Enter", keys);
   assert.equal(
-    c.getState().sets[0]?.columns[0]?.options.find((o) => o.key === "hour:9")
-      ?.selected,
+    c.getState().sets[0]?.columns[0]?.options.find((o) => o.key === "hour:9")?.selected,
     true,
   );
   const tabStops = c
@@ -302,8 +294,7 @@ test("list range: two picks, swap, slot end, preview, blocked, commit", () => {
     slotDuration: 30,
     maxDuration: 150,
     onValueCommit: (v) => commits.push(`${iso(v.start)}..${iso(v.end)}`),
-    onRangePreviewChange: (p) =>
-      previews.push(p ? `${iso(p.start)}..${iso(p.end)}` : null),
+    onRangePreviewChange: (p) => previews.push(p ? `${iso(p.start)}..${iso(p.end)}` : null),
   });
   c.pick("10:00", "pointer");
   assert.equal(c.getState().draft, true);
@@ -363,10 +354,7 @@ test("list range: overnight picks and point mode without slots", () => {
   });
   point.pick("10:00", "pointer");
   point.pick("11:00", "pointer");
-  assert.equal(
-    iso((point.getValue() as unknown as { end: never }).end),
-    "11:00",
-  );
+  assert.equal(iso((point.getValue() as unknown as { end: never }).end), "11:00");
 });
 
 test("columns range: two column sets, blocked end options, commit from the end set", () => {
@@ -394,10 +382,7 @@ test("columns range: two column sets, blocked end options, commit from the end s
   c.pick("end:minute:30", "pointer");
   assert.deepEqual(commits, ["09:00..10:30"]);
   c.pick("start:hour:12", "pointer");
-  assert.equal(
-    column(c, "hour", 1).find((o) => o.key === "end:hour:10")?.blocked,
-    true,
-  );
+  assert.equal(column(c, "hour", 1).find((o) => o.key === "end:hour:10")?.blocked, true);
 });
 
 test("attributes: contract, no handlers, ARIA", () => {
@@ -418,10 +403,7 @@ test("attributes: contract, no handlers, ARIA", () => {
   assert.equal(range.getRootAttributes()["data-chrono-time-panel"], "range");
   assert.equal(range.getListAttributes()["aria-multiselectable"], "true");
   const cols = createTimePanelController(base);
-  assert.equal(
-    cols.getColumnAttributes(cols.getState().sets[0]!.columns[0]!).role,
-    "listbox",
-  );
+  assert.equal(cols.getColumnAttributes(cols.getState().sets[0]!.columns[0]!).role, "listbox");
 });
 
 test("readOnly and disabled", () => {

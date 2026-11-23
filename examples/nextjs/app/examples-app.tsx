@@ -45,8 +45,7 @@ type AppEvent = {
 };
 
 const pad = (n: number) => String(n).padStart(2, "0");
-const iso = (d: Date) =>
-  `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+const iso = (d: Date) => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
 const at = (base: Date, days: number, hour = 0, minute = 0) => {
   const next = new Date(base);
   next.setUTCDate(next.getUTCDate() + days);
@@ -147,9 +146,7 @@ type AppProps = {
 
 export function ExamplesApp({ now, locale }: AppProps) {
   const [view, setView] = useState("month");
-  const [date, setDate] = useState<PlainDate>(() =>
-    toPlainDate(new Date(now), "UTC"),
-  );
+  const [date, setDate] = useState<PlainDate>(() => toPlainDate(new Date(now), "UTC"));
   const [selected, setSelected] = useState<PlainDate>();
   const [range, setRange] = useState<DateRange>();
   const [events, setEvents] = useState<AppEvent[]>(() => seedEvents(now));
@@ -161,12 +158,8 @@ export function ExamplesApp({ now, locale }: AppProps) {
     allDay: boolean;
   } | null>(null);
 
-  const busy = useMemo(
-    () => new Set(events.map((event) => event.start.slice(0, 10))),
-    [events],
-  );
-  const isMarked = (day: PlainDate) =>
-    busy.has(`${day.year}-${pad(day.month)}-${pad(day.day)}`);
+  const busy = useMemo(() => new Set(events.map((event) => event.start.slice(0, 10))), [events]);
+  const isMarked = (day: PlainDate) => busy.has(`${day.year}-${pad(day.month)}-${pad(day.day)}`);
 
   return (
     <div className="shell">
@@ -230,9 +223,7 @@ export function ExamplesApp({ now, locale }: AppProps) {
           onSelectedEventChange={(id) =>
             setSelectedEventId(typeof id === "number" ? String(id) : id)
           }
-          onMoreActivate={(_date, hidden) =>
-            setMoreEvents(hidden as AppEvent[])
-          }
+          onMoreActivate={(_date, hidden) => setMoreEvents(hidden as AppEvent[])}
           onSelectRange={(proposal) =>
             setDraft({
               start: isoValue(proposal.start as never),
@@ -259,11 +250,7 @@ export function ExamplesApp({ now, locale }: AppProps) {
       </main>
 
       {moreEvents ? (
-        <dialog
-          open
-          className="more-dialog"
-          onClose={() => setMoreEvents(null)}
-        >
+        <dialog open className="more-dialog" onClose={() => setMoreEvents(null)}>
           <header>
             <strong>More events</strong>
             <button type="button" onClick={() => setMoreEvents(null)}>

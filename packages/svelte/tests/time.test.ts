@@ -56,10 +56,7 @@ test("columns panel: listboxes, one tab stop, commit on the last column", async 
     onValueCommit: (v: { hour: number }) => commits.push(v.hour),
   });
   assert.equal(root.querySelectorAll('[role="listbox"]').length, 3);
-  assert.equal(
-    root.querySelectorAll('[role="option"][tabindex="0"]').length,
-    1,
-  );
+  assert.equal(root.querySelectorAll('[role="option"][tabindex="0"]').length, 1);
   click(opt(root, "hour:9"));
   await settle();
   click(opt(root, "minute:30"));
@@ -89,21 +86,15 @@ test("list panel, slot data in custom content, range list panel", async () => {
     slotDuration: 30,
     groupBy: "hour",
   });
-  assert.equal(
-    root.querySelectorAll('[role="group"] [role="option"]').length,
-    6,
-  );
+  assert.equal(root.querySelectorAll('[role="group"] [role="option"]').length, 6);
   const body = `<TimePanel {...options}><TimePanelList>{#snippet children(groups)}{#each groups as group (group.key)}{#each group.options as option (option.key)}<TimePanelOption {option}>{#snippet children(o, slot)}{slot?.data?.who}{/snippet}</TimePanelOption>{/each}{/each}{/snippet}</TimePanelList></TimePanel>`;
-  const custom = await open(
-    source("TimePanel", body, "TimePanelList, TimePanelOption"),
-    {
-      ...base,
-      id: "c",
-      layout: "list",
-      slotDuration: 30,
-      slots: [{ start: "09:00", data: { who: "Ann" } }],
-    },
-  );
+  const custom = await open(source("TimePanel", body, "TimePanelList, TimePanelOption"), {
+    ...base,
+    id: "c",
+    layout: "list",
+    slotDuration: 30,
+    slots: [{ start: "09:00", data: { who: "Ann" } }],
+  });
   assert.equal(custom.querySelector('[role="option"]')?.textContent, "Ann");
   const commits: string[] = [];
   const range = await open(source("TimeRangePanel"), {
@@ -113,17 +104,13 @@ test("list panel, slot data in custom content, range list panel", async () => {
     end: "13:00",
     slotDuration: 30,
     maxDuration: 150,
-    onValueCommit: (r: {
-      start: { hour: number };
-      end: { hour: number; minute: number };
-    }) => commits.push(`${r.start.hour}-${r.end.hour}:${r.end.minute}`),
+    onValueCommit: (r: { start: { hour: number }; end: { hour: number; minute: number } }) =>
+      commits.push(`${r.start.hour}-${r.end.hour}:${r.end.minute}`),
   });
   click(opt(range, "10:00"));
   await settle();
   assert.ok(opt(range, "12:30").hasAttribute("data-range-blocked"));
-  opt(range, "11:00").dispatchEvent(
-    new window.MouseEvent("mouseenter", { bubbles: false }),
-  );
+  opt(range, "11:00").dispatchEvent(new window.MouseEvent("mouseenter", { bubbles: false }));
   await settle();
   assert.ok(opt(range, "10:30").hasAttribute("data-range-preview"));
   click(opt(range, "12:00"));
@@ -138,10 +125,7 @@ test("range columns panel and Escape", async () => {
     hourCycle: "h23",
     minDuration: 60,
   });
-  assert.equal(
-    root.querySelectorAll('[role="group"][data-chrono-set]').length,
-    2,
-  );
+  assert.equal(root.querySelectorAll('[role="group"][data-chrono-set]').length, 2);
   click(opt(root, "start:hour:9"));
   await settle();
   click(opt(root, "start:minute:0"));
@@ -201,16 +185,10 @@ test("input: typing, clear button, hidden value, text mode, range input", async 
     defaultValue: plainTime(8, 0),
     name: "opens",
   });
-  assert.equal(
-    (root.querySelector("input[type=hidden]") as HTMLInputElement).value,
-    "08:00",
-  );
+  assert.equal((root.querySelector("input[type=hidden]") as HTMLInputElement).value, "08:00");
   click(root.querySelector("button") as Element);
   await settle();
-  assert.equal(
-    (root.querySelector("input[type=hidden]") as HTMLInputElement).value,
-    "",
-  );
+  assert.equal((root.querySelector("input[type=hidden]") as HTMLInputElement).value, "");
   const fresh = await open(source("TimeInput"), { ...base, id: "f" });
   assert.deepEqual(
     segments(fresh).map((s) => s.textContent),
@@ -244,9 +222,7 @@ test("input: typing, clear button, hidden value, text mode, range input", async 
   });
   assert.equal(range.querySelectorAll("[data-chrono-time-input]").length, 2);
   assert.deepEqual(
-    [...range.querySelectorAll("input[type=hidden]")].map(
-      (i) => (i as HTMLInputElement).value,
-    ),
+    [...range.querySelectorAll("input[type=hidden]")].map((i) => (i as HTMLInputElement).value),
     ["23:00", "02:00"],
   );
 });
@@ -258,12 +234,6 @@ test("input and panel share a controlled value", async () => {
   });
   live.push(mounted);
   await mounted.update({ ...base, value: plainTime(9, 30) });
-  assert.equal(
-    opt(mounted.target, "hour:9").getAttribute("aria-selected"),
-    "true",
-  );
-  assert.equal(
-    opt(mounted.target, "minute:30").getAttribute("aria-selected"),
-    "true",
-  );
+  assert.equal(opt(mounted.target, "hour:9").getAttribute("aria-selected"), "true");
+  assert.equal(opt(mounted.target, "minute:30").getAttribute("aria-selected"), "true");
 });

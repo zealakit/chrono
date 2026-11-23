@@ -1,14 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-type GlobalStateModule =
-  typeof import("../dist/foundation/store/global-state.js");
-const moduleUrl = new URL(
-  "../dist/foundation/store/global-state.js",
-  import.meta.url,
-).href;
-const loadCopy = (id: string): Promise<GlobalStateModule> =>
-  import(`${moduleUrl}?copy=${id}`);
+type GlobalStateModule = typeof import("../dist/foundation/store/global-state.js");
+const moduleUrl = new URL("../dist/foundation/store/global-state.js", import.meta.url).href;
+const loadCopy = (id: string): Promise<GlobalStateModule> => import(`${moduleUrl}?copy=${id}`);
 
 test("two module copies share state through the Symbol.for key", async () => {
   const a = await loadCopy("a");
@@ -25,9 +20,7 @@ test("two module copies share state through the Symbol.for key", async () => {
 });
 
 test("state is created lazily and only once", async () => {
-  const { getGlobalState } = await import(
-    "../dist/foundation/store/global-state.js"
-  );
+  const { getGlobalState } = await import("../dist/foundation/store/global-state.js");
   let creates = 0;
   const name = `lazy-${Math.random()}`;
   assert.equal(creates, 0);

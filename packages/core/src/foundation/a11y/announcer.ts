@@ -30,8 +30,7 @@ export function announce(message: string, element?: HTMLElement | false): void {
     return;
   }
   const shared = element === undefined;
-  const region =
-    element ?? getGlobalState<HTMLElement>("announcer", createRegion);
+  const region = element ?? getGlobalState<HTMLElement>("announcer", createRegion);
   if (shared && !region.isConnected) {
     document.body.appendChild(region);
   }

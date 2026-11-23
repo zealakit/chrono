@@ -1,16 +1,7 @@
-import {
-  type PlainDate,
-  type PlainDateTime,
-  compare,
-  toEpochDay,
-} from "../../foundation/index.js";
+import { type PlainDate, type PlainDateTime, compare, toEpochDay } from "../../foundation/index.js";
 import { coveredDays, wallSecondsOf } from "./normalize.js";
 import { compareEventIds } from "./sort.js";
-import type {
-  AgendaItem,
-  CalendarEventInput,
-  NormalizedEvent,
-} from "./types.js";
+import type { AgendaItem, CalendarEventInput, NormalizedEvent } from "./types.js";
 
 export type AgendaOptions = {
   /** Include days with no events (plan 05 §2.5), default `false`. */
@@ -19,16 +10,12 @@ export type AgendaOptions = {
 };
 
 /** One agenda day and its events (plan 05 §2.5). */
-export type AgendaDay<TEvent extends CalendarEventInput = CalendarEventInput> =
-  {
-    dayKey: string;
-    items: AgendaItem<TEvent>[];
-  };
+export type AgendaDay<TEvent extends CalendarEventInput = CalendarEventInput> = {
+  dayKey: string;
+  items: AgendaItem<TEvent>[];
+};
 
-function compareAgenda<T extends CalendarEventInput>(
-  a: AgendaItem<T>,
-  b: AgendaItem<T>,
-): number {
+function compareAgenda<T extends CalendarEventInput>(a: AgendaItem<T>, b: AgendaItem<T>): number {
   if (a.allDay !== b.allDay) {
     return a.allDay ? -1 : 1;
   }
@@ -58,19 +45,12 @@ export function layoutAgenda<T extends CalendarEventInput>(
   const now = options.now;
   const columnByDay = new Map<number, number>();
   for (let index = 0; index < days.length; index += 1) {
-    columnByDay.set(
-      toEpochDay((days[index] as { date: PlainDate }).date),
-      index,
-    );
+    columnByDay.set(toEpochDay((days[index] as { date: PlainDate }).date), index);
   }
 
   const byDay = new Map<number, AgendaItem<T>[]>();
   for (const event of events) {
-    const { firstDay, lastDay } = coveredDays(
-      event.start,
-      event.end,
-      event.allDay,
-    );
+    const { firstDay, lastDay } = coveredDays(event.start, event.end, event.allDay);
     for (let day = firstDay; day <= lastDay; day += 1) {
       const index = columnByDay.get(day);
       if (index === undefined) {

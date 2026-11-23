@@ -37,9 +37,7 @@ test("renders month view with title, buttons and a grid, without a Provider", ()
   assert.equal(root?.getAttribute("data-view"), "month");
   assert.equal(root?.getAttribute("dir"), "ltr");
   assert.equal(
-    container
-      .querySelector('button[data-view="month"]')
-      ?.getAttribute("aria-pressed"),
+    container.querySelector('button[data-view="month"]')?.getAttribute("aria-pressed"),
     "true",
   );
 });
@@ -47,9 +45,7 @@ test("renders month view with title, buttons and a grid, without a Provider", ()
 test("prev, next and today buttons navigate", () => {
   const { container } = render(referenceCalendar(base));
   const click = (label: string) =>
-    fireEvent.click(
-      container.querySelector(`button[aria-label="${label}"]`) as Element,
-    );
+    fireEvent.click(container.querySelector(`button[aria-label="${label}"]`) as Element);
   click("Next");
   assert.equal(container.querySelector("h2")?.textContent, "December 2026");
   click("Previous");
@@ -62,14 +58,9 @@ test("prev, next and today buttons navigate", () => {
 test("view buttons switch every layout", () => {
   const { container } = render(referenceCalendar(base));
   const view = (id: string) =>
-    fireEvent.click(
-      container.querySelector(`button[data-view="${id}"]`) as Element,
-    );
+    fireEvent.click(container.querySelector(`button[data-view="${id}"]`) as Element);
   view("week");
-  assert.equal(
-    norm(container.querySelector("h2")?.textContent ?? ""),
-    "Nov 16 – 22, 2026",
-  );
+  assert.equal(norm(container.querySelector("h2")?.textContent ?? ""), "Nov 16 – 22, 2026");
   assert.equal(container.querySelectorAll('[role="columnheader"]').length, 7);
   assert.equal(container.querySelectorAll("[data-slot-start]").length, 7 * 48);
   view("workWeek");
@@ -79,9 +70,7 @@ test("view buttons switch every layout", () => {
   view("multiMonth");
   assert.equal(container.querySelectorAll('table[role="grid"]').length, 3);
   assert.equal(
-    container
-      .querySelectorAll('table[role="grid"]')[1]
-      ?.getAttribute("aria-label"),
+    container.querySelectorAll('table[role="grid"]')[1]?.getAttribute("aria-label"),
     "December 2026",
   );
   view("day");
@@ -98,12 +87,8 @@ test("uncontrolled view and date call their handlers", () => {
       onDateChange: (d) => dates.push(d.day),
     }),
   );
-  fireEvent.click(
-    container.querySelector('button[data-view="week"]') as Element,
-  );
-  fireEvent.click(
-    container.querySelector('button[aria-label="Next"]') as Element,
-  );
+  fireEvent.click(container.querySelector('button[data-view="week"]') as Element);
+  fireEvent.click(container.querySelector('button[aria-label="Next"]') as Element);
   assert.deepEqual(views, ["week"]);
   assert.deepEqual(dates, [24]);
 });
@@ -118,13 +103,9 @@ test("controlled view and date follow the props, not the clicks", () => {
       onViewChange: (v) => views.push(v),
     }),
   );
-  fireEvent.click(
-    view.container.querySelector('button[data-view="week"]') as Element,
-  );
+  fireEvent.click(view.container.querySelector('button[data-view="week"]') as Element);
   assert.equal(
-    view.container
-      .querySelector("[data-chrono-calendar]")
-      ?.getAttribute("data-view"),
+    view.container.querySelector("[data-chrono-calendar]")?.getAttribute("data-view"),
     "month",
   );
   assert.deepEqual(views, ["week"]);
@@ -137,15 +118,10 @@ test("controlled view and date follow the props, not the clicks", () => {
     }),
   );
   assert.equal(
-    view.container
-      .querySelector("[data-chrono-calendar]")
-      ?.getAttribute("data-view"),
+    view.container.querySelector("[data-chrono-calendar]")?.getAttribute("data-view"),
     "week",
   );
-  assert.equal(
-    norm(view.container.querySelector("h2")?.textContent ?? ""),
-    "Dec 14 – 20, 2026",
-  );
+  assert.equal(norm(view.container.querySelector("h2")?.textContent ?? ""), "Dec 14 – 20, 2026");
 });
 
 test("onVisibleRangeChange fires once after mount and on real changes", () => {
@@ -158,19 +134,13 @@ test("onVisibleRangeChange fires once after mount and on real changes", () => {
     }),
   );
   assert.deepEqual(calls, ["month 10/26"]);
-  fireEvent.click(
-    container.querySelector('button[aria-label="Next"]') as Element,
-  );
+  fireEvent.click(container.querySelector('button[aria-label="Next"]') as Element);
   assert.deepEqual(calls, ["month 10/26", "month 11/30"]);
 });
 
 test("min and max disable the nav buttons", () => {
-  const { container } = render(
-    referenceCalendar({ ...base, min: "2026-11-10" }),
-  );
-  const prev = container.querySelector(
-    'button[aria-label="Previous"]',
-  ) as HTMLElement;
+  const { container } = render(referenceCalendar({ ...base, min: "2026-11-10" }));
+  const prev = container.querySelector('button[aria-label="Previous"]') as HTMLElement;
   assert.equal(prev.getAttribute("aria-disabled"), "true");
   assert.equal(prev.hasAttribute("data-disabled"), true);
   fireEvent.click(prev);
@@ -185,15 +155,11 @@ test("clicking a day calls onDateActivate and nothing else (C6)", () => {
       onDateActivate: (date, info) => calls.push(`${date.day} ${info.source}`),
     }),
   );
-  fireEvent.click(
-    container.querySelector('[data-chrono-key="2026-11-20"]') as Element,
-  );
+  fireEvent.click(container.querySelector('[data-chrono-key="2026-11-20"]') as Element);
   assert.deepEqual(calls, ["20 pointer"]);
   assert.equal(container.querySelector("h2")?.textContent, "November 2026");
   assert.equal(
-    container
-      .querySelector('[data-chrono-key="2026-11-20"]')
-      ?.getAttribute("tabindex"),
+    container.querySelector('[data-chrono-key="2026-11-20"]')?.getAttribute("tabindex"),
     "0",
   );
 });
@@ -221,14 +187,9 @@ test("consumer props merge: class and handlers stay, contract attributes win", (
       }),
     ),
   );
+  assert.equal(container.querySelector("[data-chrono-calendar]")?.className, "my-calendar");
   assert.equal(
-    container.querySelector("[data-chrono-calendar]")?.className,
-    "my-calendar",
-  );
-  assert.equal(
-    container
-      .querySelector("[data-chrono-calendar]")
-      ?.getAttribute("data-view"),
+    container.querySelector("[data-chrono-calendar]")?.getAttribute("data-view"),
     "month",
   );
   const prev = container.querySelector("button.prev") as HTMLElement;

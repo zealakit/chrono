@@ -15,8 +15,7 @@ import {
   type PlainDate,
 } from "../dist/foundation/index.js";
 
-const d = (year: number, month: number, day: number): PlainDate =>
-  plainDate(year, month, day);
+const d = (year: number, month: number, day: number): PlainDate => plainDate(year, month, day);
 
 /** Deterministic PRNG so a failure can be replayed. */
 function rng(seed: number): () => number {
@@ -27,12 +26,7 @@ function rng(seed: number): () => number {
   };
 }
 
-const ZONES = [
-  "UTC",
-  "Asia/Ho_Chi_Minh",
-  "America/New_York",
-  "Australia/Lord_Howe",
-];
+const ZONES = ["UTC", "Asia/Ho_Chi_Minh", "America/New_York", "Australia/Lord_Howe"];
 const DAYS: DayOfWeek[] = [1, 2, 3, 4, 5, 6, 7];
 
 const token = (minutes: number): string =>
@@ -81,15 +75,12 @@ function randomSpec(random: () => number, zone: string): AvailabilitySpec {
   };
 }
 
-const minutesOf = (time: { hour: number; minute: number }): number =>
-  time.hour * 60 + time.minute;
+const minutesOf = (time: { hour: number; minute: number }): number => time.hour * 60 + time.minute;
 
 function timeInWindow(minutes: number, start: string, end: string): boolean {
   const from = Number(start.slice(0, 2)) * 60 + Number(start.slice(3, 5));
   const to = Number(end.slice(0, 2)) * 60 + Number(end.slice(3, 5));
-  return from <= to
-    ? minutes >= from && minutes < to
-    : minutes >= from || minutes < to;
+  return from <= to ? minutes >= from && minutes < to : minutes >= from || minutes < to;
 }
 
 const startOfDayMs = (date: PlainDate, zone: string): number =>
@@ -120,9 +111,7 @@ function matches(
       typeof date === "string"
         ? date ===
           `${wall.year}-${String(wall.month).padStart(2, "0")}-${String(wall.day).padStart(2, "0")}`
-        : date.year === wall.year &&
-          date.month === wall.month &&
-          date.day === wall.day,
+        : date.year === wall.year && date.month === wall.month && date.day === wall.day,
     );
     if (!hit) return false;
   }
@@ -131,18 +120,10 @@ function matches(
     : timeInWindow(minutes, rule.start ?? "00:00", rule.end);
 }
 
-function naiveAvailable(
-  spec: AvailabilitySpec,
-  zone: string,
-  ms: number,
-): boolean {
+function naiveAvailable(spec: AvailabilitySpec, zone: string, ms: number): boolean {
   const wall = fromInstant(ms, zone);
-  const open =
-    spec.open === undefined ||
-    spec.open.some((rule) => matches(rule, wall, zone, ms));
-  const blocked = (spec.blocked ?? []).some((rule) =>
-    matches(rule, wall, zone, ms),
-  );
+  const open = spec.open === undefined || spec.open.some((rule) => matches(rule, wall, zone, ms));
+  const blocked = (spec.blocked ?? []).some((rule) => matches(rule, wall, zone, ms));
   return open && !blocked;
 }
 

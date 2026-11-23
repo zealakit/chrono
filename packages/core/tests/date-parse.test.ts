@@ -17,10 +17,7 @@ for (const { locale, input, result } of fixture.cases) {
       locale,
       today: parseIsoDate(fixture.now),
     });
-    assert.equal(
-      "date" in parsed ? toIsoString(parsed.date) : parsed.error,
-      result,
-    );
+    assert.equal("date" in parsed ? toIsoString(parsed.date) : parsed.error, result);
   });
 }
 

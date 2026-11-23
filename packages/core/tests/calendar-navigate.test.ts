@@ -10,8 +10,7 @@ import {
 import { plainDate } from "../dist/foundation/index.js";
 
 const d = (y: number, m: number, day: number) => plainDate(y, m, day);
-const ymd = (x: { year: number; month: number; day: number }) =>
-  `${x.year}-${x.month}-${x.day}`;
+const ymd = (x: { year: number; month: number; day: number }) => `${x.year}-${x.month}-${x.day}`;
 
 const ctx = (extra: Partial<NavigationContext> = {}): NavigationContext => ({
   views: resolveViews(
@@ -35,31 +34,18 @@ test("prev and next move by the view length", () => {
   assert.equal(ymd(navigate(start("month"), "prev", c).anchor), "2026-10-17");
   assert.equal(ymd(navigate(start("week"), "next", c).anchor), "2026-11-24");
   assert.equal(ymd(navigate(start("day"), "prev", c).anchor), "2026-11-16");
-  assert.equal(
-    ymd(navigate(start("threeDay"), "next", c).anchor),
-    "2026-11-20",
-  );
+  assert.equal(ymd(navigate(start("threeDay"), "next", c).anchor), "2026-11-20");
   assert.equal(ymd(navigate(start("agenda"), "next", c).anchor), "2026-11-24");
   // multi-month pages by its length
-  assert.equal(
-    ymd(navigate(start("multiMonth"), "next", c).anchor),
-    "2027-2-17",
-  );
+  assert.equal(ymd(navigate(start("multiMonth"), "next", c).anchor), "2027-2-17");
   // month-end clamping
-  assert.equal(
-    ymd(navigate(start("month", d(2026, 1, 31)), "next", c).anchor),
-    "2026-2-28",
-  );
+  assert.equal(ymd(navigate(start("month", d(2026, 1, 31)), "next", c).anchor), "2026-2-28");
 });
 
 test("focus moves with the range", () => {
   const next = navigate(start("month"), "next", ctx());
   assert.equal(ymd(next.focusedDate), "2026-12-17");
-  const week = navigate(
-    { ...start("week"), focusedDate: d(2026, 11, 19) },
-    "next",
-    ctx(),
-  );
+  const week = navigate({ ...start("week"), focusedDate: d(2026, 11, 19) }, "next", ctx());
   assert.equal(ymd(week.focusedDate), "2026-11-26");
 });
 
@@ -85,23 +71,13 @@ test("min and max clamp navigation (C10)", () => {
   const jan = navigate(dec, "next", c);
   assert.equal(ymd(jan.anchor), "2027-1-17");
   assert.equal(navigate(jan, "next", c), jan);
-  assert.equal(
-    ymd(navigate(start("month"), { goTo: d(2030, 1, 1) }, c).anchor),
-    "2027-1-20",
-  );
-  assert.equal(
-    ymd(navigate(start("month"), { goTo: d(2000, 1, 1) }, c).anchor),
-    "2026-11-10",
-  );
+  assert.equal(ymd(navigate(start("month"), { goTo: d(2030, 1, 1) }, c).anchor), "2027-1-20");
+  assert.equal(ymd(navigate(start("month"), { goTo: d(2000, 1, 1) }, c).anchor), "2026-11-10");
 });
 
 test("changing the view keeps the focus when it is still inside, else moves it", () => {
   const c = ctx();
-  const inside = navigate(
-    { ...start("month"), focusedDate: d(2026, 11, 18) },
-    { view: "week" },
-    c,
-  );
+  const inside = navigate({ ...start("month"), focusedDate: d(2026, 11, 18) }, { view: "week" }, c);
   assert.equal(ymd(inside.focusedDate), "2026-11-18");
   assert.equal(inside.view, "week");
   const outside = navigate(
@@ -117,10 +93,7 @@ test("changing the view keeps the focus when it is still inside, else moves it",
     c,
   );
   assert.equal(ymd(hidden.focusedDate), "2026-11-16");
-  assert.throws(
-    () => navigate(start("month"), { view: "nope" }, c),
-    RangeError,
-  );
+  assert.throws(() => navigate(start("month"), { view: "nope" }, c), RangeError);
 });
 
 test("setRange switches to an ad-hoc view whose length is the range length", () => {
@@ -136,10 +109,7 @@ test("setRange switches to an ad-hoc view whose length is the range length", () 
   const next = navigate(ranged, "next", c);
   assert.equal(ymd(next.anchor), "2026-11-13");
   const range = getRange(next.custom as never, next.anchor, c);
-  assert.deepEqual(
-    [ymd(range.start), ymd(range.end)],
-    ["2026-11-13", "2026-11-22"],
-  );
+  assert.deepEqual([ymd(range.start), ymd(range.end)], ["2026-11-13", "2026-11-22"]);
   // Choosing a named view leaves the ad-hoc one.
   const back = navigate(next, { view: "week" }, c);
   assert.equal(back.custom, undefined);

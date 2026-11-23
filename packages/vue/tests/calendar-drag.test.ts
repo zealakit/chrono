@@ -88,14 +88,9 @@ const press = (el: Element, type: string, x: number, y: number) =>
 test("an editable event carries data-editable and a resize handle", async () => {
   const root = mountMonth({ ...base, events: EVENTS }).element as Element;
   await nextTick();
+  assert.equal(root.querySelector("[data-chrono-event]")?.hasAttribute("data-editable"), true);
   assert.equal(
-    root.querySelector("[data-chrono-event]")?.hasAttribute("data-editable"),
-    true,
-  );
-  assert.equal(
-    root
-      .querySelector("[data-chrono-resize]")
-      ?.getAttribute("data-chrono-resize"),
+    root.querySelector("[data-chrono-resize]")?.getAttribute("data-chrono-resize"),
     "end",
   );
 });
@@ -127,11 +122,7 @@ test("a pointer drag proposes a move; a click does not", async () => {
 });
 
 test("without editable there is no data-editable", async () => {
-  const root = mountMonth({ ...base, editable: false, events: EVENTS })
-    .element as Element;
+  const root = mountMonth({ ...base, editable: false, events: EVENTS }).element as Element;
   await nextTick();
-  assert.equal(
-    root.querySelector("[data-chrono-event]")?.hasAttribute("data-editable"),
-    false,
-  );
+  assert.equal(root.querySelector("[data-chrono-event]")?.hasAttribute("data-editable"), false);
 });

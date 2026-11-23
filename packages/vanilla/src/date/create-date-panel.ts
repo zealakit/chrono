@@ -18,32 +18,14 @@ export type { VanillaPanel } from "./bind-panel.js";
  * cells, click on `[data-chrono-action="prev|next|today|level|clear"]`.
  * `autoFocus` focuses the active cell once.
  */
-export function createDatePanel(
-  root: HTMLElement,
-  options: DatePanelOptions = {},
-) {
-  return bindPanel<unknown, DatePanelOptions>(
-    root,
-    createDatePanelController(options),
-  );
+export function createDatePanel(root: HTMLElement, options: DatePanelOptions = {}) {
+  return bindPanel<unknown, DatePanelOptions>(root, createDatePanelController(options));
 }
 
-export function createDateRangePanel(
-  root: HTMLElement,
-  options: DateRangePanelOptions = {},
-) {
-  return bindPanel<unknown, DateRangePanelOptions>(
-    root,
-    createDateRangePanelController(options),
-  );
+export function createDateRangePanel(root: HTMLElement, options: DateRangePanelOptions = {}) {
+  return bindPanel<unknown, DateRangePanelOptions>(root, createDateRangePanelController(options));
 }
 
-export function createMultiDatePanel(
-  root: HTMLElement,
-  options: MultiDatePanelOptions = {},
-) {
-  return bindPanel<unknown, MultiDatePanelOptions>(
-    root,
-    createMultiDatePanelController(options),
-  );
+export function createMultiDatePanel(root: HTMLElement, options: MultiDatePanelOptions = {}) {
+  return bindPanel<unknown, MultiDatePanelOptions>(root, createMultiDatePanelController(options));
 }

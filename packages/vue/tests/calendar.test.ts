@@ -24,10 +24,7 @@ const base = {
   weekStartsOn: 1,
 };
 const mounted: VueWrapper[] = [];
-const mountRef = (
-  options: Record<string, unknown> = base,
-  extra: object = {},
-) => {
+const mountRef = (options: Record<string, unknown> = base, extra: object = {}) => {
   const wrapper = mount(ReferenceCalendar, {
     props: { options, ...extra },
     attachTo: document.body,
@@ -51,9 +48,7 @@ test("renders month view with title, buttons and a grid, without a Provider", ()
   assert.equal(calendar?.getAttribute("data-view"), "month");
   assert.equal(calendar?.getAttribute("dir"), "ltr");
   assert.equal(
-    root
-      .querySelector('button[data-view="month"]')
-      ?.getAttribute("aria-pressed"),
+    root.querySelector('button[data-view="month"]')?.getAttribute("aria-pressed"),
     "true",
   );
 });
@@ -80,10 +75,7 @@ test("view buttons switch every layout", async () => {
     await nextTick();
   };
   await view("week");
-  assert.equal(
-    norm(root.querySelector("h2")?.textContent ?? ""),
-    "Nov 16 – 22, 2026",
-  );
+  assert.equal(norm(root.querySelector("h2")?.textContent ?? ""), "Nov 16 – 22, 2026");
   assert.equal(root.querySelectorAll('[role="columnheader"]').length, 7);
   assert.equal(root.querySelectorAll("[data-slot-start]").length, 7 * 48);
   await view("workWeek");
@@ -127,10 +119,7 @@ test("uncontrolled: v-model events fire; controlled: props win", async () => {
     options: { ...base, view: "week", date: "2026-12-17" },
   });
   await nextTick();
-  assert.equal(
-    norm(controlledRoot.querySelector("h2")?.textContent ?? ""),
-    "Dec 14 – 20, 2026",
-  );
+  assert.equal(norm(controlledRoot.querySelector("h2")?.textContent ?? ""), "Dec 14 – 20, 2026");
 });
 
 test("onVisibleRangeChange fires once after mount and on real changes", async () => {
@@ -150,9 +139,7 @@ test("onVisibleRangeChange fires once after mount and on real changes", async ()
 
 test("min disables the previous button", async () => {
   const root = el(mountRef({ ...base, min: "2026-11-10" }));
-  const prev = root.querySelector(
-    'button[aria-label="Previous"]',
-  ) as HTMLElement;
+  const prev = root.querySelector('button[aria-label="Previous"]') as HTMLElement;
   assert.equal(prev.getAttribute("aria-disabled"), "true");
   assert.equal(prev.hasAttribute("data-disabled"), true);
   click(prev);
@@ -172,12 +159,7 @@ test("clicking a day calls dateActivate and nothing else (C6)", async () => {
   await nextTick();
   assert.deepEqual(calls, ["20 pointer"]);
   assert.equal(root.querySelector("h2")?.textContent, "November 2026");
-  assert.equal(
-    root
-      .querySelector('[data-chrono-key="2026-11-20"]')
-      ?.getAttribute("tabindex"),
-    "0",
-  );
+  assert.equal(root.querySelector('[data-chrono-key="2026-11-20"]')?.getAttribute("tabindex"), "0");
 });
 
 test("consumer attrs merge: class and listeners stay, contract attributes win", async () => {
@@ -185,24 +167,20 @@ test("consumer attrs merge: class and listeners stay, contract attributes win", 
   const wrapper = mount(
     {
       render: () =>
-        h(
-          Calendar,
-          { ...base, class: "my-calendar", "data-view": "ignored" } as never,
-          () => [
-            h(CalendarPrevButton, {
-              class: "prev",
-              "aria-label": "ignored",
-              onClick: () => clicks.push("consumer"),
-            }),
-            h(CalendarNextButton),
-            h(CalendarTitle, { class: "title" }),
-            h(CalendarViewButton, { view: "week" }),
-            h(CalendarMonthGrid, null, {
-              default: ({ day }: { day: { date: { day: number } } }) =>
-                h("span", { class: "num" }, String(day.date.day)),
-            }),
-          ],
-        ),
+        h(Calendar, { ...base, class: "my-calendar", "data-view": "ignored" } as never, () => [
+          h(CalendarPrevButton, {
+            class: "prev",
+            "aria-label": "ignored",
+            onClick: () => clicks.push("consumer"),
+          }),
+          h(CalendarNextButton),
+          h(CalendarTitle, { class: "title" }),
+          h(CalendarViewButton, { view: "week" }),
+          h(CalendarMonthGrid, null, {
+            default: ({ day }: { day: { date: { day: number } } }) =>
+              h("span", { class: "num" }, String(day.date.day)),
+          }),
+        ]),
     },
     { attachTo: document.body },
   );

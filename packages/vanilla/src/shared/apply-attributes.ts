@@ -19,10 +19,7 @@ function styleText(properties: Record<string, string>): string {
  * properties become the element's `style` (plan 05 R2). Use it in your own
  * templates: `applyAttributes(cell, calendar.controller.getCellAttributes(day))`.
  */
-export function applyAttributes(
-  element: Element,
-  attributes: Attributes,
-): void {
+export function applyAttributes(element: Element, attributes: Attributes): void {
   const { attributes: attrs } = splitProperties(attributes);
   const next: Record<string, string> = normalizeAttributes(attrs);
   const properties = toStyleProperties(attributes);

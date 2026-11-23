@@ -2,12 +2,7 @@ import assert from "node:assert/strict";
 import { afterEach, beforeEach, test } from "node:test";
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { defineComponent, h, nextTick, ref } from "vue";
-import {
-  DatePicker,
-  DateRangePicker,
-  DateTimePicker,
-  TimePicker,
-} from "../dist/index.js";
+import { DatePicker, DateRangePicker, DateTimePicker, TimePicker } from "../dist/index.js";
 import { resetDom } from "./support/dom.ts";
 
 const NOW = Date.UTC(2026, 10, 17, 12);
@@ -28,14 +23,8 @@ function open(props: Record<string, unknown> = {}, Picker = DatePicker) {
       setup: () => () =>
         h(Picker.Root as never, { ...base, ...props }, () => [
           h(Picker.Input as never, { "data-testid": "input" }),
-          h(
-            Picker.Trigger as never,
-            { "data-testid": "trigger" },
-            () => "Open",
-          ),
-          h(Picker.Content as never, { "data-testid": "content" }, () =>
-            h(Picker.Panel as never),
-          ),
+          h(Picker.Trigger as never, { "data-testid": "trigger" }, () => "Open"),
+          h(Picker.Content as never, { "data-testid": "content" }, () => h(Picker.Panel as never)),
         ]),
     }),
     { attachTo: document.body },
@@ -50,14 +39,13 @@ const day = (key: string) =>
   document.body.querySelector(
     `[data-chrono-key="${key}"]:not([data-outside-month])`,
   ) as HTMLElement;
-const click = (el: Element) =>
-  el.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+const click = (el: Element) => el.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
 const press = (el: Element, type: string) =>
   el.dispatchEvent(
-    new (window as never as { PointerEvent: typeof PointerEvent }).PointerEvent(
-      type,
-      { bubbles: true, button: 0 },
-    ),
+    new (window as never as { PointerEvent: typeof PointerEvent }).PointerEvent(type, {
+      bubbles: true,
+      button: 0,
+    }),
   );
 
 test("the trigger opens a labelled dialog and the ARIA contract is set", async () => {
@@ -69,23 +57,15 @@ test("the trigger opens a labelled dialog and the ARIA contract is set", async (
   const content = q("content") as HTMLElement;
   assert.equal(content.getAttribute("role"), "dialog");
   assert.equal(content.getAttribute("aria-label"), "Choose date");
-  assert.equal(
-    (q("trigger") as HTMLElement).getAttribute("aria-haspopup"),
-    "dialog",
-  );
-  assert.equal(
-    (q("trigger") as HTMLElement).getAttribute("aria-expanded"),
-    "true",
-  );
+  assert.equal((q("trigger") as HTMLElement).getAttribute("aria-haspopup"), "dialog");
+  assert.equal((q("trigger") as HTMLElement).getAttribute("aria-expanded"), "true");
 });
 
 test("Alt+ArrowDown on the input opens it, plain keys do not", async () => {
   open();
   await wait(20);
   const input = q("input") as HTMLElement;
-  input.dispatchEvent(
-    new window.KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }),
-  );
+  input.dispatchEvent(new window.KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
   await wait();
   assert.equal(isOpen(), false);
   input.dispatchEvent(
@@ -117,10 +97,7 @@ test("a press on an input segment keeps it open; a press outside closes", async 
   await wait(20);
   click(q("trigger") as HTMLElement);
   await wait();
-  press(
-    (q("input") as HTMLElement).querySelector("[role=spinbutton]") as Element,
-    "pointerdown",
-  );
+  press((q("input") as HTMLElement).querySelector("[role=spinbutton]") as Element, "pointerdown");
   await wait();
   assert.equal(isOpen(), true, "still open");
   press(document.body, "pointerdown");
@@ -158,11 +135,7 @@ test("a controlled open prop stays closed until the app opens it", async () => {
           },
           () => [
             h(DatePicker.Input as never),
-            h(
-              DatePicker.Trigger as never,
-              { "data-testid": "trigger" },
-              () => "Open",
-            ),
+            h(DatePicker.Trigger as never, { "data-testid": "trigger" }, () => "Open"),
             h(DatePicker.Content as never, { "data-testid": "content" }),
           ],
         ),
@@ -225,18 +198,12 @@ test("time and date-time pickers open with their own labels", async () => {
   await wait(20);
   click(q("trigger") as HTMLElement);
   await wait();
-  assert.equal(
-    (q("content") as HTMLElement).getAttribute("aria-label"),
-    "Choose time",
-  );
+  assert.equal((q("content") as HTMLElement).getAttribute("aria-label"), "Choose time");
   mounted.pop()?.unmount();
   resetDom();
   open({}, DateTimePicker as never);
   await wait(20);
   click(q("trigger") as HTMLElement);
   await wait();
-  assert.equal(
-    (q("content") as HTMLElement).getAttribute("aria-label"),
-    "Choose date and time",
-  );
+  assert.equal((q("content") as HTMLElement).getAttribute("aria-label"), "Choose date and time");
 });

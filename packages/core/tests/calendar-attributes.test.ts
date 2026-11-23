@@ -15,8 +15,7 @@ const base: CalendarOptions = {
   now: NOW,
   weekStartsOn: 1,
 };
-const norm = (record: Record<string, unknown>) =>
-  normalizeAttributes(record as never);
+const norm = (record: Record<string, unknown>) => normalizeAttributes(record as never);
 const FORBIDDEN = /^(style|class|classname)$/i;
 
 function allRecords(
@@ -36,15 +35,10 @@ function allRecords(
   const layout = state.layout;
   if (layout.kind === "month") {
     out.columnHeader = c.getColumnHeaderAttributes(layout.weekdays[0] as never);
-    out.cell = c.getCellAttributes(
-      layout.months[0]?.weeks[0]?.days[0] as never,
-    );
+    out.cell = c.getCellAttributes(layout.months[0]?.weeks[0]?.days[0] as never);
   } else if (layout.kind === "time-grid") {
     out.dayHeader = c.getColumnHeaderAttributes(layout.days[0] as never);
-    out.slot = c.getSlotAttributes(
-      layout.slots[0] as never,
-      layout.days[0] as never,
-    );
+    out.slot = c.getSlotAttributes(layout.slots[0] as never, layout.days[0] as never);
   } else {
     out.agendaDay = c.getAgendaDayAttributes(layout.days[0] as never);
   }
@@ -110,9 +104,7 @@ test("attribute contract for every element (month)", () => {
 test("today and focused cells", () => {
   const c = createCalendarController(base);
   const layout = c.getState().layout as any;
-  const today = layout.months[0].weeks
-    .flatMap((w: any) => w.days)
-    .find((d: any) => d.today);
+  const today = layout.months[0].weeks.flatMap((w: any) => w.days).find((d: any) => d.today);
   const attrs = norm(c.getCellAttributes(today));
   assert.equal(attrs["aria-current"], "date");
   assert.equal(attrs.tabindex, "0");
@@ -151,9 +143,7 @@ test("time grid, agenda and multi-month attributes", () => {
     "data-slot-start": "00:00:00",
   });
   const layout = week.getState().layout as any;
-  const nine = layout.slots.find(
-    (s: any) => s.start.hour === 9 && s.start.minute === 0,
-  );
+  const nine = layout.slots.find((s: any) => s.start.hour === 9 && s.start.minute === 0);
   assert.deepEqual(norm(week.getSlotAttributes(nine, layout.days[0])), {
     role: "gridcell",
     tabindex: "-1",
@@ -161,10 +151,7 @@ test("time grid, agenda and multi-month attributes", () => {
     "data-slot-start": "09:00:00",
     "data-working-hours": "",
   });
-  assert.equal(
-    "data-working-hours" in norm(week.getSlotAttributes(nine, layout.days[6])),
-    false,
-  ); // Sunday
+  assert.equal("data-working-hours" in norm(week.getSlotAttributes(nine, layout.days[6])), false); // Sunday
   const agenda = createCalendarController({ ...base, defaultView: "agenda" });
   const b = allRecords(agenda);
   assert.deepEqual(norm(b.agenda as never), {
@@ -217,9 +204,7 @@ test("no record contains style or class (02 §2.8), including the Mini Calendar"
   const records: Record<string, unknown>[] = [];
   for (const view of ["month", "week", "agenda", "multiMonth"]) {
     records.push(
-      ...Object.values(
-        allRecords(createCalendarController({ ...base, defaultView: view })),
-      ),
+      ...Object.values(allRecords(createCalendarController({ ...base, defaultView: view }))),
     );
   }
   const mini = createMiniCalendarController({
@@ -246,8 +231,7 @@ test("no record contains style or class (02 §2.8), including the Mini Calendar"
   );
   assert.ok(records.length > 30);
   for (const record of records) {
-    for (const key of Object.keys(record))
-      assert.doesNotMatch(key, FORBIDDEN, key);
+    for (const key of Object.keys(record)) assert.doesNotMatch(key, FORBIDDEN, key);
   }
 });
 

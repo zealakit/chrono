@@ -51,26 +51,15 @@ export function mergeProps(consumer: Props, chrono: Props): Props {
   const merged: Props = { ...consumer, ...chrono };
   if ("class" in consumer) merged.class = consumer.class;
   if ("style" in consumer || "style" in chrono) {
-    const parts = [
-      styleString(consumer.style),
-      styleString(chrono.style),
-    ].filter(Boolean);
+    const parts = [styleString(consumer.style), styleString(chrono.style)].filter(Boolean);
     merged.style = parts.length > 0 ? parts.join("; ") : undefined;
   }
   for (const [key, value] of Object.entries(chrono)) {
     const own = consumer[key];
-    if (
-      /^on[a-z]/.test(key) &&
-      typeof value === "function" &&
-      typeof own === "function"
-    ) {
-      merged[key] = (
-        event: { defaultPrevented?: boolean } | undefined,
-        ...rest: unknown[]
-      ) => {
+    if (/^on[a-z]/.test(key) && typeof value === "function" && typeof own === "function") {
+      merged[key] = (event: { defaultPrevented?: boolean } | undefined, ...rest: unknown[]) => {
         (own as (...args: unknown[]) => void)(event, ...rest);
-        if (!event?.defaultPrevented)
-          (value as (...args: unknown[]) => void)(event, ...rest);
+        if (!event?.defaultPrevented) (value as (...args: unknown[]) => void)(event, ...rest);
       };
     }
   }

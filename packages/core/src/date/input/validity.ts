@@ -1,8 +1,4 @@
-import {
-  type DateConstraints,
-  type PlainDate,
-  getDateStatus,
-} from "../../foundation/index.js";
+import { type DateConstraints, type PlainDate, getDateStatus } from "../../foundation/index.js";
 
 export type DateValidity =
   | "empty"

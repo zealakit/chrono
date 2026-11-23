@@ -26,21 +26,14 @@ const type = (text: string) => {
 };
 
 test("input: one segment group; focus crosses the date/time boundary and survives re-render", () => {
-  const root = mount(
-    `<div data-chrono-datetime-input data-hour-cycle="h23" ${base}></div>`,
-  );
+  const root = mount(`<div data-chrono-datetime-input data-hour-cycle="h23" ${base}></div>`);
   const changes: unknown[] = [];
-  root.addEventListener("chrono:valuechange", (e) =>
-    changes.push((e as CustomEvent).detail.value),
-  );
+  root.addEventListener("chrono:valuechange", (e) => changes.push((e as CustomEvent).detail.value));
   assert.deepEqual(
     segments(root).map((s) => s.getAttribute("data-chrono-part")),
     ["month", "day", "year", "hour", "minute"],
   );
-  assert.equal(
-    segments(root).filter((s) => s.getAttribute("tabindex") === "0").length,
-    1,
-  );
+  assert.equal(segments(root).filter((s) => s.getAttribute("tabindex") === "0").length, 1);
   segments(root)[0]?.focus();
   type("11172026");
   assert.equal(document.activeElement, segments(root)[3]);
@@ -66,8 +59,7 @@ test("input: text mode with two fields, a paste fills both; form reset", () => {
   const root = mount(
     `<form><div data-chrono-datetime-input data-mode="text" data-hour-cycle="h23" data-name="when" data-default-value="2026-05-01T08:00" ${base}></div></form>`,
   );
-  const fields = () =>
-    [...root.querySelectorAll("input[type=text]")] as HTMLInputElement[];
+  const fields = () => [...root.querySelectorAll("input[type=text]")] as HTMLInputElement[];
   assert.deepEqual(
     fields().map((f) => f.getAttribute("aria-label")),
     ["Date", "Time"],
@@ -96,9 +88,7 @@ test("range input: two groups and names", () => {
   );
   assert.equal(root.querySelectorAll("[data-chrono-datetime-input]").length, 2);
   assert.deepEqual(
-    [...root.querySelectorAll("input[type=hidden]")].map(
-      (i) => (i as HTMLInputElement).name,
-    ),
+    [...root.querySelectorAll("input[type=hidden]")].map((i) => (i as HTMLInputElement).name),
     ["stay-start", "stay-end"],
   );
 });
@@ -132,19 +122,14 @@ test("range panel: commit on the end time", () => {
     `<div data-chrono-datetime-panel="range" data-time-zone="UTC" data-hour-cycle="h23" data-min-duration="60" ${base}></div>`,
   );
   const commits: unknown[] = [];
-  root.addEventListener("chrono:valuecommit", (e) =>
-    commits.push((e as CustomEvent).detail.value),
-  );
+  root.addEventListener("chrono:valuecommit", (e) => commits.push((e as CustomEvent).detail.value));
   const panels = root.querySelectorAll("[data-chrono-time-panel]");
   assert.equal(panels.length, 2);
   click(key(root, "2026-11-20"));
   click(key(root, "2026-11-20"));
   click(key(panels[0] as Element, "hour:14"));
   click(key(panels[0] as Element, "minute:0"));
-  assert.equal(
-    key(panels[1] as Element, "hour:13").getAttribute("aria-disabled"),
-    "true",
-  );
+  assert.equal(key(panels[1] as Element, "hour:13").getAttribute("aria-disabled"), "true");
   click(key(panels[1] as Element, "hour:15"));
   click(key(panels[1] as Element, "minute:30"));
   assert.equal(commits.length, 1);

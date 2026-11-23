@@ -15,10 +15,8 @@ export type DatePanelApi = ReturnType<typeof bindPanel>;
 export const useDatePanel = (options: DatePanelOptions = {}): DatePanelApi =>
   bindPanel(createDatePanelController(options));
 
-export const useDateRangePanel = (
-  options: DateRangePanelOptions = {},
-): DatePanelApi => bindPanel(createDateRangePanelController(options));
+export const useDateRangePanel = (options: DateRangePanelOptions = {}): DatePanelApi =>
+  bindPanel(createDateRangePanelController(options));
 
-export const useMultiDatePanel = (
-  options: MultiDatePanelOptions = {},
-): DatePanelApi => bindPanel(createMultiDatePanelController(options));
+export const useMultiDatePanel = (options: MultiDatePanelOptions = {}): DatePanelApi =>
+  bindPanel(createMultiDatePanelController(options));

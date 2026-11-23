@@ -58,9 +58,7 @@ export function bindPanel<S, O>(
   let keyboardMove = false;
 
   const onClick = (event: Event): void => {
-    const action = (event.target as Element | null)?.closest?.(
-      "[data-chrono-action]",
-    );
+    const action = (event.target as Element | null)?.closest?.("[data-chrono-action]");
     if (action && root.contains(action)) {
       const name = action.getAttribute("data-chrono-action");
       if (name === "prev" || name === "next" || name === "today") {
@@ -77,10 +75,7 @@ export function bindPanel<S, O>(
     }
     const hit = cellOf(event.target, root);
     if (!hit) return;
-    if (
-      controller.getState().kind === "multi" &&
-      (event as MouseEvent).shiftKey
-    ) {
+    if (controller.getState().kind === "multi" && (event as MouseEvent).shiftKey) {
       controller.extendTo(hit.date);
     } else {
       controller.pick(hit.date, "pointer");

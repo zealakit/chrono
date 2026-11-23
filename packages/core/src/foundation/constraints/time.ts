@@ -1,9 +1,5 @@
 import { compare } from "../values/compare.js";
-import {
-  SECONDS_PER_DAY,
-  fromSecondOfDay,
-  toSecondOfDay,
-} from "../values/plain-time.js";
+import { SECONDS_PER_DAY, fromSecondOfDay, toSecondOfDay } from "../values/plain-time.js";
 import type { PlainTime } from "../values/types.js";
 
 export type TimeStep = { minutes?: number; seconds?: number };
@@ -30,18 +26,13 @@ export type TimeStatus = { selectable: boolean; reason?: TimeStatusReason };
 export function stepToSeconds(step: TimeStep | undefined): number {
   const seconds = (step?.minutes ?? 0) * 60 + (step?.seconds ?? 0);
   if (!Number.isFinite(seconds) || seconds < 0) {
-    throw new RangeError(
-      "Time step must be a positive number of minutes or seconds.",
-    );
+    throw new RangeError("Time step must be a positive number of minutes or seconds.");
   }
   return seconds;
 }
 
 /** Order: min, max, step alignment (from midnight), disabled ranges, predicate. */
-export function getTimeStatus(
-  time: PlainTime,
-  constraints: TimeConstraints = {},
-): TimeStatus {
+export function getTimeStatus(time: PlainTime, constraints: TimeConstraints = {}): TimeStatus {
   const { min, max, step, disabledRanges, isTimeDisabled } = constraints;
   if (min && compare(time, min) < 0) {
     return { selectable: false, reason: "before-min" };

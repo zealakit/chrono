@@ -1,8 +1,4 @@
-import {
-  type PlainDateTime,
-  compare,
-  toEpochDay,
-} from "../../foundation/index.js";
+import { type PlainDateTime, compare, toEpochDay } from "../../foundation/index.js";
 import { coveredDays } from "./normalize.js";
 import { compareMonthSegments } from "./sort.js";
 import type {
@@ -82,11 +78,7 @@ export function layoutMonthEvents<T extends CalendarEventInput>(
   const pieces: Piece<T>[] = [];
 
   for (const event of events) {
-    const { firstDay, lastDay } = coveredDays(
-      event.start,
-      event.end,
-      event.allDay,
-    );
+    const { firstDay, lastDay } = coveredDays(event.start, event.end, event.allDay);
     const rows = new Map<
       string,
       {
@@ -112,9 +104,7 @@ export function layoutMonthEvents<T extends CalendarEventInput>(
     for (const row of rows.values()) {
       row.cells.sort((a, b) => a.column - b.column);
       const first = row.cells[0] as (typeof row.cells)[number];
-      const last = row.cells[
-        row.cells.length - 1
-      ] as (typeof row.cells)[number];
+      const last = row.cells[row.cells.length - 1] as (typeof row.cells)[number];
       const base = {
         event: event.event,
         start: event.start,
@@ -186,11 +176,7 @@ export function layoutMonthEvents<T extends CalendarEventInput>(
         lanes[lane] = new Set();
       }
       const occupied = lanes[lane];
-      for (
-        let c = segment.startColumn;
-        c < segment.startColumn + segment.days;
-        c += 1
-      ) {
+      for (let c = segment.startColumn; c < segment.startColumn + segment.days; c += 1) {
         occupied.add(c);
       }
       result.push({ ...segment, lane });
@@ -199,11 +185,7 @@ export function layoutMonthEvents<T extends CalendarEventInput>(
   return result;
 }
 
-function laneOverlaps(
-  occupied: Set<number> | undefined,
-  start: number,
-  days: number,
-): boolean {
+function laneOverlaps(occupied: Set<number> | undefined, start: number, days: number): boolean {
   if (!occupied) {
     return false;
   }

@@ -14,8 +14,7 @@ function walk(dir: string): string[] {
 }
 
 const files = walk(dist).filter((file) => file.endsWith(".js"));
-const startsWithDirective = (text: string) =>
-  /^\s*["']use client["'];?/.test(text);
+const startsWithDirective = (text: string) => /^\s*["']use client["'];?/.test(text);
 const definesComponentOrHook = (text: string) =>
   /\bforwardRef\(|\bcreateContext\(|\buse(State|Effect|Ref|Memo|Context|SyncExternalStore|LayoutEffect|Id)\(|\/jsx-runtime/.test(
     text,
@@ -27,10 +26,7 @@ test('every file that defines a component or hook starts with "use client"', () 
   for (const file of files) {
     const text = readFileSync(file, "utf8");
     if (definesComponentOrHook(text)) {
-      assert.ok(
-        startsWithDirective(text),
-        `${relative(dist, file)} needs "use client"`,
-      );
+      assert.ok(startsWithDirective(text), `${relative(dist, file)} needs "use client"`);
     }
   }
 });
@@ -39,11 +35,7 @@ test("entry files and utility modules have no directive (C13)", () => {
   const entries = files.filter(isEntry);
   assert.ok(entries.length >= 2);
   for (const file of entries) {
-    assert.equal(
-      startsWithDirective(readFileSync(file, "utf8")),
-      false,
-      relative(dist, file),
-    );
+    assert.equal(startsWithDirective(readFileSync(file, "utf8")), false, relative(dist, file));
   }
   for (const name of [
     "calendar/utilities.js",
@@ -51,11 +43,7 @@ test("entry files and utility modules have no directive (C13)", () => {
     "shared/merge-props.js",
     "shared/to-react-props.js",
   ]) {
-    assert.equal(
-      startsWithDirective(readFileSync(join(dist, name), "utf8")),
-      false,
-      name,
-    );
+    assert.equal(startsWithDirective(readFileSync(join(dist, name), "utf8")), false, name);
   }
 });
 

@@ -10,11 +10,7 @@ export const DATETIME_FIXTURE = fileURLToPath(
 export type DateTimeStep = { click?: string; press?: string; type?: string };
 export type DateTimeScenario = {
   name: string;
-  kind:
-    | "datetime-panel"
-    | "datetime-range-panel"
-    | "datetime-input"
-    | "datetime-range-input";
+  kind: "datetime-panel" | "datetime-range-panel" | "datetime-input" | "datetime-range-input";
   options: Record<string, unknown>;
   steps: DateTimeStep[];
   snapshot?: string;
@@ -36,9 +32,7 @@ const parseValue = (value: unknown): unknown => {
 };
 
 /** JSON options to real options (ISO strings to dates). */
-export function toDateTimeOptions(
-  scenario: DateTimeScenario,
-): Record<string, unknown> {
+export function toDateTimeOptions(scenario: DateTimeScenario): Record<string, unknown> {
   const options = { ...scenario.options };
   for (const key of ["value", "defaultValue"]) {
     if (key in options) options[key] = parseValue(options[key]);
@@ -47,10 +41,7 @@ export function toDateTimeOptions(
 }
 
 /** Apply one step with DOM events, the way a user would. */
-export function applyDateTimeStep(
-  container: Element,
-  step: DateTimeStep,
-): void {
+export function applyDateTimeStep(container: Element, step: DateTimeStep): void {
   if (step.click) {
     const target = container.querySelector(`[data-chrono-key="${step.click}"]`);
     if (!target) throw new Error(`step target not found: ${step.click}`);
@@ -69,31 +60,21 @@ export function applyDateTimeStep(
 }
 
 /** The `data-*` options `initTimeElements` reads, as attributes (kebab-case). */
-export function toDateTimeDataAttributes(
-  input: Record<string, unknown>,
-): string {
+export function toDateTimeDataAttributes(input: Record<string, unknown>): string {
   // The declarative path reads the nested panel options from flat `data-*` attributes.
   const options: Record<string, unknown> = { ...input };
-  const date = options.date as
-    | { weekStartsOn?: number; months?: number }
-    | undefined;
-  const time = (options.time ?? options.startTime) as
-    | { hourCycle?: string }
-    | undefined;
-  for (const key of ["date", "time", "startTime", "endTime"])
-    delete options[key];
-  if (date?.weekStartsOn !== undefined)
-    options.weekStartsOn = date.weekStartsOn;
+  const date = options.date as { weekStartsOn?: number; months?: number } | undefined;
+  const time = (options.time ?? options.startTime) as { hourCycle?: string } | undefined;
+  for (const key of ["date", "time", "startTime", "endTime"]) delete options[key];
+  if (date?.weekStartsOn !== undefined) options.weekStartsOn = date.weekStartsOn;
   if (date?.months !== undefined) options.months = date.months;
   if (time?.hourCycle !== undefined && options.hourCycle === undefined)
     options.hourCycle = time.hourCycle;
-  const kebab = (name: string) =>
-    name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+  const kebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
   return Object.entries(options)
     .filter(([key]) => key !== "id")
     .map(([key, value]) => {
-      if (key === "step")
-        return `data-step="${(value as { minutes?: number }).minutes ?? ""}"`;
+      if (key === "step") return `data-step="${(value as { minutes?: number }).minutes ?? ""}"`;
       if (typeof value === "boolean") return value ? `data-${kebab(key)}` : "";
       if (value && typeof value === "object") {
         const range = value as { start: string; end: string };

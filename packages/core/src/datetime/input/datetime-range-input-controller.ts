@@ -6,11 +6,7 @@ import {
   getHiddenInputs,
 } from "../../foundation/index.js";
 import { sameDateTime } from "../compose.js";
-import {
-  type DateTimeRangeReason,
-  checkDateTimeRange,
-  getBounds,
-} from "../constraints.js";
+import { type DateTimeRangeReason, checkDateTimeRange, getBounds } from "../constraints.js";
 import type { DateTimeRangeValue, DateTimeValue } from "../types.js";
 import {
   type DateTimeInputController,
@@ -22,12 +18,7 @@ import {
 
 export type DateTimeRangeInputOptions = Omit<
   DateTimeInputOptions,
-  | "value"
-  | "defaultValue"
-  | "onValueChange"
-  | "onValueCommit"
-  | "name"
-  | "onFocusEdge"
+  "value" | "defaultValue" | "onValueChange" | "onValueCommit" | "name" | "onFocusEdge"
 > & {
   value?: DateTimeRangeValue;
   defaultValue?: DateTimeRangeValue;
@@ -74,10 +65,7 @@ export type DateTimeRangeInputController = {
 
 const sameRange = (a: DateTimeRangeValue, b: DateTimeRangeValue): boolean =>
   a === b ||
-  (a !== null &&
-    b !== null &&
-    sameDateTime(a.start, b.start) &&
-    sameDateTime(a.end, b.end));
+  (a !== null && b !== null && sameDateTime(a.start, b.start) && sameDateTime(a.end, b.end));
 
 /** Two date-time inputs in one group (plan 08 X10). */
 export function createDateTimeRangeInputController(
@@ -108,16 +96,10 @@ export function createDateTimeRangeInputController(
     // The fields only format the hidden value; this range names the inputs.
     return {
       ...shared,
-      name:
-        options.name || options.startName || options.endName
-          ? "value"
-          : undefined,
+      name: options.name || options.startName || options.endName ? "value" : undefined,
     };
   };
-  const combine = (
-    start: DateTimeValue,
-    end: DateTimeValue,
-  ): DateTimeRangeValue =>
+  const combine = (start: DateTimeValue, end: DateTimeValue): DateTimeRangeValue =>
     start === null && end === null ? null : { start, end };
   const setSide = (side: "start" | "end", value: DateTimeValue): void => {
     const now = control.get();
@@ -157,12 +139,9 @@ export function createDateTimeRangeInputController(
     const end = endCtl.getState();
     let validity: DateTimeRangeValidity;
     let duration: number | null = null;
-    if (start.validity === "empty" && end.validity === "empty")
-      validity = "empty";
-    else if (start.validity !== "valid" && start.validity !== "empty")
-      validity = start.validity;
-    else if (end.validity !== "valid" && end.validity !== "empty")
-      validity = end.validity;
+    if (start.validity === "empty" && end.validity === "empty") validity = "empty";
+    else if (start.validity !== "valid" && start.validity !== "empty") validity = start.validity;
+    else if (end.validity !== "valid" && end.validity !== "empty") validity = end.validity;
     else if (!start.value || !end.value) validity = "incomplete";
     else {
       const check = checkDateTimeRange(start.value, end.value, {
@@ -191,14 +170,8 @@ export function createDateTimeRangeInputController(
       disabled: start.disabled,
       readOnly: start.readOnly,
       hidden: getHiddenInputs([
-        [
-          options.startName ?? (name ? `${name}-start` : undefined),
-          start.hidden[0]?.value ?? null,
-        ],
-        [
-          options.endName ?? (name ? `${name}-end` : undefined),
-          end.hidden[0]?.value ?? null,
-        ],
+        [options.startName ?? (name ? `${name}-start` : undefined), start.hidden[0]?.value ?? null],
+        [options.endName ?? (name ? `${name}-end` : undefined), end.hidden[0]?.value ?? null],
       ]),
       messages: start.messages,
     };

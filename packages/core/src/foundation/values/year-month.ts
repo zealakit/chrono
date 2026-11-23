@@ -21,15 +21,10 @@ export function plainYearMonth(year: number, month: number): PlainYearMonth {
 export const toPlainYearMonth = (date: PlainDate): PlainYearMonth =>
   plainYearMonth(date.year, date.month);
 
-export const compareYearMonth = (
-  a: PlainYearMonth,
-  b: PlainYearMonth,
-): number => a.year * 12 + a.month - (b.year * 12 + b.month);
+export const compareYearMonth = (a: PlainYearMonth, b: PlainYearMonth): number =>
+  a.year * 12 + a.month - (b.year * 12 + b.month);
 
-export function addMonthsToYearMonth(
-  value: PlainYearMonth,
-  months: number,
-): PlainYearMonth {
+export function addMonthsToYearMonth(value: PlainYearMonth, months: number): PlainYearMonth {
   const total = value.year * 12 + (value.month - 1) + months;
   const year = Math.floor(total / 12);
   return plainYearMonth(year, total - year * 12 + 1);

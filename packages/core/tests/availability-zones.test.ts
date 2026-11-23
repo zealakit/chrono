@@ -8,8 +8,7 @@ import {
   type PlainDate,
 } from "../dist/foundation/index.js";
 
-const d = (year: number, month: number, day: number): PlainDate =>
-  plainDate(year, month, day);
+const d = (year: number, month: number, day: number): PlainDate => plainDate(year, month, day);
 const t = (hour: number, minute = 0) => plainTime(hour, minute);
 
 const startOf = (piece: { start: number } | undefined): number => {
@@ -59,9 +58,7 @@ test("a rule starting inside a DST gap starts at the gap end", () => {
   const availability = createAvailability(
     {
       timeZone: "America/New_York",
-      blocked: [
-        { type: "range", start: "2026-03-08T02:00", end: "2026-03-08T03:30" },
-      ],
+      blocked: [{ type: "range", start: "2026-03-08T02:00", end: "2026-03-08T03:30" }],
     },
     { timeZone: "America/New_York" },
   );

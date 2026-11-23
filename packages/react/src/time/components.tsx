@@ -13,11 +13,7 @@ import type {
   TimeRangePanelOptions,
   TimeSegmentView,
 } from "@zealakit/chrono-core/time";
-import {
-  type ComponentPropsWithoutRef,
-  type ReactNode,
-  forwardRef,
-} from "react";
+import { type ComponentPropsWithoutRef, type ReactNode, forwardRef } from "react";
 import { mergeProps } from "../shared/merge-props.js";
 import { Part } from "../shared/part.js";
 import { composeRefs } from "../shared/slot.js";
@@ -43,10 +39,7 @@ type PartProps<T extends keyof React.JSX.IntrinsicElements> = Omit<
 > & { asChild?: boolean };
 
 const withChrono = (consumer: object, chrono: object) =>
-  mergeProps(
-    consumer as Record<string, unknown>,
-    chrono as Record<string, unknown>,
-  );
+  mergeProps(consumer as Record<string, unknown>, chrono as Record<string, unknown>);
 
 // ---------------------------------------------------------------- inputs
 
@@ -74,22 +67,21 @@ export type TimeInputSegmentProps = PartProps<"span"> & {
 };
 
 /** One editable part (day, month or year). */
-export const TimeInputSegment = forwardRef<
-  HTMLSpanElement,
-  TimeInputSegmentProps
->(function TimeInputSegment({ segment, children, asChild, ...rest }, ref) {
-  const field = useTimeFieldContext("TimeInputSegment");
-  return (
-    <Part
-      as="span"
-      asChild={asChild}
-      ref={ref as never}
-      {...withChrono(rest, field.getSegmentProps(segment))}
-    >
-      {children ?? segment.text}
-    </Part>
-  );
-});
+export const TimeInputSegment = forwardRef<HTMLSpanElement, TimeInputSegmentProps>(
+  function TimeInputSegment({ segment, children, asChild, ...rest }, ref) {
+    const field = useTimeFieldContext("TimeInputSegment");
+    return (
+      <Part
+        as="span"
+        asChild={asChild}
+        ref={ref as never}
+        {...withChrono(rest, field.getSegmentProps(segment))}
+      >
+        {children ?? segment.text}
+      </Part>
+    );
+  },
+);
 
 export type TimeInputLiteralProps = PartProps<"span"> & {
   segment: TimeSegmentView;
@@ -97,62 +89,54 @@ export type TimeInputLiteralProps = PartProps<"span"> & {
 };
 
 /** A separator between parts. Hidden from assistive technology. */
-export const TimeInputLiteral = forwardRef<
-  HTMLSpanElement,
-  TimeInputLiteralProps
->(function TimeInputLiteral({ segment, children, asChild, ...rest }, ref) {
-  const field = useTimeFieldContext("TimeInputLiteral");
-  return (
-    <Part
-      as="span"
-      asChild={asChild}
-      ref={ref as never}
-      {...withChrono(rest, field.getSegmentProps(segment))}
-    >
-      {children ?? segment.text}
-    </Part>
-  );
-});
+export const TimeInputLiteral = forwardRef<HTMLSpanElement, TimeInputLiteralProps>(
+  function TimeInputLiteral({ segment, children, asChild, ...rest }, ref) {
+    const field = useTimeFieldContext("TimeInputLiteral");
+    return (
+      <Part
+        as="span"
+        asChild={asChild}
+        ref={ref as never}
+        {...withChrono(rest, field.getSegmentProps(segment))}
+      >
+        {children ?? segment.text}
+      </Part>
+    );
+  },
+);
 
 export type TimeInputTextFieldProps = PartProps<"input">;
 
 /** The native text field of `mode="text"`. */
-export const TimeInputTextField = forwardRef<
-  HTMLInputElement,
-  TimeInputTextFieldProps
->(function TimeInputTextField({ asChild, ...rest }, ref) {
-  const field = useTimeFieldContext("TimeInputTextField");
-  return (
-    <Part
-      as="input"
-      asChild={asChild}
-      ref={ref as never}
-      {...withChrono(rest, field.getTextFieldProps())}
-    />
-  );
-});
+export const TimeInputTextField = forwardRef<HTMLInputElement, TimeInputTextFieldProps>(
+  function TimeInputTextField({ asChild, ...rest }, ref) {
+    const field = useTimeFieldContext("TimeInputTextField");
+    return (
+      <Part
+        as="input"
+        asChild={asChild}
+        ref={ref as never}
+        {...withChrono(rest, field.getTextFieldProps())}
+      />
+    );
+  },
+);
 
 export type TimeInputClearButtonProps = PartProps<"button"> & {
   children?: ReactNode;
 };
 
-export const TimeInputClearButton = forwardRef<
-  HTMLButtonElement,
-  TimeInputClearButtonProps
->(function TimeInputClearButton({ children, asChild, ...rest }, ref) {
-  const field = useTimeFieldContext("TimeInputClearButton");
-  const props = field.getClearButtonProps();
-  return (
-    <Part
-      as="button"
-      asChild={asChild}
-      ref={ref as never}
-      {...withChrono(rest, props)}
-    >
-      {children ?? props["aria-label"]}
-    </Part>
-  );
-});
+export const TimeInputClearButton = forwardRef<HTMLButtonElement, TimeInputClearButtonProps>(
+  function TimeInputClearButton({ children, asChild, ...rest }, ref) {
+    const field = useTimeFieldContext("TimeInputClearButton");
+    const props = field.getClearButtonProps();
+    return (
+      <Part as="button" asChild={asChild} ref={ref as never} {...withChrono(rest, props)}>
+        {children ?? props["aria-label"]}
+      </Part>
+    );
+  },
+);
 
 /** The default content of a field: segments, or the text field. */
 function FieldContent() {
@@ -178,32 +162,31 @@ export type TimeInputProps = Omit<PartProps<"div">, keyof TimeInputOptions> &
   };
 
 /** A time field: segmented (default) or text. Use `TimeInputSegment` parts for custom layouts. */
-export const TimeInput = forwardRef<HTMLElement, TimeInputProps>(
-  function TimeInput({ children, asChild, ...props }, ref) {
-    const [options, rest] = splitTimeInputProps(props);
-    const input = useTimeInput({
-      ...options,
-      id: (props as { id?: string }).id,
-    });
-    const { ref: rootRef, ...rootProps } = input.getRootProps();
-    const { id: _id, ...elementProps } = rest;
-    return (
-      <TimeFieldContext.Provider value={input}>
-        <Part
-          as="div"
-          asChild={asChild}
-          ref={composeRefs(ref, rootRef)}
-          {...withChrono(elementProps, rootProps)}
-        >
-          {typeof children === "function"
-            ? children(input.state)
-            : (children ?? <FieldContent />)}
-          <HiddenInputs inputs={input.state.hidden} />
-        </Part>
-      </TimeFieldContext.Provider>
-    );
-  },
-);
+export const TimeInput = forwardRef<HTMLElement, TimeInputProps>(function TimeInput(
+  { children, asChild, ...props },
+  ref,
+) {
+  const [options, rest] = splitTimeInputProps(props);
+  const input = useTimeInput({
+    ...options,
+    id: (props as { id?: string }).id,
+  });
+  const { ref: rootRef, ...rootProps } = input.getRootProps();
+  const { id: _id, ...elementProps } = rest;
+  return (
+    <TimeFieldContext.Provider value={input}>
+      <Part
+        as="div"
+        asChild={asChild}
+        ref={composeRefs(ref, rootRef)}
+        {...withChrono(elementProps, rootProps)}
+      >
+        {typeof children === "function" ? children(input.state) : (children ?? <FieldContent />)}
+        <HiddenInputs inputs={input.state.hidden} />
+      </Part>
+    </TimeFieldContext.Provider>
+  );
+});
 
 type RangeFieldProps = PartProps<"div"> & {
   children?: ReactNode | ((state: TimeInputState) => ReactNode);
@@ -219,9 +202,7 @@ function RangeField({
   side: "start" | "end";
   forwardedRef: React.ForwardedRef<HTMLElement>;
 }) {
-  const range = useRangeContext(
-    side === "start" ? "TimeRangeInputStart" : "TimeRangeInputEnd",
-  );
+  const range = useRangeContext(side === "start" ? "TimeRangeInputStart" : "TimeRangeInputEnd");
   const field = range[side];
   const { ref: rootRef, ...rootProps } = field.getRootProps();
   return (
@@ -233,13 +214,10 @@ function RangeField({
         {...withChrono(rest, {
           ...rootProps,
           role: "group",
-          "aria-label":
-            field.state.messages[side === "start" ? "startTime" : "endTime"],
+          "aria-label": field.state.messages[side === "start" ? "startTime" : "endTime"],
         })}
       >
-        {typeof children === "function"
-          ? children(field.state)
-          : (children ?? <FieldContent />)}
+        {typeof children === "function" ? children(field.state) : (children ?? <FieldContent />)}
       </Part>
     </TimeFieldContext.Provider>
   );
@@ -252,9 +230,7 @@ const RangeContext = createContext<RangeContextValue | null>(null);
 function useRangeContext(part: string): RangeContextValue {
   const value = useContext(RangeContext);
   if (!value) {
-    throw new Error(
-      `[chrono-react] <${part}> must be used inside <TimeRangeInput>.`,
-    );
+    throw new Error(`[chrono-react] <${part}> must be used inside <TimeRangeInput>.`);
   }
   return value;
 }
@@ -271,43 +247,41 @@ export const TimeRangeInputEnd = forwardRef<HTMLElement, RangeFieldProps>(
   },
 );
 
-export type TimeRangeInputProps = Omit<
-  PartProps<"div">,
-  keyof TimeRangeInputOptions
-> &
+export type TimeRangeInputProps = Omit<PartProps<"div">, keyof TimeRangeInputOptions> &
   TimeRangeInputOptions & { children?: ReactNode };
 
 /** Two time fields (start and end) in one group, in both modes. */
-export const TimeRangeInput = forwardRef<HTMLElement, TimeRangeInputProps>(
-  function TimeRangeInput({ children, asChild, ...props }, ref) {
-    const [options, rest] = splitTimeRangeInputProps(props);
-    const range = useTimeRangeInput({
-      ...options,
-      id: (props as { id?: string }).id,
-    });
-    const { ref: rootRef, ...rootProps } = range.getRootProps();
-    const { id: _id, ...elementProps } = rest;
-    return (
-      <RangeContext.Provider value={range}>
-        <Part
-          as="div"
-          asChild={asChild}
-          ref={composeRefs(ref, rootRef)}
-          {...withChrono(elementProps, rootProps)}
-        >
-          {children ?? (
-            <>
-              <TimeRangeInputStart />
-              <span aria-hidden="true">–</span>
-              <TimeRangeInputEnd />
-            </>
-          )}
-          <HiddenInputs inputs={range.state.hidden} />
-        </Part>
-      </RangeContext.Provider>
-    );
-  },
-);
+export const TimeRangeInput = forwardRef<HTMLElement, TimeRangeInputProps>(function TimeRangeInput(
+  { children, asChild, ...props },
+  ref,
+) {
+  const [options, rest] = splitTimeRangeInputProps(props);
+  const range = useTimeRangeInput({
+    ...options,
+    id: (props as { id?: string }).id,
+  });
+  const { ref: rootRef, ...rootProps } = range.getRootProps();
+  const { id: _id, ...elementProps } = rest;
+  return (
+    <RangeContext.Provider value={range}>
+      <Part
+        as="div"
+        asChild={asChild}
+        ref={composeRefs(ref, rootRef)}
+        {...withChrono(elementProps, rootProps)}
+      >
+        {children ?? (
+          <>
+            <TimeRangeInputStart />
+            <span aria-hidden="true">–</span>
+            <TimeRangeInputEnd />
+          </>
+        )}
+        <HiddenInputs inputs={range.state.hidden} />
+      </Part>
+    </RangeContext.Provider>
+  );
+});
 
 // ---------------------------------------------------------------- panels
 
@@ -316,10 +290,7 @@ export type TimePanelOptionProps = PartProps<"div"> & {
   /** Receives the option and, in slot mode, the app's slot (with its `data`). */
   children?:
     | ReactNode
-    | ((
-        option: TimePanelOptionState,
-        slot: BookingSlot | undefined,
-      ) => ReactNode);
+    | ((option: TimePanelOptionState, slot: BookingSlot | undefined) => ReactNode);
 };
 
 /** One time (or slot). Custom content can read `slot.data`. */
@@ -334,9 +305,7 @@ export const TimePanelOption = forwardRef<HTMLElement, TimePanelOptionProps>(
         ref={ref as never}
         {...withChrono(rest, panel.getOptionProps(option))}
       >
-        {typeof children === "function"
-          ? children(option, slot)
-          : (children ?? option.text)}
+        {typeof children === "function" ? children(option, slot) : (children ?? option.text)}
       </Part>
     );
   },
@@ -361,9 +330,7 @@ export const TimePanelColumn = forwardRef<HTMLElement, TimePanelColumnProps>(
         {typeof children === "function"
           ? children(column)
           : (children ??
-            column.options.map((option) => (
-              <TimePanelOption key={option.key} option={option} />
-            )))}
+            column.options.map((option) => <TimePanelOption key={option.key} option={option} />))}
       </Part>
     );
   },
@@ -374,74 +341,66 @@ export type TimePanelGroupProps = PartProps<"div"> & {
   children?: ReactNode;
 };
 
-export const TimePanelGroup = forwardRef<HTMLElement, TimePanelGroupProps>(
-  function TimePanelGroup({ group, children, asChild, ...rest }, ref) {
-    const panel = useTimePanelContext("TimePanelGroup");
-    return (
-      <Part
-        as="div"
-        asChild={asChild}
-        ref={ref as never}
-        {...withChrono(rest, panel.getGroupProps(group))}
-      >
-        {children ??
-          group.options.map((option) => (
-            <TimePanelOption key={option.key} option={option} />
-          ))}
-      </Part>
-    );
-  },
-);
+export const TimePanelGroup = forwardRef<HTMLElement, TimePanelGroupProps>(function TimePanelGroup(
+  { group, children, asChild, ...rest },
+  ref,
+) {
+  const panel = useTimePanelContext("TimePanelGroup");
+  return (
+    <Part
+      as="div"
+      asChild={asChild}
+      ref={ref as never}
+      {...withChrono(rest, panel.getGroupProps(group))}
+    >
+      {children ??
+        group.options.map((option) => <TimePanelOption key={option.key} option={option} />)}
+    </Part>
+  );
+});
 
 export type TimePanelGroupLabelProps = PartProps<"div"> & {
   children?: ReactNode;
 };
 
 /** The visible label of a group (hidden from the group's own `aria-label`). */
-export const TimePanelGroupLabel = forwardRef<
-  HTMLElement,
-  TimePanelGroupLabelProps
->(function TimePanelGroupLabel({ children, asChild, ...rest }, ref) {
-  return (
-    <Part as="div" asChild={asChild} ref={ref as never} {...rest}>
-      {children}
-    </Part>
-  );
-});
+export const TimePanelGroupLabel = forwardRef<HTMLElement, TimePanelGroupLabelProps>(
+  function TimePanelGroupLabel({ children, asChild, ...rest }, ref) {
+    return (
+      <Part as="div" asChild={asChild} ref={ref as never} {...rest}>
+        {children}
+      </Part>
+    );
+  },
+);
 
 export type TimePanelListProps = PartProps<"div"> & {
   children?: ReactNode | ((groups: TimePanelGroupState[]) => ReactNode);
 };
 
 /** The listbox of the list layout. */
-export const TimePanelList = forwardRef<HTMLElement, TimePanelListProps>(
-  function TimePanelList({ children, asChild, ...rest }, ref) {
-    const panel = useTimePanelContext("TimePanelList");
-    const { groups } = panel.state;
-    return (
-      <Part
-        as="div"
-        asChild={asChild}
-        ref={ref as never}
-        {...withChrono(rest, panel.getListProps())}
-      >
-        {typeof children === "function"
-          ? children(groups)
-          : (children ??
-            groups.map((group) => (
-              <TimePanelGroup key={group.key} group={group}>
-                {group.label ? (
-                  <TimePanelGroupLabel>{group.label}</TimePanelGroupLabel>
-                ) : null}
-                {group.options.map((option) => (
-                  <TimePanelOption key={option.key} option={option} />
-                ))}
-              </TimePanelGroup>
-            )))}
-      </Part>
-    );
-  },
-);
+export const TimePanelList = forwardRef<HTMLElement, TimePanelListProps>(function TimePanelList(
+  { children, asChild, ...rest },
+  ref,
+) {
+  const panel = useTimePanelContext("TimePanelList");
+  const { groups } = panel.state;
+  return (
+    <Part as="div" asChild={asChild} ref={ref as never} {...withChrono(rest, panel.getListProps())}>
+      {typeof children === "function"
+        ? children(groups)
+        : (children ??
+          groups.map((group) => (
+            <TimePanelGroup key={group.key} group={group}>
+              {group.label ? <TimePanelGroupLabel>{group.label}</TimePanelGroupLabel> : null}
+              {group.options.map((option) => (
+                <TimePanelOption key={option.key} option={option} />
+              ))}
+            </TimePanelGroup>
+          )))}
+    </Part>
+  );
+});
 
 function SetContent({ set }: { set: TimePanelSetState }) {
   return (
@@ -464,9 +423,7 @@ function RangeSet({
   children?: ReactNode;
   forwardedRef: React.ForwardedRef<HTMLElement>;
 }) {
-  const panel = useTimePanelContext(
-    side === "start" ? "TimeRangePanelStart" : "TimeRangePanelEnd",
-  );
+  const panel = useTimePanelContext(side === "start" ? "TimeRangePanelStart" : "TimeRangePanelEnd");
   const set = panel.state.sets.find((item) => item.key === side);
   if (!set) return null;
   return (
@@ -550,49 +507,38 @@ export type TimePanelProps = Omit<PartProps<"div">, keyof TimePanelOptions> &
   TimePanelOptions & { children?: ReactNode };
 
 /** A single-time panel: columns (default) or a list of times or slots. */
-export const TimePanel = forwardRef<HTMLElement, TimePanelProps>(
-  function TimePanel({ children, asChild, ...props }, ref) {
-    const [options, rest] = splitTimePanelProps(props);
-    const panel = useTimePanel({
-      ...options,
-      id: (props as { id?: string }).id,
-    });
-    return (
-      <PanelRoot
-        panel={panel as never}
-        forwardedRef={ref}
-        asChild={asChild}
-        rest={rest}
-      >
-        {children}
-      </PanelRoot>
-    );
-  },
-);
+export const TimePanel = forwardRef<HTMLElement, TimePanelProps>(function TimePanel(
+  { children, asChild, ...props },
+  ref,
+) {
+  const [options, rest] = splitTimePanelProps(props);
+  const panel = useTimePanel({
+    ...options,
+    id: (props as { id?: string }).id,
+  });
+  return (
+    <PanelRoot panel={panel as never} forwardedRef={ref} asChild={asChild} rest={rest}>
+      {children}
+    </PanelRoot>
+  );
+});
 
-export type TimeRangePanelProps = Omit<
-  PartProps<"div">,
-  keyof TimeRangePanelOptions
-> &
+export type TimeRangePanelProps = Omit<PartProps<"div">, keyof TimeRangePanelOptions> &
   TimeRangePanelOptions & { children?: ReactNode };
 
 /** A range panel (two picks): a list (default) or two column sets. */
-export const TimeRangePanel = forwardRef<HTMLElement, TimeRangePanelProps>(
-  function TimeRangePanel({ children, asChild, ...props }, ref) {
-    const [options, rest] = splitTimeRangePanelProps(props);
-    const panel = useTimeRangePanel({
-      ...options,
-      id: (props as { id?: string }).id,
-    });
-    return (
-      <PanelRoot
-        panel={panel as never}
-        forwardedRef={ref}
-        asChild={asChild}
-        rest={rest}
-      >
-        {children}
-      </PanelRoot>
-    );
-  },
-);
+export const TimeRangePanel = forwardRef<HTMLElement, TimeRangePanelProps>(function TimeRangePanel(
+  { children, asChild, ...props },
+  ref,
+) {
+  const [options, rest] = splitTimeRangePanelProps(props);
+  const panel = useTimeRangePanel({
+    ...options,
+    id: (props as { id?: string }).id,
+  });
+  return (
+    <PanelRoot panel={panel as never} forwardedRef={ref} asChild={asChild} rest={rest}>
+      {children}
+    </PanelRoot>
+  );
+});

@@ -24,11 +24,7 @@ function transitions(
 ): { at: number; from: number; to: number }[] {
   const found: { at: number; from: number; to: number }[] = [];
   let previous = getOffset(Date.UTC(year, 0, 1), zone);
-  for (
-    let t = Date.UTC(year, 0, 1);
-    t < Date.UTC(year + 1, 0, 1);
-    t += stepMinutes * 60000
-  ) {
+  for (let t = Date.UTC(year, 0, 1); t < Date.UTC(year + 1, 0, 1); t += stepMinutes * 60000) {
     const offset = getOffset(t, zone);
     if (offset !== previous) {
       found.push({ at: t, from: previous, to: offset });
@@ -53,16 +49,10 @@ test("every 2026 DST transition in New York and Lord Howe", () => {
 test("DST gap: 2026-03-08 02:30 does not exist in New York", () => {
   const input = wall(2026, 3, 8, 2, 30);
   const compatible = toZoned(input, NY);
-  assert.deepEqual(
-    [compatible.hour, compatible.minute, compatible.offset],
-    [3, 30, -240],
-  );
+  assert.deepEqual([compatible.hour, compatible.minute, compatible.offset], [3, 30, -240]);
   assert.deepEqual(toZoned(input, NY, "later"), compatible);
   const earlier = toZoned(input, NY, "earlier");
-  assert.deepEqual(
-    [earlier.hour, earlier.minute, earlier.offset],
-    [1, 30, -300],
-  );
+  assert.deepEqual([earlier.hour, earlier.minute, earlier.offset], [1, 30, -300]);
   assert.throws(() => toZoned(input, NY, "reject"), RangeError);
 });
 
@@ -73,9 +63,7 @@ test("DST overlap: 2026-11-01 01:30 happens twice in New York", () => {
   assert.equal(toZoned(input, NY, "later").offset, -300);
   assert.throws(() => toZoned(input, NY, "reject"), RangeError);
   assert.ok(
-    toInstant(toZoned(input, NY, "later")) -
-      toInstant(toZoned(input, NY, "earlier")) ===
-      3600000,
+    toInstant(toZoned(input, NY, "later")) - toInstant(toZoned(input, NY, "earlier")) === 3600000,
   );
 });
 
@@ -83,10 +71,7 @@ test("Lord Howe 30-minute shifts", () => {
   const gap = toZoned(wall(2026, 10, 4, 2, 15), LH);
   assert.deepEqual([gap.hour, gap.minute, gap.offset], [2, 45, 660]);
   const gapEarlier = toZoned(wall(2026, 10, 4, 2, 15), LH, "earlier");
-  assert.deepEqual(
-    [gapEarlier.hour, gapEarlier.minute, gapEarlier.offset],
-    [1, 45, 630],
-  );
+  assert.deepEqual([gapEarlier.hour, gapEarlier.minute, gapEarlier.offset], [1, 45, 630]);
   const overlap = wall(2026, 4, 5, 1, 45);
   assert.equal(toZoned(overlap, LH).offset, 660);
   assert.equal(toZoned(overlap, LH, "later").offset, 630);
@@ -101,10 +86,7 @@ test("ordinary times keep their wall fields", () => {
 
 test("Ho Chi Minh has no DST; UTC and fixed offsets work", () => {
   for (const month of [1, 4, 7, 10]) {
-    assert.equal(
-      toZoned(wall(2026, month, 15, 12), "Asia/Ho_Chi_Minh").offset,
-      420,
-    );
+    assert.equal(toZoned(wall(2026, month, 15, 12), "Asia/Ho_Chi_Minh").offset, 420);
   }
   assert.equal(toZoned(wall(2026, 7, 1, 0), "UTC").offset, 0);
   const fixed = toZoned(wall(2026, 7, 1, 12), "+05:45");

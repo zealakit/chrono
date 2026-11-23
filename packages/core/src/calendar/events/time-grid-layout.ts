@@ -9,11 +9,7 @@ import {
 } from "../../foundation/index.js";
 import { wallSecondsOf } from "./normalize.js";
 import { compareEventIds } from "./sort.js";
-import type {
-  CalendarEventInput,
-  NormalizedEvent,
-  TimeGridSegment,
-} from "./types.js";
+import type { CalendarEventInput, NormalizedEvent, TimeGridSegment } from "./types.js";
 
 export type TimeGridEventsOptions = {
   dayStart?: PlainTime;
@@ -52,10 +48,7 @@ function secondsInDay(value: PlainDateTime, date: PlainDate): number {
   return wallSecondsOf(value) - toEpochDay(date) * SECONDS_PER_DAY;
 }
 
-function compareTimed<T extends CalendarEventInput>(
-  a: Timed<T>,
-  b: Timed<T>,
-): number {
+function compareTimed<T extends CalendarEventInput>(a: Timed<T>, b: Timed<T>): number {
   if (a.startSec !== b.startSec) {
     return a.startSec - b.startSec;
   }
@@ -71,16 +64,11 @@ function compareTimed<T extends CalendarEventInput>(
  * Assign overlap columns within a cluster and expand each event rightward
  * (plan 05 E8). Members must be sorted by `compareTimed`.
  */
-function assignColumns<T extends CalendarEventInput>(
-  members: Timed<T>[],
-): void {
+function assignColumns<T extends CalendarEventInput>(members: Timed<T>[]): void {
   const columnEnds: number[] = [];
   for (const item of members) {
     let column = 0;
-    while (
-      column < columnEnds.length &&
-      (columnEnds[column] as number) > item.startSec
-    ) {
+    while (column < columnEnds.length && (columnEnds[column] as number) > item.startSec) {
       column += 1;
     }
     if (column === columnEnds.length) {
@@ -98,9 +86,7 @@ function assignColumns<T extends CalendarEventInput>(
       const column = item.column + span;
       const overlap = members.some(
         (other) =>
-          other.column === column &&
-          other.startSec < item.endSec &&
-          item.startSec < other.endSec,
+          other.column === column && other.startSec < item.endSec && item.startSec < other.endSec,
       );
       if (overlap) {
         break;
@@ -123,9 +109,7 @@ export function layoutTimeGridEvents<T extends CalendarEventInput>(
   options: TimeGridEventsOptions = {},
 ): TimeGridSegment<T>[] {
   const axisStart = options.dayStart ? toSecondOfDay(options.dayStart) : 0;
-  const axisEnd = options.dayEnd
-    ? toSecondOfDay(options.dayEnd)
-    : SECONDS_PER_DAY;
+  const axisEnd = options.dayEnd ? toSecondOfDay(options.dayEnd) : SECONDS_PER_DAY;
   const axisLength = axisEnd - axisStart;
   const minDuration = (options.minEventDuration ?? 15) * 60;
   const longEvents = options.longEventsInAllDayRow ?? true;
@@ -133,10 +117,7 @@ export function layoutTimeGridEvents<T extends CalendarEventInput>(
 
   const columnByDay = new Map<number, number>();
   for (let index = 0; index < days.length; index += 1) {
-    columnByDay.set(
-      toEpochDay((days[index] as { date: PlainDate }).date),
-      index,
-    );
+    columnByDay.set(toEpochDay((days[index] as { date: PlainDate }).date), index);
   }
 
   const byDay = new Map<string, Timed<T>[]>();
@@ -144,10 +125,7 @@ export function layoutTimeGridEvents<T extends CalendarEventInput>(
     if (event.allDay) {
       continue;
     }
-    if (
-      longEvents &&
-      wallSecondsOf(event.end) - wallSecondsOf(event.start) >= SECONDS_PER_DAY
-    ) {
+    if (longEvents && wallSecondsOf(event.end) - wallSecondsOf(event.start) >= SECONDS_PER_DAY) {
       continue;
     }
     // `splitIntervalByDay` returns nothing for an empty interval, so a
@@ -177,11 +155,7 @@ export function layoutTimeGridEvents<T extends CalendarEventInput>(
       // A zero-length event (no `end`) is kept when it starts inside the axis
       // and drawn at the minimum height; anything else must overlap the axis.
       const zeroLength = startSec === endSec;
-      if (
-        zeroLength
-          ? startSec < axisStart || startSec >= axisEnd
-          : clippedEnd <= clippedStart
-      ) {
+      if (zeroLength ? startSec < axisStart || startSec >= axisEnd : clippedEnd <= clippedStart) {
         continue;
       }
       const realHeight = (clippedEnd - clippedStart) / axisLength;

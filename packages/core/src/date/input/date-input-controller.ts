@@ -37,12 +37,7 @@ import {
   typeDigit,
 } from "../../foundation/index.js";
 import type { DateValue, PartName } from "../types.js";
-import {
-  type ParseContext,
-  type ParseResult,
-  parseDate,
-  resolveTwoDigitYear,
-} from "./parse.js";
+import { type ParseContext, type ParseResult, parseDate, resolveTwoDigitYear } from "./parse.js";
 import { type DateValidity, getValidity, isInvalid } from "./validity.js";
 
 export type FormatContext = { locale?: string };
@@ -143,9 +138,7 @@ const sameNullable = (a: DateValue, b: DateValue): boolean =>
 
 type Parts = Record<PartName, SegmentValue>;
 
-export function createDateInputController(
-  initial: DateInputOptions = {},
-): DateInputController {
+export function createDateInputController(initial: DateInputOptions = {}): DateInputController {
   let options = initial;
   const id = options.id ?? createId("chrono-date-input");
   const todayNow = (): PlainDate => readToday(options.timeZone, options.now);
@@ -234,16 +227,13 @@ export function createDateInputController(
       ? plainDate(year.value, month.value, day.value)
       : null;
   };
-  const filledCount = (): number =>
-    PARTS.filter((part) => parts[part].value !== null).length;
+  const filledCount = (): number => PARTS.filter((part) => parts[part].value !== null).length;
 
   const def = (part: PartName): SegmentDef => {
     if (part === "month") return { min: 1, max: 12, maxDigits: 2, pageStep: 3 };
-    if (part === "year")
-      return { min: 1, max: 9999, maxDigits: 4, pageStep: 10 };
+    if (part === "year") return { min: 1, max: 9999, maxDigits: 4, pageStep: 10 };
     const { month, year } = parts;
-    const max =
-      month.value === null ? 31 : daysInMonth(year.value ?? 2000, month.value);
+    const max = month.value === null ? 31 : daysInMonth(year.value ?? 2000, month.value);
     return { min: 1, max, maxDigits: 2, pageStep: 7 };
   };
 
@@ -272,10 +262,7 @@ export function createDateInputController(
       const segment = parts[part];
       if (segment.buffer !== "") return toLocaleDigits(segment.buffer, locale);
       if (segment.value === null) return placeholders[part];
-      return toLocaleDigits(
-        String(segment.value).padStart(part === "year" ? 4 : 2, "0"),
-        locale,
-      );
+      return toLocaleDigits(String(segment.value).padStart(part === "year" ? 4 : 2, "0"), locale);
     };
     const literal = (value: string): SegmentView => ({
       type: "literal",
@@ -328,9 +315,7 @@ export function createDateInputController(
       direction: getTextDirection(locale),
       locale,
       messages,
-      hidden: getHiddenInputs([
-        [options.name, value ? toIsoString(value) : null],
-      ]),
+      hidden: getHiddenInputs([[options.name, value ? toIsoString(value) : null]]),
     };
   };
 
@@ -356,9 +341,7 @@ export function createDateInputController(
     if (part !== "year" || segment.buffer === "") return;
     const typed = Number(segment.buffer);
     const resolved =
-      segment.buffer.length === 2
-        ? resolveTwoDigitYear(typed, todayNow().year)
-        : typed;
+      segment.buffer.length === 2 ? resolveTwoDigitYear(typed, todayNow().year) : typed;
     parts = {
       ...parts,
       year: {
@@ -446,30 +429,18 @@ export function createDateInputController(
         afterEdit();
         return true;
       }
-      const pv = toPlainDate(
-        options.placeholderValue ?? todayNow(),
-        options.timeZone,
-      );
+      const pv = toPlainDate(options.placeholderValue ?? todayNow(), options.timeZone);
       const bounds = def(part);
-      if (
-        key === "ArrowUp" ||
-        key === "ArrowDown" ||
-        key === "PageUp" ||
-        key === "PageDown"
-      ) {
+      if (key === "ArrowUp" || key === "ArrowDown" || key === "PageUp" || key === "PageDown") {
         settlePart(part);
         const direction = key === "ArrowUp" || key === "PageUp" ? 1 : -1;
         const amount = key.startsWith("Page") ? bounds.pageStep : 1;
         const wasComplete = derive() !== null;
-        setSegment(
-          part,
-          stepSegment(bounds, parts[part], direction * amount, pv[part]),
-        );
+        setSegment(part, stepSegment(bounds, parts[part], direction * amount, pv[part]));
         if (wasComplete && part !== "day") {
           const { day, month, year } = parts;
           const limit = daysInMonth(year.value ?? 2000, month.value ?? 1);
-          if ((day.value as number) > limit)
-            setSegment("day", segmentOf(limit));
+          if ((day.value as number) > limit) setSegment("day", segmentOf(limit));
         }
         afterEdit();
         return true;
@@ -480,10 +451,7 @@ export function createDateInputController(
         return true;
       }
       if (key === "Backspace" || key === "Delete") {
-        setSegment(
-          part,
-          key === "Backspace" ? backspace(parts[part]) : emptySegment,
-        );
+        setSegment(part, key === "Backspace" ? backspace(parts[part]) : emptySegment);
         afterEdit();
         return true;
       }
@@ -552,11 +520,7 @@ export function createDateInputController(
         afterEdit();
       }
       const value = control.get();
-      if (
-        value &&
-        state.validity === "valid" &&
-        !sameNullable(value, lastCommitted)
-      ) {
+      if (value && state.validity === "valid" && !sameNullable(value, lastCommitted)) {
         lastCommitted = value;
         options.onValueCommit?.(value);
       }
@@ -603,14 +567,9 @@ export function createDateInputController(
         "aria-disabled": state.disabled ? "true" : undefined,
         "aria-required": state.required ? "true" : undefined,
         "aria-invalid": isInvalid(state.validity) ? "true" : undefined,
-        tabindex: state.disabled
-          ? undefined
-          : segment.type === state.focusedPart
-            ? 0
-            : -1,
+        tabindex: state.disabled ? undefined : segment.type === state.focusedPart ? 0 : -1,
         inputmode: "numeric",
-        "data-placeholder":
-          segment.value === null && segment.text === segment.placeholder,
+        "data-placeholder": segment.value === null && segment.text === segment.placeholder,
         "data-invalid": isInvalid(state.validity),
         "data-chrono-part": segment.type,
       };

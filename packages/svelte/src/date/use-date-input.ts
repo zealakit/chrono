@@ -96,8 +96,7 @@ function bindField(
         value: current.text,
         disabled: current.disabled || undefined,
         readonly: current.readOnly || undefined,
-        oninput: (event: Event) =>
-          controller.setText((event.target as HTMLInputElement).value),
+        oninput: (event: Event) => controller.setText((event.target as HTMLInputElement).value),
         onblur: () => {
           controller.commitText();
           onBlurOutside();

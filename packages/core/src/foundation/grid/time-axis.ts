@@ -1,9 +1,5 @@
 import { stepToSeconds, type TimeStep } from "../constraints/time.js";
-import {
-  SECONDS_PER_DAY,
-  fromSecondOfDay,
-  toSecondOfDay,
-} from "../values/plain-time.js";
+import { SECONDS_PER_DAY, fromSecondOfDay, toSecondOfDay } from "../values/plain-time.js";
 import type { PlainTime } from "../values/types.js";
 
 export type TimeSlot = {
@@ -43,11 +39,7 @@ export function getTimeAxis(options: TimeAxisOptions): TimeSlot[] {
     return [start, end === 0 && start > 0 ? SECONDS_PER_DAY : end] as const;
   });
   const slots: TimeSlot[] = [];
-  for (
-    let startSecond = from, index = 0;
-    startSecond < to;
-    startSecond += size, index += 1
-  ) {
+  for (let startSecond = from, index = 0; startSecond < to; startSecond += size, index += 1) {
     const endSecond = Math.min(startSecond + size, to);
     slots.push({
       index,
@@ -55,9 +47,7 @@ export function getTimeAxis(options: TimeAxisOptions): TimeSlot[] {
       end: fromSecondOfDay(endSecond % SECONDS_PER_DAY),
       startSecond,
       endSecond,
-      working: working.some(
-        ([start, end]) => startSecond >= start && startSecond < end,
-      ),
+      working: working.some(([start, end]) => startSecond >= start && startSecond < end),
     });
   }
   return slots;

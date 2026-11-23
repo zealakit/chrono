@@ -44,9 +44,7 @@ export const BUILT_IN_VIEW_IDS = [
 ] as const;
 
 /** Built-in definitions. `workWeek` hides the given weekend (C9). */
-export function getBuiltInViews(
-  weekend: readonly DayOfWeek[],
-): Record<string, ViewDefinition> {
+export function getBuiltInViews(weekend: readonly DayOfWeek[]): Record<string, ViewDefinition> {
   const view = (
     id: string,
     layout: ViewLayout,
@@ -73,12 +71,9 @@ function assertDefinition(definition: ViewDefinition): void {
   const keys = (["days", "weeks", "months"] as const).filter(
     (key) => definition.length[key] !== undefined,
   );
-  const value =
-    keys.length === 1 ? definition.length[keys[0] as "days"] : undefined;
+  const value = keys.length === 1 ? definition.length[keys[0] as "days"] : undefined;
   if (value === undefined || !Number.isInteger(value) || value < 1) {
-    throw new RangeError(
-      `View "${definition.id}": length must be one positive integer.`,
-    );
+    throw new RangeError(`View "${definition.id}": length must be one positive integer.`);
   }
 }
 
@@ -97,17 +92,13 @@ export function resolveViews(
 }
 
 function isDevelopment(): boolean {
-  const env = (
-    globalThis as { process?: { env?: Record<string, string | undefined> } }
-  ).process?.env;
+  const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process
+    ?.env;
   return env?.NODE_ENV !== "production";
 }
 
 /** Look up a view. Unknown ids throw in development and fall back to `month` in production. */
-export function resolveView(
-  views: Record<string, ViewDefinition>,
-  id: string,
-): ViewDefinition {
+export function resolveView(views: Record<string, ViewDefinition>, id: string): ViewDefinition {
   const found = views[id];
   if (found) {
     return found;

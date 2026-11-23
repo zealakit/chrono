@@ -11,11 +11,7 @@ import {
   isSameDay,
   toIsoString,
 } from "../../foundation/index.js";
-import {
-  type PickConstraints,
-  type RangeReason,
-  checkPicked,
-} from "../selection/range.js";
+import { type PickConstraints, type RangeReason, checkPicked } from "../selection/range.js";
 import type { DateRangeValue, DateValue } from "../types.js";
 import {
   type DateInputController,
@@ -73,10 +69,7 @@ const sameNullable = (a: DateValue, b: DateValue): boolean =>
   a === b || (a !== null && b !== null && isSameDay(a, b));
 const sameRange = (a: DateRangeValue, b: DateRangeValue): boolean =>
   a === b ||
-  (a !== null &&
-    b !== null &&
-    sameNullable(a.start, b.start) &&
-    sameNullable(a.end, b.end));
+  (a !== null && b !== null && sameNullable(a.start, b.start) && sameNullable(a.end, b.end));
 
 export function createDateRangeInputController(
   initial: DateRangeInputOptions = {},
@@ -166,17 +159,12 @@ export function createDateRangeInputController(
       availabilityOf()?.getDayStatus(date) === "unavailable",
   });
 
-  const validityOf = (
-    start: DateInputState,
-    end: DateInputState,
-  ): RangeValidity => {
+  const validityOf = (start: DateInputState, end: DateInputState): RangeValidity => {
     if (start.validity === "empty" && end.validity === "empty") return "empty";
     for (const side of [start, end]) {
-      if (side.validity !== "valid" && side.validity !== "empty")
-        return side.validity;
+      if (side.validity !== "valid" && side.validity !== "empty") return side.validity;
     }
-    if (start.validity === "empty" || end.validity === "empty")
-      return "incomplete";
+    if (start.validity === "empty" || end.validity === "empty") return "incomplete";
     const a = start.value as NonNullable<DateValue>;
     const b = end.value as NonNullable<DateValue>;
     if (compare(b, a) < 0) return "end-before-start";

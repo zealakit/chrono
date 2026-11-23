@@ -14,11 +14,10 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SIBLING_PATH = /(?:\.\.\/)+(?:overlay|disclosure|zealakit)\b/;
 const SELF = "scripts/check-independence.mjs";
 
-const listing = spawnSync(
-  "git",
-  ["ls-files", "--cached", "--others", "--exclude-standard"],
-  { cwd: root, encoding: "utf8" },
-);
+const listing = spawnSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], {
+  cwd: root,
+  encoding: "utf8",
+});
 if (listing.status !== 0) {
   console.error(`git ls-files failed: ${listing.stderr}`);
   process.exit(1);

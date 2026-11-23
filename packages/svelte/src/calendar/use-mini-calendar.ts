@@ -4,10 +4,7 @@ import {
   type MiniCalendarState,
   createMiniCalendarController,
 } from "@zealakit/chrono-core/calendar";
-import {
-  type WeekdayHeader,
-  focusDateCell,
-} from "@zealakit/chrono-core/foundation";
+import { type WeekdayHeader, focusDateCell } from "@zealakit/chrono-core/foundation";
 import { tick } from "svelte";
 import { type Props, modifiersOf, toProps } from "../shared/props.js";
 import type { Readable } from "./use-calendar.js";
@@ -58,8 +55,7 @@ export function useMiniCalendar(options: MiniCalendarOptions = {}) {
       onkeydown: (event: KeyboardEvent) => {
         controller.focusDate(day.date);
         keyboardMove = true;
-        if (controller.handleKeyDown(event.key, modifiersOf(event)))
-          event.preventDefault();
+        if (controller.handleKeyDown(event.key, modifiersOf(event))) event.preventDefault();
         else keyboardMove = false;
       },
     }),

@@ -44,7 +44,9 @@ const show = (value: unknown): string => {
       <DatePicker.Root
         v-bind="fixed"
         v-model:value="date"
-        @open-change="(open: boolean, why: string) => (reason = `${open ? 'open' : 'close'} (${why})`)"
+        @open-change="
+          (open: boolean, why: string) => (reason = `${open ? 'open' : 'close'} (${why})`)
+        "
       >
         <div class="row">
           <DatePicker.Input />

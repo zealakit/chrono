@@ -10,10 +10,7 @@ import {
 import type { DateRangeValue } from "../types.js";
 
 /** Range constraints whose day limits may depend on the start (plan 06 A23). */
-export type PickConstraints = Omit<
-  DateRangeConstraints,
-  "minDays" | "maxDays"
-> & {
+export type PickConstraints = Omit<DateRangeConstraints, "minDays" | "maxDays"> & {
   minDays?: number | ((start: PlainDate) => number);
   maxDays?: number | ((start: PlainDate) => number);
 };
@@ -53,9 +50,7 @@ export function pickRange(
       : { kind: "invalid", reason: "start-invalid" };
   }
   const range: DateRange =
-    compare(date, start) < 0
-      ? { start: date, end: start }
-      : { start, end: date };
+    compare(date, start) < 0 ? { start: date, end: start } : { start, end: date };
   const check = checkPicked(range, constraints);
   return check.valid
     ? { kind: "complete", value: range }
@@ -63,11 +58,7 @@ export function pickRange(
 }
 
 /** True when `day` cannot end a range that starts at `start` (plan 06 A6). */
-export function isBlocked(
-  start: PlainDate,
-  day: PlainDate,
-  constraints: PickConstraints,
-): boolean {
+export function isBlocked(start: PlainDate, day: PlainDate, constraints: PickConstraints): boolean {
   const range: DateRange =
     compare(day, start) < 0 ? { start: day, end: start } : { start, end: day };
   return !checkPicked(range, constraints).valid;
@@ -80,8 +71,6 @@ export function previewRange(
   constraints: PickConstraints,
 ): DateRange | null {
   const range: DateRange =
-    compare(target, start) < 0
-      ? { start: target, end: start }
-      : { start, end: target };
+    compare(target, start) < 0 ? { start: target, end: start } : { start, end: target };
   return checkPicked(range, constraints).valid ? range : null;
 }

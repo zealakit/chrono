@@ -114,8 +114,7 @@ export function createPicker(
     trigger.setAttribute("aria-label", label);
   }
   content.setAttribute("role", "dialog");
-  if (!content.hasAttribute("aria-label"))
-    content.setAttribute("aria-label", label);
+  if (!content.hasAttribute("aria-label")) content.setAttribute("aria-label", label);
 
   let reason: PickerOpenChangeReason = "trigger";
   let opener: HTMLElement | null = null;
@@ -142,10 +141,7 @@ export function createPicker(
         // Overlay reports a click on the trigger; Alt+ArrowDown sets `input-key` first.
         if (reason !== "input-key") reason = "trigger";
         const active = document.activeElement;
-        opener =
-          reason === "input-key" && active instanceof HTMLElement
-            ? active
-            : trigger;
+        opener = reason === "input-key" && active instanceof HTMLElement ? active : trigger;
         queueMicrotask(() => {
           // Focus lands in the panel (plan 14 P10).
           content.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
@@ -155,10 +151,7 @@ export function createPicker(
         return;
       }
       const why: PickerOpenChangeReason =
-        pending ??
-        (String(overlayReason) === "outside-press"
-          ? "outside-press"
-          : "trigger");
+        pending ?? (String(overlayReason) === "outside-press" ? "outside-press" : "trigger");
       pending = null;
       options.onOpenChange?.(false, why);
       if (why === "commit" || why === "escape") {
@@ -224,24 +217,16 @@ export function createPicker(
 
 export const createDatePicker = (host: HTMLElement, options?: PickerOptions) =>
   createPicker("date", host, options);
-export const createDateRangePicker = (
-  host: HTMLElement,
-  options?: PickerOptions,
-) => createPicker("date-range", host, options);
+export const createDateRangePicker = (host: HTMLElement, options?: PickerOptions) =>
+  createPicker("date-range", host, options);
 export const createTimePicker = (host: HTMLElement, options?: PickerOptions) =>
   createPicker("time", host, options);
-export const createTimeRangePicker = (
-  host: HTMLElement,
-  options?: PickerOptions,
-) => createPicker("time-range", host, options);
-export const createDateTimePicker = (
-  host: HTMLElement,
-  options?: PickerOptions,
-) => createPicker("datetime", host, options);
-export const createDateTimeRangePicker = (
-  host: HTMLElement,
-  options?: PickerOptions,
-) => createPicker("datetime-range", host, options);
+export const createTimeRangePicker = (host: HTMLElement, options?: PickerOptions) =>
+  createPicker("time-range", host, options);
+export const createDateTimePicker = (host: HTMLElement, options?: PickerOptions) =>
+  createPicker("datetime", host, options);
+export const createDateTimeRangePicker = (host: HTMLElement, options?: PickerOptions) =>
+  createPicker("datetime-range", host, options);
 
 const KINDS = new Set<string>(Object.keys(LABELS));
 
@@ -253,9 +238,7 @@ const KINDS = new Set<string>(Object.keys(LABELS));
  */
 export function initPickers(root: ParentNode = document): () => void {
   const pickers: VanillaPicker[] = [];
-  for (const host of root.querySelectorAll<HTMLElement>(
-    "[data-chrono-picker]",
-  )) {
+  for (const host of root.querySelectorAll<HTMLElement>("[data-chrono-picker]")) {
     const kind = host.getAttribute("data-chrono-picker") ?? "";
     if (!KINDS.has(kind)) continue;
     const portal = host.getAttribute("data-portal");
@@ -265,14 +248,10 @@ export function initPickers(root: ParentNode = document): () => void {
     };
     pickers.push(
       createPicker(kind as PickerKind, host, {
-        placement: (host.getAttribute("data-placement") ??
-          undefined) as PickerOptions["placement"],
+        placement: (host.getAttribute("data-placement") ?? undefined) as PickerOptions["placement"],
         offset: number("data-offset"),
         alignOffset: number("data-align-offset"),
-        portal:
-          portal === null || portal === "inline"
-            ? undefined
-            : document.querySelector(portal),
+        portal: portal === null || portal === "inline" ? undefined : document.querySelector(portal),
         defaultOpen: host.hasAttribute("data-default-open"),
       }),
     );

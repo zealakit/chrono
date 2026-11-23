@@ -17,11 +17,7 @@ function run(
   days = [DAY],
   options: TimeGridEventsOptions = {},
 ): TimeGridSegment[] {
-  return layoutTimeGridEvents(
-    normalizeEvents(events, { visibleRange: range }),
-    days,
-    options,
-  );
+  return layoutTimeGridEvents(normalizeEvents(events, { visibleRange: range }), days, options);
 }
 
 function byId(segments: TimeGridSegment[]) {
@@ -77,9 +73,7 @@ test("reuses a free column and expands only where free (13.3)", () => {
 });
 
 test("a short event draws minEventDuration height but keeps its real end", () => {
-  const [segment] = run([
-    { id: "A", start: "2026-11-17T14:00", end: "2026-11-17T14:05" },
-  ]);
+  const [segment] = run([{ id: "A", start: "2026-11-17T14:00", end: "2026-11-17T14:05" }]);
   assert.ok(segment);
   assert.ok(Math.abs(segment.height - 15 / 1440) < 1e-12);
 });
@@ -90,15 +84,12 @@ test("timed events crossing midnight split per day with continuation flags", () 
     { date: plainDate(2026, 11, 17), key: "2026-11-17" },
   ];
   const segments = layoutTimeGridEvents(
-    normalizeEvents(
-      [{ id: "A", start: "2026-11-16T22:00", end: "2026-11-17T02:00" }],
-      {
-        visibleRange: {
-          start: plainDate(2026, 11, 16),
-          end: plainDate(2026, 11, 17),
-        },
+    normalizeEvents([{ id: "A", start: "2026-11-16T22:00", end: "2026-11-17T02:00" }], {
+      visibleRange: {
+        start: plainDate(2026, 11, 16),
+        end: plainDate(2026, 11, 17),
       },
-    ),
+    }),
     days,
   );
   assert.equal(segments.length, 2);
@@ -115,18 +106,15 @@ test("timed events crossing midnight split per day with continuation flags", () 
 });
 
 test("events of 24 hours or more are excluded from the timed area (E5)", () => {
-  const segments = run([
-    { id: "A", start: "2026-11-16T09:00", end: "2026-11-17T09:00" },
-  ]);
+  const segments = run([{ id: "A", start: "2026-11-16T09:00", end: "2026-11-17T09:00" }]);
   assert.equal(segments.length, 0);
 });
 
 test("events are clipped to the dayStart/dayEnd axis", () => {
-  const [segment] = run(
-    [{ id: "A", start: "2026-11-17T08:00", end: "2026-11-17T18:00" }],
-    [DAY],
-    { dayStart: plainTime(9, 0), dayEnd: plainTime(17, 0) },
-  );
+  const [segment] = run([{ id: "A", start: "2026-11-17T08:00", end: "2026-11-17T18:00" }], [DAY], {
+    dayStart: plainTime(9, 0),
+    dayEnd: plainTime(17, 0),
+  });
   assert.ok(segment);
   assert.equal(segment.top, 0);
   assert.ok(Math.abs(segment.height - 1) < 1e-12);

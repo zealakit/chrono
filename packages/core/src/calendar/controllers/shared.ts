@@ -48,11 +48,7 @@ export function moveInMonthGrid(
   hidden: readonly DayOfWeek[],
 ): PlainDate {
   let candidate = nextFocusedDate(current, key, { shift }, ctx);
-  for (
-    let guard = 0;
-    guard < 14 && hidden.includes(dayOfWeek(candidate));
-    guard += 1
-  ) {
+  for (let guard = 0; guard < 14 && hidden.includes(dayOfWeek(candidate)); guard += 1) {
     candidate = nextFocusedDate(candidate, key, { shift }, ctx);
   }
   return candidate;
@@ -72,9 +68,7 @@ export function dayAttributes(
   );
   return {
     role,
-    "aria-label": options.extraLabel
-      ? `${label}, ${options.extraLabel}`
-      : label,
+    "aria-label": options.extraLabel ? `${label}, ${options.extraLabel}` : label,
     "aria-current": day.today ? "date" : undefined,
     "aria-disabled": day.disabled ? "true" : undefined,
     tabindex: day.focused ? 0 : -1,
@@ -107,10 +101,7 @@ export function columnHeaderAttributes(header: WeekdayHeader): Attributes {
   };
 }
 
-export function weekNumberAttributes(
-  weekNumber: number,
-  messages: Messages,
-): Attributes {
+export function weekNumberAttributes(weekNumber: number, messages: Messages): Attributes {
   return {
     role: "rowheader",
     "aria-label": formatMessage(messages.weekNumber, { number: weekNumber }),
@@ -119,17 +110,11 @@ export function weekNumberAttributes(
 
 /** `highlightedDates` as a predicate: an array of dates, or the app's own function. */
 export function toHighlighter(
-  highlighted:
-    | readonly DateInput[]
-    | ((date: PlainDate) => boolean)
-    | undefined,
+  highlighted: readonly DateInput[] | ((date: PlainDate) => boolean) | undefined,
   timeZone: string | undefined,
 ): ((date: PlainDate) => boolean) | undefined {
-  if (typeof highlighted === "function" || highlighted === undefined)
-    return highlighted;
-  const keys = new Set(
-    highlighted.map((value) => toIsoString(toPlainDate(value, timeZone))),
-  );
+  if (typeof highlighted === "function" || highlighted === undefined) return highlighted;
+  const keys = new Set(highlighted.map((value) => toIsoString(toPlainDate(value, timeZone))));
   return (date) => keys.has(toIsoString(date));
 }
 

@@ -2,12 +2,7 @@ import assert from "node:assert/strict";
 import { afterEach, beforeEach, test } from "node:test";
 import { cleanup, render } from "@testing-library/react";
 import { createElement as h } from "react";
-import {
-  TimeInput,
-  TimePanel,
-  TimeRangeInput,
-  TimeRangePanel,
-} from "../dist/time/index.js";
+import { TimeInput, TimePanel, TimeRangeInput, TimeRangePanel } from "../dist/time/index.js";
 import {
   applyTimeStep,
   type TimeScenario,
@@ -35,9 +30,7 @@ const data = readTimeScenarios();
 for (const scenario of data.scenarios) {
   test(`time parity snapshot: ${scenario.name}`, () => {
     const component = COMPONENTS[scenario.kind as TimeScenario["kind"]];
-    const { container } = render(
-      h(component as never, toTimeOptions(scenario) as never),
-    );
+    const { container } = render(h(component as never, toTimeOptions(scenario) as never));
     for (const step of scenario.steps) applyTimeStep(container, step);
     const actual = snapshot(container.firstElementChild as Element);
     if (process.env.UPDATE_PARITY) {

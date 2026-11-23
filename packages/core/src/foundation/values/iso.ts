@@ -1,27 +1,15 @@
 import { plainDateTime } from "./plain-date-time.js";
 import { plainDate } from "./plain-date.js";
 import { plainTime } from "./plain-time.js";
-import type {
-  PlainDate,
-  PlainDateTime,
-  PlainTime,
-  ZonedDateTime,
-} from "./types.js";
-import {
-  fromInstant,
-  isValidTimeZone,
-  parseOffsetId,
-  toInstant,
-} from "./zoned.js";
+import type { PlainDate, PlainDateTime, PlainTime, ZonedDateTime } from "./types.js";
+import { fromInstant, isValidTimeZone, parseOffsetId, toInstant } from "./zoned.js";
 
 const DATE = "(\\d{4})-(\\d{2})-(\\d{2})";
 const TIME = "(\\d{2}):(\\d{2})(?::(\\d{2})(?:[.,]\\d{1,9})?)?";
 const DATE_RE = new RegExp(`^${DATE}$`);
 const TIME_RE = new RegExp(`^${TIME}$`);
 const DATE_TIME_RE = new RegExp(`^${DATE}T${TIME}$`);
-const ZONED_RE = new RegExp(
-  `^${DATE}T${TIME}(Z|[+-]\\d{2}:\\d{2})(?:\\[([^\\]]+)\\])?$`,
-);
+const ZONED_RE = new RegExp(`^${DATE}T${TIME}(Z|[+-]\\d{2}:\\d{2})(?:\\[([^\\]]+)\\])?$`);
 
 function invalid(kind: string, text: string): never {
   throw new RangeError(`"${text}" is not a valid ISO 8601 ${kind}.`);
@@ -58,9 +46,7 @@ export function parseIsoTime(text: string): PlainTime {
 /** `YYYY-MM-DDTHH:mm[:ss]`. */
 export function parseIsoDateTime(text: string): PlainDateTime {
   const match = DATE_TIME_RE.exec(text);
-  return match
-    ? plainDateTime(dateFrom(match), timeFrom(match, 4))
-    : invalid("date-time", text);
+  return match ? plainDateTime(dateFrom(match), timeFrom(match, 4)) : invalid("date-time", text);
 }
 
 function offsetFrom(text: string): number {
@@ -93,10 +79,7 @@ export function parseIsoZoned(text: string): ZonedDateTime {
   if (!isValidTimeZone(zone)) {
     throw new RangeError(`Unknown time zone "${zone}" in "${text}".`);
   }
-  const resolved = fromInstant(
-    toInstant({ ...wall, timeZone: zone, offset }),
-    zone,
-  );
+  const resolved = fromInstant(toInstant({ ...wall, timeZone: zone, offset }), zone);
   if (
     resolved.year !== wall.year ||
     resolved.month !== wall.month ||
@@ -105,9 +88,7 @@ export function parseIsoZoned(text: string): ZonedDateTime {
     resolved.minute !== wall.minute ||
     resolved.second !== wall.second
   ) {
-    throw new RangeError(
-      `Offset in "${text}" does not match time zone ${zone}.`,
-    );
+    throw new RangeError(`Offset in "${text}" does not match time zone ${zone}.`);
   }
   return resolved;
 }
@@ -118,9 +99,7 @@ function formatOffset(minutes: number): string {
 }
 
 /** Serialize any plain or zoned value to ISO 8601. */
-export function toIsoString(
-  value: PlainDate | PlainTime | PlainDateTime | ZonedDateTime,
-): string {
+export function toIsoString(value: PlainDate | PlainTime | PlainDateTime | ZonedDateTime): string {
   const v = value as Partial<ZonedDateTime>;
   const date =
     v.year === undefined

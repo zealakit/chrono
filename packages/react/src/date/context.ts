@@ -7,19 +7,11 @@ import type { DatePanelPropGetters } from "./use-date-panel.js";
 export type DatePanelContextValue = DatePanelPropGetters;
 export type DateFieldContextValue = Pick<
   DateInputPropGetters,
-  | "state"
-  | "controller"
-  | "getSegmentProps"
-  | "getTextFieldProps"
-  | "getClearButtonProps"
+  "state" | "controller" | "getSegmentProps" | "getTextFieldProps" | "getClearButtonProps"
 >;
 
-export const DatePanelContext = createContext<DatePanelContextValue | null>(
-  null,
-);
-export const DateFieldContext = createContext<DateFieldContextValue | null>(
-  null,
-);
+export const DatePanelContext = createContext<DatePanelContextValue | null>(null);
+export const DateFieldContext = createContext<DateFieldContextValue | null>(null);
 
 /** Internal: parts read their panel from the nearest panel root (no global Provider). */
 export function useDatePanelContext(part: string): DatePanelContextValue {

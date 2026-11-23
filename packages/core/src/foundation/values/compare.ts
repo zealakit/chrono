@@ -1,12 +1,7 @@
 import { toEpochDay } from "./plain-date.js";
 import { wallSeconds } from "./plain-date-time.js";
 import { toSecondOfDay } from "./plain-time.js";
-import type {
-  PlainDate,
-  PlainDateTime,
-  PlainTime,
-  ZonedDateTime,
-} from "./types.js";
+import type { PlainDate, PlainDateTime, PlainTime, ZonedDateTime } from "./types.js";
 
 export type Comparable = PlainDate | PlainTime | PlainDateTime | ZonedDateTime;
 
@@ -35,9 +30,7 @@ export function compare<T extends Comparable>(a: T, b: T): -1 | 0 | 1 {
   const bTime = y.hour !== undefined;
   if (aDate && bDate) {
     if (aTime && bTime) {
-      return sign(
-        wallSeconds(a as PlainDateTime) - wallSeconds(b as PlainDateTime),
-      );
+      return sign(wallSeconds(a as PlainDateTime) - wallSeconds(b as PlainDateTime));
     }
     return sign(toEpochDay(a as PlainDate) - toEpochDay(b as PlainDate));
   }
@@ -58,10 +51,7 @@ export function isSameMonth(
   return a.year === b.year && a.month === b.month;
 }
 
-export function isSameYear(
-  a: Pick<PlainDate, "year">,
-  b: Pick<PlainDate, "year">,
-): boolean {
+export function isSameYear(a: Pick<PlainDate, "year">, b: Pick<PlainDate, "year">): boolean {
   return a.year === b.year;
 }
 

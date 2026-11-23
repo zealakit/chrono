@@ -6,10 +6,7 @@ import type {
   TimePanelSetState,
   TimePanelState,
 } from "@zealakit/chrono-core/time";
-import {
-  focusDateCell,
-  scrollOptionIntoView,
-} from "@zealakit/chrono-core/foundation";
+import { focusDateCell, scrollOptionIntoView } from "@zealakit/chrono-core/foundation";
 import { tick } from "svelte";
 import { type Props, modifiersOf, toProps } from "../shared/props.js";
 import type { Readable } from "../shared/readable.js";
@@ -19,9 +16,7 @@ const optionElement = (root: Element, key: string): Element | null =>
 
 const selectedKeys = (state: TimePanelState): string =>
   [
-    ...state.sets.flatMap((set) =>
-      set.columns.flatMap((column) => column.options),
-    ),
+    ...state.sets.flatMap((set) => set.columns.flatMap((column) => column.options)),
     ...state.groups.flatMap((group) => group.options),
   ]
     .filter((option) => option.selected)
@@ -82,8 +77,7 @@ export function bindPanel(controller: TimePanelController<any, any>) {
         if (controller.getState().draft) controller.setPreview(null);
       },
     }),
-    getSetProps: (set: TimePanelSetState): Props =>
-      toProps(controller.getSetAttributes(set)),
+    getSetProps: (set: TimePanelSetState): Props => toProps(controller.getSetAttributes(set)),
     getColumnProps: (column: TimePanelColumnState): Props =>
       toProps(controller.getColumnAttributes(column)),
     getGroupProps: (group: TimePanelGroupState): Props =>

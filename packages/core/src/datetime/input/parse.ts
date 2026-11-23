@@ -21,12 +21,10 @@ export type DateTimeParseResult =
   | { error: "empty" | "unparseable" | "invalid" };
 
 const fail = (error: string): { error: "unparseable" | "invalid" } => ({
-  error:
-    error === "invalid" || error === "invalid-date" ? "invalid" : "unparseable",
+  error: error === "invalid" || error === "invalid-date" ? "invalid" : "unparseable",
 });
 
-const ISO =
-  /^(\d{4}-\d{2}-\d{2})[T ](\d{1,2}:\d{2}(?::\d{2})?(?:\.\d+)?)(Z|[+-]\d{2}:?\d{2})?$/;
+const ISO = /^(\d{4}-\d{2}-\d{2})[T ](\d{1,2}:\d{2}(?::\d{2})?(?:\.\d+)?)(Z|[+-]\d{2}:?\d{2})?$/;
 const TIME_TAIL = /(\d{1,2}:\d{2}(?::\d{2})?)(?:\s*([^\d\s:]+\.?))?\s*$/u;
 const HOUR_TAIL = /(\d{1,2})\s*([^\d\s:]+\.?)\s*$/u;
 
@@ -62,10 +60,7 @@ export function parseDateTime(
   let timePart = "";
   const withColon = TIME_TAIL.exec(trimmed);
   const hourOnly = HOUR_TAIL.exec(trimmed);
-  if (
-    withColon &&
-    (!withColon[2] || dayPeriodOf(withColon[2], context.locale))
-  ) {
+  if (withColon && (!withColon[2] || dayPeriodOf(withColon[2], context.locale))) {
     timePart = withColon[0];
     datePart = trimmed.slice(0, withColon.index);
   } else if (hourOnly && dayPeriodOf(hourOnly[2] as string, context.locale)) {
@@ -82,7 +77,5 @@ export function parseDateTime(
   if (!("time" in time)) return fail(time.error);
   if (datePart === "") return { date: null, time: time.time };
   const date = parseDate(datePart, context);
-  return "date" in date
-    ? { date: date.date, time: time.time }
-    : fail(date.error);
+  return "date" in date ? { date: date.date, time: time.time } : fail(date.error);
 }

@@ -21,14 +21,7 @@ afterEach(() => {
 });
 
 test("markup of every part has no style attribute and no class the consumer did not pass", () => {
-  for (const view of [
-    "month",
-    "week",
-    "workWeek",
-    "day",
-    "agenda",
-    "multiMonth",
-  ]) {
+  for (const view of ["month", "week", "workWeek", "day", "agenda", "multiMonth"]) {
     const wrapper = mount(ReferenceCalendar, {
       props: {
         options: { ...options, defaultView: view, selectedDate: "2026-11-18" },
@@ -37,14 +30,12 @@ test("markup of every part has no style attribute and no class the consumer did 
     mounted.push(wrapper);
     const root = wrapper.element as Element;
     assert.equal(
-      root.querySelectorAll("[style]").length +
-        (root.hasAttribute("style") ? 1 : 0),
+      root.querySelectorAll("[style]").length + (root.hasAttribute("style") ? 1 : 0),
       0,
       view,
     );
     assert.equal(
-      root.querySelectorAll("[class]").length +
-        (root.hasAttribute("class") ? 1 : 0),
+      root.querySelectorAll("[class]").length + (root.hasAttribute("class") ? 1 : 0),
       0,
       view,
     );
@@ -53,10 +44,7 @@ test("markup of every part has no style attribute and no class the consumer did 
     props: { options: { ...options, id: "mini", isMarked: () => true } },
   });
   mounted.push(mini);
-  assert.equal(
-    (mini.element as Element).querySelectorAll("[style], [class]").length,
-    0,
-  );
+  assert.equal((mini.element as Element).querySelectorAll("[style], [class]").length, 0);
 });
 
 test("the consumer's class is the only class", () => {

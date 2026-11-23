@@ -3,11 +3,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import {
-  applyEventLimit,
-  layoutMonthEvents,
-  normalizeEvents,
-} from "../dist/calendar/index.js";
+import { applyEventLimit, layoutMonthEvents, normalizeEvents } from "../dist/calendar/index.js";
 import { plainDate } from "../dist/foundation/index.js";
 import { monthLayout, runMonthFixture } from "./support/events.ts";
 
@@ -20,8 +16,7 @@ test("golden fixture: month-overflow.json", () => {
   const { segments, more } = runMonthFixture(fx);
   for (const expected of fx.expected) {
     const segment = segments.find(
-      (s) =>
-        s.event.id === expected.id && s.startColumn === expected.startColumn,
+      (s) => s.event.id === expected.id && s.startColumn === expected.startColumn,
     );
     assert.ok(segment, `missing ${expected.id}@${expected.startColumn}`);
     assert.equal(segment.hidden, expected.hidden);
@@ -31,10 +26,7 @@ test("golden fixture: month-overflow.json", () => {
   assert.ok(overflowDay);
   assert.equal(overflowDay.dayKey, "2026-11-17");
   assert.equal(overflowDay.count, 2);
-  assert.deepEqual(
-    (overflowDay.events as { id: string }[]).map((e) => e.id).sort(),
-    ["B", "C"],
-  );
+  assert.deepEqual((overflowDay.events as { id: string }[]).map((e) => e.id).sort(), ["B", "C"]);
 });
 
 test("a multi-day piece hidden on some days is split", () => {
@@ -55,12 +47,8 @@ test("a multi-day piece hidden on some days is split", () => {
   const { segments: limited, more } = applyEventLimit(segments, 2, layout);
 
   // B spans columns 0 and 1: column 0 stays visible, column 1 overflows.
-  const bVisible = limited.find(
-    (s) => s.event.id === "B" && s.startColumn === 0,
-  );
-  const bHidden = limited.find(
-    (s) => s.event.id === "B" && s.startColumn === 1,
-  );
+  const bVisible = limited.find((s) => s.event.id === "B" && s.startColumn === 0);
+  const bHidden = limited.find((s) => s.event.id === "B" && s.startColumn === 1);
   assert.ok(bVisible, "B should keep a visible run on column 0");
   assert.ok(bHidden, "B should have a hidden run on column 1");
   assert.equal(bVisible.hidden, false);
@@ -69,10 +57,7 @@ test("a multi-day piece hidden on some days is split", () => {
   const overflowDay = more.find((m) => m.dayKey === "2026-11-17");
   assert.ok(overflowDay);
   assert.equal(overflowDay.count, 2); // B (hidden run) and C
-  assert.deepEqual(
-    (overflowDay.events as { id: string }[]).map((e) => e.id).sort(),
-    ["B", "C"],
-  );
+  assert.deepEqual((overflowDay.events as { id: string }[]).map((e) => e.id).sort(), ["B", "C"]);
 });
 
 test("no limit leaves every piece visible", () => {
@@ -93,11 +78,7 @@ test("no limit leaves every piece visible", () => {
     ),
     layout,
   );
-  const { segments: limited, more } = applyEventLimit(
-    segments,
-    undefined,
-    layout,
-  );
+  const { segments: limited, more } = applyEventLimit(segments, undefined, layout);
   assert.ok(limited.every((s) => !s.hidden));
   assert.equal(more.length, 0);
 });

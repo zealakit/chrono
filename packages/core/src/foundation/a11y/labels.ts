@@ -28,9 +28,7 @@ const STATE_ORDER = [
 ] as const satisfies readonly (keyof LabelStatus & keyof Messages)[];
 
 function words(status: LabelStatus, messages: Messages): string[] {
-  const words = STATE_ORDER.filter((key) => status[key]).map(
-    (key) => messages[key],
-  );
+  const words = STATE_ORDER.filter((key) => status[key]).map((key) => messages[key]);
   return status.reason ? [...words, status.reason] : words;
 }
 
@@ -66,10 +64,7 @@ export function getTimeLabel(
 }
 
 /** For example "November 17 – 20, 2026". */
-export function getRangeLabel(
-  range: DateRange,
-  locale: string | undefined,
-): string {
+export function getRangeLabel(range: DateRange, locale: string | undefined): string {
   return formatDateRange(range, locale, {
     year: "numeric",
     month: "long",

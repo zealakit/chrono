@@ -21,14 +21,7 @@ export function monthLayout(options: {
   hiddenDays?: DayOfWeek[];
   fixedWeeks?: boolean;
 }): MonthEventLayout {
-  const {
-    year,
-    month,
-    count = 1,
-    weekStartsOn = 1,
-    hiddenDays = [],
-    fixedWeeks = true,
-  } = options;
+  const { year, month, count = 1, weekStartsOn = 1, hiddenDays = [], fixedWeeks = true } = options;
   const grids = getMonths({ year, month }, count, {
     weekStartsOn,
     weekInfo: { weekend: [6, 7] },

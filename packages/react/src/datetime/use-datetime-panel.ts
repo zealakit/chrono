@@ -6,20 +6,12 @@ import {
   createDateTimePanelController,
   createDateTimeRangePanelController,
 } from "@zealakit/chrono-core/datetime";
-import {
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useBoundPanel as useBoundDatePanel } from "../date/bind-panel.js";
 import { useBoundPanel as useBoundTimePanel } from "../time/bind-panel.js";
 import { type ChronoProps, toReactProps } from "../shared/to-react-props.js";
 
-const useIsomorphicLayoutEffect =
-  typeof window === "undefined" ? useEffect : useLayoutEffect;
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /**
  * Headless date-time panel for React: one controller composing a Date panel and a
@@ -53,8 +45,7 @@ export function useDateTimePanel(options: DateTimePanelOptions = {}) {
       date,
       time,
       actions: { clear: controller.clear, commit: controller.commit },
-      getRootProps: (): ChronoProps =>
-        toReactProps(controller.getRootAttributes()),
+      getRootProps: (): ChronoProps => toReactProps(controller.getRootAttributes()),
     }),
     [controller, state, date, time],
   );
@@ -91,13 +82,10 @@ export function useDateTimeRangePanel(options: DateTimeRangePanelOptions = {}) {
       startTime,
       endTime,
       actions: { clear: controller.clear, commit: controller.commit },
-      getRootProps: (): ChronoProps =>
-        toReactProps(controller.getRootAttributes()),
+      getRootProps: (): ChronoProps => toReactProps(controller.getRootAttributes()),
     }),
     [controller, state, date, startTime, endTime],
   );
 }
 
-export type DateTimeRangePanelPropGetters = ReturnType<
-  typeof useDateTimeRangePanel
->;
+export type DateTimeRangePanelPropGetters = ReturnType<typeof useDateTimeRangePanel>;

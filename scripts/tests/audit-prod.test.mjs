@@ -11,8 +11,5 @@ test("classifies audit runs", () => {
     }),
     "network",
   );
-  assert.equal(
-    classifyAudit({ status: 1, stdout: "2 vulnerabilities found" }),
-    "vulnerable",
-  );
+  assert.equal(classifyAudit({ status: 1, stdout: "2 vulnerabilities found" }), "vulnerable");
 });

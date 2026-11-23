@@ -40,8 +40,7 @@ const SUPPORTED = new Set([
   "WKST",
 ]);
 
-const pad = (value: number, length = 2): string =>
-  String(value).padStart(length, "0");
+const pad = (value: number, length = 2): string => String(value).padStart(length, "0");
 
 function isFreq(value: string): value is RRuleFreq {
   return (FREQS as readonly string[]).includes(value);
@@ -64,9 +63,7 @@ function isDateTime(value: RRuleUntil): value is PlainDateTime {
 }
 
 function parseUntil(value: string): RRuleUntil {
-  const match = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?$/.exec(
-    value,
-  );
+  const match = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?$/.exec(value);
   if (!match) {
     throw rruleError(
       "invalid-value",
@@ -78,11 +75,7 @@ function parseUntil(value: string): RRuleUntil {
   const month = Number(match[2]);
   const day = Number(match[3]);
   if (!isValidDate(year, month, day)) {
-    throw rruleError(
-      "invalid-value",
-      `UNTIL "${value}" is not a real date.`,
-      "UNTIL",
-    );
+    throw rruleError("invalid-value", `UNTIL "${value}" is not a real date.`, "UNTIL");
   }
   if (match[4] === undefined) {
     return plainDate(year, month, day);
@@ -91,26 +84,15 @@ function parseUntil(value: string): RRuleUntil {
   const minute = Number(match[5]);
   const second = Number(match[6]);
   if (hour > 23 || minute > 59 || second > 59) {
-    throw rruleError(
-      "invalid-value",
-      `UNTIL "${value}" is not a real time.`,
-      "UNTIL",
-    );
+    throw rruleError("invalid-value", `UNTIL "${value}" is not a real time.`, "UNTIL");
   }
-  const wall = plainDateTime(
-    plainDate(year, month, day),
-    plainTime(hour, minute, second),
-  );
+  const wall = plainDateTime(plainDate(year, month, day), plainTime(hour, minute, second));
   return match[7] === "Z" ? toZoned(wall, "UTC") : wall;
 }
 
 function parseNumber(value: string, part: string): number {
   if (!/^[+-]?\d+$/.test(value)) {
-    throw rruleError(
-      "invalid-value",
-      `${part} must be an integer, got "${value}".`,
-      part,
-    );
+    throw rruleError("invalid-value", `${part} must be an integer, got "${value}".`, part);
   }
   return Number(value);
 }
@@ -153,10 +135,7 @@ function parseString(text: string): RRule {
     }
     const at = entry.indexOf("=");
     if (at <= 0) {
-      throw rruleError(
-        "invalid-value",
-        `RRULE part "${entry}" must be KEY=VALUE.`,
-      );
+      throw rruleError("invalid-value", `RRULE part "${entry}" must be KEY=VALUE.`);
     }
     const key = entry.slice(0, at).toUpperCase();
     if (!SUPPORTED.has(key)) {
@@ -203,15 +182,11 @@ function parseString(text: string): RRule {
   }
   const byMonthDay = parts.get("BYMONTHDAY");
   if (byMonthDay !== undefined) {
-    rule.byMonthDay = byMonthDay
-      .split(",")
-      .map((entry) => parseNumber(entry, "BYMONTHDAY"));
+    rule.byMonthDay = byMonthDay.split(",").map((entry) => parseNumber(entry, "BYMONTHDAY"));
   }
   const byMonth = parts.get("BYMONTH");
   if (byMonth !== undefined) {
-    rule.byMonth = byMonth
-      .split(",")
-      .map((entry) => parseNumber(entry, "BYMONTH"));
+    rule.byMonth = byMonth.split(",").map((entry) => parseNumber(entry, "BYMONTH"));
   }
   const wkst = parts.get("WKST");
   if (wkst !== undefined) {
@@ -222,36 +197,17 @@ function parseString(text: string): RRule {
 
 function validate(rule: RRule): RRule {
   if (!isFreq(rule.freq)) {
-    throw rruleError(
-      "unsupported-part",
-      `FREQ=${String(rule.freq)} is not supported.`,
-      "FREQ",
-    );
+    throw rruleError("unsupported-part", `FREQ=${String(rule.freq)} is not supported.`, "FREQ");
   }
-  if (
-    rule.interval !== undefined &&
-    (!Number.isInteger(rule.interval) || rule.interval < 1)
-  ) {
-    throw rruleError(
-      "invalid-value",
-      "INTERVAL must be a positive integer.",
-      "INTERVAL",
-    );
+  if (rule.interval !== undefined && (!Number.isInteger(rule.interval) || rule.interval < 1)) {
+    throw rruleError("invalid-value", "INTERVAL must be a positive integer.", "INTERVAL");
   }
   if (rule.count !== undefined) {
     if (!Number.isInteger(rule.count) || rule.count < 1) {
-      throw rruleError(
-        "invalid-value",
-        "COUNT must be a positive integer.",
-        "COUNT",
-      );
+      throw rruleError("invalid-value", "COUNT must be a positive integer.", "COUNT");
     }
     if (rule.until !== undefined) {
-      throw rruleError(
-        "conflict",
-        "COUNT and UNTIL cannot appear together.",
-        "COUNT",
-      );
+      throw rruleError("conflict", "COUNT and UNTIL cannot appear together.", "COUNT");
     }
   }
   if (rule.until !== undefined) {
@@ -270,21 +226,13 @@ function validate(rule: RRule): RRule {
     }
     for (const month of rule.byMonth) {
       if (!Number.isInteger(month) || month < 1 || month > 12) {
-        throw rruleError(
-          "invalid-value",
-          "BYMONTH values must be 1–12.",
-          "BYMONTH",
-        );
+        throw rruleError("invalid-value", "BYMONTH values must be 1–12.", "BYMONTH");
       }
     }
   }
   if (rule.byMonthDay !== undefined) {
     if (rule.byMonthDay.length === 0) {
-      throw rruleError(
-        "invalid-value",
-        "BYMONTHDAY cannot be empty.",
-        "BYMONTHDAY",
-      );
+      throw rruleError("invalid-value", "BYMONTHDAY cannot be empty.", "BYMONTHDAY");
     }
     for (const day of rule.byMonthDay) {
       if (!Number.isInteger(day) || day === 0 || Math.abs(day) > 31) {
@@ -306,9 +254,7 @@ function validate(rule: RRule): RRule {
         entry.day < 1 ||
         entry.day > 7 ||
         (entry.ordinal !== undefined &&
-          (!Number.isInteger(entry.ordinal) ||
-            entry.ordinal === 0 ||
-            Math.abs(entry.ordinal) > 53))
+          (!Number.isInteger(entry.ordinal) || entry.ordinal === 0 || Math.abs(entry.ordinal) > 53))
       ) {
         throw rruleError("invalid-value", "Invalid BYDAY entry.", "BYDAY");
       }
@@ -331,10 +277,7 @@ function validate(rule: RRule): RRule {
       }
     }
   }
-  if (
-    rule.wkst !== undefined &&
-    (!Number.isInteger(rule.wkst) || rule.wkst < 1 || rule.wkst > 7)
-  ) {
+  if (rule.wkst !== undefined && (!Number.isInteger(rule.wkst) || rule.wkst < 1 || rule.wkst > 7)) {
     throw rruleError("invalid-value", "WKST must be a weekday.", "WKST");
   }
 
@@ -364,9 +307,7 @@ function untilText(until: RRuleUntil): string {
   if (!isDateTime(until)) {
     return date;
   }
-  const wall = isZoned(until)
-    ? (fromInstant(toInstant(until), "UTC") as ZonedDateTime)
-    : until;
+  const wall = isZoned(until) ? (fromInstant(toInstant(until), "UTC") as ZonedDateTime) : until;
   const time = `${pad(wall.hour)}${pad(wall.minute)}${pad(wall.second)}`;
   return `${date}T${time}${isZoned(until) ? "Z" : ""}`;
 }

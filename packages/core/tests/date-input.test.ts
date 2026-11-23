@@ -1,26 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  backspace,
-  emptySegment,
-  stepSegment,
-  typeDigit,
-} from "../dist/foundation/index.js";
-import {
-  createDateInputController,
-  createDateRangeInputController,
-} from "../dist/date/index.js";
+import { backspace, emptySegment, stepSegment, typeDigit } from "../dist/foundation/index.js";
+import { createDateInputController, createDateRangeInputController } from "../dist/date/index.js";
 import { plainDate } from "../dist/foundation/index.js";
 
 const NOW = Date.UTC(2026, 10, 17, 12);
 const base = { locale: "en-US", timeZone: "UTC", now: NOW };
 const keys = { shift: false, ctrl: false, meta: false };
-const iso = (
-  x: { year: number; month: number; day: number } | null | undefined,
-) =>
-  x
-    ? `${x.year}-${String(x.month).padStart(2, "0")}-${String(x.day).padStart(2, "0")}`
-    : null;
+const iso = (x: { year: number; month: number; day: number } | null | undefined) =>
+  x ? `${x.year}-${String(x.month).padStart(2, "0")}-${String(x.day).padStart(2, "0")}` : null;
 
 function type(c: ReturnType<typeof createDateInputController>, text: string) {
   for (const ch of text) {
@@ -168,11 +156,7 @@ test("segment attributes: one tab stop, spinbutton, no handlers", () => {
     .segments.filter((s) => s.type !== "literal")
     .map((s) => c.getSegmentAttributes(s));
   assert.equal(attrs.filter((a) => a.tabindex === 0).length, 1);
-  assert.ok(
-    attrs.every(
-      (a) => a.role === "spinbutton" && a["aria-required"] === "true",
-    ),
-  );
+  assert.ok(attrs.every((a) => a.role === "spinbutton" && a["aria-required"] === "true"));
   assert.equal(attrs[0]?.["data-placeholder"], true);
   const literal = c.getState().segments.find((s) => s.type === "literal")!;
   assert.equal(c.getSegmentAttributes(literal)["aria-hidden"], "true");
@@ -180,8 +164,7 @@ test("segment attributes: one tab stop, spinbutton, no handlers", () => {
 
 test("locale digits are accepted and displayed", () => {
   const c = createDateInputController({ ...base, locale: "ar-EG" });
-  for (const ch of "١٧١١٢٠٢٦")
-    c.handleKeyDown(c.getState().focusedPart, ch, keys);
+  for (const ch of "١٧١١٢٠٢٦") c.handleKeyDown(c.getState().focusedPart, ch, keys);
   assert.equal(iso(c.getState().value), "2026-11-17");
   assert.ok(/[٠-٩]/.test(seg(c, "year").text));
 });
@@ -267,9 +250,7 @@ test("forms: hidden value, clear and reset", () => {
     name: "when",
     defaultValue: plainDate(2026, 5, 1),
   });
-  assert.deepEqual(c.getState().hidden, [
-    { name: "when", value: "2026-05-01" },
-  ]);
+  assert.deepEqual(c.getState().hidden, [{ name: "when", value: "2026-05-01" }]);
   c.clear();
   assert.deepEqual(c.getState().hidden, [{ name: "when", value: "" }]);
   c.reset();
@@ -281,10 +262,7 @@ test("readOnly and disabled", () => {
   assert.equal(ro.handleKeyDown("month", "1", keys), false);
   const off = createDateInputController({ ...base, disabled: true });
   assert.equal(off.getRootAttributes()["aria-disabled"], "true");
-  assert.equal(
-    off.getSegmentAttributes(off.getState().segments[0]!).tabindex,
-    undefined,
-  );
+  assert.equal(off.getSegmentAttributes(off.getState().segments[0]!).tabindex, undefined);
 });
 
 test("range input: two fields, shared validity, names", () => {
@@ -294,21 +272,17 @@ test("range input: two fields, shared validity, names", () => {
     ...base,
     name: "stay",
     minDays: 2,
-    onValueChange: (v) =>
-      changes.push(v ? `${iso(v.start)}..${iso(v.end)}` : null),
+    onValueChange: (v) => changes.push(v ? `${iso(v.start)}..${iso(v.end)}` : null),
     onValueCommit: (v) => commits.push(`${iso(v.start)}..${iso(v.end)}`),
   });
   const s = r.getStart();
   const e = r.getEnd();
-  for (const ch of "11102026")
-    s.handleKeyDown(s.getState().focusedPart, ch, keys);
+  for (const ch of "11102026") s.handleKeyDown(s.getState().focusedPart, ch, keys);
   assert.equal(r.getState().validity, "incomplete");
-  for (const ch of "11102026")
-    e.handleKeyDown(e.getState().focusedPart, ch, keys);
+  for (const ch of "11102026") e.handleKeyDown(e.getState().focusedPart, ch, keys);
   assert.equal(r.getState().validity, "too-short");
   e.clear();
-  for (const ch of "11122026")
-    e.handleKeyDown(e.getState().focusedPart, ch, keys);
+  for (const ch of "11122026") e.handleKeyDown(e.getState().focusedPart, ch, keys);
   assert.equal(r.getState().validity, "valid");
   r.commit();
   assert.deepEqual(commits, ["2026-11-10..2026-11-12"]);
@@ -318,8 +292,7 @@ test("range input: two fields, shared validity, names", () => {
   ]);
   assert.equal(changes.at(-1), "2026-11-10..2026-11-12");
   e.clear();
-  for (const ch of "11052026")
-    e.handleKeyDown(e.getState().focusedPart, ch, keys);
+  for (const ch of "11052026") e.handleKeyDown(e.getState().focusedPart, ch, keys);
   assert.equal(r.getState().validity, "end-before-start");
   assert.equal(r.getRootAttributes()["data-chrono-date-range-input"], true);
 });

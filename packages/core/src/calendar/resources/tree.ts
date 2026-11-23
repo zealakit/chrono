@@ -28,9 +28,7 @@ export function buildResourceTree<T extends ResourceInput>(
     }
     const key = String(parent);
     if (!byKey.has(key)) {
-      warnOnce(
-        `[chrono] Resource "${resource.id}" has an unknown parentId "${key}".`,
-      );
+      warnOnce(`[chrono] Resource "${resource.id}" has an unknown parentId "${key}".`);
       return null;
     }
     return key;
@@ -46,9 +44,7 @@ export function buildResourceTree<T extends ResourceInput>(
     let current = parents.get(key) ?? null;
     while (current !== null) {
       if (seen.has(current)) {
-        warnOnce(
-          `[chrono] Resource "${key}" is part of a parent cycle; made a root.`,
-        );
+        warnOnce(`[chrono] Resource "${key}" is part of a parent cycle; made a root.`);
         parents.set(key, null);
         break;
       }

@@ -10,10 +10,7 @@ function run(manifests) {
   try {
     for (const [id, manifest] of Object.entries(manifests)) {
       mkdirSync(join(root, "packages", id), { recursive: true });
-      writeFileSync(
-        join(root, "packages", id, "package.json"),
-        JSON.stringify(manifest),
-      );
+      writeFileSync(join(root, "packages", id, "package.json"), JSON.stringify(manifest));
     }
     return checkDeps(root);
   } finally {
@@ -61,8 +58,7 @@ test("the wrong framework's Overlay, and any Overlay in core or an adapter, fail
     1,
   );
   assert.equal(
-    run({ core: { devDependencies: { "@zealakit/overlay-core": "^1.0.0" } } })
-      .length,
+    run({ core: { devDependencies: { "@zealakit/overlay-core": "^1.0.0" } } }).length,
     1,
   );
 });

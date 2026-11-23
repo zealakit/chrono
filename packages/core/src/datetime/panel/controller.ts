@@ -34,12 +34,7 @@ import {
   decompose,
   sameDateTime,
 } from "../compose.js";
-import {
-  type Bounds,
-  getBounds,
-  isDayDisabled,
-  timeBoundsFor,
-} from "../constraints.js";
+import { type Bounds, getBounds, isDayDisabled, timeBoundsFor } from "../constraints.js";
 import type { DateTimeValue } from "../types.js";
 
 type Inner<T> = Omit<
@@ -126,8 +121,7 @@ export function createDateTimePanelController(
   const control = createControllable<DateTimeValue>({
     value: options.value,
     defaultValue: options.defaultValue ?? null,
-    onChange: (value) =>
-      options.onValueChange?.(value, { adjusted: lastAdjusted }),
+    onChange: (value) => options.onValueChange?.(value, { adjusted: lastAdjusted }),
     equals: sameDateTime,
   });
   let lastAdjusted = false;
@@ -142,9 +136,7 @@ export function createDateTimePanelController(
     return !options.isTimeDisabled?.(time, date);
   };
   const defaultTime = (): PlainTime | null =>
-    options.defaultTime === undefined
-      ? null
-      : toPlainTime(options.defaultTime as never);
+    options.defaultTime === undefined ? null : toPlainTime(options.defaultTime as never);
 
   const availabilityOf = (): Availability | undefined =>
     options.availability === undefined
@@ -163,8 +155,7 @@ export function createDateTimePanelController(
       now: options.now,
       min: b.min,
       max: b.max,
-      isDateDisabled: (date) =>
-        isDayDisabled(date, b) || (options.isDateDisabled?.(date) ?? false),
+      isDateDisabled: (date) => isDayDisabled(date, b) || (options.isDateDisabled?.(date) ?? false),
       isDateUnavailable: options.isDateUnavailable,
       availability: options.availability,
       value: draft.date,
@@ -186,9 +177,7 @@ export function createDateTimePanelController(
       now: options.now,
       min: limit.min,
       max: limit.max,
-      isTimeDisabled: date
-        ? (time) => options.isTimeDisabled?.(time, date) ?? false
-        : undefined,
+      isTimeDisabled: date ? (time) => options.isTimeDisabled?.(time, date) ?? false : undefined,
       isTimeUnavailable: date
         ? (time) => {
             const availability = availabilityOf();
@@ -234,8 +223,7 @@ export function createDateTimePanelController(
     dateCtl.setOptions(dateOptions());
     timeCtl.setOptions(timeOptions());
     composed = compose(draft, zone());
-    const allowed =
-      draft.date && draft.time ? timeAllowed(draft.date, draft.time) : false;
+    const allowed = draft.date && draft.time ? timeAllowed(draft.date, draft.time) : false;
     const value = allowed ? composed.value : null;
     if (!sameDateTime(control.get(), value)) {
       lastAdjusted = composed.adjusted;
@@ -276,9 +264,7 @@ export function createDateTimePanelController(
       control.sync({ value: options.value });
       const current = control.get();
       if (!sameDateTime(composed.value, current)) {
-        draft = current
-          ? decompose(current, zone())
-          : { date: null, time: null };
+        draft = current ? decompose(current, zone()) : { date: null, time: null };
       }
       update();
     },

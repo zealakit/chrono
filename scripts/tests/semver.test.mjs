@@ -1,21 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  compareVersions,
-  isPrerelease,
-  parseVersion,
-  publishTagFor,
-} from "../lib/semver.mjs";
+import { compareVersions, isPrerelease, parseVersion, publishTagFor } from "../lib/semver.mjs";
 
 test("orders prereleases below their release", () => {
-  const ordered = [
-    "0.4.0-next.1",
-    "0.4.0-next.2",
-    "0.4.0",
-    "1.0.0-rc.0",
-    "1.0.0",
-    "1.0.1",
-  ];
+  const ordered = ["0.4.0-next.1", "0.4.0-next.2", "0.4.0", "1.0.0-rc.0", "1.0.0", "1.0.1"];
   for (let i = 0; i < ordered.length - 1; i += 1) {
     assert.equal(
       compareVersions(ordered[i], ordered[i + 1]),

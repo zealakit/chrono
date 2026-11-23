@@ -42,10 +42,8 @@ type AppEvent = {
 };
 
 const pad = (n: number) => String(n).padStart(2, "0");
-const iso = (d: Date) =>
-  `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const dt = (d: Date, hour: number, minute = 0) =>
-  `${iso(d)}T${pad(hour)}:${pad(minute)}:00`;
+const iso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const dt = (d: Date, hour: number, minute = 0) => `${iso(d)}T${pad(hour)}:${pad(minute)}:00`;
 const add = (d: Date, days: number) => {
   const next = new Date(d);
   next.setDate(next.getDate() + days);
@@ -149,9 +147,7 @@ let draft: { start: string; end: string; allDay: boolean } | null = null;
 
 const isMarked = (date: PlainDate) =>
   events.some(
-    (event) =>
-      event.start.slice(0, 10) ===
-      `${date.year}-${pad(date.month)}-${pad(date.day)}`,
+    (event) => event.start.slice(0, 10) === `${date.year}-${pad(date.month)}-${pad(date.day)}`,
   );
 
 let range: DateRange | undefined;
@@ -254,10 +250,7 @@ function syncMini() {
 }
 
 calendar = createCalendar(calendarRoot, {
-  defaultDate: toPlainDate(
-    new Date(),
-    Intl.DateTimeFormat().resolvedOptions().timeZone,
-  ),
+  defaultDate: toPlainDate(new Date(), Intl.DateTimeFormat().resolvedOptions().timeZone),
   views,
   events,
   recurrence,

@@ -4,10 +4,7 @@ import {
   type CalendarState,
   createCalendarController,
 } from "@zealakit/chrono-core/calendar";
-import {
-  focusDateCell,
-  syncRovingTabIndex,
-} from "@zealakit/chrono-core/foundation";
+import { focusDateCell, syncRovingTabIndex } from "@zealakit/chrono-core/foundation";
 import { actionOf, dateOf, eventKeyOf, moreOf } from "./delegate.js";
 
 export type VanillaCalendar = {
@@ -32,10 +29,7 @@ export type VanillaCalendar = {
  * - double-click on `[data-chrono-event-key]` → `onEventActivate`,
  * - click and keydown on `[data-chrono-key]` (a day or slot key).
  */
-export function createCalendar(
-  root: HTMLElement,
-  options: CalendarOptions = {},
-): VanillaCalendar {
+export function createCalendar(root: HTMLElement, options: CalendarOptions = {}): VanillaCalendar {
   const controller = createCalendarController({ ...options, lazyStart: true });
   let keyboardMove = false;
 
@@ -64,11 +58,7 @@ export function createCalendar(
     if (action) {
       if (action.action === "view")
         controller.setView(action.element.getAttribute("data-view") ?? "");
-      else if (
-        action.action === "prev" ||
-        action.action === "next" ||
-        action.action === "today"
-      ) {
+      else if (action.action === "prev" || action.action === "next" || action.action === "today") {
         controller[action.action]();
       }
       return;

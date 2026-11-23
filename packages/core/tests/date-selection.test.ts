@@ -1,11 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  addBetween,
-  isBlocked,
-  pickRange,
-  toggleDate,
-} from "../dist/date/index.js";
+import { addBetween, isBlocked, pickRange, toggleDate } from "../dist/date/index.js";
 import { plainDate } from "../dist/foundation/index.js";
 
 const d = (day: number) => plainDate(2026, 11, day);
@@ -36,10 +31,7 @@ test("range: picking in a complete range starts a new draft", () => {
 });
 
 test("range: a one-day range is valid when minDays <= 1", () => {
-  assert.equal(
-    pickRange({ start: d(10), end: null }, d(10), { minDays: 1 }).kind,
-    "complete",
-  );
+  assert.equal(pickRange({ start: d(10), end: null }, d(10), { minDays: 1 }).kind, "complete");
   const short = pickRange({ start: d(10), end: null }, d(10), { minDays: 2 });
   assert.deepEqual(short, { kind: "invalid", reason: "too-short" });
 });
@@ -59,14 +51,8 @@ test("range: limits, unavailable days and dynamic minDays", () => {
     }),
     { kind: "invalid", reason: "contains-unavailable" },
   );
-  assert.equal(
-    isBlocked(d(10), d(11), { minDays: (s) => (s.day === 10 ? 3 : 1) }),
-    true,
-  );
-  assert.equal(
-    isBlocked(d(11), d(12), { minDays: (s) => (s.day === 10 ? 3 : 1) }),
-    false,
-  );
+  assert.equal(isBlocked(d(10), d(11), { minDays: (s) => (s.day === 10 ? 3 : 1) }), true);
+  assert.equal(isBlocked(d(11), d(12), { minDays: (s) => (s.day === 10 ? 3 : 1) }), false);
   assert.deepEqual(pickRange(null, d(12), constraints), {
     kind: "invalid",
     reason: "start-invalid",

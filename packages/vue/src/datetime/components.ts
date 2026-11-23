@@ -22,14 +22,8 @@ import {
   useDateTimePanelContext,
   useDateTimeRangeContext,
 } from "./context.js";
-import {
-  useDateTimeInput,
-  useDateTimeRangeInput,
-} from "./use-datetime-input.js";
-import {
-  useDateTimePanel,
-  useDateTimeRangePanel,
-} from "./use-datetime-panel.js";
+import { useDateTimeInput, useDateTimeRangeInput } from "./use-datetime-input.js";
+import { useDateTimePanel, useDateTimeRangePanel } from "./use-datetime-panel.js";
 
 const dateTimeInput = [String, Object] as PropType<DateTimeInputValue>;
 const bool = { type: Boolean, default: undefined } as const;
@@ -41,9 +35,7 @@ const baseProps = {
   defaultValue: null as unknown as PropType<unknown>,
   timeZone: String,
   valueTimeZone: String,
-  disambiguation: String as PropType<
-    "compatible" | "earlier" | "later" | "reject"
-  >,
+  disambiguation: String as PropType<"compatible" | "earlier" | "later" | "reject">,
   min: dateTimeInput,
   max: dateTimeInput,
   disablePast: bool,
@@ -96,9 +88,7 @@ const rangeInputProps = {
 } as const;
 
 function defined(props: object): Record<string, unknown> {
-  return Object.fromEntries(
-    Object.entries(props).filter(([, value]) => value !== undefined),
-  );
+  return Object.fromEntries(Object.entries(props).filter(([, value]) => value !== undefined));
 }
 type Emit = (event: string, ...args: unknown[]) => void;
 
@@ -191,8 +181,7 @@ const FieldContent = defineComponent({
     const field = useDateTimeFieldContext("DateTimeInput");
     return () => {
       const state = field.state.value;
-      if (state.mode === "text")
-        return [h(DateTimeInputDateField), h(DateTimeInputTimeField)];
+      if (state.mode === "text") return [h(DateTimeInputDateField), h(DateTimeInputTimeField)];
       return state.segments.map((segment, index) =>
         segment.type === "literal"
           ? h(DateTimeInputLiteral, { key: index, segment })
@@ -223,22 +212,17 @@ export const DateTimeInput = defineComponent({
       () =>
         ({
           ...defined(props),
-          onValueChange: (value: unknown, info: unknown) =>
-            emit("update:value", value, info),
+          onValueChange: (value: unknown, info: unknown) => emit("update:value", value, info),
           onValueCommit: (value: unknown) => emit("valueCommit", value),
           onInvalidInput: (text: string) => emit("invalidInput", text),
         }) as never,
     );
     provide(DateTimeFieldKey, field);
     return () =>
-      h(
-        "div",
-        mergeProps(attrs, { ...field.getRootProps(), ref: field.rootRef }),
-        [
-          slots.default ? slots.default(field.state.value) : h(FieldContent),
-          ...hidden(field.state.value.hidden),
-        ],
-      );
+      h("div", mergeProps(attrs, { ...field.getRootProps(), ref: field.rootRef }), [
+        slots.default ? slots.default(field.state.value) : h(FieldContent),
+        ...hidden(field.state.value.hidden),
+      ]);
   },
 });
 
@@ -257,9 +241,7 @@ function rangeField(name: string, side: "start" | "end") {
             ...field.getRootProps(),
             role: "group",
             "aria-label":
-              field.state.value.messages[
-                side === "start" ? "startDateTime" : "endDateTime"
-              ],
+              field.state.value.messages[side === "start" ? "startDateTime" : "endDateTime"],
             ref: field.rootRef,
           }),
           slots.default ? slots.default(field.state.value) : h(FieldContent),
@@ -268,10 +250,7 @@ function rangeField(name: string, side: "start" | "end") {
   });
 }
 
-export const DateTimeRangeInputStart = rangeField(
-  "DateTimeRangeInputStart",
-  "start",
-);
+export const DateTimeRangeInputStart = rangeField("DateTimeRangeInputStart", "start");
 export const DateTimeRangeInputEnd = rangeField("DateTimeRangeInputEnd", "end");
 
 /** Two date-time fields (start and end) in one group. */
@@ -319,10 +298,7 @@ const DefaultDate = defineComponent({
   },
 });
 
-function defaultTime(state: {
-  layout: string;
-  sets: { columns: { key: string }[] }[];
-}) {
+function defaultTime(state: { layout: string; sets: { columns: { key: string }[] }[] }) {
   if (state.layout === "list") return h(TimePanelList);
   return (state.sets[0]?.columns ?? []).map((column) =>
     h(TimePanelColumn, { key: column.key, column: column as never }),
@@ -387,18 +363,11 @@ function rangeTime(name: string, which: "startTime" | "endTime") {
   });
 }
 
-export const DateTimeRangePanelStartTime = rangeTime(
-  "DateTimeRangePanelStartTime",
-  "startTime",
-);
-export const DateTimeRangePanelEndTime = rangeTime(
-  "DateTimeRangePanelEndTime",
-  "endTime",
-);
+export const DateTimeRangePanelStartTime = rangeTime("DateTimeRangePanelStartTime", "startTime");
+export const DateTimeRangePanelEndTime = rangeTime("DateTimeRangePanelEndTime", "endTime");
 
 const callbacks = (emit: Emit) => ({
-  onValueChange: (value: unknown, info?: unknown) =>
-    emit("update:value", value, info),
+  onValueChange: (value: unknown, info?: unknown) => emit("update:value", value, info),
   onValueCommit: (value: unknown) => emit("valueCommit", value),
 });
 
@@ -410,8 +379,7 @@ export const DateTimePanel = defineComponent({
   emits: ["update:value", "valueCommit"],
   setup(props, { slots, attrs, emit }) {
     const panel = useDateTimePanel(
-      () =>
-        ({ ...defined(props), ...callbacks(emit as unknown as Emit) }) as never,
+      () => ({ ...defined(props), ...callbacks(emit as unknown as Emit) }) as never,
     );
     provide(DateTimePanelKey, panel);
     return () =>

@@ -55,10 +55,7 @@ test("a selection inside open hours is valid and confirmed", () => {
   const { controller, selections } = make({ availability: closed });
   controller.startSelection(at(9), "pointer");
   controller.extendSelection(at(11));
-  assert.equal(
-    controller.getSelectionPreviewAttributes(previewKey)["data-invalid"],
-    false,
-  );
+  assert.equal(controller.getSelectionPreviewAttributes(previewKey)["data-invalid"], false);
   controller.confirmSelection();
   assert.equal(selections.length, 1);
 });
@@ -67,10 +64,7 @@ test("a selection over closed time is invalid and not confirmed", () => {
   const { controller, selections } = make({ availability: closed });
   controller.startSelection(at(8), "pointer");
   controller.extendSelection(at(10));
-  assert.equal(
-    controller.getSelectionPreviewAttributes(previewKey)["data-invalid"],
-    true,
-  );
+  assert.equal(controller.getSelectionPreviewAttributes(previewKey)["data-invalid"], true);
   controller.confirmSelection();
   assert.equal(selections.length, 0);
 });
@@ -82,25 +76,19 @@ test("availabilityBlocksInteraction false allows warn-only UIs", () => {
   });
   controller.startSelection(at(8), "pointer");
   controller.extendSelection(at(10));
-  assert.equal(
-    controller.getSelectionPreviewAttributes(previewKey)["data-invalid"],
-    false,
-  );
+  assert.equal(controller.getSelectionPreviewAttributes(previewKey)["data-invalid"], false);
   controller.confirmSelection();
   assert.equal(selections.length, 1);
 });
 
 test("a move onto unavailable time is invalid and drops nothing", () => {
-  const events = [
-    { id: "A", start: "2026-11-17T10:00", end: "2026-11-17T11:00" },
-  ];
+  const events = [{ id: "A", start: "2026-11-17T10:00", end: "2026-11-17T11:00" }];
   const { controller, proposals } = make({
     events,
     editable: true,
     availability: closed,
   });
-  const key = (controller.getState().events as { key: string }[])[0]
-    ?.key as string;
+  const key = (controller.getState().events as { key: string }[])[0]?.key as string;
   assert.equal(controller.startMove(key), true);
   controller.updateDrag({ cellKey: "2026-11-17T07:00:00" } as never);
   assert.equal(controller.getState().drag?.valid, false);
@@ -109,9 +97,7 @@ test("a move onto unavailable time is invalid and drops nothing", () => {
 });
 
 test("a move overlapping the event's own old slot stays valid (plan 11 R6)", () => {
-  const events = [
-    { id: "A", start: "2026-11-17T10:00", end: "2026-11-17T11:00" },
-  ];
+  const events = [{ id: "A", start: "2026-11-17T10:00", end: "2026-11-17T11:00" }];
   const extra = {
     ...base,
     timeGrid: { start: "08:00", end: "18:00", step: 30 },
@@ -123,8 +109,7 @@ test("a move overlapping the event's own old slot stays valid (plan 11 R6)", () 
     availability: ({ excludeEventId }) =>
       availabilityFromEvents(events, { excludeId: excludeEventId }),
   });
-  const key = (withExclude.controller.getState().events as { key: string }[])[0]
-    ?.key as string;
+  const key = (withExclude.controller.getState().events as { key: string }[])[0]?.key as string;
   assert.equal(withExclude.controller.startMove(key), true);
   withExclude.controller.updateDrag({
     cellKey: "2026-11-17T10:30:00",

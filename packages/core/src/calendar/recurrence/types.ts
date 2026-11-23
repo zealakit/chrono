@@ -23,10 +23,7 @@ export type RecurrenceOccurrence<TEvent extends CalendarEventInput> = {
   recurrence?: RecurrenceInfo<TEvent>;
 };
 
-export type RecurrenceErrorHandler = (
-  event: CalendarEventInput,
-  error: RRuleError,
-) => void;
+export type RecurrenceErrorHandler = (event: CalendarEventInput, error: RRuleError) => void;
 
 export type RecurrenceExpandOptions = {
   visibleRange: DateRange;

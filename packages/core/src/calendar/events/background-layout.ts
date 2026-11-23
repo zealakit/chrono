@@ -80,17 +80,13 @@ const wants = (mode: BackgroundMode, status: BackgroundStatus): boolean =>
  * Pieces for time-grid and resource time-grid day columns (plan 11 V9 / R5:
  * month cells get attributes only). Coordinates match event pieces.
  */
-export function layoutBackgrounds(
-  options: BackgroundLayoutOptions,
-): BackgroundPiece[] {
+export function layoutBackgrounds(options: BackgroundLayoutOptions): BackgroundPiece[] {
   const mode = options.mode ?? "unavailable";
   if (mode === false) {
     return [];
   }
   const axisStart = options.dayStart ? toSecondOfDay(options.dayStart) : 0;
-  const rawEnd = options.dayEnd
-    ? toSecondOfDay(options.dayEnd)
-    : SECONDS_PER_DAY;
+  const rawEnd = options.dayEnd ? toSecondOfDay(options.dayEnd) : SECONDS_PER_DAY;
   const axisEnd = rawEnd <= axisStart ? SECONDS_PER_DAY : rawEnd;
   const axisLength = axisEnd - axisStart;
   const pieces: BackgroundPiece[] = [];
@@ -100,11 +96,7 @@ export function layoutBackgrounds(
       axisEnd >= SECONDS_PER_DAY ? addDays(day.date, 1) : day.date,
       fromSecondOfDay(axisEnd % SECONDS_PER_DAY),
     );
-    for (const interval of options.availability.getIntervals(
-      start,
-      end,
-      day.resourceId,
-    )) {
+    for (const interval of options.availability.getIntervals(start, end, day.resourceId)) {
       if (!wants(mode, interval.status)) {
         continue;
       }
@@ -112,8 +104,7 @@ export function layoutBackgrounds(
       const wallStart = fromInstant(interval.start, options.timeZone);
       const wallEnd = fromInstant(interval.end, options.timeZone);
       const top = (toSecondOfDay(wallStart) - axisStart) / axisLength;
-      const height =
-        (wallSecondsOf(wallEnd) - wallSecondsOf(wallStart)) / axisLength;
+      const height = (wallSecondsOf(wallEnd) - wallSecondsOf(wallStart)) / axisLength;
       const clampedTop = Math.max(0, Math.min(1, top));
       pieces.push({
         key: `${day.resourceKey ?? ""}:${day.key}:${interval.start}`,
@@ -156,8 +147,7 @@ export function layoutTimelineBackgrounds(
       const wallStart = fromInstant(interval.start, options.timeZone);
       const wallEnd = fromInstant(interval.end, options.timeZone);
       const left = (wallSecondsOf(wallStart) - startSeconds) / length;
-      const width =
-        (wallSecondsOf(wallEnd) - wallSecondsOf(wallStart)) / length;
+      const width = (wallSecondsOf(wallEnd) - wallSecondsOf(wallStart)) / length;
       const clampedLeft = Math.max(0, Math.min(1, left));
       pieces.push({
         key: `${row.resourceKey ?? row.key}:${interval.start}`,

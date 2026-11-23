@@ -39,9 +39,8 @@ export function App() {
       <div>
         <h1>Chrono pickers with Overlay (React)</h1>
         <p className="hint">
-          Each picker is a Chrono input, an Overlay popover and a Chrono panel.
-          Open with the button or Alt+ArrowDown in the field; pick to close. All
-          styling is in styles.css.
+          Each picker is a Chrono input, an Overlay popover and a Chrono panel. Open with the button
+          or Alt+ArrowDown in the field; pick to close. All styling is in styles.css.
         </p>
       </div>
 
@@ -51,9 +50,7 @@ export function App() {
           {...FIXED}
           value={date}
           onValueChange={setDate}
-          onOpenChange={(open, why) =>
-            setReason(`${open ? "open" : "close"} (${why})`)
-          }
+          onOpenChange={(open, why) => setReason(`${open ? "open" : "close"} (${why})`)}
         >
           <div className="row">
             <DatePicker.Input />
@@ -92,11 +89,7 @@ export function App() {
 
       <section>
         <h2>DateTimePicker</h2>
-        <DateTimePicker.Root
-          {...FIXED}
-          value={dateTime}
-          onValueChange={setDateTime}
-        >
+        <DateTimePicker.Root {...FIXED} value={dateTime} onValueChange={setDateTime}>
           <div className="row">
             <DateTimePicker.Input />
             <DateTimePicker.Trigger>📅</DateTimePicker.Trigger>

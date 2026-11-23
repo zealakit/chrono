@@ -29,12 +29,7 @@ export function matchShortcut(
   modifiers: { shift: boolean; ctrl: boolean; meta: boolean; alt?: boolean },
   shortcuts: Shortcuts | false,
 ): EditKind | null {
-  if (
-    shortcuts === false ||
-    modifiers.ctrl ||
-    modifiers.meta ||
-    modifiers.alt
-  ) {
+  if (shortcuts === false || modifiers.ctrl || modifiers.meta || modifiers.alt) {
     return null;
   }
   const same = (a: string) => a.toLowerCase() === key.toLowerCase();

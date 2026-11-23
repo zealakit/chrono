@@ -25,9 +25,7 @@ export type DateRangeReason =
   | "contains-unavailable"
   | "contains-disabled";
 
-export type DateRangeCheck =
-  | { valid: true }
-  | { valid: false; reason: DateRangeReason };
+export type DateRangeCheck = { valid: true } | { valid: false; reason: DateRangeReason };
 
 /**
  * Validate an inclusive date range. Endpoints must be selectable; days
@@ -38,13 +36,8 @@ export function checkDateRange(
   range: DateRange,
   constraints: DateRangeConstraints = {},
 ): DateRangeCheck {
-  const {
-    minDays,
-    maxDays,
-    allowUnavailableInside,
-    allowDisabledInside,
-    availability,
-  } = constraints;
+  const { minDays, maxDays, allowUnavailableInside, allowDisabledInside, availability } =
+    constraints;
   const isUnavailable = (date: DateRange["start"]): boolean =>
     (constraints.isDateUnavailable?.(date) ?? false) ||
     (availability ? !availability.isAvailable(date) : false);
@@ -97,9 +90,7 @@ export type TimeRangeReason =
   | "too-long"
   | "overnight";
 
-export type TimeRangeCheck =
-  | { valid: true }
-  | { valid: false; reason: TimeRangeReason };
+export type TimeRangeCheck = { valid: true } | { valid: false; reason: TimeRangeReason };
 
 export function checkTimeRange(
   range: { start: PlainTime; end: PlainTime },

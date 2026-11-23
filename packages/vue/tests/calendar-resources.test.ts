@@ -62,9 +62,7 @@ const timeline = () => ({
           h(
             "div",
             { key: r.unit },
-            r.cells.map((cell: any) =>
-              h(CalendarTimelineHeaderCell, { key: cell.key, cell }),
-            ),
+            r.cells.map((cell: any) => h(CalendarTimelineHeaderCell, { key: cell.key, cell })),
           ),
         ),
         ...l.rows.map((row: any) =>
@@ -72,14 +70,10 @@ const timeline = () => ({
             h(CalendarTimelineRowHeader, { row }),
             ...l.axis.slots
               .slice(0, 2)
-              .map((slot: any) =>
-                h(CalendarTimelineCell, { key: slot.key, row, slot }),
-              ),
+              .map((slot: any) => h(CalendarTimelineCell, { key: slot.key, row, slot })),
             ...l.pieces
               .filter((p: any) => p.rowKey === row.key)
-              .map((p: any) =>
-                h(CalendarResourceEvent, { key: p.key, piece: p }, () => "ev"),
-              ),
+              .map((p: any) => h(CalendarResourceEvent, { key: p.key, piece: p }, () => "ev")),
           ]),
         ),
       ],
@@ -87,10 +81,7 @@ const timeline = () => ({
 });
 
 test("timeline renders a treegrid with levels, header spans and positioned events", async () => {
-  const root = open(
-    { ...base, defaultView: "timelineDay" },
-    timeline().default as never,
-  );
+  const root = open({ ...base, defaultView: "timelineDay" }, timeline().default as never);
   await nextTick();
   assert.ok(root.querySelector("[role=treegrid]"));
   const rows = root.querySelectorAll("[role=row]");
@@ -108,14 +99,9 @@ test("timeline renders a treegrid with levels, header spans and positioned event
 });
 
 test("clicking a group row header collapses it", async () => {
-  const root = open(
-    { ...base, defaultView: "timelineDay" },
-    timeline().default as never,
-  );
+  const root = open({ ...base, defaultView: "timelineDay" }, timeline().default as never);
   await nextTick();
-  (
-    root.querySelector("[role=rowheader][data-resource-group]") as HTMLElement
-  ).click();
+  (root.querySelector("[role=rowheader][data-resource-group]") as HTMLElement).click();
   await nextTick();
   assert.equal(root.querySelectorAll("[role=row]").length, 2);
 });
@@ -124,15 +110,9 @@ test("resource day renders column and group headers", async () => {
   const root = open({ ...base, defaultView: "resourceDay" }, () =>
     h(CalendarResourceGrid, null, {
       default: ({ layout: l }: any) => [
-        ...l.groups.map((g: any) =>
-          h(CalendarResourceGroupHeader, { key: g.key, group: g }),
-        ),
-        ...l.columns.map((c: any) =>
-          h(CalendarResourceHeader, { key: c.key, column: c }),
-        ),
-        ...l.pieces.map((p: any) =>
-          h(CalendarResourceEvent, { key: p.key, piece: p }),
-        ),
+        ...l.groups.map((g: any) => h(CalendarResourceGroupHeader, { key: g.key, group: g })),
+        ...l.columns.map((c: any) => h(CalendarResourceHeader, { key: c.key, column: c })),
+        ...l.pieces.map((p: any) => h(CalendarResourceEvent, { key: p.key, piece: p })),
       ],
     }),
   );

@@ -3,10 +3,7 @@ export const VENDOR_DIR: string;
 
 export type CoreExportsMap = Record<string, unknown>;
 
-export function resolveCoreExport(
-  exportsMap: CoreExportsMap | undefined,
-  key: string,
-): string;
+export function resolveCoreExport(exportsMap: CoreExportsMap | undefined, key: string): string;
 
 export function rewriteCoreSpecifiers(
   source: string,

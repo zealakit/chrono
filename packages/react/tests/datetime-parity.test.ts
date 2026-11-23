@@ -35,9 +35,7 @@ const data = readDateTimeScenarios();
 for (const scenario of data.scenarios) {
   test(`datetime parity snapshot: ${scenario.name}`, () => {
     const component = COMPONENTS[scenario.kind as DateTimeScenario["kind"]];
-    const { container } = render(
-      h(component as never, toDateTimeOptions(scenario) as never),
-    );
+    const { container } = render(h(component as never, toDateTimeOptions(scenario) as never));
     for (const step of scenario.steps) applyDateTimeStep(container, step);
     const actual = snapshot(container.firstElementChild as Element);
     if (process.env.UPDATE_PARITY) {

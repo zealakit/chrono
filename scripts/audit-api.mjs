@@ -12,13 +12,7 @@
  *   node scripts/audit-api.mjs --strict   also fail on `any` types
  *   node scripts/audit-api.mjs --update   rewrite the vocabulary from the source (a conscious act)
  */
-import {
-  existsSync,
-  readFileSync,
-  readdirSync,
-  statSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -51,8 +45,7 @@ function walk(dir, accept) {
   if (!existsSync(dir)) return [];
   return readdirSync(dir).flatMap((name) => {
     const full = join(dir, name);
-    if (statSync(full).isDirectory())
-      return name === "node_modules" ? [] : walk(full, accept);
+    if (statSync(full).isDirectory()) return name === "node_modules" ? [] : walk(full, accept);
     return accept(full) ? [full] : [];
   });
 }
@@ -64,8 +57,7 @@ export function collectVocabulary(rootDir = root) {
     for (const file of walk(join(rootDir, "packages", pkg, "src"), (f) =>
       /\.(ts|tsx|svelte)$/.test(f),
     )) {
-      for (const match of readFileSync(file, "utf8").matchAll(ATTRIBUTE))
-        names.add(match[1]);
+      for (const match of readFileSync(file, "utf8").matchAll(ATTRIBUTE)) names.add(match[1]);
     }
   }
   return [...names].sort();
@@ -86,10 +78,7 @@ export function findAnyTypes(rootDir = root) {
   const problems = [];
   for (const pkg of ADAPTERS) {
     const dist = join(rootDir, "packages", pkg, "dist");
-    for (const file of walk(
-      dist,
-      (f) => f.endsWith(".d.ts") && !f.includes(`${"vendor"}`),
-    )) {
+    for (const file of walk(dist, (f) => f.endsWith(".d.ts") && !f.includes(`${"vendor"}`))) {
       const text = readFileSync(file, "utf8")
         .replace(/\/\*[\s\S]*?\*\//g, "")
         .replace(/\/\/.*$/gm, "");
@@ -103,22 +92,10 @@ export function findAnyTypes(rootDir = root) {
 
 /** Default message keys missing from every package README. */
 export async function findUndocumentedMessages(rootDir = root) {
-  const entry = join(
-    rootDir,
-    "packages",
-    "core",
-    "dist",
-    "foundation",
-    "index.js",
-  );
+  const entry = join(rootDir, "packages", "core", "dist", "foundation", "index.js");
   if (!existsSync(entry)) return [];
   const { defaultMessages } = await import(pathToFileURL(entry).href);
-  const readmes = [
-    "packages/vanilla",
-    "packages/react",
-    "packages/vue",
-    "packages/svelte",
-  ]
+  const readmes = ["packages/vanilla", "packages/react", "packages/vue", "packages/svelte"]
     .map((dir) => readFileSync(join(rootDir, dir, "README.md"), "utf8"))
     .join("\n");
   return Object.keys(defaultMessages)
@@ -134,9 +111,7 @@ async function main() {
     return;
   }
   const problems = [];
-  const recorded = existsSync(VOCABULARY)
-    ? JSON.parse(readFileSync(VOCABULARY, "utf8"))
-    : [];
+  const recorded = existsSync(VOCABULARY) ? JSON.parse(readFileSync(VOCABULARY, "utf8")) : [];
   const { added, removed } = diffVocabulary(current, recorded);
   for (const name of added)
     problems.push(
@@ -162,9 +137,6 @@ async function main() {
   console.log(`API audit passed (${current.length} names).`);
 }
 
-if (
-  process.argv[1] &&
-  resolve(process.argv[1]) === fileURLToPath(import.meta.url)
-) {
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   await main();
 }

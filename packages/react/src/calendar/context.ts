@@ -9,23 +9,18 @@ export type CalendarContextValue = ReturnType<typeof useCalendar>;
 export type MiniCalendarContextValue = ReturnType<typeof useMiniCalendar>;
 
 export const CalendarContext = createContext<CalendarContextValue | null>(null);
-export const MiniCalendarContext =
-  createContext<MiniCalendarContextValue | null>(null);
+export const MiniCalendarContext = createContext<MiniCalendarContextValue | null>(null);
 
 /** Internal: parts read their calendar from the nearest `Calendar` (no global Provider). */
 export function useCalendarContext(part: string): CalendarContextValue {
   const value = useContext(CalendarContext);
-  if (!value)
-    throw new Error(`[chrono-react] <${part}> must be used inside <Calendar>.`);
+  if (!value) throw new Error(`[chrono-react] <${part}> must be used inside <Calendar>.`);
   return value;
 }
 
 export function useMiniCalendarContext(part: string): MiniCalendarContextValue {
   const value = useContext(MiniCalendarContext);
-  if (!value)
-    throw new Error(
-      `[chrono-react] <${part}> must be used inside <MiniCalendar>.`,
-    );
+  if (!value) throw new Error(`[chrono-react] <${part}> must be used inside <MiniCalendar>.`);
   return value;
 }
 

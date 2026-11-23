@@ -1,7 +1,4 @@
-import type {
-  CalendarOptions,
-  MiniCalendarOptions,
-} from "@zealakit/chrono-core/calendar";
+import type { CalendarOptions, MiniCalendarOptions } from "@zealakit/chrono-core/calendar";
 
 const CALENDAR_KEYS = [
   "view",

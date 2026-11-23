@@ -6,10 +6,7 @@ import type { Messages } from "../a11y/messages.js";
 import { getFormatter } from "./resolve.js";
 
 /** Intl options minus the two the library controls (UTC wall time, Gregorian). */
-export type FormatOptions = Omit<
-  Intl.DateTimeFormatOptions,
-  "timeZone" | "calendar"
->;
+export type FormatOptions = Omit<Intl.DateTimeFormatOptions, "timeZone" | "calendar">;
 
 const DAY_MS = 86400000;
 const DATE_DEFAULT: FormatOptions = {
@@ -66,9 +63,7 @@ export function formatDateToParts(
   locale?: string,
   options: FormatOptions = DATE_DEFAULT,
 ): Intl.DateTimeFormatPart[] {
-  return getFormatter(locale, utc(options)).formatToParts(
-    toEpochDay(date) * DAY_MS,
-  );
+  return getFormatter(locale, utc(options)).formatToParts(toEpochDay(date) * DAY_MS);
 }
 
 export function formatDateRangeToParts(
@@ -106,11 +101,7 @@ export function getDatePartOrder(locale?: string): DatePartOrder {
   for (const part of parts) {
     if (part.type === "literal") {
       pending += part.value;
-    } else if (
-      part.type === "day" ||
-      part.type === "month" ||
-      part.type === "year"
-    ) {
+    } else if (part.type === "day" || part.type === "month" || part.type === "year") {
       if (order.length === 0) {
         prefix = pending;
       } else {
@@ -135,10 +126,7 @@ function plainDateTimeSample(): PlainDate {
 /** A text-mode hint such as `dd/mm/yyyy`, from the locale's part order and the placeholder messages. */
 export function getDateFormatPattern(
   locale: string | undefined,
-  messages: Pick<
-    Messages,
-    "placeholderDay" | "placeholderMonth" | "placeholderYear"
-  >,
+  messages: Pick<Messages, "placeholderDay" | "placeholderMonth" | "placeholderYear">,
 ): string {
   const { order, separators, prefix, suffix } = getDatePartOrder(locale);
   const words = {

@@ -1,9 +1,4 @@
-import type {
-  DateRange,
-  PlainDate,
-  PlainDateTime,
-  PlainTime,
-} from "../../foundation/index.js";
+import type { DateRange, PlainDate, PlainDateTime, PlainTime } from "../../foundation/index.js";
 import type {
   AllDayRowSegment,
   CalendarEventInput,
@@ -82,19 +77,17 @@ type PieceResource = {
   resourceId: ResourceId;
 };
 
-export type ResourceTimeGridPiece<
-  TEvent extends CalendarEventInput = CalendarEventInput,
-> = TimeGridSegment<TEvent> &
-  PieceResource & {
-    columnKey: string;
-  };
+export type ResourceTimeGridPiece<TEvent extends CalendarEventInput = CalendarEventInput> =
+  TimeGridSegment<TEvent> &
+    PieceResource & {
+      columnKey: string;
+    };
 
-export type ResourceAllDayPiece<
-  TEvent extends CalendarEventInput = CalendarEventInput,
-> = AllDayRowSegment<TEvent> &
-  PieceResource & {
-    columnKey: string;
-  };
+export type ResourceAllDayPiece<TEvent extends CalendarEventInput = CalendarEventInput> =
+  AllDayRowSegment<TEvent> &
+    PieceResource & {
+      columnKey: string;
+    };
 
 export type ResourceTimeGridLayout<
   TEvent extends CalendarEventInput = CalendarEventInput,
@@ -149,32 +142,30 @@ export type TimelineAxis = {
   headerRows: { unit: TimelineUnit; cells: TimelineHeaderCell[] }[];
 };
 
-export type TimelinePiece<
-  TEvent extends CalendarEventInput = CalendarEventInput,
-> = PieceResource & {
-  /** `${eventKey}:${resourceKey}`. */
-  key: string;
-  event: TEvent;
-  eventId: EventId;
-  start: PlainDateTime;
-  end: PlainDateTime;
-  allDay: boolean;
-  rowKey: string;
-  /** Fractions 0–1 of the visible axis. */
-  left: number;
-  width: number;
-  lane: number;
-  continuesBefore: boolean;
-  continuesAfter: boolean;
-  past: boolean;
-  recurrence?: RecurrenceInfo<TEvent>;
-};
-
-export type TimelineRow<T extends ResourceInput = ResourceInput> =
-  ResourceRow<T> & {
-    /** Lanes used by the row's pieces, at least 1. */
-    lanes: number;
+export type TimelinePiece<TEvent extends CalendarEventInput = CalendarEventInput> =
+  PieceResource & {
+    /** `${eventKey}:${resourceKey}`. */
+    key: string;
+    event: TEvent;
+    eventId: EventId;
+    start: PlainDateTime;
+    end: PlainDateTime;
+    allDay: boolean;
+    rowKey: string;
+    /** Fractions 0–1 of the visible axis. */
+    left: number;
+    width: number;
+    lane: number;
+    continuesBefore: boolean;
+    continuesAfter: boolean;
+    past: boolean;
+    recurrence?: RecurrenceInfo<TEvent>;
   };
+
+export type TimelineRow<T extends ResourceInput = ResourceInput> = ResourceRow<T> & {
+  /** Lanes used by the row's pieces, at least 1. */
+  lanes: number;
+};
 
 export type TimelineLayout<
   TEvent extends CalendarEventInput = CalendarEventInput,
@@ -192,9 +183,7 @@ export type TimelineLayout<
 export type ResourceLayout<
   TEvent extends CalendarEventInput = CalendarEventInput,
   TResource extends ResourceInput = ResourceInput,
-> =
-  | ResourceTimeGridLayout<TEvent, TResource>
-  | TimelineLayout<TEvent, TResource>;
+> = ResourceTimeGridLayout<TEvent, TResource> | TimelineLayout<TEvent, TResource>;
 
 /** Everything a resource layout needs, assembled by the controller. */
 export type ResourceBuildContext<

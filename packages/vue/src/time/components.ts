@@ -6,18 +6,8 @@ import type {
   TimePanelSetState,
   TimeSegmentView,
 } from "@zealakit/chrono-core/time";
-import type {
-  PlainTime,
-  TimeInput as TimeInputValue,
-} from "@zealakit/chrono-core/foundation";
-import {
-  type PropType,
-  type VNodeChild,
-  defineComponent,
-  h,
-  mergeProps,
-  provide,
-} from "vue";
+import type { PlainTime, TimeInput as TimeInputValue } from "@zealakit/chrono-core/foundation";
+import { type PropType, type VNodeChild, defineComponent, h, mergeProps, provide } from "vue";
 import {
   TimeFieldKey,
   TimePanelKey,
@@ -42,9 +32,7 @@ const baseProps = {
   step: Object as PropType<{ minutes?: number; seconds?: number }>,
   min: timeInput,
   max: timeInput,
-  disabledRanges: Array as PropType<
-    { start: TimeInputValue; end: TimeInputValue }[]
-  >,
+  disabledRanges: Array as PropType<{ start: TimeInputValue; end: TimeInputValue }[]>,
   isTimeDisabled: fn<(time: PlainTime) => boolean>(),
   isTimeUnavailable: fn<(time: PlainTime) => boolean>(),
   locale: String,
@@ -70,10 +58,7 @@ const panelProps = {
     }[]
   >,
   groupBy: [String, Boolean, Function] as PropType<
-    | false
-    | "hour"
-    | "dayPeriod"
-    | ((time: PlainTime) => { key: string; label: string })
+    false | "hour" | "dayPeriod" | ((time: PlainTime) => { key: string; label: string })
   >,
   scrollToSelected: bool,
   autoFocus: bool,
@@ -108,9 +93,7 @@ const rangeInputProps = {
 
 /** Drop `undefined` props so the controller sees them as not passed. */
 function defined(props: object): Record<string, unknown> {
-  return Object.fromEntries(
-    Object.entries(props).filter(([, value]) => value !== undefined),
-  );
+  return Object.fromEntries(Object.entries(props).filter(([, value]) => value !== undefined));
 }
 
 type Emit = (event: string, ...args: unknown[]) => void;
@@ -226,14 +209,10 @@ export const TimeInput = defineComponent({
     );
     provide(TimeFieldKey, field);
     return () =>
-      h(
-        "div",
-        mergeProps(attrs, { ...field.getRootProps(), ref: field.rootRef }),
-        [
-          slots.default ? slots.default(field.state.value) : h(FieldContent),
-          ...hidden(field.state.value.hidden),
-        ],
-      );
+      h("div", mergeProps(attrs, { ...field.getRootProps(), ref: field.rootRef }), [
+        slots.default ? slots.default(field.state.value) : h(FieldContent),
+        ...hidden(field.state.value.hidden),
+      ]);
   },
 });
 
@@ -251,10 +230,7 @@ function rangeField(name: string, side: "start" | "end") {
           mergeProps(attrs, {
             ...field.getRootProps(),
             role: "group",
-            "aria-label":
-              field.state.value.messages[
-                side === "start" ? "startTime" : "endTime"
-              ],
+            "aria-label": field.state.value.messages[side === "start" ? "startTime" : "endTime"],
             ref: field.rootRef,
           }),
           slots.default ? slots.default(field.state.value) : h(FieldContent),
@@ -308,9 +284,7 @@ export const TimePanelOption = defineComponent({
   setup(props, { slots, attrs }) {
     const panel = useTimePanelContext("TimePanelOption");
     return () => {
-      const slot: BookingSlot | undefined = panel.controller.getSlot(
-        props.option.key,
-      );
+      const slot: BookingSlot | undefined = panel.controller.getSlot(props.option.key);
       return h(
         "div",
         mergeProps(attrs, panel.getOptionProps(props.option)),
@@ -334,9 +308,7 @@ export const TimePanelColumn = defineComponent({
         mergeProps(attrs, panel.getColumnProps(props.column)),
         slots.default
           ? slots.default(props.column)
-          : props.column.options.map((option) =>
-              h(TimePanelOption, { key: option.key, option }),
-            ),
+          : props.column.options.map((option) => h(TimePanelOption, { key: option.key, option })),
       );
   },
 });
@@ -354,9 +326,7 @@ export const TimePanelGroup = defineComponent({
         "div",
         mergeProps(attrs, panel.getGroupProps(props.group)),
         slots.default?.() ??
-          props.group.options.map((option) =>
-            h(TimePanelOption, { key: option.key, option }),
-          ),
+          props.group.options.map((option) => h(TimePanelOption, { key: option.key, option })),
       );
   },
 });
@@ -383,12 +353,8 @@ export const TimePanelList = defineComponent({
           ? slots.default(groups)
           : groups.map((group) =>
               h(TimePanelGroup, { key: group.key, group }, () => [
-                ...(group.label
-                  ? [h(TimePanelGroupLabel, null, () => group.label)]
-                  : []),
-                ...group.options.map((option) =>
-                  h(TimePanelOption, { key: option.key, option }),
-                ),
+                ...(group.label ? [h(TimePanelGroupLabel, null, () => group.label)] : []),
+                ...group.options.map((option) => h(TimePanelOption, { key: option.key, option })),
               ]),
             ),
       );
@@ -397,9 +363,7 @@ export const TimePanelList = defineComponent({
 });
 
 function setContent(set: TimePanelSetState) {
-  return set.columns.map((column) =>
-    h(TimePanelColumn, { key: column.key, column }),
-  );
+  return set.columns.map((column) => h(TimePanelColumn, { key: column.key, column }));
 }
 
 function rangeSet(name: string, side: "start" | "end") {
@@ -438,9 +402,7 @@ const PanelContent = defineComponent({
                 key: set.key,
               }),
             ]
-          : set.columns.map((column) =>
-              h(TimePanelColumn, { key: column.key, column }),
-            ),
+          : set.columns.map((column) => h(TimePanelColumn, { key: column.key, column })),
       );
     };
   },
@@ -461,8 +423,7 @@ const panelRender =
 
 const callbacks = (emit: Emit) => ({
   onValueChange: (value: unknown) => emit("update:value", value),
-  onValueCommit: (value: unknown, info?: unknown) =>
-    emit("valueCommit", value, info),
+  onValueCommit: (value: unknown, info?: unknown) => emit("valueCommit", value, info),
 });
 
 /** A single-time panel: columns (default) or a list of times or slots. */
@@ -473,8 +434,7 @@ export const TimePanel = defineComponent({
   emits: ["update:value", "valueCommit"],
   setup(props, { slots, attrs, emit }) {
     const panel = useTimePanel(
-      () =>
-        ({ ...defined(props), ...callbacks(emit as unknown as Emit) }) as never,
+      () => ({ ...defined(props), ...callbacks(emit as unknown as Emit) }) as never,
     );
     provide(TimePanelKey, panel as never);
     return panelRender(panel, slots, attrs);
@@ -493,8 +453,7 @@ export const TimeRangePanel = defineComponent({
         ({
           ...defined(props),
           ...callbacks(emit as unknown as Emit),
-          onRangePreviewChange: (preview: object | null) =>
-            emit("rangePreviewChange", preview),
+          onRangePreviewChange: (preview: object | null) => emit("rangePreviewChange", preview),
           onInvalidRange: (reason: string) => emit("invalidRange", reason),
         }) as never,
     );

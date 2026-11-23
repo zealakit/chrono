@@ -34,13 +34,7 @@ export {
   startOfYear,
   toEpochDay,
 } from "./plain-date.js";
-export {
-  addMinutes,
-  addSeconds,
-  fromSecondOfDay,
-  plainTime,
-  toSecondOfDay,
-} from "./plain-time.js";
+export { addMinutes, addSeconds, fromSecondOfDay, plainTime, toSecondOfDay } from "./plain-time.js";
 export { plainDateTime } from "./plain-date-time.js";
 export {
   compare,

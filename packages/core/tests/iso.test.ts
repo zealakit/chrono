@@ -38,14 +38,7 @@ test("invalid forms are rejected", () => {
   ]) {
     assert.throws(() => parseIsoDate(text), RangeError, text);
   }
-  for (const text of [
-    "24:00",
-    "8:05",
-    "08:60",
-    "08:05:60",
-    "08-05",
-    "08:05pm",
-  ]) {
+  for (const text of ["24:00", "8:05", "08:60", "08:05:60", "08-05", "08:05pm"]) {
     assert.throws(() => parseIsoTime(text), RangeError, text);
   }
   for (const text of ["2026-11-17 08:05", "2026-11-17T25:00", "2026-11-17"]) {
@@ -63,32 +56,17 @@ test("invalid forms are rejected", () => {
 
 test("zoned: offsets, Z and [Zone/Id]", () => {
   const z = parseIsoZoned("2026-11-17T08:05:00+07:00[Asia/Ho_Chi_Minh]");
-  assert.deepEqual(
-    [z.timeZone, z.offset, z.hour],
-    ["Asia/Ho_Chi_Minh", 420, 8],
-  );
+  assert.deepEqual([z.timeZone, z.offset, z.hour], ["Asia/Ho_Chi_Minh", 420, 8]);
   const utc = parseIsoZoned("2026-11-17T08:05Z");
   assert.deepEqual([utc.timeZone, utc.offset], ["UTC", 0]);
   const fixed = parseIsoZoned("2026-11-17T08:05:00-03:30");
   assert.deepEqual([fixed.timeZone, fixed.offset], ["-03:30", -210]);
   // The offset must match the zone at that instant.
-  assert.throws(
-    () => parseIsoZoned("2026-07-01T12:00:00-05:00[America/New_York]"),
-    RangeError,
-  );
-  assert.equal(
-    parseIsoZoned("2026-07-01T12:00:00-04:00[America/New_York]").offset,
-    -240,
-  );
+  assert.throws(() => parseIsoZoned("2026-07-01T12:00:00-05:00[America/New_York]"), RangeError);
+  assert.equal(parseIsoZoned("2026-07-01T12:00:00-04:00[America/New_York]").offset, -240);
   // The offset disambiguates a repeated hour.
-  assert.equal(
-    parseIsoZoned("2026-11-01T01:30:00-05:00[America/New_York]").offset,
-    -300,
-  );
-  assert.equal(
-    parseIsoZoned("2026-11-01T01:30:00-04:00[America/New_York]").offset,
-    -240,
-  );
+  assert.equal(parseIsoZoned("2026-11-01T01:30:00-05:00[America/New_York]").offset, -300);
+  assert.equal(parseIsoZoned("2026-11-01T01:30:00-04:00[America/New_York]").offset, -240);
 });
 
 test("parse(toIsoString(x)) = x", () => {

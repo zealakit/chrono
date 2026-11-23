@@ -1,9 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  layoutTimeGridEvents,
-  normalizeEvents,
-} from "../dist/calendar/index.js";
+import { layoutTimeGridEvents, normalizeEvents } from "../dist/calendar/index.js";
 import { createSelectionPointer } from "../dist/calendar/interaction/pointer.js";
 import { createTicker } from "../dist/foundation/index.js";
 import { plainDate } from "../dist/foundation/index.js";
@@ -15,12 +12,9 @@ test("an event without an end is drawn at the minimum height", () => {
   const original = console.warn;
   console.warn = () => {};
   try {
-    const events = normalizeEvents(
-      [{ id: "a", start: "2026-11-17T10:00:00" }] as never,
-      {
-        visibleRange: range,
-      },
-    );
+    const events = normalizeEvents([{ id: "a", start: "2026-11-17T10:00:00" }] as never, {
+      visibleRange: range,
+    });
     const [segment] = layoutTimeGridEvents(events, [DAY]);
     assert.ok(segment);
     assert.equal(segment.height, (15 * 60) / 86400);
@@ -76,8 +70,7 @@ test("a ticker re-aligns to the minute boundary", (t) => {
 test("selection pointer ignores non-primary buttons", () => {
   const listeners = new Map<string, (event: unknown) => void>();
   const root = {
-    addEventListener: (name: string, fn: (event: unknown) => void) =>
-      listeners.set(name, fn),
+    addEventListener: (name: string, fn: (event: unknown) => void) => listeners.set(name, fn),
     removeEventListener: () => {},
   } as unknown as HTMLElement;
   let started = 0;

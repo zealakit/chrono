@@ -30,10 +30,7 @@ const OPTION_ATTRIBUTES =
 function withoutOptions(root: Element): void {
   // The options are attributes of the root element only; descendants carry the contract.
   for (const attribute of [...root.attributes]) {
-    if (
-      OPTION_ATTRIBUTES.test(attribute.name) &&
-      !/^data-(mode|layout)$/.test(attribute.name)
-    ) {
+    if (OPTION_ATTRIBUTES.test(attribute.name) && !/^data-(mode|layout)$/.test(attribute.name)) {
       root.removeAttribute(attribute.name);
     }
   }

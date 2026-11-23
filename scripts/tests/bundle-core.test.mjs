@@ -33,17 +33,11 @@ test("rewrites subpath specifiers through the exports map", () => {
 
 test("leaves files without a Core import unchanged", () => {
   const source = 'import { x } from "./x.js";';
-  assert.equal(
-    rewriteCoreSpecifiers(source, join(pkg, "dist/a.js"), vendor, exportsMap),
-    source,
-  );
+  assert.equal(rewriteCoreSpecifiers(source, join(pkg, "dist/a.js"), vendor, exportsMap), source);
 });
 
 test("fails on a subpath Core does not export", () => {
-  assert.throws(
-    () => resolveCoreExport(exportsMap, "./date"),
-    /does not export "\.\/date"/,
-  );
+  assert.throws(() => resolveCoreExport(exportsMap, "./date"), /does not export "\.\/date"/);
 });
 
 test("fails on a non-literal Core reference", () => {

@@ -8,11 +8,7 @@ export type DateConstraints = {
   isDateUnavailable?: (date: PlainDate) => boolean;
 };
 
-export type DateStatusReason =
-  | "before-min"
-  | "after-max"
-  | "disabled"
-  | "unavailable";
+export type DateStatusReason = "before-min" | "after-max" | "disabled" | "unavailable";
 
 /**
  * `disabled` and `unavailable` are separate statuses with the same
@@ -26,10 +22,7 @@ export type DateStatus = {
 };
 
 /** Order: min, max, `isDateDisabled`, `isDateUnavailable`. The first hit wins. */
-export function getDateStatus(
-  date: PlainDate,
-  constraints: DateConstraints = {},
-): DateStatus {
+export function getDateStatus(date: PlainDate, constraints: DateConstraints = {}): DateStatus {
   const { min, max, isDateDisabled, isDateUnavailable } = constraints;
   if (min && compare(date, min) < 0) {
     return {
@@ -66,9 +59,6 @@ export function getDateStatus(
   return { selectable: true, disabled: false, unavailable: false };
 }
 
-export function isDateSelectable(
-  date: PlainDate,
-  constraints: DateConstraints = {},
-): boolean {
+export function isDateSelectable(date: PlainDate, constraints: DateConstraints = {}): boolean {
   return getDateStatus(date, constraints).selectable;
 }

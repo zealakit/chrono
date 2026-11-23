@@ -10,11 +10,7 @@ export const DATETIME_FIXTURE = fileURLToPath(
 export type DateTimeStep = { click?: string; press?: string; type?: string };
 export type DateTimeScenario = {
   name: string;
-  kind:
-    | "datetime-panel"
-    | "datetime-range-panel"
-    | "datetime-input"
-    | "datetime-range-input";
+  kind: "datetime-panel" | "datetime-range-panel" | "datetime-input" | "datetime-range-input";
   options: Record<string, unknown>;
   steps: DateTimeStep[];
   snapshot?: string;
@@ -36,9 +32,7 @@ const parseValue = (value: unknown): unknown => {
 };
 
 /** JSON options to real options (ISO strings to dates). */
-export function toDateTimeOptions(
-  scenario: DateTimeScenario,
-): Record<string, unknown> {
+export function toDateTimeOptions(scenario: DateTimeScenario): Record<string, unknown> {
   const options = { ...scenario.options };
   for (const key of ["value", "defaultValue"]) {
     if (key in options) options[key] = parseValue(options[key]);

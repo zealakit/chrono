@@ -6,10 +6,14 @@ import { plainTime } from "../dist/foundation/index.js";
 const keys = (slots: { key: string }[]) => slots.map((s) => s.key);
 
 test("slots: generation table (plan 07 §13.2)", () => {
-  assert.deepEqual(
-    keys(getBookingSlots({ start: "09:00", end: "12:00", slotDuration: 30 })),
-    ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30"],
-  );
+  assert.deepEqual(keys(getBookingSlots({ start: "09:00", end: "12:00", slotDuration: 30 })), [
+    "09:00",
+    "09:30",
+    "10:00",
+    "10:30",
+    "11:00",
+    "11:30",
+  ]);
   assert.deepEqual(
     keys(
       getBookingSlots({
@@ -25,10 +29,7 @@ test("slots: generation table (plan 07 §13.2)", () => {
   assert.deepEqual(keys(late), ["23:00", "23:30"]);
   assert.equal(late[1]?.endSecond, 86400);
   assert.equal(late[1]?.end.hour, 0);
-  assert.deepEqual(
-    getBookingSlots({ start: "09:00", end: "09:20", slotDuration: 30 }),
-    [],
-  );
+  assert.deepEqual(getBookingSlots({ start: "09:00", end: "09:20", slotDuration: 30 }), []);
 });
 
 test("slots: explicit slots win, sort, dedupe and carry data", () => {

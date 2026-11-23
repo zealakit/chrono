@@ -12,10 +12,7 @@ afterEach(resetDom);
 for (const scenario of readScenarios().scenarios) {
   test(`parity snapshot: ${scenario.name}`, () => {
     const options = toOptions(scenario) as never;
-    const root =
-      scenario.kind === "mini"
-        ? mountMini(options).root
-        : mountCalendar(options).root;
+    const root = scenario.kind === "mini" ? mountMini(options).root : mountCalendar(options).root;
     for (const step of scenario.steps) applyStep(root, step);
     assert.ok(scenario.snapshot, `no snapshot stored for "${scenario.name}"`);
     assert.equal(snapshot(root), scenario.snapshot);

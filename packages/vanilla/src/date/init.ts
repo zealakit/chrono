@@ -1,8 +1,4 @@
-import type {
-  DateRangeValue,
-  DateValue,
-  MultiDateValue,
-} from "@zealakit/chrono-core/date";
+import type { DateRangeValue, DateValue, MultiDateValue } from "@zealakit/chrono-core/date";
 import {
   type PlainDate,
   focusDateCell,
@@ -24,10 +20,8 @@ const SELECTORS: Record<Kind, string> = {
   "range-input": "[data-chrono-date-range-input]",
   panel:
     "[data-chrono-date-panel]:not([data-chrono-date-panel=range]):not([data-chrono-date-panel=multi])",
-  "range-panel":
-    "[data-chrono-date-range-panel], [data-chrono-date-panel=range]",
-  "multi-panel":
-    "[data-chrono-multi-date-panel], [data-chrono-date-panel=multi]",
+  "range-panel": "[data-chrono-date-range-panel], [data-chrono-date-panel=range]",
+  "multi-panel": "[data-chrono-multi-date-panel], [data-chrono-date-panel=multi]",
 };
 
 const STRINGS = [
@@ -45,14 +39,7 @@ const STRINGS = [
   "minLevel",
   "maxLevel",
 ] as const;
-const NUMBERS = [
-  "months",
-  "weekStartsOn",
-  "now",
-  "minDays",
-  "maxDays",
-  "maxSelected",
-] as const;
+const NUMBERS = ["months", "weekStartsOn", "now", "minDays", "maxDays", "maxSelected"] as const;
 const BOOLEANS = [
   "required",
   "disabled",
@@ -84,8 +71,7 @@ function readOptions(element: Element): Record<string, unknown> {
   }
   const weekNumbers = element.getAttribute("data-week-numbers");
   if (weekNumbers !== null) {
-    options.weekNumbers =
-      weekNumbers === "false" ? false : weekNumbers || "iso";
+    options.weekNumbers = weekNumbers === "false" ? false : weekNumbers || "iso";
   }
   return options;
 }
@@ -169,18 +155,13 @@ export function initDateElements(root: ParentNode = document): () => void {
           emit(element, "chrono:valuechange", value);
           for (const member of instance.group) member.setValue(value);
         },
-        onValueCommit: (value: unknown) =>
-          emit(element, "chrono:valuecommit", value),
+        onValueCommit: (value: unknown) => emit(element, "chrono:valuecommit", value),
       };
       const value = readValue(kind, element.getAttribute("data-value"));
       if (value !== undefined) options.value = value;
-      const defaultValue = readValue(
-        kind,
-        element.getAttribute("data-default-value"),
-      );
+      const defaultValue = readValue(kind, element.getAttribute("data-default-value"));
       if (defaultValue !== undefined) options.defaultValue = defaultValue;
-      if (kind === "range-panel" && options.months === undefined)
-        options.months = 2;
+      if (kind === "range-panel" && options.months === undefined) options.months = 2;
 
       if (kind === "input") {
         const field = createDateInput(element, options);
@@ -191,8 +172,7 @@ export function initDateElements(root: ParentNode = document): () => void {
           });
         paint();
         const stop = field.subscribe(paint);
-        instance.setValue = (next) =>
-          field.setOptions({ value: next as DateValue });
+        instance.setValue = (next) => field.setOptions({ value: next as DateValue });
         cleanups.push(() => {
           stop();
           field.destroy();
@@ -206,8 +186,7 @@ export function initDateElements(root: ParentNode = document): () => void {
           });
         paint();
         const stop = field.subscribe(paint);
-        instance.setValue = (next) =>
-          field.setOptions({ value: next as DateRangeValue });
+        instance.setValue = (next) => field.setOptions({ value: next as DateRangeValue });
         cleanups.push(() => {
           stop();
           field.destroy();
@@ -246,9 +225,7 @@ export function initDateElements(root: ParentNode = document): () => void {
   for (const instance of instances.values()) {
     const targetId = instance.element.getAttribute("data-chrono-for");
     if (!targetId) continue;
-    const target = [...instances.values()].find(
-      (other) => other.element.id === targetId,
-    );
+    const target = [...instances.values()].find((other) => other.element.id === targetId);
     if (!target || target === instance) continue;
     const merged = [...new Set([...target.group, ...instance.group])];
     for (const member of merged) member.group = merged;

@@ -18,16 +18,12 @@ function make(
 ): HTMLElement {
   const element = doc.createElement(tag);
   applyAttributes(element, attributes);
-  for (const [name, value] of Object.entries(extra))
-    element.setAttribute(name, value);
+  for (const [name, value] of Object.entries(extra)) element.setAttribute(name, value);
   for (const child of children) if (child !== null) element.append(child);
   return element;
 }
 
-function renderField(
-  doc: Document,
-  controller: DateTimeInputController,
-): Node[] {
+function renderField(doc: Document, controller: DateTimeInputController): Node[] {
   const state = controller.getState();
   if (state.mode === "text") {
     const field = (which: "date" | "time") => {
@@ -40,8 +36,7 @@ function renderField(
         [],
         { "data-chrono-text": which },
       ) as HTMLInputElement;
-      input.value =
-        which === "date" ? state.dateField.text : state.timeField.text;
+      input.value = which === "date" ? state.dateField.text : state.timeField.text;
       return input;
     };
     return [field("date"), field("time")];
@@ -51,10 +46,7 @@ function renderField(
   );
 }
 
-const hiddenNodes = (
-  doc: Document,
-  inputs: { name: string; value: string }[],
-) =>
+const hiddenNodes = (doc: Document, inputs: { name: string; value: string }[]) =>
   inputs.map((input) =>
     make(doc, "input", {
       type: "hidden",
@@ -64,10 +56,7 @@ const hiddenNodes = (
   );
 
 /** Unstyled markup for a date-time input (segments, or a date and a time field). */
-export function renderDateTimeInput(
-  root: HTMLElement,
-  controller: DateTimeInputController,
-): void {
+export function renderDateTimeInput(root: HTMLElement, controller: DateTimeInputController): void {
   const doc = root.ownerDocument;
   applyAttributes(root, controller.getRootAttributes());
   root.replaceChildren(
@@ -94,10 +83,7 @@ export function renderDateTimeRangeInput(
       {
         ...sub.getRootAttributes(),
         role: "group",
-        "aria-label":
-          sub.getState().messages[
-            side === "start" ? "startDateTime" : "endDateTime"
-          ],
+        "aria-label": sub.getState().messages[side === "start" ? "startDateTime" : "endDateTime"],
       },
       renderField(doc, sub),
       { "data-chrono-field": side },
@@ -124,19 +110,10 @@ function ensureHost(root: HTMLElement, name: string): HTMLElement {
 }
 
 /** Unstyled markup for a date-time panel: a Date panel and a Time panel in two hosts. */
-export function renderDateTimePanel(
-  root: HTMLElement,
-  controller: DateTimePanelController,
-): void {
+export function renderDateTimePanel(root: HTMLElement, controller: DateTimePanelController): void {
   applyAttributes(root, controller.getRootAttributes());
-  renderPanel(
-    ensureHost(root, "data-chrono-datetime-date"),
-    controller.getDate() as never,
-  );
-  renderTimePanel(
-    ensureHost(root, "data-chrono-datetime-time"),
-    controller.getTime() as never,
-  );
+  renderPanel(ensureHost(root, "data-chrono-datetime-date"), controller.getDate() as never);
+  renderTimePanel(ensureHost(root, "data-chrono-datetime-time"), controller.getTime() as never);
 }
 
 export function renderDateTimeRangePanel(
@@ -144,10 +121,7 @@ export function renderDateTimeRangePanel(
   controller: DateTimeRangePanelController,
 ): void {
   applyAttributes(root, controller.getRootAttributes());
-  renderPanel(
-    ensureHost(root, "data-chrono-datetime-date"),
-    controller.getDate() as never,
-  );
+  renderPanel(ensureHost(root, "data-chrono-datetime-date"), controller.getDate() as never);
   renderTimePanel(
     ensureHost(root, "data-chrono-datetime-start-time"),
     controller.getStartTime() as never,

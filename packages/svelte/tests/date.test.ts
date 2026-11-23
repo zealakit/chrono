@@ -115,18 +115,10 @@ test("range panel: two months, preview, blocked, commit", async () => {
   assert.equal(root.querySelectorAll("table").length, 2);
   click(cell(root, "2026-11-10"));
   await settle();
-  assert.equal(
-    cell(root, "2026-11-20").hasAttribute("data-range-blocked"),
-    true,
-  );
-  cell(root, "2026-11-12").dispatchEvent(
-    new window.MouseEvent("mouseenter", { bubbles: false }),
-  );
+  assert.equal(cell(root, "2026-11-20").hasAttribute("data-range-blocked"), true);
+  cell(root, "2026-11-12").dispatchEvent(new window.MouseEvent("mouseenter", { bubbles: false }));
   await settle();
-  assert.equal(
-    cell(root, "2026-11-11").hasAttribute("data-range-preview"),
-    true,
-  );
+  assert.equal(cell(root, "2026-11-11").hasAttribute("data-range-preview"), true);
   click(cell(root, "2026-11-12"));
   await settle();
   assert.deepEqual(commits, ["10-12"]);
@@ -185,10 +177,7 @@ test("controlled value follows", async () => {
   live.push(mounted);
   await mounted.update({ ...base, value: plainDate(2027, 3, 9) });
   assert.equal(title(mounted.target), "March 2027");
-  assert.equal(
-    cell(mounted.target, "2027-03-09").getAttribute("aria-selected"),
-    "true",
-  );
+  assert.equal(cell(mounted.target, "2027-03-09").getAttribute("aria-selected"), "true");
 });
 
 test("input: typing, advance and change", async () => {
@@ -248,8 +237,7 @@ test("input: hidden value and form reset", async () => {
     name: "when",
     defaultValue: plainDate(2026, 5, 1),
   });
-  const hidden = () =>
-    root.querySelector("input[type=hidden]") as HTMLInputElement;
+  const hidden = () => root.querySelector("input[type=hidden]") as HTMLInputElement;
   assert.equal(hidden().value, "2026-05-01");
   segments(root)[0]?.focus();
   await key(document.activeElement as Element, "End");

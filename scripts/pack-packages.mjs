@@ -23,19 +23,16 @@ await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 
 for (const name of packages) {
-  const result = spawnSync(
-    "pnpm",
-    ["--filter", name, "pack", "--pack-destination", output],
-    { cwd: root, stdio: "inherit" },
-  );
+  const result = spawnSync("pnpm", ["--filter", name, "pack", "--pack-destination", output], {
+    cwd: root,
+    stdio: "inherit",
+  });
   if (result.status !== 0) {
     process.exit(result.status ?? 1);
   }
 }
 
-const tarballs = (await readdir(output)).filter((file) =>
-  file.endsWith(".tgz"),
-);
+const tarballs = (await readdir(output)).filter((file) => file.endsWith(".tgz"));
 
 for (const file of tarballs) {
   if (file.startsWith("zealakit-chrono-picker-")) continue;

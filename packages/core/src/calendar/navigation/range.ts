@@ -11,19 +11,11 @@ import {
   startOfWeek,
   startOfYear,
 } from "../../foundation/index.js";
-import {
-  type ViewDefinition,
-  type ViewLength,
-  getMonthCount,
-} from "./view-definition.js";
+import { type ViewDefinition, type ViewLength, getMonthCount } from "./view-definition.js";
 
 export type RangeContext = { weekStartsOn: DayOfWeek };
 
-function alignStart(
-  definition: ViewDefinition,
-  anchor: PlainDate,
-  ctx: RangeContext,
-): PlainDate {
+function alignStart(definition: ViewDefinition, anchor: PlainDate, ctx: RangeContext): PlainDate {
   switch (definition.align) {
     case "week":
       return startOfWeek(anchor, ctx.weekStartsOn);
@@ -37,11 +29,7 @@ function alignStart(
 }
 
 /** Move `date` forward (`1`) or backward (`-1`) by one view length. */
-export function addLength(
-  date: PlainDate,
-  length: ViewLength,
-  sign: 1 | -1,
-): PlainDate {
+export function addLength(date: PlainDate, length: ViewLength, sign: 1 | -1): PlainDate {
   if (length.months !== undefined) return addMonths(date, sign * length.months);
   if (length.weeks !== undefined) return addWeeks(date, sign * length.weeks);
   return addDays(date, sign * (length.days ?? 1));

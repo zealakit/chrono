@@ -4,11 +4,7 @@ import type {
   CalendarTitle,
   MiniCalendarOptions,
 } from "@zealakit/chrono-core/calendar";
-import type {
-  DateInput,
-  TimeSlot,
-  WeekdayHeader,
-} from "@zealakit/chrono-core/foundation";
+import type { DateInput, TimeSlot, WeekdayHeader } from "@zealakit/chrono-core/foundation";
 import type { Snippet } from "svelte";
 import type {
   HTMLAttributes,
@@ -21,10 +17,7 @@ import type {
 
 type Without<T, K> = Omit<T, keyof K | "children">;
 
-export type CalendarProps = Without<
-  HTMLAttributes<HTMLDivElement>,
-  CalendarOptions
-> &
+export type CalendarProps = Without<HTMLAttributes<HTMLDivElement>, CalendarOptions> &
   Omit<CalendarOptions, "view" | "date"> & {
     /** Use `bind:view` to control the view. */
     view?: string;
@@ -33,10 +26,7 @@ export type CalendarProps = Without<
     children?: Snippet;
   };
 
-export type MiniCalendarProps = Without<
-  HTMLAttributes<HTMLDivElement>,
-  MiniCalendarOptions
-> &
+export type MiniCalendarProps = Without<HTMLAttributes<HTMLDivElement>, MiniCalendarOptions> &
   Omit<MiniCalendarOptions, "month"> & {
     /** Use `bind:month` to control the visible month. */
     month?: { year: number; month: number };
@@ -46,10 +36,7 @@ export type MiniCalendarProps = Without<
 export type TitleProps = Without<HTMLAttributes<HTMLHeadingElement>, object> & {
   children?: Snippet<[CalendarTitle]>;
 };
-export type MiniTitleProps = Without<
-  HTMLAttributes<HTMLHeadingElement>,
-  object
-> & {
+export type MiniTitleProps = Without<HTMLAttributes<HTMLHeadingElement>, object> & {
   children?: Snippet;
 };
 export type ButtonProps = Without<HTMLButtonAttributes, object> & {
@@ -80,17 +67,11 @@ export type MiniGridProps = Without<HTMLTableAttributes, object> & {
 export type TimeGridProps = Without<HTMLAttributes<HTMLDivElement>, object> & {
   children?: Snippet<[{ days: CalendarDay[]; slots: TimeSlot[] }]>;
 };
-export type TimeGridColumnHeaderProps = Without<
-  HTMLAttributes<HTMLDivElement>,
-  object
-> & {
+export type TimeGridColumnHeaderProps = Without<HTMLAttributes<HTMLDivElement>, object> & {
   day: CalendarDay;
   children?: Snippet;
 };
-export type TimeGridSlotProps = Omit<
-  Without<HTMLAttributes<HTMLDivElement>, object>,
-  "slot"
-> & {
+export type TimeGridSlotProps = Omit<Without<HTMLAttributes<HTMLDivElement>, object>, "slot"> & {
   slot: TimeSlot;
   day: CalendarDay;
   children?: Snippet;
@@ -103,19 +84,13 @@ export type AgendaDayProps = Without<HTMLLiAttributes, object> & {
   children?: Snippet;
 };
 
-export type CalendarEventsProps = Without<
-  HTMLAttributes<HTMLDivElement>,
-  object
-> & {
+export type CalendarEventsProps = Without<HTMLAttributes<HTMLDivElement>, object> & {
   /** The cell whose events this list renders. */
   day: CalendarDay;
   children?: Snippet<[import("./use-calendar.js").EventSegment[]]>;
 };
 
-export type CalendarEventProps = Without<
-  HTMLAttributes<HTMLDivElement>,
-  object
-> & {
+export type CalendarEventProps = Without<HTMLAttributes<HTMLDivElement>, object> & {
   segment: import("./use-calendar.js").EventSegment;
   children?: Snippet;
 };
@@ -125,10 +100,7 @@ export type CalendarMoreButtonProps = Without<HTMLButtonAttributes, object> & {
   children?: Snippet;
 };
 
-export type CalendarAllDayRowProps = Without<
-  HTMLAttributes<HTMLDivElement>,
-  object
-> & {
+export type CalendarAllDayRowProps = Without<HTMLAttributes<HTMLDivElement>, object> & {
   children?: Snippet<
     [
       {
@@ -139,32 +111,22 @@ export type CalendarAllDayRowProps = Without<
   >;
 };
 
-export type NowIndicatorProps = Without<
-  HTMLAttributes<HTMLDivElement>,
-  object
-> & { children?: Snippet };
+export type NowIndicatorProps = Without<HTMLAttributes<HTMLDivElement>, object> & {
+  children?: Snippet;
+};
 
-export type SelectionPreviewProps = Without<
-  HTMLAttributes<HTMLDivElement>,
-  object
-> & {
+export type SelectionPreviewProps = Without<HTMLAttributes<HTMLDivElement>, object> & {
   day: CalendarDay;
   children?: Snippet;
 };
 
-export type CalendarEventResizeHandleProps = Without<
-  HTMLAttributes<HTMLDivElement>,
-  object
-> & {
+export type CalendarEventResizeHandleProps = Without<HTMLAttributes<HTMLDivElement>, object> & {
   segment: import("./use-calendar.js").EventSegment;
   edge: "start" | "end";
   children?: Snippet;
 };
 
-export type CalendarEventDragPreviewProps = Without<
-  HTMLAttributes<HTMLDivElement>,
-  object
-> & {
+export type CalendarEventDragPreviewProps = Without<HTMLAttributes<HTMLDivElement>, object> & {
   /** The cell that hosts the preview pieces. */
   day: CalendarDay;
   /** Render the all-day row pieces of `day`. */
@@ -183,9 +145,7 @@ export type CalendarResourceGroupHeaderProps = ResourceDiv & {
   children?: Snippet;
 };
 export type CalendarResourceGridProps = ResourceDiv & {
-  children?: Snippet<
-    [import("@zealakit/chrono-core/calendar").ResourceTimeGridLayout]
-  >;
+  children?: Snippet<[import("@zealakit/chrono-core/calendar").ResourceTimeGridLayout]>;
 };
 export type CalendarTimelineProps = ResourceDiv & {
   children?: Snippet<[import("@zealakit/chrono-core/calendar").TimelineLayout]>;
@@ -210,10 +170,7 @@ export type CalendarResourceEventProps = ResourceDiv & {
   children?: Snippet;
 };
 
-export type BackgroundProps = Without<
-  HTMLAttributes<HTMLDivElement>,
-  object
-> & {
+export type BackgroundProps = Without<HTMLAttributes<HTMLDivElement>, object> & {
   piece:
     | import("@zealakit/chrono-core/calendar").BackgroundPiece
     | import("@zealakit/chrono-core/calendar").TimelineBackgroundPiece;

@@ -1,13 +1,7 @@
-import type {
-  CalendarEventInput,
-  MonthEventLayout,
-  MonthSegment,
-} from "./types.js";
+import type { CalendarEventInput, MonthEventLayout, MonthSegment } from "./types.js";
 
 /** One day's overflow (plan 05 §2.3, 13.3). */
-export type DayOverflow<
-  TEvent extends CalendarEventInput = CalendarEventInput,
-> = {
+export type DayOverflow<TEvent extends CalendarEventInput = CalendarEventInput> = {
   /** ISO date of the overflowing day. */
   dayKey: string;
   /** Number of hidden pieces on that day. */
@@ -16,9 +10,7 @@ export type DayOverflow<
   events: TEvent[];
 };
 
-export type OverflowResult<
-  TEvent extends CalendarEventInput = CalendarEventInput,
-> = {
+export type OverflowResult<TEvent extends CalendarEventInput = CalendarEventInput> = {
   segments: MonthSegment<TEvent>[];
   more: DayOverflow<TEvent>[];
 };
@@ -75,11 +67,7 @@ export function applyPieceLimit<P extends PieceLike>(
   for (const group of groups.values()) {
     const lanesAt = new Map<number, Set<number>>();
     for (const piece of group) {
-      for (
-        let c = piece.startColumn;
-        c < piece.startColumn + piece.days;
-        c += 1
-      ) {
+      for (let c = piece.startColumn; c < piece.startColumn + piece.days; c += 1) {
         const lanes = lanesAt.get(c) ?? new Set<number>();
         lanes.add(piece.lane);
         lanesAt.set(c, lanes);
@@ -89,11 +77,7 @@ export function applyPieceLimit<P extends PieceLike>(
       const runs: { start: number; days: number; hidden: boolean }[] = [];
       let start = piece.startColumn;
       let hidden = isHiddenOn(piece.lane, start, lanesAt, limit);
-      for (
-        let c = piece.startColumn + 1;
-        c < piece.startColumn + piece.days;
-        c += 1
-      ) {
+      for (let c = piece.startColumn + 1; c < piece.startColumn + piece.days; c += 1) {
         const next = isHiddenOn(piece.lane, c, lanesAt, limit);
         if (next !== hidden) {
           runs.push({ start, days: c - start, hidden });
@@ -122,11 +106,7 @@ export function applyPieceLimit<P extends PieceLike>(
     if (!piece.hidden) {
       continue;
     }
-    for (
-      let c = piece.startColumn;
-      c < piece.startColumn + piece.days;
-      c += 1
-    ) {
+    for (let c = piece.startColumn; c < piece.startColumn + piece.days; c += 1) {
       const dayKey = columnKey(piece, c);
       if (!dayKey) {
         continue;

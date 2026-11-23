@@ -5,11 +5,7 @@ import {
   applyRecurrenceChange,
   applyRecurrenceDelete,
 } from "../dist/calendar/index.js";
-import {
-  parseIsoDateTime,
-  toIsoString,
-  toZoned,
-} from "../dist/foundation/index.js";
+import { parseIsoDateTime, toIsoString, toZoned } from "../dist/foundation/index.js";
 
 const series = {
   id: "s",
@@ -88,10 +84,7 @@ test("all shifts DTSTART, EXDATEs and stored overrides by the same delta", () =>
   const result = applyRecurrenceChange(withExdate, proposal, "all", {
     overrideStarts: ["2026-11-09T09:00:00"],
   });
-  assert.equal(
-    toIsoString(result.series?.start as never),
-    "2026-11-02T10:00:00",
-  );
+  assert.equal(toIsoString(result.series?.start as never), "2026-11-02T10:00:00");
   assert.equal(toIsoString(result.series?.end as never), "2026-11-02T11:00:00");
   assert.deepEqual(
     result.overrideIdMap?.map((entry) => entry.from.day),
@@ -103,10 +96,7 @@ test("all shifts DTSTART, EXDATEs and stored overrides by the same delta", () =>
 test("delete this adds an EXDATE and names the override to remove", () => {
   const result = applyRecurrenceDelete(series, occurrence, "this");
   assert.equal(result.removed, undefined);
-  assert.equal(
-    (result.series as { exdates?: unknown[] } | undefined)?.exdates?.length,
-    1,
-  );
+  assert.equal((result.series as { exdates?: unknown[] } | undefined)?.exdates?.length, 1);
   assert.equal(result.removedOverrideRecurrenceId, occurrence);
 });
 
@@ -158,14 +148,8 @@ test("all: resizing the end changes the series duration, not its start", () => {
     },
   } as EventChangeProposal<typeof series>;
   const result = applyRecurrenceChange(series, resize, "all");
-  assert.equal(
-    toIsoString(result.series?.start as never).slice(0, 19),
-    "2026-11-02T09:00:00",
-  );
-  assert.equal(
-    toIsoString(result.series?.end as never).slice(0, 19),
-    "2026-11-02T11:30:00",
-  );
+  assert.equal(toIsoString(result.series?.start as never).slice(0, 19), "2026-11-02T09:00:00");
+  assert.equal(toIsoString(result.series?.end as never).slice(0, 19), "2026-11-02T11:30:00");
 });
 
 test("following: an EXDATE does not shift the COUNT split", () => {
@@ -173,8 +157,5 @@ test("following: an EXDATE does not shift the COUNT split", () => {
   const result = applyRecurrenceChange(withExdate, proposal, "following");
   // Occurrences are Nov 2, 9, 16, 23; the edit is the 3rd, so two come before it.
   assert.equal(result.series?.rrule, "FREQ=WEEKLY;COUNT=2;BYDAY=MO");
-  assert.equal(
-    (result.newSeries as { rrule: string }).rrule,
-    "FREQ=WEEKLY;COUNT=2;BYDAY=MO",
-  );
+  assert.equal((result.newSeries as { rrule: string }).rrule, "FREQ=WEEKLY;COUNT=2;BYDAY=MO");
 });

@@ -45,10 +45,8 @@ const shortDate = (date: Day) =>
     day: "numeric",
     timeZone: "UTC",
   }).format(Date.UTC(date.year, date.month - 1, date.day));
-const hhmm = (time: { hour: number; minute: number }) =>
-  `${pad(time.hour)}:${pad(time.minute)}`;
-const timeOf = (segment: Segment) =>
-  segment.allDay ? "" : `${hhmm(segment.start)} `;
+const hhmm = (time: { hour: number; minute: number }) => `${pad(time.hour)}:${pad(time.minute)}`;
+const timeOf = (segment: Segment) => (segment.allDay ? "" : `${hhmm(segment.start)} `);
 </script>
 
 <template>
@@ -58,11 +56,7 @@ const timeOf = (segment: Segment) =>
       <span class="day-num">{{ day.date.day }}</span>
       <CalendarEvents :day="day">
         <template #default="{ segments }">
-          <CalendarEvent
-            v-for="segment in segments"
-            :key="segment.key"
-            :segment="segment"
-          >
+          <CalendarEvent v-for="segment in segments" :key="segment.key" :segment="segment">
             <span class="event-chip" :data-calendar-id="segment.event.calendarId">
               <small v-if="!segment.allDay">{{ timeOf(segment) }}</small>
               {{ segment.event.title }}
@@ -87,11 +81,7 @@ const timeOf = (segment: Segment) =>
                 all-day
                 class="drag-preview"
               />
-              <CalendarEvent
-                v-for="segment in segments"
-                :key="segment.key"
-                :segment="segment"
-              >
+              <CalendarEvent v-for="segment in segments" :key="segment.key" :segment="segment">
                 <span class="event-block" :data-calendar-id="segment.event.calendarId">
                   <CalendarEventResizeHandle
                     :segment="segment"
@@ -99,11 +89,7 @@ const timeOf = (segment: Segment) =>
                     class="resize-handle"
                   />
                   {{ segment.event.title }}
-                  <CalendarEventResizeHandle
-                    :segment="segment"
-                    edge="end"
-                    class="resize-handle"
-                  />
+                  <CalendarEventResizeHandle :segment="segment" edge="end" class="resize-handle" />
                 </span>
               </CalendarEvent>
             </div>
@@ -124,9 +110,7 @@ const timeOf = (segment: Segment) =>
         <div class="time-body">
           <div class="time-slots">
             <div v-for="slot in slots" :key="slot.index" class="time-row" role="row">
-              <span class="time-label">{{
-                slot.start.minute === 0 ? hhmm(slot.start) : ""
-              }}</span>
+              <span class="time-label">{{ slot.start.minute === 0 ? hhmm(slot.start) : "" }}</span>
               <CalendarTimeGridSlot
                 v-for="day in days"
                 :key="day.key"
@@ -140,26 +124,19 @@ const timeOf = (segment: Segment) =>
             <div v-for="day in days" :key="day.key" class="day-col">
               <CalendarEvents :day="day">
                 <template #default="{ segments }">
-                  <CalendarEvent
-                    v-for="segment in segments"
-                    :key="segment.key"
-                    :segment="segment"
-                  >
-                    <span
-                      class="event-block"
-                      :data-calendar-id="segment.event.calendarId"
-                    >
+                  <CalendarEvent v-for="segment in segments" :key="segment.key" :segment="segment">
+                    <span class="event-block" :data-calendar-id="segment.event.calendarId">
                       <CalendarEventResizeHandle
-                      :segment="segment"
-                      edge="start"
-                      class="resize-handle"
-                    />
-                    {{ segment.event.title }}
-                    <CalendarEventResizeHandle
-                      :segment="segment"
-                      edge="end"
-                      class="resize-handle"
-                    />
+                        :segment="segment"
+                        edge="start"
+                        class="resize-handle"
+                      />
+                      {{ segment.event.title }}
+                      <CalendarEventResizeHandle
+                        :segment="segment"
+                        edge="end"
+                        class="resize-handle"
+                      />
                     </span>
                   </CalendarEvent>
                 </template>
@@ -186,10 +163,7 @@ const timeOf = (segment: Segment) =>
             <ul v-if="segments.length" class="agenda-events">
               <li v-for="segment in segments" :key="segment.key">
                 <CalendarEvent :segment="segment">
-                  <span
-                    class="event-chip"
-                    :data-calendar-id="segment.event.calendarId"
-                  >
+                  <span class="event-chip" :data-calendar-id="segment.event.calendarId">
                     <small v-if="!segment.allDay">{{ timeOf(segment) }}</small>
                     {{ segment.event.title }}
                   </span>

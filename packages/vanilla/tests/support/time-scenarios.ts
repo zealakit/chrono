@@ -61,13 +61,11 @@ export function applyTimeStep(container: Element, step: TimeStep): void {
 
 /** The `data-*` options `initTimeElements` reads, as attributes (kebab-case). */
 export function toTimeDataAttributes(options: Record<string, unknown>): string {
-  const kebab = (name: string) =>
-    name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+  const kebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
   return Object.entries(options)
     .filter(([key]) => key !== "id")
     .map(([key, value]) => {
-      if (key === "step")
-        return `data-step="${(value as { minutes?: number }).minutes ?? ""}"`;
+      if (key === "step") return `data-step="${(value as { minutes?: number }).minutes ?? ""}"`;
       if (typeof value === "boolean") return value ? `data-${kebab(key)}` : "";
       if (value && typeof value === "object") {
         const range = value as { start: string; end: string };

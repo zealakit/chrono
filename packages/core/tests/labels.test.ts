@@ -48,9 +48,7 @@ test("message overrides", () => {
   });
   assert.equal(vi.unavailable, "unavailable");
   assert.equal(
-    getDateLabel(date, "vi-VN", { today: true, selected: true }, vi).endsWith(
-      ", hôm nay, đã chọn",
-    ),
+    getDateLabel(date, "vi-VN", { today: true, selected: true }, vi).endsWith(", hôm nay, đã chọn"),
     true,
   );
   assert.deepEqual(mergeMessages(defaultMessages), { ...defaultMessages });

@@ -7,11 +7,7 @@ export type WeekNumber = { year: number; week: number };
 const ISO_WEEK_INFO = { firstDay: 1, minimalDays: 4 } as const;
 
 /** Epoch day on which week 1 of `year` starts under the given rules. */
-function firstWeekStart(
-  year: number,
-  firstDay: DayOfWeek,
-  minimalDays: number,
-): number {
+function firstWeekStart(year: number, firstDay: DayOfWeek, minimalDays: number): number {
   const jan1 = daysFromCivil(year, 1, 1);
   const offset = (dayOfWeekFromEpochDay(jan1) - firstDay + 7) % 7;
   const weekStart = jan1 - offset;
@@ -19,11 +15,7 @@ function firstWeekStart(
   return daysInYearPart >= minimalDays ? weekStart : weekStart + 7;
 }
 
-function weekNumber(
-  date: PlainDate,
-  firstDay: DayOfWeek,
-  minimalDays: number,
-): WeekNumber {
+function weekNumber(date: PlainDate, firstDay: DayOfWeek, minimalDays: number): WeekNumber {
   const day = toEpochDay(date);
   let year = date.year;
   if (day >= firstWeekStart(year + 1, firstDay, minimalDays)) {
@@ -31,8 +23,7 @@ function weekNumber(
   } else if (day < firstWeekStart(year, firstDay, minimalDays)) {
     year -= 1;
   }
-  const week =
-    Math.floor((day - firstWeekStart(year, firstDay, minimalDays)) / 7) + 1;
+  const week = Math.floor((day - firstWeekStart(year, firstDay, minimalDays)) / 7) + 1;
   return { year, week };
 }
 

@@ -10,38 +10,19 @@
  * `examples/*-*` folder (they install other libraries themselves, 02 §2.8).
  */
 import { spawnSync } from "node:child_process";
-import {
-  cpSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  rmSync,
-} from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-export const CORE_EXAMPLES = [
-  "vanilla",
-  "react",
-  "vue",
-  "svelte",
-  "nextjs",
-  "astro",
-  "e2e",
-];
+export const CORE_EXAMPLES = ["vanilla", "react", "vue", "svelte", "nextjs", "astro", "e2e"];
 
 /** `{ core, integrations }` for the folders under `examples/`. */
 export function groupExamples(rootDir = root) {
   const dir = join(rootDir, "examples");
   const names = existsSync(dir)
     ? readdirSync(dir, { withFileTypes: true })
-        .filter(
-          (entry) =>
-            entry.isDirectory() &&
-            existsSync(join(dir, entry.name, "package.json")),
-        )
+        .filter((entry) => entry.isDirectory() && existsSync(join(dir, entry.name, "package.json")))
         .map((entry) => entry.name)
         .sort()
     : [];
@@ -52,18 +33,13 @@ export function groupExamples(rootDir = root) {
 }
 
 const manifestName = (name) =>
-  JSON.parse(readFileSync(join(root, "examples", name, "package.json"), "utf8"))
-    .name;
+  JSON.parse(readFileSync(join(root, "examples", name, "package.json"), "utf8")).name;
 
 function build(name) {
-  const result = spawnSync(
-    "pnpm",
-    ["--filter", manifestName(name), "run", "build"],
-    {
-      cwd: root,
-      stdio: "inherit",
-    },
-  );
+  const result = spawnSync("pnpm", ["--filter", manifestName(name), "run", "build"], {
+    cwd: root,
+    stdio: "inherit",
+  });
   return result.status === 0;
 }
 
@@ -79,13 +55,8 @@ function main(mode) {
   }
   if (mode === "integrations") {
     const rows = integrations.map((name) => ({ name, ok: build(name) }));
-    console.log(
-      rows.length === 0
-        ? "No integration apps."
-        : "\nIntegration apps (report only):",
-    );
-    for (const row of rows)
-      console.log(`  ${row.ok ? "ok    " : "FAILED"} ${row.name}`);
+    console.log(rows.length === 0 ? "No integration apps." : "\nIntegration apps (report only):");
+    for (const row of rows) console.log(`  ${row.ok ? "ok    " : "FAILED"} ${row.name}`);
     return;
   }
   if (mode === "demos") {
@@ -110,15 +81,10 @@ function main(mode) {
 }
 
 function hasBuild(name) {
-  const manifest = JSON.parse(
-    readFileSync(join(root, "examples", name, "package.json"), "utf8"),
-  );
+  const manifest = JSON.parse(readFileSync(join(root, "examples", name, "package.json"), "utf8"));
   return Boolean(manifest.scripts?.build);
 }
 
-if (
-  process.argv[1] &&
-  resolve(process.argv[1]) === fileURLToPath(import.meta.url)
-) {
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main(process.argv[2]);
 }

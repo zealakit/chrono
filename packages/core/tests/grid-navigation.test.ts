@@ -8,15 +8,10 @@ import {
 } from "../dist/foundation/index.js";
 
 const d = (y: number, m: number, day: number) => plainDate(y, m, day);
-const ymd = (x: { year: number; month: number; day: number }) =>
-  `${x.year}-${x.month}-${x.day}`;
+const ymd = (x: { year: number; month: number; day: number }) => `${x.year}-${x.month}-${x.day}`;
 const day: GridNavContext = { weekStartsOn: 1, direction: "ltr", level: "day" };
-const press = (
-  from: ReturnType<typeof d>,
-  key: GridNavKey,
-  ctx: GridNavContext,
-  shift = false,
-) => ymd(nextFocusedDate(from, key, { shift }, ctx));
+const press = (from: ReturnType<typeof d>, key: GridNavKey, ctx: GridNavContext, shift = false) =>
+  ymd(nextFocusedDate(from, key, { shift }, ctx));
 
 test("day level keys", () => {
   const from = d(2026, 11, 18); // Wednesday
@@ -76,10 +71,7 @@ test("month level", () => {
   assert.equal(press(from, "End", month), "2026-12-1");
   assert.equal(press(from, "PageUp", month), "2025-5-1");
   assert.equal(press(from, "PageDown", month, true), "2036-5-1");
-  assert.equal(
-    press(from, "ArrowRight", { ...month, direction: "rtl" }),
-    "2026-4-1",
-  );
+  assert.equal(press(from, "ArrowRight", { ...month, direction: "rtl" }), "2026-4-1");
 });
 
 test("year level", () => {

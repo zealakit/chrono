@@ -130,17 +130,12 @@ export function createMiniCalendarController(
     equals: sameMonth,
   });
   let lastSyncDate = options.syncWith?.date;
-  let focusedDate = plainDate(
-    monthControl.get().year,
-    monthControl.get().month,
-    1,
-  );
+  let focusedDate = plainDate(monthControl.get().year, monthControl.get().month, 1);
   let state: MiniCalendarState;
   const listeners = new Set<(state: MiniCalendarState) => void>();
 
   const compute = (): MiniCalendarState => {
-    const locale =
-      options.locale === undefined ? undefined : resolveLocale(options.locale);
+    const locale = options.locale === undefined ? undefined : resolveLocale(options.locale);
     const weekInfo = getWeekInfo(locale);
     const month = monthControl.get();
     const today = todayNow();
@@ -158,11 +153,7 @@ export function createMiniCalendarController(
     return {
       id,
       month,
-      title: getCalendarTitle(
-        { start: first, end: endOfMonth(first) },
-        MONTH_VIEW,
-        locale,
-      ),
+      title: getCalendarTitle({ start: first, end: endOfMonth(first) }, MONTH_VIEW, locale),
       today,
       focusedDate,
       layout: getMiniCalendarLayout({
@@ -175,10 +166,7 @@ export function createMiniCalendarController(
         highlight: options.syncWith?.visibleRange,
         isMarked: options.isMarked,
         selectedDate: bound(options.selectedDate),
-        isHighlighted: toHighlighter(
-          options.highlightedDates,
-          options.timeZone,
-        ),
+        isHighlighted: toHighlighter(options.highlightedDates, options.timeZone),
         min,
         max,
         weekNumbers: options.weekNumbers,
@@ -235,14 +223,12 @@ export function createMiniCalendarController(
     next: () => page(1),
     focusDate(date) {
       focusedDate = date;
-      if (!sameMonth(monthControl.get(), monthOf(date)))
-        monthControl.set(monthOf(date));
+      if (!sameMonth(monthControl.get(), monthOf(date))) monthControl.set(monthOf(date));
       refresh();
     },
     activateDate(date, _source) {
       controller.focusDate(date);
-      if (!isOutside(date, bound(options.min), bound(options.max)))
-        options.onNavigate?.(date);
+      if (!isOutside(date, bound(options.min), bound(options.max))) options.onNavigate?.(date);
     },
     handleKeyDown(key, modifiers) {
       if (modifiers.ctrl || modifiers.meta) return false;
@@ -292,8 +278,7 @@ export function createMiniCalendarController(
       "data-in-range": day.inRange,
       "data-marked": day.marked,
     }),
-    getWeekNumberAttributes: (weekNumber) =>
-      weekNumberAttributes(weekNumber, state.messages),
+    getWeekNumberAttributes: (weekNumber) => weekNumberAttributes(weekNumber, state.messages),
     destroy() {
       listeners.clear();
     },

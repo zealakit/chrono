@@ -19,9 +19,7 @@ export type PlainTime = Readonly<{
 export type PlainDateTime = Readonly<PlainDate & PlainTime>;
 
 /** A wall-clock date-time pinned to a time zone. `offset` is minutes east of UTC (D7). */
-export type ZonedDateTime = Readonly<
-  PlainDateTime & { timeZone: string; offset: number }
->;
+export type ZonedDateTime = Readonly<PlainDateTime & { timeZone: string; offset: number }>;
 
 /** How a wall time that is skipped or repeated by a DST change is resolved (D8). */
 export type Disambiguation = "compatible" | "earlier" | "later" | "reject";

@@ -35,10 +35,7 @@ export function typeDigit(
   segment: SegmentValue,
   digit: number,
 ): { segment: SegmentValue; advance: boolean } {
-  let buffer =
-    segment.buffer.length >= def.maxDigits
-      ? String(digit)
-      : segment.buffer + digit;
+  let buffer = segment.buffer.length >= def.maxDigits ? String(digit) : segment.buffer + digit;
   if (Number(buffer) > def.max) {
     buffer = String(digit);
   }
@@ -50,9 +47,7 @@ export function typeDigit(
   return {
     segment: { value: n >= def.min ? n : null, buffer },
     advance:
-      n >= def.min &&
-      (buffer.length >= def.maxDigits ||
-        (def.maxDigits === 2 && n * 10 > def.max)),
+      n >= def.min && (buffer.length >= def.maxDigits || (def.maxDigits === 2 && n * 10 > def.max)),
   };
 }
 

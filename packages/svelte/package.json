@@ -3,39 +3,39 @@
   "version": "1.0.0-beta.1",
   "description": "Headless Calendar, Date, Time and DateTime components for Svelte.",
   "keywords": [
+    "calendar",
     "chrono",
     "date",
-    "time",
     "datetime",
-    "calendar",
     "headless",
-    "zealakit",
     "svelte",
-    "svelte5"
+    "svelte5",
+    "time",
+    "zealakit"
   ],
-  "author": "nqhed - Huy Ed. Nguyen",
+  "homepage": "https://github.com/zealakit/chrono#readme",
+  "bugs": {
+    "url": "https://github.com/zealakit/chrono/issues"
+  },
   "license": "MIT",
+  "author": "nqhed - Huy Ed. Nguyen",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/zealakit/chrono.git",
     "directory": "packages/svelte"
   },
-  "homepage": "https://github.com/zealakit/chrono#readme",
-  "bugs": {
-    "url": "https://github.com/zealakit/chrono/issues"
-  },
-  "type": "module",
-  "engines": {
-    "node": ">=20"
-  },
-  "sideEffects": [
-    "**/*.svelte"
-  ],
   "files": [
     "dist",
     "README.md",
     "LICENSE"
   ],
+  "type": "module",
+  "sideEffects": [
+    "**/*.svelte"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -69,17 +69,8 @@
     },
     "./package.json": "./package.json"
   },
-  "dependencies": {
-    "@zealakit/chrono-core": "workspace:^"
-  },
-  "peerDependencies": {
-    "svelte": "^5.20.0"
-  },
-  "devDependencies": {
-    "@sveltejs/package": "^3.0.2",
-    "happy-dom": "^21.0.4",
-    "svelte": "^5.57.3",
-    "svelte-check": "^4.7.8"
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "build": "rm -rf dist && svelte-package -i src -o dist",
@@ -90,10 +81,19 @@
     "clean": "rm -rf dist",
     "prepack": "pnpm run build"
   },
-  "main": "./dist/index.js",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "publishConfig": {
-    "access": "public"
+  "dependencies": {
+    "@zealakit/chrono-core": "workspace:^"
+  },
+  "devDependencies": {
+    "@sveltejs/package": "^3.0.2",
+    "happy-dom": "^21.0.4",
+    "svelte": "^5.57.3",
+    "svelte-check": "^4.7.8"
+  },
+  "peerDependencies": {
+    "svelte": "^5.20.0"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

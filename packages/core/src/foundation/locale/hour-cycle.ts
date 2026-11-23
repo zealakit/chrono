@@ -10,9 +10,7 @@ export function getHourCycle(locale?: string): "h12" | "h23" {
   if (cycle === "h23" || cycle === "h24") {
     return "h23";
   }
-  return formatter.formatToParts(0).some((part) => part.type === "dayPeriod")
-    ? "h12"
-    : "h23";
+  return formatter.formatToParts(0).some((part) => part.type === "dayPeriod") ? "h12" : "h23";
 }
 
 /** Localized AM and PM markers. */
@@ -23,9 +21,7 @@ export function getDayPeriodNames(locale?: string): { am: string; pm: string } {
     timeZone: "UTC",
   });
   const period = (hour: number): string =>
-    formatter
-      .formatToParts(hour * 3600000)
-      .find((part) => part.type === "dayPeriod")?.value ?? "";
+    formatter.formatToParts(hour * 3600000).find((part) => part.type === "dayPeriod")?.value ?? "";
   return { am: period(1), pm: period(13) };
 }
 

@@ -15,9 +15,7 @@ import {
 import { resetDom } from "./support/dom.ts";
 
 const packageRoot = fileURLToPath(new URL("..", import.meta.url));
-const loader = pathToFileURL(
-  join(packageRoot, "tests", "svelte-ssr-loader.ts"),
-).href;
+const loader = pathToFileURL(join(packageRoot, "tests", "svelte-ssr-loader.ts")).href;
 const options = {
   id: "cal",
   locale: "en-US",
@@ -58,9 +56,7 @@ function renderOnServer(source: string, props: object): string {
       cwd: packageRoot,
     });
     assert.equal(result.status, 0, result.stderr);
-    return JSON.parse(
-      result.stdout.trim().split("\n").pop() as string,
-    ) as string;
+    return JSON.parse(result.stdout.trim().split("\n").pop() as string) as string;
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
@@ -82,14 +78,7 @@ async function same(source: string, props: object) {
 }
 
 test("server render equals the client's first render (calendar views)", async () => {
-  for (const view of [
-    "month",
-    "week",
-    "workWeek",
-    "day",
-    "agenda",
-    "multiMonth",
-  ]) {
+  for (const view of ["month", "week", "workWeek", "day", "agenda", "multiMonth"]) {
     const html = await same(calendarSource(entryUrl), {
       ...options,
       defaultView: view,

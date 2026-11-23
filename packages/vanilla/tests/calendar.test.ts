@@ -1,9 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, test } from "node:test";
-import {
-  type CalendarOptions,
-  applyAttributes,
-} from "../dist/calendar/index.js";
+import { type CalendarOptions, applyAttributes } from "../dist/calendar/index.js";
 import { resetDom } from "./support/dom.ts";
 import { type Mounted, mountCalendar } from "./support/reference.ts";
 import { click } from "./support/scenarios.ts";
@@ -36,9 +33,7 @@ test("renders month view with title, buttons and a grid", () => {
   assert.equal(root.getAttribute("data-view"), "month");
   assert.equal(root.getAttribute("dir"), "ltr");
   assert.equal(
-    root
-      .querySelector('button[data-view="month"]')
-      ?.getAttribute("aria-pressed"),
+    root.querySelector('button[data-view="month"]')?.getAttribute("aria-pressed"),
     "true",
   );
 });
@@ -58,13 +53,9 @@ test("prev, next and today buttons navigate through delegated clicks", () => {
 
 test("view buttons switch every layout", () => {
   const { root } = open();
-  const view = (id: string) =>
-    click(root.querySelector(`button[data-view="${id}"]`) as Element);
+  const view = (id: string) => click(root.querySelector(`button[data-view="${id}"]`) as Element);
   view("week");
-  assert.equal(
-    norm(root.querySelector("h2")?.textContent ?? ""),
-    "Nov 16 – 22, 2026",
-  );
+  assert.equal(norm(root.querySelector("h2")?.textContent ?? ""), "Nov 16 – 22, 2026");
   assert.equal(root.querySelectorAll('[role="columnheader"]').length, 7);
   assert.equal(root.querySelectorAll("[data-slot-start]").length, 7 * 48);
   view("workWeek");
@@ -90,9 +81,7 @@ test("uncontrolled handlers fire; controlled values follow setOptions", () => {
     onDateChange: (d) => dates.push(d.day),
   });
   click(uncontrolled.root.querySelector('button[data-view="week"]') as Element);
-  click(
-    uncontrolled.root.querySelector('button[aria-label="Next"]') as Element,
-  );
+  click(uncontrolled.root.querySelector('button[aria-label="Next"]') as Element);
   assert.deepEqual(views, ["week"]);
   assert.deepEqual(dates, [24]);
 
@@ -106,10 +95,7 @@ test("uncontrolled handlers fire; controlled values follow setOptions", () => {
   assert.equal(controlled.root.getAttribute("data-view"), "month");
   controlled.calendar.setOptions({ view: "week", date: "2026-12-17" });
   assert.equal(controlled.root.getAttribute("data-view"), "week");
-  assert.equal(
-    norm(controlled.root.querySelector("h2")?.textContent ?? ""),
-    "Dec 14 – 20, 2026",
-  );
+  assert.equal(norm(controlled.root.querySelector("h2")?.textContent ?? ""), "Dec 14 – 20, 2026");
 });
 
 test("onVisibleRangeChange fires once at creation and on real changes", () => {
@@ -126,9 +112,7 @@ test("onVisibleRangeChange fires once at creation and on real changes", () => {
 
 test("min disables the previous button", () => {
   const { root } = open({ ...base, min: "2026-11-10" });
-  const prev = root.querySelector(
-    'button[aria-label="Previous"]',
-  ) as HTMLElement;
+  const prev = root.querySelector('button[aria-label="Previous"]') as HTMLElement;
   assert.equal(prev.getAttribute("aria-disabled"), "true");
   assert.equal(prev.hasAttribute("data-disabled"), true);
   click(prev);
@@ -144,12 +128,7 @@ test("clicking a day calls onDateActivate and nothing else (C6)", () => {
   click(root.querySelector('[data-chrono-key="2026-11-20"]') as Element);
   assert.deepEqual(calls, ["20 pointer"]);
   assert.equal(root.querySelector("h2")?.textContent, "November 2026");
-  assert.equal(
-    root
-      .querySelector('[data-chrono-key="2026-11-20"]')
-      ?.getAttribute("tabindex"),
-    "0",
-  );
+  assert.equal(root.querySelector('[data-chrono-key="2026-11-20"]')?.getAttribute("tabindex"), "0");
 });
 
 test("destroy removes the delegated listeners", () => {

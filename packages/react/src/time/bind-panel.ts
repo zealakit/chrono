@@ -7,10 +7,7 @@ import type {
   TimePanelOptionState,
   TimePanelSetState,
 } from "@zealakit/chrono-core/time";
-import {
-  focusDateCell,
-  scrollOptionIntoView,
-} from "@zealakit/chrono-core/foundation";
+import { focusDateCell, scrollOptionIntoView } from "@zealakit/chrono-core/foundation";
 import {
   type KeyboardEvent,
   type RefObject,
@@ -23,8 +20,7 @@ import {
 import { modifiersOf } from "../shared/modifiers.js";
 import { type ChronoProps, toReactProps } from "../shared/to-react-props.js";
 
-const useIsomorphicLayoutEffect =
-  typeof window === "undefined" ? useEffect : useLayoutEffect;
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 const optionElement = (root: Element, key: string): Element | null =>
   root.querySelector(`[data-chrono-key="${key.replace(/["\\]/g, "\\$&")}"]`);
@@ -68,13 +64,11 @@ export function useBoundPanel(
     const keys: string[] = [];
     for (const set of state.sets) {
       for (const column of set.columns) {
-        for (const option of column.options)
-          if (option.selected) keys.push(option.key);
+        for (const option of column.options) if (option.selected) keys.push(option.key);
       }
     }
     for (const group of state.groups) {
-      for (const option of group.options)
-        if (option.selected) keys.push(option.key);
+      for (const option of group.options) if (option.selected) keys.push(option.key);
     }
     return keys.join("|");
   }, [state.sets, state.groups]);
@@ -106,8 +100,7 @@ export function useBoundPanel(
         toReactProps(controller.getColumnAttributes(column)),
       getGroupProps: (group: TimePanelGroupState): ChronoProps =>
         toReactProps(controller.getGroupAttributes(group)),
-      getListProps: (): ChronoProps =>
-        toReactProps(controller.getListAttributes()),
+      getListProps: (): ChronoProps => toReactProps(controller.getListAttributes()),
       getOptionProps: (option: TimePanelOptionState): ChronoProps => ({
         ...toReactProps(controller.getOptionAttributes(option)),
         onClick: () => controller.pick(option.key, "pointer"),

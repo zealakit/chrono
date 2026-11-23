@@ -56,17 +56,11 @@ function packLanes<T extends CalendarEventInput>(
  * The resource timeline (plan 10 R6/R7): one row per visible resource, events
  * placed on the wall-time axis as `left`/`width` fractions and packed in lanes.
  */
-export function layoutTimeline<
-  TEvent extends CalendarEventInput,
-  TResource extends ResourceInput,
->(
+export function layoutTimeline<TEvent extends CalendarEventInput, TResource extends ResourceInput>(
   ctx: ResourceBuildContext<TEvent, TResource>,
 ): TimelineLayout<TEvent, TResource> {
   const definition = ctx.definition;
-  const headerUnits = (definition.headerRows ?? [
-    "day",
-    "hour",
-  ]) as TimelineUnit[];
+  const headerUnits = (definition.headerRows ?? ["day", "hour"]) as TimelineUnit[];
   const firstDay = (ctx.days[0] ?? { date: ctx.range.start }).date;
   const dayCount = ctx.days.length || 1;
   const axis = buildTimelineAxis(
@@ -80,17 +74,11 @@ export function layoutTimeline<
   const axisEnd = axisStart + axis.length;
   const nowSeconds = wall(ctx.now);
 
-  const { rows } = buildResourceTree(
-    ctx.resources,
-    ctx.collapsed,
-    ctx.getLabel,
-  );
+  const { rows } = buildResourceTree(ctx.resources, ctx.collapsed, ctx.getLabel);
   const window = clampWindow(rows.length, ctx.resourceWindow);
   const slotWindow = clampWindow(axis.slots.length, ctx.slotWindow);
   const visibleRows = rows.slice(window.start, window.end);
-  const visibleKeys = new Set(
-    visibleRows.filter((r) => !r.group).map((r) => r.key),
-  );
+  const visibleKeys = new Set(visibleRows.filter((r) => !r.group).map((r) => r.key));
 
   const byRow = new Map<string, Omit<TimelinePiece<TEvent>, "lane">[]>();
   for (const event of ctx.events as readonly NormalizedEvent<TEvent>[]) {

@@ -2,11 +2,7 @@ import type { PlainTime } from "./types.js";
 
 export const SECONDS_PER_DAY = 86400;
 
-export function isValidTime(
-  hour: number,
-  minute: number,
-  second: number,
-): boolean {
+export function isValidTime(hour: number, minute: number, second: number): boolean {
   return (
     Number.isInteger(hour) &&
     Number.isInteger(minute) &&
@@ -34,11 +30,7 @@ export function toSecondOfDay(time: PlainTime): number {
 }
 
 export function fromSecondOfDay(secondOfDay: number): PlainTime {
-  if (
-    !Number.isInteger(secondOfDay) ||
-    secondOfDay < 0 ||
-    secondOfDay >= SECONDS_PER_DAY
-  ) {
+  if (!Number.isInteger(secondOfDay) || secondOfDay < 0 || secondOfDay >= SECONDS_PER_DAY) {
     throw new RangeError(`Second of day out of range: ${secondOfDay}.`);
   }
   return Object.freeze({

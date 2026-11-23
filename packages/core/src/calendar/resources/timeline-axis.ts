@@ -34,11 +34,7 @@ const at = (epochSeconds: number): PlainDateTime => {
   const rest = epochSeconds - day * DAY;
   return plainDateTime(
     fromEpochDay(day),
-    plainTime(
-      Math.floor(rest / 3600),
-      Math.floor((rest % 3600) / 60),
-      rest % 60,
-    ),
+    plainTime(Math.floor(rest / 3600), Math.floor((rest % 3600) / 60), rest % 60),
   );
 };
 
@@ -60,11 +56,7 @@ function bucket(value: PlainDateTime, unit: TimelineUnit): string {
   }
 }
 
-function labelOf(
-  value: PlainDateTime,
-  unit: TimelineUnit,
-  locale: string | undefined,
-): string {
+function labelOf(value: PlainDateTime, unit: TimelineUnit, locale: string | undefined): string {
   switch (unit) {
     case "month":
       return formatDateTime(value, locale, { month: "long", year: "numeric" });

@@ -59,8 +59,7 @@ export function applyStep(container: Element, step: Step): void {
       : view
         ? container.querySelector(`button[data-view="${view}"]`)
         : container.querySelector(`[data-chrono-key="${day}"]`);
-    if (!target)
-      throw new Error(`step target not found: ${JSON.stringify(step)}`);
+    if (!target) throw new Error(`step target not found: ${JSON.stringify(step)}`);
     fireEvent.click(target);
   } else if (step.key) {
     const cell = container.querySelector('[data-chrono-key][tabindex="0"]');

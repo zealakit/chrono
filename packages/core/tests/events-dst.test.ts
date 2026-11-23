@@ -1,9 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  layoutTimeGridEvents,
-  normalizeEvents,
-} from "../dist/calendar/index.js";
+import { layoutTimeGridEvents, normalizeEvents } from "../dist/calendar/index.js";
 import { toPlainDate } from "../dist/foundation/index.js";
 const dayOf = (key: string) => ({ date: toPlainDate(key), key });
 const rangeOf = (key: string) => ({
@@ -87,10 +84,10 @@ test("DST days produce finite, in-bounds geometry", () => {
     },
   ];
   for (const c of cases) {
-    const normalized = normalizeEvents(
-      [{ id: "E", start: c.start, end: c.end }],
-      { visibleRange: rangeOf(c.key), timeZone: c.zone },
-    );
+    const normalized = normalizeEvents([{ id: "E", start: c.start, end: c.end }], {
+      visibleRange: rangeOf(c.key),
+      timeZone: c.zone,
+    });
     const segments = layoutTimeGridEvents(normalized, [dayOf(c.key)]);
     assert.ok(segments.length > 0, c.key);
     for (const segment of segments) {

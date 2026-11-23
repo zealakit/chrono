@@ -30,37 +30,20 @@ afterEach(cleanup);
 
 const cell = (container: Element, key: string) =>
   container.querySelector(`[data-chrono-key="${key}"]`) as HTMLElement;
-const title = (container: Element) =>
-  container.querySelector("h2")?.textContent;
+const title = (container: Element) => container.querySelector("h2")?.textContent;
 
 test("renders a grid with roving tabindex and selection state", () => {
   const { container } = render(
     h(DatePanel, { ...base, defaultValue: plainDate(2026, 11, 20) } as never),
   );
   assert.equal(title(container), "November 2026");
-  assert.equal(
-    container
-      .querySelector("[role=grid]")
-      ?.hasAttribute("aria-multiselectable"),
-    false,
-  );
-  const tabStops = [
-    ...container.querySelectorAll('[data-chrono-key][tabindex="0"]'),
-  ];
+  assert.equal(container.querySelector("[role=grid]")?.hasAttribute("aria-multiselectable"), false);
+  const tabStops = [...container.querySelectorAll('[data-chrono-key][tabindex="0"]')];
   assert.equal(tabStops.length, 1);
   assert.equal(tabStops[0]?.getAttribute("data-chrono-key"), "2026-11-20");
-  assert.equal(
-    cell(container, "2026-11-20").getAttribute("aria-selected"),
-    "true",
-  );
-  assert.equal(
-    cell(container, "2026-11-21").getAttribute("aria-selected"),
-    "false",
-  );
-  assert.equal(
-    cell(container, "2026-11-17").getAttribute("aria-current"),
-    "date",
-  );
+  assert.equal(cell(container, "2026-11-20").getAttribute("aria-selected"), "true");
+  assert.equal(cell(container, "2026-11-21").getAttribute("aria-selected"), "false");
+  assert.equal(cell(container, "2026-11-17").getAttribute("aria-current"), "date");
 });
 
 test("click picks and commits once; keyboard moves focus", () => {
@@ -129,23 +112,14 @@ test("range panel: two months, preview on hover, blocked days, commit", () => {
   );
   assert.equal(container.querySelectorAll("table").length, 2);
   fireEvent.click(cell(container, "2026-11-10"));
-  assert.equal(
-    cell(container, "2026-11-20").hasAttribute("data-range-blocked"),
-    true,
-  );
+  assert.equal(cell(container, "2026-11-20").hasAttribute("data-range-blocked"), true);
   fireEvent.mouseEnter(cell(container, "2026-11-12"));
-  assert.equal(
-    cell(container, "2026-11-11").hasAttribute("data-range-preview"),
-    true,
-  );
+  assert.equal(cell(container, "2026-11-11").hasAttribute("data-range-preview"), true);
   fireEvent.click(cell(container, "2026-11-20"));
   assert.deepEqual(commits, []);
   fireEvent.click(cell(container, "2026-11-12"));
   assert.deepEqual(commits, ["10-12"]);
-  assert.equal(
-    cell(container, "2026-11-11").hasAttribute("data-in-range"),
-    true,
-  );
+  assert.equal(cell(container, "2026-11-11").hasAttribute("data-in-range"), true);
 });
 
 test("Escape bubbles unless it cancels a draft (A18)", () => {
@@ -171,17 +145,12 @@ test("Escape bubbles unless it cancels a draft (A18)", () => {
 });
 
 test("multi panel: shift-click adds a span, maxSelected blocks the rest", () => {
-  const { container } = render(
-    h(MultiDatePanel, { ...base, maxSelected: 4 } as never),
-  );
+  const { container } = render(h(MultiDatePanel, { ...base, maxSelected: 4 } as never));
   fireEvent.click(cell(container, "2026-11-03"));
   fireEvent.click(cell(container, "2026-11-05"), { shiftKey: true });
   assert.equal(container.querySelectorAll('[aria-selected="true"]').length, 3);
   fireEvent.click(cell(container, "2026-11-10"));
-  assert.equal(
-    cell(container, "2026-11-11").hasAttribute("data-range-blocked"),
-    true,
-  );
+  assert.equal(cell(container, "2026-11-11").hasAttribute("data-range-blocked"), true);
 });
 
 test("autoFocus is opt-in and runs after mount", () => {
@@ -213,16 +182,11 @@ test("controlled value and follow-value", () => {
   const { container } = render(h(Controlled));
   fireEvent.click(container.querySelector("#go") as Element);
   assert.equal(title(container), "March 2027");
-  assert.equal(
-    cell(container, "2027-03-09").getAttribute("aria-selected"),
-    "true",
-  );
+  assert.equal(cell(container, "2027-03-09").getAttribute("aria-selected"), "true");
 });
 
 test("a Chrono-free consumer class is kept; no styles from Chrono", () => {
-  const { container } = render(
-    h(DatePanel, { ...base, className: "mine" } as never),
-  );
+  const { container } = render(h(DatePanel, { ...base, className: "mine" } as never));
   assert.equal(container.querySelectorAll("[style]").length, 0);
   assert.equal(container.querySelectorAll("[class]").length, 1);
 });
@@ -232,10 +196,7 @@ test("parts throw outside a panel", () => {
   console.error = () => {};
   try {
     assert.throws(() => render(h(DatePanelTitle)), /must be used inside/);
-    assert.throws(
-      () => render(h(DatePanelCell, { day: {} } as never)),
-      /must be used inside/,
-    );
+    assert.throws(() => render(h(DatePanelCell, { day: {} } as never)), /must be used inside/);
   } finally {
     console.error = original;
   }

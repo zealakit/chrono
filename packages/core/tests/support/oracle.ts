@@ -95,10 +95,7 @@ export function packTimeGridColumns(
     for (const i of indices) {
       const item = items[i] as { start: number; end: number };
       let column = 0;
-      while (
-        column < columnEnds.length &&
-        (columnEnds[column] as number) > item.start
-      ) {
+      while (column < columnEnds.length && (columnEnds[column] as number) > item.start) {
         column += 1;
       }
       if (column === columnEnds.length) {
@@ -123,11 +120,7 @@ export function packTimeGridColumns(
         const overlap = indices.some((j) => {
           const other = items[j] as { start: number; end: number };
           const placedOther = result[j] as { column: number };
-          return (
-            placedOther.column === column &&
-            other.start < item.end &&
-            item.start < other.end
-          );
+          return placedOther.column === column && other.start < item.end && item.start < other.end;
         });
         if (overlap) {
           break;

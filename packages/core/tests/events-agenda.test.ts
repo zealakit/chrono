@@ -9,15 +9,8 @@ const days = ["2026-11-16", "2026-11-17", "2026-11-18"].map((key) => ({
 }));
 const range = { start: plainDate(2026, 11, 16), end: plainDate(2026, 11, 18) };
 
-function run(
-  events: { id: string; start: string; end: string; allDay?: boolean }[],
-  options = {},
-) {
-  return layoutAgenda(
-    normalizeEvents(events, { visibleRange: range }),
-    days,
-    options,
-  );
+function run(events: { id: string; start: string; end: string; allDay?: boolean }[], options = {}) {
+  return layoutAgenda(normalizeEvents(events, { visibleRange: range }), days, options);
 }
 
 test("groups events by day", () => {
@@ -31,9 +24,7 @@ test("groups events by day", () => {
 });
 
 test("a multi-day event appears in every day with continuation flags", () => {
-  const result = run([
-    { id: "A", start: "2026-11-16", end: "2026-11-19", allDay: true },
-  ]);
+  const result = run([{ id: "A", start: "2026-11-16", end: "2026-11-19", allDay: true }]);
   assert.equal(result.length, 3);
   const items = result.flatMap((day) => day.items);
   assert.equal(items.length, 3);
@@ -49,14 +40,11 @@ test("a multi-day event appears in every day with continuation flags", () => {
 });
 
 test("showEmptyDays includes days with no events", () => {
-  const without = run([
-    { id: "A", start: "2026-11-16T09:00", end: "2026-11-16T10:00" },
-  ]);
+  const without = run([{ id: "A", start: "2026-11-16T09:00", end: "2026-11-16T10:00" }]);
   assert.equal(without.length, 1);
-  const withEmpty = run(
-    [{ id: "A", start: "2026-11-16T09:00", end: "2026-11-16T10:00" }],
-    { showEmptyDays: true },
-  );
+  const withEmpty = run([{ id: "A", start: "2026-11-16T09:00", end: "2026-11-16T10:00" }], {
+    showEmptyDays: true,
+  });
   assert.equal(withEmpty.length, 3);
   assert.deepEqual(
     withEmpty.map((d) => d.dayKey),

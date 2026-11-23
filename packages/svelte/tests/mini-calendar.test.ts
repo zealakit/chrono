@@ -45,29 +45,22 @@ test("renders title and a 6-row grid; pages on its own", async () => {
 test("marked days carry data-marked and a label suffix", async () => {
   const { target } = await open({
     ...base,
-    isMarked: (date: { day: number; month: number }) =>
-      date.day === 20 && date.month === 11,
+    isMarked: (date: { day: number; month: number }) => date.day === 20 && date.month === 11,
   });
   const marked = target.querySelectorAll("[data-marked]");
   assert.equal(marked.length, 1);
-  assert.equal(
-    marked[0]?.getAttribute("aria-label"),
-    "Friday, November 20, 2026, has events",
-  );
+  assert.equal(marked[0]?.getAttribute("aria-label"), "Friday, November 20, 2026, has events");
 });
 
 test("onNavigate fires on click and Enter", async () => {
   const calls: string[] = [];
   const { target } = await open({
     ...base,
-    onNavigate: (date: { month: number; day: number }) =>
-      calls.push(`${date.month}/${date.day}`),
+    onNavigate: (date: { month: number; day: number }) => calls.push(`${date.month}/${date.day}`),
   });
   click(target.querySelector('[data-chrono-key="2026-11-20"]') as Element);
   await settle();
-  const cell = target.querySelector(
-    '[data-chrono-key="2026-11-20"]',
-  ) as HTMLElement;
+  const cell = target.querySelector('[data-chrono-key="2026-11-20"]') as HTMLElement;
   cell.focus();
   press(cell, "ArrowRight");
   await settle();
@@ -84,10 +77,7 @@ test("syncWith follows the main calendar when its month changes (C11)", async ()
       visibleRange: { start: d("2026-11-16"), end: d("2026-11-22") },
     },
   });
-  assert.equal(
-    mounted.target.querySelector("h2")?.textContent,
-    "November 2026",
-  );
+  assert.equal(mounted.target.querySelector("h2")?.textContent, "November 2026");
   assert.equal(mounted.target.querySelectorAll("[data-in-range]").length, 7);
   await mounted.update({
     ...base,

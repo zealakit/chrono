@@ -14,20 +14,12 @@ const idOf = (options: { id?: string }): string | undefined =>
 /** Headless single-time panel for Vue. Pass options (or a ref / getter of them). */
 export function useTimePanel(options: MaybeRefOrGetter<TimePanelOptions> = {}) {
   const initial = toValue(options);
-  return bindPanel(
-    createTimePanelController({ ...initial, id: idOf(initial) }),
-    options,
-  );
+  return bindPanel(createTimePanelController({ ...initial, id: idOf(initial) }), options);
 }
 
-export function useTimeRangePanel(
-  options: MaybeRefOrGetter<TimeRangePanelOptions> = {},
-) {
+export function useTimeRangePanel(options: MaybeRefOrGetter<TimeRangePanelOptions> = {}) {
   const initial = toValue(options);
-  return bindPanel(
-    createTimeRangePanelController({ ...initial, id: idOf(initial) }),
-    options,
-  );
+  return bindPanel(createTimeRangePanelController({ ...initial, id: idOf(initial) }), options);
 }
 
 export type TimePanelComposable = ReturnType<typeof bindPanel>;

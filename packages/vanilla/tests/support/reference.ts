@@ -9,22 +9,11 @@ import {
   createMiniCalendar,
 } from "../../dist/calendar/index.js";
 
-export const VIEWS = [
-  "month",
-  "week",
-  "workWeek",
-  "day",
-  "agenda",
-  "multiMonth",
-];
+export const VIEWS = ["month", "week", "workWeek", "day", "agenda", "multiMonth"];
 
 type Attrs = Record<string, string | number | boolean | undefined>;
 
-function el(
-  tag: string,
-  attributes?: Attrs,
-  ...children: (Node | string | null)[]
-): HTMLElement {
+function el(tag: string, attributes?: Attrs, ...children: (Node | string | null)[]): HTMLElement {
   const element = document.createElement(tag);
   if (attributes) applyAttributes(element, attributes);
   for (const child of children) {
@@ -100,11 +89,7 @@ function renderCalendar(root: HTMLElement, calendar: VanillaCalendar): void {
               undefined,
               layout.weekNumbers ? el("td") : null,
               ...layout.weekdays.map((header) =>
-                el(
-                  "th",
-                  controller.getColumnHeaderAttributes(header),
-                  header.short,
-                ),
+                el("th", controller.getColumnHeaderAttributes(header), header.short),
               ),
             ),
           ),
@@ -125,11 +110,7 @@ function renderCalendar(root: HTMLElement, calendar: VanillaCalendar): void {
                 ...week.days
                   .filter((day: CalendarDay) => !day.hidden)
                   .map((day: CalendarDay) =>
-                    el(
-                      "td",
-                      controller.getCellAttributes(day),
-                      cellEvents(day),
-                    ),
+                    el("td", controller.getCellAttributes(day), cellEvents(day)),
                   ),
               ),
             ),
@@ -148,28 +129,20 @@ function renderCalendar(root: HTMLElement, calendar: VanillaCalendar): void {
           el(
             "div",
             undefined,
-            ...state.allDayRow.map((segment) =>
-              el("div", controller.getEventAttributes(segment)),
-            ),
+            ...state.allDayRow.map((segment) => el("div", controller.getEventAttributes(segment))),
           ),
           el(
             "div",
             { role: "row" },
             ...layout.days.map((day) =>
-              el(
-                "div",
-                controller.getColumnHeaderAttributes(day),
-                String(day.date.day),
-              ),
+              el("div", controller.getColumnHeaderAttributes(day), String(day.date.day)),
             ),
           ),
           ...layout.slots.map((slot) =>
             el(
               "div",
               { role: "row" },
-              ...layout.days.map((day) =>
-                el("div", controller.getSlotAttributes(slot, day)),
-              ),
+              ...layout.days.map((day) => el("div", controller.getSlotAttributes(slot, day))),
             ),
           ),
           ...layout.days.map((day) => cellEvents(day)),
@@ -232,11 +205,7 @@ function renderMini(root: HTMLElement, mini: VanillaMiniCalendar): void {
           undefined,
           layout.weekNumbers ? el("td") : null,
           ...layout.weekdays.map((header) =>
-            el(
-              "th",
-              controller.getColumnHeaderAttributes(header),
-              header.short,
-            ),
+            el("th", controller.getColumnHeaderAttributes(header), header.short),
           ),
         ),
       ),

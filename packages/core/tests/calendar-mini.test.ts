@@ -1,9 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  createMiniCalendarController,
-  type MiniCalendarOptions,
-} from "../dist/calendar/index.js";
+import { createMiniCalendarController, type MiniCalendarOptions } from "../dist/calendar/index.js";
 import { plainDate } from "../dist/foundation/index.js";
 
 const NOW = Date.UTC(2026, 10, 17, 12);
@@ -14,8 +11,7 @@ const base: MiniCalendarOptions = {
   weekStartsOn: 1,
 };
 const d = (y: number, m: number, day: number) => plainDate(y, m, day);
-const ymd = (x: { year: number; month: number; day: number }) =>
-  `${x.year}-${x.month}-${x.day}`;
+const ymd = (x: { year: number; month: number; day: number }) => `${x.year}-${x.month}-${x.day}`;
 const keys = { shift: false, ctrl: false, meta: false };
 const days = (c: ReturnType<typeof createMiniCalendarController>): any[] =>
   c.getState().layout.months[0]?.weeks.flatMap((w) => w.days) ?? [];
@@ -68,10 +64,10 @@ test("controlled month", () => {
 });
 
 test("follows the main calendar only when its date leaves the month (C11)", () => {
-  const visible = (
-    a: [number, number, number],
-    b: [number, number, number],
-  ) => ({ start: d(...a), end: d(...b) });
+  const visible = (a: [number, number, number], b: [number, number, number]) => ({
+    start: d(...a),
+    end: d(...b),
+  });
   const c = createMiniCalendarController({
     ...base,
     syncWith: {
@@ -133,15 +129,11 @@ test("in-range days follow syncWith.visibleRange", () => {
     ],
   );
   assert.equal(
-    c.getCellAttributes(days(c).find((x) => x.key === "2026-11-18"))[
-      "data-in-range"
-    ],
+    c.getCellAttributes(days(c).find((x) => x.key === "2026-11-18"))["data-in-range"],
     true,
   );
   assert.equal(
-    c.getCellAttributes(days(c).find((x) => x.key === "2026-11-10"))[
-      "data-in-range"
-    ],
+    c.getCellAttributes(days(c).find((x) => x.key === "2026-11-10"))["data-in-range"],
     false,
   );
 });

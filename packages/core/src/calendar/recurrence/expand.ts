@@ -56,11 +56,9 @@ const fromWallSeconds = (seconds: number): PlainDateTime => {
   return plainDateTime(fromEpochDay(day), fromSecondOfDay(rest));
 };
 
-const datePart = (value: PlainDateTime): PlainDate =>
-  plainDate(value.year, value.month, value.day);
+const datePart = (value: PlainDateTime): PlainDate => plainDate(value.year, value.month, value.day);
 
-const datePartOf = (value: PlainDate): PlainDate =>
-  plainDate(value.year, value.month, value.day);
+const datePartOf = (value: PlainDate): PlainDate => plainDate(value.year, value.month, value.day);
 
 const timePart = (value: PlainDateTime): PlainDateTime =>
   plainDateTime(plainDate(1970, 1, 1), {
@@ -70,12 +68,7 @@ const timePart = (value: PlainDateTime): PlainDateTime =>
   });
 
 /** `2TU` / `-1FR` inside a month. */
-function nthWeekday(
-  year: number,
-  month: number,
-  day: DayOfWeek,
-  ordinal: number,
-): number | null {
+function nthWeekday(year: number, month: number, day: DayOfWeek, ordinal: number): number | null {
   const limit = daysInMonth(year, month);
   if (ordinal > 0) {
     const offset = (day - dayOfWeek(plainDate(year, month, 1)) + 7) % 7;
@@ -87,12 +80,7 @@ function nthWeekday(
   return result >= 1 ? result : null;
 }
 
-function dayMatchesByDay(
-  year: number,
-  month: number,
-  day: number,
-  entry: RRuleByDay,
-): boolean {
+function dayMatchesByDay(year: number, month: number, day: number, entry: RRuleByDay): boolean {
   if (dayOfWeek(plainDate(year, month, day)) !== entry.day) {
     return false;
   }
@@ -101,21 +89,14 @@ function dayMatchesByDay(
   }
   if (entry.ordinal > 0) {
     const first = nthWeekday(year, month, entry.day, 1);
-    return (
-      first !== null && Math.floor((day - first) / 7) + 1 === entry.ordinal
-    );
+    return first !== null && Math.floor((day - first) / 7) + 1 === entry.ordinal;
   }
   const last = nthWeekday(year, month, entry.day, -1);
   return last !== null && -Math.floor((last - day) / 7) - 1 === entry.ordinal;
 }
 
 /** Days of one month selected by BYMONTHDAY / BYDAY, or DTSTART's day. */
-function daysInMonthFor(
-  year: number,
-  month: number,
-  defaultDay: number,
-  rule: RRule,
-): number[] {
+function daysInMonthFor(year: number, month: number, defaultDay: number, rule: RRule): number[] {
   const limit = daysInMonth(year, month);
   const result = new Set<number>();
   const byDay = rule.byDay;
@@ -125,8 +106,7 @@ function daysInMonthFor(
       if (
         day >= 1 &&
         day <= limit &&
-        (!byDay ||
-          byDay.some((item) => dayMatchesByDay(year, month, day, item)))
+        (!byDay || byDay.some((item) => dayMatchesByDay(year, month, day, item)))
       ) {
         result.add(day);
       }
@@ -162,9 +142,7 @@ function matchesMonthFilters(date: PlainDate, rule: RRule): boolean {
   }
   if (rule.byMonthDay !== undefined) {
     const limit = daysInMonth(date.year, date.month);
-    const days = rule.byMonthDay.map((entry) =>
-      entry > 0 ? entry : limit + 1 + entry,
-    );
+    const days = rule.byMonthDay.map((entry) => (entry > 0 ? entry : limit + 1 + entry));
     if (!days.includes(date.day)) {
       return false;
     }
@@ -194,9 +172,7 @@ function periodOf(rule: RRule, startDate: PlainDate, index: number): Period {
     const weekStart = startOfWeek(startDate, wkst);
     const anchor = addDays(weekStart, index * interval * 7);
     const days: DayOfWeek[] =
-      rule.byDay === undefined
-        ? [dayOfWeek(startDate)]
-        : rule.byDay.map((entry) => entry.day);
+      rule.byDay === undefined ? [dayOfWeek(startDate)] : rule.byDay.map((entry) => entry.day);
     const dates: PlainDate[] = [];
     for (const day of days) {
       const date = addDays(anchor, (day - wkst + 7) % 7);
@@ -208,9 +184,7 @@ function periodOf(rule: RRule, startDate: PlainDate, index: number): Period {
       }
       if (rule.byMonthDay !== undefined) {
         const limit = daysInMonth(date.year, date.month);
-        const wanted = rule.byMonthDay.map((entry) =>
-          entry > 0 ? entry : limit + 1 + entry,
-        );
+        const wanted = rule.byMonthDay.map((entry) => (entry > 0 ? entry : limit + 1 + entry));
         if (!wanted.includes(date.day)) {
           continue;
         }
@@ -221,8 +195,7 @@ function periodOf(rule: RRule, startDate: PlainDate, index: number): Period {
     return { anchor, dates };
   }
   if (rule.freq === "MONTHLY") {
-    const index0 =
-      startDate.year * 12 + (startDate.month - 1) + index * interval;
+    const index0 = startDate.year * 12 + (startDate.month - 1) + index * interval;
     const year = Math.floor(index0 / 12);
     const month = index0 - year * 12 + 1;
     const anchor = plainDate(year, month, 1);
@@ -260,19 +233,12 @@ function pastUntil(
     return compare(datePart(candidate), until as PlainDate) > 0;
   }
   if (zoned && (until as { timeZone?: string }).timeZone !== undefined) {
-    return (
-      toInstant(toZoned(candidate, timeZone)) >
-      toInstant(until as ZonedDateTime)
-    );
+    return toInstant(toZoned(candidate, timeZone)) > toInstant(until as ZonedDateTime);
   }
   return compare(candidate, until as PlainDateTime) > 0;
 }
 
-function firstPeriodIndex(
-  rule: RRule,
-  startDate: PlainDate,
-  target: PlainDate,
-): number {
+function firstPeriodIndex(rule: RRule, startDate: PlainDate, target: PlainDate): number {
   const interval = rule.interval ?? 1;
   if (rule.freq === "DAILY") {
     return Math.floor((toEpochDay(target) - toEpochDay(startDate)) / interval);
@@ -296,10 +262,7 @@ function firstPeriodIndex(
  * first occurrence and counts toward COUNT. Occurrences keep DTSTART's wall
  * time; zoned series resolve it through `toZoned(..., "compatible")`.
  */
-export function expandRule(
-  rule: RRule,
-  options: ExpandRuleOptions,
-): RuleOccurrence[] {
+export function expandRule(rule: RRule, options: ExpandRuleOptions): RuleOccurrence[] {
   const { start, allDay, timeZone, zoned, range } = options;
   const startDate = datePart(start);
   const rangeStart = plainDateTime(datePartOf(range.start), {
@@ -327,23 +290,18 @@ export function expandRule(
       return candidate;
     }
     const resolved = toZoned(candidate, timeZone, "compatible");
-    return plainDateTime(
-      plainDate(resolved.year, resolved.month, resolved.day),
-      { hour: resolved.hour, minute: resolved.minute, second: resolved.second },
-    );
+    return plainDateTime(plainDate(resolved.year, resolved.month, resolved.day), {
+      hour: resolved.hour,
+      minute: resolved.minute,
+      second: resolved.second,
+    });
   };
 
   const overlaps = (occurrence: RuleOccurrence): boolean => {
     if (compare(occurrence.start, occurrence.end) === 0) {
-      return (
-        compare(occurrence.start, rangeStart) >= 0 &&
-        compare(occurrence.start, rangeEnd) <= 0
-      );
+      return compare(occurrence.start, rangeStart) >= 0 && compare(occurrence.start, rangeEnd) <= 0;
     }
-    return (
-      compare(occurrence.start, rangeEnd) <= 0 &&
-      compare(occurrence.end, rangeStart) > 0
-    );
+    return compare(occurrence.start, rangeEnd) <= 0 && compare(occurrence.end, rangeStart) > 0;
   };
 
   const add = (candidate: PlainDateTime, force = false): boolean => {
@@ -386,9 +344,7 @@ export function expandRule(
   }
 
   const jumpTo =
-    rule.count === undefined
-      ? Math.max(0, firstPeriodIndex(rule, startDate, windowStart) - 1)
-      : 0;
+    rule.count === undefined ? Math.max(0, firstPeriodIndex(rule, startDate, windowStart) - 1) : 0;
 
   for (let step = jumpTo; step <= ITERATION_CAP + jumpTo; step += 1) {
     const iterations = step - jumpTo + 1;

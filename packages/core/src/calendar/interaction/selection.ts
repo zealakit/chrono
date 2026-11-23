@@ -55,10 +55,8 @@ export function computeSelection(
   options: SelectionOptions = {},
 ): SelectionRange {
   if (options.allDay) {
-    const start =
-      compare(anchor.date, current.date) <= 0 ? anchor.date : current.date;
-    const end =
-      compare(anchor.date, current.date) <= 0 ? current.date : anchor.date;
+    const start = compare(anchor.date, current.date) <= 0 ? anchor.date : current.date;
+    const end = compare(anchor.date, current.date) <= 0 ? current.date : anchor.date;
     return {
       start: plainDateTime(start, plainTime(0, 0, 0)),
       end: plainDateTime(addDays(end, 1), plainTime(0, 0, 0)),
@@ -91,8 +89,6 @@ export function computeSelection(
 }
 
 /** The per-day pieces of a selection, for the preview elements (plan 05 §2.6). */
-export function selectionPieces(
-  range: SelectionRange,
-): IntervalPiece<PlainDateTime>[] {
+export function selectionPieces(range: SelectionRange): IntervalPiece<PlainDateTime>[] {
   return splitIntervalByDay({ start: range.start, end: range.end });
 }

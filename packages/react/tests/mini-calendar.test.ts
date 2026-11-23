@@ -32,9 +32,7 @@ test("renders title and a 6-row grid; pages on its own", () => {
   const { container } = render(referenceMini(base));
   assert.equal(container.querySelector("h2")?.textContent, "November 2026");
   assert.equal(container.querySelectorAll("tbody tr").length, 6);
-  fireEvent.click(
-    container.querySelector('button[aria-label="Next"]') as Element,
-  );
+  fireEvent.click(container.querySelector('button[aria-label="Next"]') as Element);
   assert.equal(container.querySelector("h2")?.textContent, "December 2026");
 });
 
@@ -47,10 +45,7 @@ test("marked days carry data-marked and a label suffix", () => {
   );
   const marked = container.querySelectorAll("[data-marked]");
   assert.equal(marked.length, 1);
-  assert.equal(
-    marked[0]?.getAttribute("aria-label"),
-    "Friday, November 20, 2026, has events",
-  );
+  assert.equal(marked[0]?.getAttribute("aria-label"), "Friday, November 20, 2026, has events");
 });
 
 test("onNavigate fires on click and Enter", () => {
@@ -61,12 +56,8 @@ test("onNavigate fires on click and Enter", () => {
       onNavigate: (date) => calls.push(`${date.month}/${date.day}`),
     }),
   );
-  fireEvent.click(
-    container.querySelector('[data-chrono-key="2026-11-20"]') as Element,
-  );
-  const cell = container.querySelector(
-    '[data-chrono-key="2026-11-20"]',
-  ) as HTMLElement;
+  fireEvent.click(container.querySelector('[data-chrono-key="2026-11-20"]') as Element);
+  const cell = container.querySelector('[data-chrono-key="2026-11-20"]') as HTMLElement;
   cell.focus();
   fireEvent.keyDown(cell, { key: "ArrowRight" });
   fireEvent.keyDown(document.activeElement as Element, { key: "Enter" });
@@ -84,13 +75,8 @@ test("syncWith follows the main calendar when its month changes (C11)", () => {
     );
   }
   const main = render(h(Shell));
-  fireEvent.click(
-    main.container.querySelector('button[aria-label="Next"]') as Element,
-  );
-  assert.equal(
-    main.container.querySelector("h2")?.textContent,
-    "December 2026",
-  );
+  fireEvent.click(main.container.querySelector('button[aria-label="Next"]') as Element);
+  assert.equal(main.container.querySelector("h2")?.textContent, "December 2026");
 
   const mini = render(
     referenceMini({
@@ -101,10 +87,7 @@ test("syncWith follows the main calendar when its month changes (C11)", () => {
       },
     }),
   );
-  assert.equal(
-    mini.container.querySelector("h2")?.textContent,
-    "November 2026",
-  );
+  assert.equal(mini.container.querySelector("h2")?.textContent, "November 2026");
   assert.equal(mini.container.querySelectorAll("[data-in-range]").length, 7);
   mini.rerender(
     referenceMini({
@@ -122,14 +105,8 @@ test("part outside MiniCalendar fails clearly; part names stay stable", () => {
   const originalError = console.error;
   console.error = () => {};
   try {
-    assert.throws(
-      () => render(h(MiniCalendarTitle)),
-      /must be used inside <MiniCalendar>/,
-    );
-    assert.throws(
-      () => render(h(MiniCalendarGrid)),
-      /must be used inside <MiniCalendar>/,
-    );
+    assert.throws(() => render(h(MiniCalendarTitle)), /must be used inside <MiniCalendar>/);
+    assert.throws(() => render(h(MiniCalendarGrid)), /must be used inside <MiniCalendar>/);
   } finally {
     console.error = originalError;
   }

@@ -20,18 +20,10 @@ export function mergeProps(consumer: Props, chrono: Props): Props {
   }
   for (const [key, value] of Object.entries(chrono)) {
     const own = consumer[key];
-    if (
-      /^on[A-Z]/.test(key) &&
-      typeof value === "function" &&
-      typeof own === "function"
-    ) {
-      merged[key] = (
-        event: { defaultPrevented?: boolean } | undefined,
-        ...rest: unknown[]
-      ) => {
+    if (/^on[A-Z]/.test(key) && typeof value === "function" && typeof own === "function") {
+      merged[key] = (event: { defaultPrevented?: boolean } | undefined, ...rest: unknown[]) => {
         (own as (...args: unknown[]) => void)(event, ...rest);
-        if (!event?.defaultPrevented)
-          (value as (...args: unknown[]) => void)(event, ...rest);
+        if (!event?.defaultPrevented) (value as (...args: unknown[]) => void)(event, ...rest);
       };
     }
   }

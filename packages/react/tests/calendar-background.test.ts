@@ -27,8 +27,7 @@ function Backgrounds() {
       h(CalendarBackground, {
         key: piece.key,
         piece,
-        children: ({ rules }: { rules: readonly { reason?: string }[] }) =>
-          rules[0]?.reason ?? "",
+        children: ({ rules }: { rules: readonly { reason?: string }[] }) => rules[0]?.reason ?? "",
       }),
     ),
   );
@@ -48,9 +47,7 @@ test("CalendarBackground renders one element per background piece", () => {
         timeGrid: { start: "08:00", end: "18:00", step: 60 },
         availability: {
           open: [{ type: "daily", start: "09:00", end: "17:00" }],
-          blocked: [
-            { type: "daily", start: "12:00", end: "13:00", reason: "Lunch" },
-          ],
+          blocked: [{ type: "daily", start: "12:00", end: "13:00", reason: "Lunch" }],
         },
       },
       h(Backgrounds),
@@ -81,8 +78,5 @@ test("backgrounds: false renders none", () => {
       h(Backgrounds),
     ),
   );
-  assert.equal(
-    container.querySelectorAll("[data-chrono-background]").length,
-    0,
-  );
+  assert.equal(container.querySelectorAll("[data-chrono-background]").length, 0);
 });

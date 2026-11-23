@@ -43,27 +43,20 @@ test("renders title and a 6-row grid; pages on its own", async () => {
 test("marked days carry data-marked and a label suffix", () => {
   const root = mountMini({
     ...base,
-    isMarked: (date: { day: number; month: number }) =>
-      date.day === 20 && date.month === 11,
+    isMarked: (date: { day: number; month: number }) => date.day === 20 && date.month === 11,
   }).element as Element;
   const marked = root.querySelectorAll("[data-marked]");
   assert.equal(marked.length, 1);
-  assert.equal(
-    marked[0]?.getAttribute("aria-label"),
-    "Friday, November 20, 2026, has events",
-  );
+  assert.equal(marked[0]?.getAttribute("aria-label"), "Friday, November 20, 2026, has events");
 });
 
 test("navigate fires on click and Enter", async () => {
   const calls: string[] = [];
   const root = mountMini(base, {
-    onNavigate: (date: { month: number; day: number }) =>
-      calls.push(`${date.month}/${date.day}`),
+    onNavigate: (date: { month: number; day: number }) => calls.push(`${date.month}/${date.day}`),
   }).element as Element;
   click(root.querySelector('[data-chrono-key="2026-11-20"]') as Element);
-  const cell = root.querySelector(
-    '[data-chrono-key="2026-11-20"]',
-  ) as HTMLElement;
+  const cell = root.querySelector('[data-chrono-key="2026-11-20"]') as HTMLElement;
   cell.focus();
   press(cell, "ArrowRight");
   await nextTick();

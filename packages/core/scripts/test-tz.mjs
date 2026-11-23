@@ -7,12 +7,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const zones = [
-  "UTC",
-  "America/New_York",
-  "Asia/Ho_Chi_Minh",
-  "Australia/Lord_Howe",
-];
+const zones = ["UTC", "America/New_York", "Asia/Ho_Chi_Minh", "Australia/Lord_Howe"];
 
 // Tests need full ICU (Node's default build).
 const probe = new Intl.DateTimeFormat("de-DE", {

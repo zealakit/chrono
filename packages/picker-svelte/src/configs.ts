@@ -1,22 +1,12 @@
 import type { Component } from "svelte";
-import {
-  DateInput,
-  DatePanel,
-  DateRangeInput,
-  DateRangePanel,
-} from "@zealakit/chrono-svelte/date";
+import { DateInput, DatePanel, DateRangeInput, DateRangePanel } from "@zealakit/chrono-svelte/date";
 import {
   DateTimeInput,
   DateTimePanel,
   DateTimeRangeInput,
   DateTimeRangePanel,
 } from "@zealakit/chrono-svelte/datetime";
-import {
-  TimeInput,
-  TimePanel,
-  TimeRangeInput,
-  TimeRangePanel,
-} from "@zealakit/chrono-svelte/time";
+import { TimeInput, TimePanel, TimeRangeInput, TimeRangePanel } from "@zealakit/chrono-svelte/time";
 import type { PickerConfig } from "./picker-context.js";
 
 const as = (component: unknown): Component<Record<string, unknown>> =>

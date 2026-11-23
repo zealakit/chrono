@@ -24,15 +24,7 @@ export type PickerOpenChangeReason =
   | "commit";
 
 /** Options the root passes to both the input and the panel. */
-const SHARED_KEYS = [
-  "locale",
-  "timeZone",
-  "min",
-  "max",
-  "disabled",
-  "readOnly",
-  "now",
-] as const;
+const SHARED_KEYS = ["locale", "timeZone", "min", "max", "disabled", "readOnly", "now"] as const;
 
 type PickerState = {
   value: Ref<unknown>;
@@ -51,9 +43,7 @@ const PickerKey: InjectionKey<PickerState> = Symbol("chrono-picker");
 function usePicker(part: string): PickerState {
   const state = inject(PickerKey, null);
   if (!state) {
-    throw new Error(
-      `[chrono-picker-vue] <${part}> must be used inside the picker Root.`,
-    );
+    throw new Error(`[chrono-picker-vue] <${part}> must be used inside the picker Root.`);
   }
   return state;
 }
@@ -130,10 +120,7 @@ export function createPicker(config: PickerConfig) {
         if (next === open.value) return;
         if (next) {
           const active = document.activeElement;
-          opener =
-            reason === "input-key" && active instanceof HTMLElement
-              ? active
-              : trigger.value;
+          opener = reason === "input-key" && active instanceof HTMLElement ? active : trigger.value;
         }
         if (props.open === undefined) innerOpen.value = next;
         emit("update:open", next);
@@ -163,15 +150,11 @@ export function createPicker(config: PickerConfig) {
         (isOpen, _previous, onCleanup) => {
           if (!isOpen || typeof document === "undefined") return;
           document.addEventListener("pointerdown", onPress, true);
-          onCleanup(() =>
-            document.removeEventListener("pointerdown", onPress, true),
-          );
+          onCleanup(() => document.removeEventListener("pointerdown", onPress, true));
         },
         { immediate: true, flush: "post" },
       );
-      onBeforeUnmount(() =>
-        document.removeEventListener("pointerdown", onPress, true),
-      );
+      onBeforeUnmount(() => document.removeEventListener("pointerdown", onPress, true));
 
       provide(PickerKey, {
         value,
@@ -245,15 +228,11 @@ export function createPicker(config: PickerConfig) {
       return () =>
         h(
           PopoverTrigger,
-          mergeProps(
-            { "aria-haspopup": "dialog", "aria-label": config.label },
-            attrs,
-            {
-              ref: (instance: unknown) => {
-                picker.trigger.value = elementOf(instance);
-              },
+          mergeProps({ "aria-haspopup": "dialog", "aria-label": config.label }, attrs, {
+            ref: (instance: unknown) => {
+              picker.trigger.value = elementOf(instance);
             },
-          ),
+          }),
           slots,
         );
     },
@@ -300,8 +279,7 @@ export function createPicker(config: PickerConfig) {
           {
             // Overlay keeps the popup mounted while closed; the panel mounts on open so
             // `autoFocus` runs each time it opens.
-            default: () =>
-              picker.open.value ? (slots.default?.() ?? h(Panel)) : null,
+            default: () => (picker.open.value ? (slots.default?.() ?? h(Panel)) : null),
           },
         );
     },

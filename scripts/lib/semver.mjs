@@ -60,9 +60,7 @@ export function compareVersions(a, b) {
   return comparePrerelease(left.prerelease, right.prerelease);
 }
 
-export const isPrerelease = (version) =>
-  (parseVersion(version)?.prerelease.length ?? 0) > 0;
+export const isPrerelease = (version) => (parseVersion(version)?.prerelease.length ?? 0) > 0;
 
 /** The single dist-tag rule (plan 06 R8, 13 R5): prereleases go to `next`, releases to `latest`. */
-export const publishTagFor = (version) =>
-  isPrerelease(version) ? "next" : "latest";
+export const publishTagFor = (version) => (isPrerelease(version) ? "next" : "latest");

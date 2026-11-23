@@ -13,9 +13,7 @@ export type TimeParseContext = {
   hourCycle?: HourCycle;
   granularity?: TimeGranularity;
 };
-export type TimeParseResult =
-  | { time: PlainTime }
-  | { error: "empty" | "unparseable" | "invalid" };
+export type TimeParseResult = { time: PlainTime } | { error: "empty" | "unparseable" | "invalid" };
 
 const isValidTime = (h: number, m: number, s: number): boolean =>
   h >= 0 && h <= 23 && m >= 0 && m <= 59 && s >= 0 && s <= 59;
@@ -27,10 +25,8 @@ export function dayPeriodOf(word: string, locale?: string): "am" | "pm" | null {
   const needle = clean(word);
   if (!needle) return null;
   const names = getDayPeriodNames(locale);
-  if (needle === clean(names.am) || needle === "am" || needle === "a")
-    return "am";
-  if (needle === clean(names.pm) || needle === "pm" || needle === "p")
-    return "pm";
+  if (needle === clean(names.am) || needle === "am" || needle === "a") return "am";
+  if (needle === clean(names.pm) || needle === "pm" || needle === "p") return "pm";
   return null;
 }
 
@@ -38,10 +34,7 @@ export function dayPeriodOf(word: string, locale?: string): "am" | "pm" | null {
  * Parse typed text into a time (plan 07 T17): `9`, `930`, `0930`, `9:30`, `9.30`,
  * `9h30`, `21:30`, `9:30 pm`, `9 PM`, the locale's day-period words and `09:30:15`.
  */
-export function parseTime(
-  text: string,
-  context: TimeParseContext = {},
-): TimeParseResult {
+export function parseTime(text: string, context: TimeParseContext = {}): TimeParseResult {
   const latin = toLatinDigits(text.trim(), context.locale);
   if (latin === "") return { error: "empty" };
   const tokens = tokenize(latin, context.locale);
@@ -79,11 +72,7 @@ export function parseTime(
       minute = Number(digits.slice(-4, -2));
       second = Number(digits.slice(-2));
     } else return { error: "unparseable" };
-  } else if (
-    numbers.length >= 1 &&
-    numbers.length <= 3 &&
-    separators >= numbers.length - 1
-  ) {
+  } else if (numbers.length >= 1 && numbers.length <= 3 && separators >= numbers.length - 1) {
     hour = (numbers[0] as { value: number }).value;
     minute = numbers[1]?.value ?? 0;
     second = numbers[2]?.value ?? 0;

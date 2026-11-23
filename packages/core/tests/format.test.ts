@@ -28,12 +28,7 @@ test("plain values format the same in every TZ (no shift)", () => {
     "00:05",
   );
   assert.equal(
-    norm(
-      formatDateTime(
-        plainDateTime(plainDate(2026, 3, 8), plainTime(2, 30)),
-        "en-US",
-      ),
-    ),
+    norm(formatDateTime(plainDateTime(plainDate(2026, 3, 8), plainTime(2, 30)), "en-US")),
     "3/8/2026, 2:30 AM",
   );
   assert.equal(
@@ -46,23 +41,17 @@ test("plain values format the same in every TZ (no shift)", () => {
 });
 
 test("always Gregorian", () => {
-  assert.match(
-    formatDate(plainDate(2026, 11, 17), "th-TH", { year: "numeric" }),
-    /2026|๒๐๒๖/,
-  );
-  assert.match(
-    formatDate(plainDate(2026, 11, 17), "ar-SA", { year: "numeric" }),
-    /2026|٢٠٢٦/,
-  );
+  assert.match(formatDate(plainDate(2026, 11, 17), "th-TH", { year: "numeric" }), /2026|๒๐๒๖/);
+  assert.match(formatDate(plainDate(2026, 11, 17), "ar-SA", { year: "numeric" }), /2026|٢٠٢٦/);
 });
 
 test("ranges", () => {
   const text = norm(
-    formatDateRange(
-      { start: plainDate(2026, 11, 17), end: plainDate(2026, 11, 20) },
-      "en-US",
-      { year: "numeric", month: "long", day: "numeric" },
-    ),
+    formatDateRange({ start: plainDate(2026, 11, 17), end: plainDate(2026, 11, 20) }, "en-US", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    }),
   );
   assert.match(text, /^November 17\s?[–-]\s?20, 2026$/);
 });

@@ -16,16 +16,10 @@ const base = {
 };
 const d = (m: number, day: number, y = 2026) => plainDate(y, m, day);
 const keys = { shift: false, ctrl: false, meta: false };
-const iso = (
-  x: { year: number; month: number; day: number } | null | undefined,
-) =>
-  x
-    ? `${x.year}-${String(x.month).padStart(2, "0")}-${String(x.day).padStart(2, "0")}`
-    : null;
-const cells = (
-  c: { getState(): { months: { weeks: { days: any[] }[] }[] } },
-  month = 0,
-) => c.getState().months[month]?.weeks.flatMap((w) => w.days) ?? [];
+const iso = (x: { year: number; month: number; day: number } | null | undefined) =>
+  x ? `${x.year}-${String(x.month).padStart(2, "0")}-${String(x.day).padStart(2, "0")}` : null;
+const cells = (c: { getState(): { months: { weeks: { days: any[] }[] }[] } }, month = 0) =>
+  c.getState().months[month]?.weeks.flatMap((w) => w.days) ?? [];
 
 test("single: title, focus on today, pick commits once", () => {
   const changes: unknown[] = [];
@@ -144,8 +138,7 @@ test("range: draft, preview, blocked days, commit", () => {
     ...base,
     maxDays: 4,
     onValueCommit: (v) => commits.push(`${iso(v.start)}..${iso(v.end)}`),
-    onRangePreviewChange: (p) =>
-      previews.push(p ? `${iso(p.start)}..${iso(p.end)}` : null),
+    onRangePreviewChange: (p) => previews.push(p ? `${iso(p.start)}..${iso(p.end)}` : null),
   });
   c.pick(d(11, 10), "pointer");
   assert.equal(c.getState().draft, true);
@@ -163,9 +156,7 @@ test("range: draft, preview, blocked days, commit", () => {
   assert.equal(c.getState().draft, true);
   c.pick(d(11, 12), "pointer");
   assert.deepEqual(commits, ["2026-11-10..2026-11-12"]);
-  const attrs = c.getCellAttributes(
-    cells(c).find((x) => x.key === "2026-11-11"),
-  );
+  const attrs = c.getCellAttributes(cells(c).find((x) => x.key === "2026-11-11"));
   assert.equal(attrs["data-in-range"], true);
 });
 
@@ -178,10 +169,7 @@ test("range: Escape cancels a draft and restores the previous range", () => {
   assert.equal(c.getState().draft, true);
   assert.equal(c.handleKeyDown("Escape", keys), true);
   assert.equal(c.getState().draft, false);
-  assert.equal(
-    iso((c.getState().value as never as { end: never }).end),
-    "2026-11-03",
-  );
+  assert.equal(iso((c.getState().value as never as { end: never }).end), "2026-11-03");
   assert.equal(c.handleKeyDown("Escape", keys), false);
 });
 
@@ -205,10 +193,7 @@ test("range: two months, outside days hidden, pageBy visible", () => {
     pageBy: "visible",
   });
   assert.equal(c.getState().months.length, 2);
-  assert.equal(
-    c.getState().title.replace(/\s/g, " "),
-    "November – December 2026",
-  );
+  assert.equal(c.getState().title.replace(/\s/g, " "), "November – December 2026");
   const first = cells(c, 0);
   assert.ok(first.some((x) => x.hidden));
   assert.equal(
@@ -223,10 +208,7 @@ test("range: two months, outside days hidden, pageBy visible", () => {
       .filter((x) => !x.hidden).length,
   );
   c.next();
-  assert.equal(
-    c.getState().title.replace(/\s/g, " "),
-    "January – February 2027",
-  );
+  assert.equal(c.getState().title.replace(/\s/g, " "), "January – February 2027");
 });
 
 test("multi: toggle, shift-add, maxSelected marks the rest blocked", () => {

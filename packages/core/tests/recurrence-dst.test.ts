@@ -1,12 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { expandRecurrence } from "../dist/calendar/index.js";
-import {
-  parseIsoDate,
-  parseIsoDateTime,
-  toInstant,
-  toZoned,
-} from "../dist/foundation/index.js";
+import { parseIsoDate, parseIsoDateTime, toInstant, toZoned } from "../dist/foundation/index.js";
 
 const range = {
   start: parseIsoDate("2026-01-01"),

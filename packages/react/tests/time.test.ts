@@ -29,8 +29,7 @@ const opt = (root: Element, key: string) =>
 const segments = (root: Element) =>
   [...root.querySelectorAll("[data-chrono-part]")] as HTMLElement[];
 const press = (text: string) => {
-  for (const key of text)
-    fireEvent.keyDown(document.activeElement as Element, { key });
+  for (const key of text) fireEvent.keyDown(document.activeElement as Element, { key });
 };
 
 test("columns panel: listboxes, one tab stop, pick commits on the last column", () => {
@@ -42,10 +41,7 @@ test("columns panel: listboxes, one tab stop, pick commits on the last column", 
     } as never),
   );
   assert.equal(container.querySelectorAll('[role="listbox"]').length, 3);
-  assert.equal(
-    container.querySelectorAll('[role="option"][tabindex="0"]').length,
-    1,
-  );
+  assert.equal(container.querySelectorAll('[role="option"][tabindex="0"]').length, 1);
   fireEvent.click(opt(container, "hour:9"));
   fireEvent.click(opt(container, "minute:30"));
   assert.deepEqual(commits, []);
@@ -55,19 +51,14 @@ test("columns panel: listboxes, one tab stop, pick commits on the last column", 
 });
 
 test("columns panel: keyboard moves focus and Enter picks", () => {
-  const { container } = render(
-    h(TimePanel, { ...base, hourCycle: "h23" } as never),
-  );
+  const { container } = render(h(TimePanel, { ...base, hourCycle: "h23" } as never));
   opt(container, "hour:0").focus();
   fireEvent.keyDown(document.activeElement as Element, { key: "ArrowDown" });
   assert.equal(document.activeElement, opt(container, "hour:1"));
   fireEvent.keyDown(document.activeElement as Element, { key: "ArrowRight" });
   assert.equal(document.activeElement, opt(container, "minute:1"));
   fireEvent.keyDown(document.activeElement as Element, { key: "Enter" });
-  assert.equal(
-    opt(container, "minute:1").getAttribute("aria-selected"),
-    "true",
-  );
+  assert.equal(opt(container, "minute:1").getAttribute("aria-selected"), "true");
 });
 
 test("list panel: groups, unavailable slots, slot data in custom content", () => {
@@ -85,10 +76,7 @@ test("list panel: groups, unavailable slots, slot data in custom content", () =>
       ],
     } as never),
   );
-  assert.equal(
-    container.querySelectorAll('[role="group"] [role="option"]').length,
-    2,
-  );
+  assert.equal(container.querySelectorAll('[role="group"] [role="option"]').length, 2);
   assert.equal(opt(container, "09:30").getAttribute("aria-disabled"), "true");
   assert.ok(opt(container, "09:30").hasAttribute("data-unavailable"));
   const custom = render(
@@ -130,10 +118,7 @@ test("list panel: groups, unavailable slots, slot data in custom content", () =>
       } as never),
     ),
   );
-  assert.equal(
-    withContent.container.querySelector('[role="option"]')?.textContent,
-    "Ann",
-  );
+  assert.equal(withContent.container.querySelector('[role="option"]')?.textContent, "Ann");
 });
 
 test("range list panel: preview on hover, blocked, commit", () => {
@@ -145,16 +130,12 @@ test("range list panel: preview on hover, blocked, commit", () => {
       end: "13:00",
       slotDuration: 30,
       maxDuration: 150,
-      onValueCommit: (r: {
-        start: { hour: number };
-        end: { hour: number; minute: number };
-      }) => commits.push(`${r.start.hour}-${r.end.hour}:${r.end.minute}`),
+      onValueCommit: (r: { start: { hour: number }; end: { hour: number; minute: number } }) =>
+        commits.push(`${r.start.hour}-${r.end.hour}:${r.end.minute}`),
     } as never),
   );
   assert.equal(
-    container
-      .querySelector('[role="listbox"]')
-      ?.getAttribute("aria-multiselectable"),
+    container.querySelector('[role="listbox"]')?.getAttribute("aria-multiselectable"),
     "true",
   );
   fireEvent.click(opt(container, "10:00"));
@@ -222,9 +203,7 @@ test("scrollIntoView is called on keyboard moves and value changes, never throws
     calls.push(this);
   };
   try {
-    const { container } = render(
-      h(TimePanel, { ...base, hourCycle: "h23" } as never),
-    );
+    const { container } = render(h(TimePanel, { ...base, hourCycle: "h23" } as never));
     opt(container, "hour:0").focus();
     fireEvent.keyDown(document.activeElement as Element, { key: "ArrowDown" });
     assert.ok(calls.includes(opt(container, "hour:1")));
@@ -246,10 +225,7 @@ test("autoFocus is opt-in; no styles; controlled value follows", () => {
   assert.notEqual(document.activeElement, opt(off.container, "hour:12"));
   cleanup();
   const on = render(h(TimePanel, { ...base, autoFocus: true } as never));
-  assert.equal(
-    (document.activeElement as HTMLElement | null)?.getAttribute("role"),
-    "option",
-  );
+  assert.equal((document.activeElement as HTMLElement | null)?.getAttribute("role"), "option");
   assert.equal(on.container.querySelectorAll("[style], [class]").length, 0);
   cleanup();
   function Both() {
@@ -266,10 +242,7 @@ test("autoFocus is opt-in; no styles; controlled value follows", () => {
   segments(container)[0]?.focus();
   press("0930p");
   assert.equal(opt(container, "hour:9").getAttribute("aria-selected"), "true");
-  assert.equal(
-    opt(container, "dayPeriod:1").getAttribute("aria-selected"),
-    "true",
-  );
+  assert.equal(opt(container, "dayPeriod:1").getAttribute("aria-selected"), "true");
   fireEvent.click(opt(container, "minute:45"));
   assert.equal(segments(container)[1]?.textContent, "45");
 });
@@ -286,16 +259,14 @@ test("input: segments, typing, clear, form value and reset", () => {
           ...base,
           name: "opens",
           defaultValue: plainTime(8, 0),
-          onValueChange: (v: { hour: number } | null) =>
-            changes.push(v?.hour ?? -1),
+          onValueChange: (v: { hour: number } | null) => changes.push(v?.hour ?? -1),
         } as never,
         h(TimeInputClearButton),
       ),
     ),
   );
   const form = container.querySelector("form") as HTMLFormElement;
-  const hidden = () =>
-    form.querySelector("input[type=hidden]") as HTMLInputElement;
+  const hidden = () => form.querySelector("input[type=hidden]") as HTMLInputElement;
   assert.equal(hidden().value, "08:00");
   fireEvent.click(container.querySelector("button") as Element);
   assert.equal(hidden().value, "");
@@ -315,9 +286,7 @@ test("input: segments, typing, clear, form value and reset", () => {
 });
 
 test("input: text mode and range input with overnight", () => {
-  const { container } = render(
-    h(TimeInput, { ...base, mode: "text" } as never),
-  );
+  const { container } = render(h(TimeInput, { ...base, mode: "text" } as never));
   const input = container.querySelector("input[type=text]") as HTMLInputElement;
   assert.equal(input.getAttribute("placeholder"), "hh:mm --");
   fireEvent.change(input, { target: { value: "9.30 pm" } });
@@ -333,14 +302,8 @@ test("input: text mode and range input with overnight", () => {
       defaultValue: { start: plainTime(23, 0), end: plainTime(2, 0) },
     } as never),
   );
-  assert.equal(
-    range.container.querySelectorAll("[data-chrono-time-input]").length,
-    2,
-  );
-  assert.equal(
-    range.container.firstElementChild?.hasAttribute("data-invalid"),
-    false,
-  );
+  assert.equal(range.container.querySelectorAll("[data-chrono-time-input]").length, 2);
+  assert.equal(range.container.firstElementChild?.hasAttribute("data-invalid"), false);
   assert.deepEqual(
     [...range.container.querySelectorAll("input[type=hidden]")].map(
       (i) => (i as HTMLInputElement).value,
@@ -353,10 +316,7 @@ test("parts throw outside a panel", () => {
   const original = console.error;
   console.error = () => {};
   try {
-    assert.throws(
-      () => render(h(TimePanelColumn, { column: {} } as never)),
-      /must be used inside/,
-    );
+    assert.throws(() => render(h(TimePanelColumn, { column: {} } as never)), /must be used inside/);
   } finally {
     console.error = original;
   }

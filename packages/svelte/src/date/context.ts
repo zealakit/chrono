@@ -40,9 +40,7 @@ export function getDateFieldContext(part: string): DateFieldApi {
 export function getDateRangeContext(part: string): DateRangeInputApi {
   const value = getContext<DateRangeInputApi | undefined>(rangeKey);
   if (!value) {
-    throw new Error(
-      `[chrono-svelte] <${part}> must be used inside <DateRangeInput>.`,
-    );
+    throw new Error(`[chrono-svelte] <${part}> must be used inside <DateRangeInput>.`);
   }
   return value;
 }

@@ -15,16 +15,12 @@ afterEach(() => {
 // The shared fixture (written by the React adapter) is the contract all four adapters meet.
 for (const scenario of readScenarios().scenarios) {
   test(`parity snapshot: ${scenario.name}`, async () => {
-    const wrapper = mount(
-      scenario.kind === "mini" ? ReferenceMini : ReferenceCalendar,
-      {
-        props: { options: toOptions(scenario) },
-        attachTo: document.body,
-      },
-    );
+    const wrapper = mount(scenario.kind === "mini" ? ReferenceMini : ReferenceCalendar, {
+      props: { options: toOptions(scenario) },
+      attachTo: document.body,
+    });
     mounted.push(wrapper);
-    for (const step of scenario.steps)
-      await applyStep(wrapper.element as Element, step);
+    for (const step of scenario.steps) await applyStep(wrapper.element as Element, step);
     assert.ok(scenario.snapshot, `no snapshot stored for "${scenario.name}"`);
     assert.equal(snapshot(wrapper.element as Element), scenario.snapshot);
   });

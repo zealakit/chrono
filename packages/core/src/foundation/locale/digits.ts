@@ -6,9 +6,7 @@ export function getLocaleDigits(locale?: string): readonly string[] {
   let digits = cache.get(key);
   if (!digits) {
     const format = new Intl.NumberFormat(locale, { useGrouping: false });
-    digits = Object.freeze(
-      Array.from({ length: 10 }, (_, index) => format.format(index)),
-    );
+    digits = Object.freeze(Array.from({ length: 10 }, (_, index) => format.format(index)));
     cache.set(key, digits);
   }
   return digits;

@@ -1,9 +1,5 @@
 // A Server Component: it calls Chrono utilities during the server render, from both entry styles.
-import {
-  expandRecurrence,
-  getCalendarTitle,
-  getRange,
-} from "@zealakit/chrono-react/calendar";
+import { expandRecurrence, getCalendarTitle, getRange } from "@zealakit/chrono-react/calendar";
 import {
   getVisibleRange,
   toIsoString,

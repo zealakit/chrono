@@ -1,9 +1,4 @@
-import type {
-  PanelCell,
-  PanelController,
-  PanelDay,
-  PanelState,
-} from "@zealakit/chrono-core/date";
+import type { PanelCell, PanelController, PanelDay, PanelState } from "@zealakit/chrono-core/date";
 import {
   type WeekdayHeader,
   focusDateCell,

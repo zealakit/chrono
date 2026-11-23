@@ -19,12 +19,9 @@ const open = (options: CalendarOptions = base) => {
   return mounted.root;
 };
 const cell = (root: Element, key: string) =>
-  root.querySelector(
-    `[data-chrono-key="${key}"]:not([data-outside-month])`,
-  ) as HTMLElement;
+  root.querySelector(`[data-chrono-key="${key}"]:not([data-outside-month])`) as HTMLElement;
 const activeKey = () =>
-  document.activeElement?.getAttribute("data-chrono-key") ??
-  document.activeElement?.tagName;
+  document.activeElement?.getAttribute("data-chrono-key") ?? document.activeElement?.tagName;
 const tabStops = (root: Element) =>
   [...root.querySelectorAll('[data-chrono-key][tabindex="0"]')].map((x) =>
     x.getAttribute("data-chrono-key"),
@@ -72,18 +69,14 @@ test("unhandled keys are not prevented; handled keys are", () => {
   start.focus();
   assert.equal(press(start, "a"), true);
   assert.equal(press(start, "ArrowRight"), false);
-  assert.equal(
-    press(document.activeElement as Element, "ArrowRight", { ctrlKey: true }),
-    true,
-  );
+  assert.equal(press(document.activeElement as Element, "ArrowRight", { ctrlKey: true }), true);
 });
 
 test("Enter activates the focused day", () => {
   const calls: string[] = [];
   const root = open({
     ...base,
-    onDateActivate: (date, info) =>
-      calls.push(`${date.day} ${info.source} ${info.view}`),
+    onDateActivate: (date, info) => calls.push(`${date.day} ${info.source} ${info.view}`),
   });
   cell(root, "2026-11-17").focus();
   press(document.activeElement as Element, "ArrowRight");
@@ -97,34 +90,20 @@ test("pressing a nav button never steals focus into the grid", () => {
   next.focus();
   click(next);
   // (The reference template re-renders everything, so the button itself may be gone; focus never jumps into the grid.)
-  assert.equal(
-    document.activeElement?.hasAttribute("data-chrono-key") ?? false,
-    false,
-  );
+  assert.equal(document.activeElement?.hasAttribute("data-chrono-key") ?? false, false);
 });
 
 test("time grid slots are the focusable row (E13)", () => {
   const root = open({ ...base, defaultView: "week" });
   assert.deepEqual(tabStops(root), ["2026-11-17T00:00:00"]);
-  assert.equal(
-    root.querySelectorAll('[role="columnheader"][data-chrono-key]').length,
-    0,
-  );
-  assert.equal(
-    root.querySelectorAll('[role="columnheader"][tabindex]').length,
-    0,
-  );
-  assert.equal(
-    root.querySelectorAll('[data-chrono-key*="T"][tabindex]').length,
-    7 * 48,
-  );
+  assert.equal(root.querySelectorAll('[role="columnheader"][data-chrono-key]').length, 0);
+  assert.equal(root.querySelectorAll('[role="columnheader"][tabindex]').length, 0);
+  assert.equal(root.querySelectorAll('[data-chrono-key*="T"][tabindex]').length, 7 * 48);
 });
 
 test("agenda days take focus with up and down; RTL swaps left and right", () => {
   const agenda = open({ ...base, defaultView: "agenda" });
-  const first = agenda.querySelector(
-    'li[data-chrono-key="2026-11-17"]',
-  ) as HTMLElement;
+  const first = agenda.querySelector('li[data-chrono-key="2026-11-17"]') as HTMLElement;
   first.focus();
   press(first, "ArrowDown");
   assert.equal(activeKey(), "2026-11-18");

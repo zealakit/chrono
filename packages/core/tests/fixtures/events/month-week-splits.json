@@ -6,9 +6,7 @@
     "weekStartsOn": 1,
     "visibleRange": { "start": "2026-11-01", "end": "2026-11-30" }
   },
-  "events": [
-    { "id": "A", "start": "2026-11-08", "end": "2026-11-16", "allDay": true }
-  ],
+  "events": [{ "id": "A", "start": "2026-11-08", "end": "2026-11-16", "allDay": true }],
   "expected": [
     {
       "id": "A",

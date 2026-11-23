@@ -11,9 +11,6 @@ const fixture = JSON.parse(
 for (const { locale, input, result } of fixture.cases) {
   test(`parse ${locale} "${input}"`, () => {
     const parsed = parseTime(input, { locale });
-    assert.equal(
-      "time" in parsed ? toIsoString(parsed.time) : parsed.error,
-      result,
-    );
+    assert.equal("time" in parsed ? toIsoString(parsed.time) : parsed.error, result);
   });
 }

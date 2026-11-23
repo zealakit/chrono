@@ -1,9 +1,5 @@
 import { getGlobalState } from "../../foundation/index.js";
-import {
-  type AutoScroll,
-  createAutoScroll,
-  scrollParent,
-} from "./auto-scroll.js";
+import { type AutoScroll, createAutoScroll, scrollParent } from "./auto-scroll.js";
 import { elementHitTest, type HitPoint, type HitTarget } from "./hit-test.js";
 import type { EditKind } from "./drag-keyboard.js";
 
@@ -28,27 +24,21 @@ export type DragPointer = { destroy(): void };
 
 const hasFrames = typeof requestAnimationFrame === "function";
 const frame = (callback: () => void): number =>
-  hasFrames
-    ? requestAnimationFrame(callback)
-    : (setTimeout(callback, 16) as unknown as number);
+  hasFrames ? requestAnimationFrame(callback) : (setTimeout(callback, 16) as unknown as number);
 const unframe = (handle: number): void =>
   hasFrames
     ? cancelAnimationFrame(handle)
     : clearTimeout(handle as unknown as ReturnType<typeof setTimeout>);
 
 /** One drag per page, even with two calendars or two copies of core (plan 09 M13). */
-const lock = () =>
-  getGlobalState("calendar-drag", () => ({ owner: null as symbol | null }));
+const lock = () => getGlobalState("calendar-drag", () => ({ owner: null as symbol | null }));
 
 /**
  * Pointer pipeline for moving and resizing events (plan 09 M7, M13, M14): primary button
  * only, a 4 px threshold (touch: a 400 ms long press), one active drag per page, throttled
  * to one update per frame, with auto-scroll near the edges.
  */
-export function createDragPointer(
-  root: HTMLElement,
-  handlers: DragPointerHandlers,
-): DragPointer {
+export function createDragPointer(root: HTMLElement, handlers: DragPointerHandlers): DragPointer {
   const hitTest = handlers.hitTest ?? elementHitTest;
   const token = Symbol("drag");
   let pressed: {
@@ -103,13 +93,11 @@ export function createDragPointer(
     if (!pressed || dragging) return false;
     if (lock().owner !== null) return false;
     const target = hitTest({ x: pressed.x, y: pressed.y });
-    if (!target || !handlers.begin(pressed.kind, pressed.key, target))
-      return false;
+    if (!target || !handlers.begin(pressed.kind, pressed.key, target)) return false;
     lock().owner = token;
     dragging = true;
     document.addEventListener("selectstart", onSelectStart);
-    if (pressed.touch)
-      document.addEventListener("touchmove", onTouchMove, { passive: false });
+    if (pressed.touch) document.addEventListener("touchmove", onTouchMove, { passive: false });
     window.addEventListener("blur", onBlur);
     try {
       pressed.element.setPointerCapture?.(pressed.id);
@@ -132,18 +120,12 @@ export function createDragPointer(
 
   const onDown = (event: PointerEvent): void => {
     if (event.button !== 0 || pressed) return; // primary button; a second pointer is ignored
-    const element = (event.target as Element | null)?.closest?.(
-      "[data-chrono-event-key]",
-    );
+    const element = (event.target as Element | null)?.closest?.("[data-chrono-event-key]");
     if (!element || !root.contains(element)) return;
     const handle = (event.target as Element).closest?.("[data-chrono-resize]");
     const edge = handle?.getAttribute("data-chrono-resize");
     const kind: EditKind =
-      edge === "start"
-        ? "resize-start"
-        : edge === "end"
-          ? "resize-end"
-          : "move";
+      edge === "start" ? "resize-start" : edge === "end" ? "resize-end" : "move";
     const key = element.getAttribute("data-chrono-event-key") ?? "";
     if (!handlers.canStart(kind, key)) return;
     pressed = {
@@ -168,8 +150,7 @@ export function createDragPointer(
     if (!dragging) {
       const slop = pressed.touch ? TOUCH_SLOP : THRESHOLD;
       const far =
-        Math.abs(event.clientX - pressed.x) > slop ||
-        Math.abs(event.clientY - pressed.y) > slop;
+        Math.abs(event.clientX - pressed.x) > slop || Math.abs(event.clientY - pressed.y) > slop;
       if (pressed.touch) {
         if (far && longPress !== undefined) finish(); // the finger scrolled: no drag
         return;

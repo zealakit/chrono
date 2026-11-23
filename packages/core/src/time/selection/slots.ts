@@ -74,8 +74,7 @@ function build(
   const start = fromSecondOfDay(startSecond);
   const constraints = toConstraints(options);
   let available = explicit?.available !== false;
-  if (available && !getTimeStatus(start, constraints).selectable)
-    available = false;
+  if (available && !getTimeStatus(start, constraints).selectable) available = false;
   if (available && options.isTimeUnavailable?.(start)) available = false;
   if (available) {
     // A slot that overlaps a disabled range is not bookable (half-open overlap).
@@ -118,12 +117,8 @@ export function getBookingSlots(options: SlotOptions = {}): BookingSlot[] {
       .map((slot) => build(slot.start, slot.end, options, slot.input));
   }
   if (duration <= 0) return [];
-  const first =
-    options.start === undefined ? 0 : toSecondOfDay(toPlainTime(options.start));
-  const last =
-    options.end === undefined
-      ? DAY
-      : toSecondOfDay(toPlainTime(options.end)) || DAY;
+  const first = options.start === undefined ? 0 : toSecondOfDay(toPlainTime(options.start));
+  const last = options.end === undefined ? DAY : toSecondOfDay(toPlainTime(options.end)) || DAY;
   const stride = (options.step ?? options.slotDuration ?? 0) * 60 || duration;
   const slots: BookingSlot[] = [];
   for (let at = first; at + duration <= last; at += stride) {

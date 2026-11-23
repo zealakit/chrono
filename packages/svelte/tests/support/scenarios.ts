@@ -48,16 +48,10 @@ export function toOptions(scenario: Scenario): Record<string, unknown> {
 }
 
 export function click(element: Element): void {
-  element.dispatchEvent(
-    new window.MouseEvent("click", { bubbles: true, cancelable: true }),
-  );
+  element.dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true }));
 }
 
-export function press(
-  element: Element,
-  key: string,
-  init: object = {},
-): boolean {
+export function press(element: Element, key: string, init: object = {}): boolean {
   return element.dispatchEvent(
     new window.KeyboardEvent("keydown", {
       key,
@@ -77,8 +71,7 @@ export async function applyStep(container: Element, step: Step): Promise<void> {
       : view
         ? container.querySelector(`button[data-view="${view}"]`)
         : container.querySelector(`[data-chrono-key="${day}"]`);
-    if (!target)
-      throw new Error(`step target not found: ${JSON.stringify(step)}`);
+    if (!target) throw new Error(`step target not found: ${JSON.stringify(step)}`);
     click(target);
   } else if (step.key) {
     const cell = container.querySelector('[data-chrono-key][tabindex="0"]');

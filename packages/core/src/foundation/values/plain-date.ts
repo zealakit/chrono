@@ -61,26 +61,20 @@ export function plainDate(
   return Object.freeze({ calendar: "gregory", year, month, day });
 }
 
-export function toEpochDay(
-  date: Pick<PlainDate, "year" | "month" | "day">,
-): number {
+export function toEpochDay(date: Pick<PlainDate, "year" | "month" | "day">): number {
   return daysFromCivil(date.year, date.month, date.day);
 }
 
 export function fromEpochDay(epochDay: number): PlainDate {
   const [year, month, day] = civilFromDays(epochDay);
   if (year < MIN_YEAR || year > MAX_YEAR) {
-    throw new RangeError(
-      `Date out of range: year ${year} is outside ${MIN_YEAR}-${MAX_YEAR}.`,
-    );
+    throw new RangeError(`Date out of range: year ${year} is outside ${MIN_YEAR}-${MAX_YEAR}.`);
   }
   return Object.freeze({ calendar: "gregory", year, month, day });
 }
 
 /** 1 = Monday ... 7 = Sunday. */
-export function dayOfWeek(
-  date: Pick<PlainDate, "year" | "month" | "day">,
-): DayOfWeek {
+export function dayOfWeek(date: Pick<PlainDate, "year" | "month" | "day">): DayOfWeek {
   return dayOfWeekFromEpochDay(toEpochDay(date));
 }
 
@@ -114,9 +108,7 @@ export function addMonths(
   }
   const limit = daysInMonth(year, month);
   if (date.day > limit && options.overflow === "reject") {
-    throw new RangeError(
-      `${year}-${month}-${date.day} does not exist (overflow: "reject").`,
-    );
+    throw new RangeError(`${year}-${month}-${date.day} does not exist (overflow: "reject").`);
   }
   return plainDate(year, month, Math.min(date.day, limit));
 }
@@ -134,10 +126,7 @@ export function diffDays(a: PlainDate, b: PlainDate): number {
   return toEpochDay(a) - toEpochDay(b);
 }
 
-export function startOfWeek(
-  date: PlainDate,
-  weekStartsOn: DayOfWeek,
-): PlainDate {
+export function startOfWeek(date: PlainDate, weekStartsOn: DayOfWeek): PlainDate {
   const offset = (dayOfWeek(date) - weekStartsOn + 7) % 7;
   return addDays(date, -offset);
 }

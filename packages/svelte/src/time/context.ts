@@ -40,9 +40,7 @@ export function getTimeFieldContext(part: string): TimeFieldApi {
 export function getTimeRangeContext(part: string): TimeRangeInputApi {
   const value = getContext<TimeRangeInputApi | undefined>(rangeKey);
   if (!value) {
-    throw new Error(
-      `[chrono-svelte] <${part}> must be used inside <TimeRangeInput>.`,
-    );
+    throw new Error(`[chrono-svelte] <${part}> must be used inside <TimeRangeInput>.`);
   }
   return value;
 }
