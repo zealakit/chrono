@@ -23,7 +23,16 @@ import { build } from "esbuild";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DOMAINS = ["foundation", "calendar", "date", "time", "datetime"];
 const ADAPTERS = ["vanilla", "react", "vue", "svelte"];
-const PEERS = ["react", "react-dom", "react/jsx-runtime", "vue", "svelte", "svelte/*"];
+const PEERS = [
+  "react",
+  "react-dom",
+  "react/jsx-runtime",
+  "vue",
+  "svelte",
+  "svelte/*",
+  "@zealakit/ui-engine",
+  "@zealakit/ui-engine/*",
+];
 /** A picker's peers: its Chrono adapter and Overlay stay external (plan 14 §4). */
 const PICKER_PEERS = ["@zealakit/chrono-*", "@zealakit/overlay-*"];
 

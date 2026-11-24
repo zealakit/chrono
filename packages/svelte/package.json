@@ -86,11 +86,13 @@
   },
   "devDependencies": {
     "@sveltejs/package": "^3.0.2",
+    "@zealakit/ui-engine": "link:../../../ui-engine",
     "happy-dom": "^21.0.4",
     "svelte": "^5.57.3",
     "svelte-check": "^4.7.8"
   },
   "peerDependencies": {
+    "@zealakit/ui-engine": "^1.0.0-beta.1",
     "svelte": "^5.20.0"
   },
   "engines": {

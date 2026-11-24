@@ -80,10 +80,12 @@
   },
   "devDependencies": {
     "@vue/test-utils": "^2.6.0",
+    "@zealakit/ui-engine": "link:../../../ui-engine",
     "happy-dom": "^21.0.4",
     "vue": "^3.5.45"
   },
   "peerDependencies": {
+    "@zealakit/ui-engine": "^1.0.0-beta.1",
     "vue": "^3.5.0"
   },
   "engines": {

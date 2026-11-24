@@ -25,6 +25,8 @@ const FIELDS = [
 ];
 
 const CORE = "@zealakit/chrono-core";
+/** Peer/dev only while the engine is unpublished (engine D23). */
+const ENGINE = "@zealakit/ui-engine";
 const TEST_TOOLING = ["happy-dom"];
 
 /** Picker packages (plan 14 §4): no dependencies; the Chrono adapter and Overlay are peers. */
@@ -46,18 +48,18 @@ const ALLOW = {
     peerDependencies: [],
     optionalDependencies: [],
     peerDependenciesMeta: [],
-    devDependencies: TEST_TOOLING,
+    devDependencies: [...TEST_TOOLING, ENGINE],
   },
   vanilla: {
     dependencies: [CORE],
-    peerDependencies: [],
+    peerDependencies: [ENGINE],
     optionalDependencies: [],
     peerDependenciesMeta: [],
-    devDependencies: TEST_TOOLING,
+    devDependencies: [...TEST_TOOLING, ENGINE],
   },
   react: {
     dependencies: [CORE],
-    peerDependencies: ["react", "react-dom"],
+    peerDependencies: ["react", "react-dom", ENGINE],
     optionalDependencies: [],
     peerDependenciesMeta: [],
     devDependencies: [
@@ -67,14 +69,15 @@ const ALLOW = {
       "@types/react-dom",
       "react",
       "react-dom",
+      ENGINE,
     ],
   },
   vue: {
     dependencies: [CORE],
-    peerDependencies: ["vue"],
+    peerDependencies: ["vue", ENGINE],
     optionalDependencies: [],
     peerDependenciesMeta: [],
-    devDependencies: [...TEST_TOOLING, "@vue/test-utils", "vue"],
+    devDependencies: [...TEST_TOOLING, "@vue/test-utils", "vue", ENGINE],
   },
   "picker-vanilla": picker("vanilla", [], []),
   "picker-react": picker(
@@ -86,10 +89,10 @@ const ALLOW = {
   "picker-svelte": picker("svelte", ["svelte"], ["@sveltejs/package", "svelte", "svelte-check"]),
   svelte: {
     dependencies: [CORE],
-    peerDependencies: ["svelte"],
+    peerDependencies: ["svelte", ENGINE],
     optionalDependencies: [],
     peerDependenciesMeta: [],
-    devDependencies: [...TEST_TOOLING, "@sveltejs/package", "svelte", "svelte-check"],
+    devDependencies: [...TEST_TOOLING, "@sveltejs/package", "svelte", "svelte-check", ENGINE],
   },
 };
 
@@ -104,6 +107,7 @@ const DENY = [
   {
     test: (name, id) =>
       name.startsWith("@zealakit/") &&
+      name !== ENGINE &&
       !name.startsWith("@zealakit/chrono-") &&
       !(id.startsWith("picker-") && name === `@zealakit/overlay-${id.slice(7)}`),
     reason: "no other Zealakit package may be a dependency",
@@ -169,6 +173,8 @@ export function checkDeps(root) {
         if (typeof spec !== "string") continue;
         const match = spec.match(PATH_PROTOCOL);
         if (!match) continue;
+        // The unpublished engine is linked during development (engine D23).
+        if (name === ENGINE && field === "devDependencies") continue;
         const target = resolve(dirname(path), match[2]);
         if (target !== root && !target.startsWith(root + sep)) {
           errors.push(
