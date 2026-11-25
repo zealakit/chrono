@@ -1,3 +1,23 @@
+/**
+ * Calendar focus helpers — **calendar rule, not an engine candidate** (X16, spec §7).
+ *
+ * The engine's `createRovingFocus` manages a one-dimensional list: it owns one
+ * `keydown` + one `focusin` listener on a container, keeps its own active index,
+ * and applies `tabindex` to items it is handed. Chrono's grid cannot use it:
+ *
+ * - the cells are keyed by data (`data-chrono-key`, ISO dates; outside-month cells
+ *   are skipped), not by a list order;
+ * - movement is two-dimensional and calendar-specific (week, month, PageUp/PageDown,
+ *   year) and comes from the pure `grid-navigation.ts` rules, driven by the
+ *   controller state — not from arrow-key listeners per container;
+ * - the tabindex for every cell is rendered from controller state
+ *   (`tabindex: focused ? 0 : -1`), and the adapters only synchronise focus and the
+ *   DOM attribute after a render. Registering an engine listener as well would
+ *   duplicate the keydown ownership and break NP1.
+ *
+ * The helpers below are the DOM half of that model: data-keyed focus and tabindex
+ * sync, plus direct part focus for input segments. They stay in Core.
+ */
 import { toIsoString } from "../values/iso.js";
 import type { PlainDate } from "../values/types.js";
 
