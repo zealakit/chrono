@@ -1,3 +1,4 @@
+import { createLayer, type LayerHandle } from "@zealakit/ui-engine";
 import { claimGesture, type GestureClaim } from "@zealakit/ui-engine/internal";
 import { type AutoScroll, createAutoScroll, scrollParent } from "./auto-scroll.js";
 import { elementHitTest, type HitPoint, type HitTarget } from "./hit-test.js";
@@ -38,6 +39,7 @@ const unframe = (handle: number): void =>
 export function createDragPointer(root: HTMLElement, handlers: DragPointerHandlers): DragPointer {
   const hitTest = handlers.hitTest ?? elementHitTest;
   let claim: GestureClaim | null = null;
+  let layer: LayerHandle | null = null;
   let pressed: {
     kind: EditKind;
     key: string;
@@ -80,6 +82,8 @@ export function createDragPointer(root: HTMLElement, handlers: DragPointerHandle
         // The pointer may already be gone.
       }
     }
+    layer?.release();
+    layer = null;
     claim?.release();
     claim = null;
     pressed = null;
@@ -115,6 +119,16 @@ export function createDragPointer(root: HTMLElement, handlers: DragPointerHandle
       return false;
     }
     dragging = true;
+    // §4 recipe "a drag is a temporary layer": Escape cancels the drag before
+    // any popover under it closes; outside presses never end a drag (E6).
+    layer = createLayer({
+      element: root,
+      dismiss: { escapeKey: true, outsidePress: false },
+      onDismiss: () => {
+        handlers.cancel();
+        finish();
+      },
+    });
     document.addEventListener("selectstart", onSelectStart);
     if (pressed.touch) document.addEventListener("touchmove", onTouchMove, { passive: false });
     window.addEventListener("blur", onBlur);
