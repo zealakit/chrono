@@ -23,6 +23,12 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 export const DOMAINS = ["foundation", "date", "time", "datetime", "calendar"];
 const SHARED = "shared";
+/**
+ * `src/dom/` holds the private, framework-free DOM candidates (D27/D35, plan 08-2
+ * Step 4). It is a leaf: it may import only itself, any domain may import it, no
+ * public entry may reach it, and it is not a package subpath.
+ */
+const PRIVATE_DOM = "dom";
 
 /** From -> domains it may import directly. */
 export const ALLOW = {
@@ -32,6 +38,7 @@ export const ALLOW = {
   datetime: ["foundation", "date", "time", "datetime"],
   calendar: ["foundation", "date", "time", "calendar"],
   [SHARED]: ["foundation", SHARED],
+  [PRIVATE_DOM]: [PRIVATE_DOM],
 };
 
 const CORE_NAME = "@zealakit/chrono-core";
@@ -119,7 +126,7 @@ export function discoverPackages(root) {
 function treeInfo(treeRoot, file) {
   const parts = relative(treeRoot, file).split(sep);
   const first = parts[0];
-  if (parts.length > 1 && (DOMAINS.includes(first) || first === SHARED)) {
+  if (parts.length > 1 && (DOMAINS.includes(first) || first === SHARED || first === PRIVATE_DOM)) {
     return { domain: first, isIndex: false };
   }
   return { domain: "root", isIndex: /^index\./.test(parts[parts.length - 1]) };
@@ -134,6 +141,8 @@ function isDomainIndex(treeRoot, file) {
 function allowedFor(domain, packageKind) {
   const allowed = new Set(ALLOW[domain]);
   if (packageKind === "adapter") allowed.add(SHARED);
+  // Every domain may use the private DOM candidates; they are leaves.
+  if (domain !== PRIVATE_DOM) allowed.add(PRIVATE_DOM);
   return allowed;
 }
 
@@ -213,6 +222,8 @@ function checkTree(pkg, kind, coreRoot, report) {
         if (!target.entry) {
           report(file, specifier, "the root index may only re-export domain entries");
         }
+      } else if (target.domain === PRIVATE_DOM && isDomainIndex(treeRoot, file)) {
+        report(file, specifier, "a public entry may not reach the private src/dom/");
       } else if (target.coreRoot) {
         report(file, specifier, `${from.domain}/ must import a core subpath, not the core root`);
       } else if (target.domain === "root") {

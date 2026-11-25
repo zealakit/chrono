@@ -219,3 +219,52 @@ test("a picker may import its adapter, its Overlay and its framework, never core
   });
   assert.equal(bad.filter((line) => line.includes("picker-react")).length, 3);
 });
+
+test("[CH-DOM] a domain may import a private src/dom/ module", () => {
+  assert.deepEqual(
+    run({
+      ...base,
+      "core/src/dom/drag-session.ts": "export const session = 1;\n",
+      "core/src/calendar/calendar.ts":
+        'import { session } from "../dom/drag-session.js";\nexport const c = session;\n',
+    }),
+    [],
+  );
+});
+
+test("[CH-DOM] src/dom/ is a leaf: it may import only itself", () => {
+  const errors = run({
+    ...base,
+    "core/src/dom/drag-session.ts":
+      'import { a } from "../foundation/a.js";\nexport const session = a;\n',
+  });
+  assert.equal(errors.length, 1, errors.join("; "));
+  assert.ok(errors[0].includes("may not import foundation/"), errors[0]);
+});
+
+test("[CH-DOM] no public entry may re-export src/dom/", () => {
+  const errors = run({
+    ...base,
+    "core/src/dom/drag-session.ts": "export const session = 1;\n",
+    "core/src/foundation/index.ts":
+      'export { a } from "./a.js";\nexport { session } from "../dom/drag-session.js";\n',
+  });
+  assert.ok(
+    errors.some((error) => error.includes("may not reach the private src/dom/")),
+    errors.join("; "),
+  );
+});
+
+test("[CH-DOM] src/dom/ is not a core subpath", () => {
+  const errors = run({
+    "core/src/index.ts": 'export * from "./foundation/index.js";\n',
+    "core/src/foundation/index.ts": 'export { a } from "./a.js";\n',
+    "core/src/foundation/a.ts": "export const a = 1;\n",
+    "react/src/calendar/use-calendar.ts":
+      'import { session } from "@zealakit/chrono-core/dom";\nexport const u = session;\n',
+  });
+  assert.ok(
+    errors.some((error) => error.includes("unknown core subpath")),
+    errors.join("; "),
+  );
+});

@@ -1,0 +1,300 @@
+/**
+ * Candidate A.4 `drag-session` — private `src/dom/` module (D35, plan 08-2 Step 4).
+ *
+ * The generic pointer-drag mechanics: primary button only, a pixel threshold for
+ * mouse, a long press for touch, pointer capture **after** the engine gesture
+ * claim (E23), the engine gesture claim itself (§13.2), a temporary engine layer
+ * so Escape cancels the drag before any popover below it (§4, Step 3), one frame
+ * loop shared by move and edge auto-scroll (NP9), click suppression after a
+ * drag, the engine cursor/user-select interaction lock (§13.7), and idempotent
+ * cleanup.
+ *
+ * Calendar rules (what a drag means, snapping, proposals) stay in
+ * `calendar/interaction/drag-pointer.ts`; datagrid is the 2nd consumer
+ * (plan 10). No Chrono types are imported here: the calendar passes callbacks.
+ *
+ * The app or component must set `touch-action: none` on the drag handle before
+ * `pointerdown`: pointer events only report a touch drag while the browser does
+ * not scroll, so the component owns that CSS expectation. This module does not
+ * inject styles or swallow `touchmove`.
+ */
+import { createLayer, type LayerHandle } from "@zealakit/ui-engine";
+import {
+  acquireInteractionLock,
+  claimGesture,
+  type GestureClaim,
+  type InteractionLock,
+} from "@zealakit/ui-engine/internal";
+import { autoScrollStep, cancelFrame, scheduleFrame, scrollParent } from "./auto-scroll.js";
+
+/** A pointer position in client coordinates. */
+export type DragPoint = { x: number; y: number };
+
+/** Mouse movement that starts a drag. */
+const THRESHOLD = 4;
+/** Touch movement that turns a pending long press into a scroll. */
+const TOUCH_SLOP = 8;
+/** Touch long-press delay. */
+const LONG_PRESS_MS = 400;
+
+export type DragSessionOptions<TPress, THit = TPress> = {
+  root: HTMLElement;
+  /** Free-form gesture kind, e.g. `"chrono-calendar-drag"`. */
+  gestureKind: string;
+  /** Candidate for a press; return `null` to ignore it (not draggable). */
+  press: (event: PointerEvent) => TPress | null;
+  /** Whether a pointer position hits a drag target (used by begin and move). */
+  hitTest: (point: DragPoint) => THit | null;
+  /** Start the drag; return `false` to refuse it (the claim is released). */
+  begin: (pressed: TPress, hit: THit | null, point: DragPoint) => boolean;
+  update: (hit: THit) => void;
+  drop: () => void;
+  cancel: () => void;
+  /** Scroll container for auto-scroll; `false` turns it off. */
+  scroll?: () => HTMLElement | null | false;
+};
+
+export type DragSession = { destroy(): void };
+
+export function createDragSession<TPress, THit = TPress>(
+  options: DragSessionOptions<TPress, THit>,
+): DragSession {
+  const {
+    root,
+    gestureKind,
+    press,
+    hitTest,
+    begin: beginDrag,
+    update,
+    drop,
+    cancel,
+    scroll,
+  } = options;
+
+  let pressed: {
+    target: TPress;
+    x: number;
+    y: number;
+    id: number;
+    touch: boolean;
+    element: Element;
+  } | null = null;
+  let dragging = false;
+  let longPress: ReturnType<typeof setTimeout> | undefined;
+  let pendingFrame = 0;
+  let lastPoint: DragPoint | undefined;
+  let pendingMove: DragPoint | undefined;
+  let claim: GestureClaim | null = null;
+  let layer: LayerHandle | null = null;
+  let lock: InteractionLock | null = null;
+  let swallowClick = false;
+
+  const finish = (): void => {
+    clearTimeout(longPress);
+    longPress = undefined;
+    cancelFrame(pendingFrame);
+    pendingFrame = 0;
+    window.removeEventListener("blur", onBlur);
+    if (pressed) {
+      try {
+        pressed.element.releasePointerCapture?.(pressed.id);
+      } catch {
+        // The pointer may already be gone.
+      }
+    }
+    lock?.release();
+    lock = null;
+    layer?.release();
+    layer = null;
+    claim?.release();
+    claim = null;
+    pressed = null;
+    dragging = false;
+    lastPoint = undefined;
+  };
+
+  const frameTick = (): void => {
+    pendingFrame = 0;
+    if (!dragging) {
+      return;
+    }
+    if (pendingMove) {
+      const hit = hitTest(pendingMove);
+      pendingMove = undefined;
+      if (hit) {
+        update(hit);
+      }
+    }
+    const configured = scroll?.();
+    const node = configured === false ? null : (configured ?? scrollParent(root));
+    if (node) {
+      const delta = autoScrollStep(node, lastPoint ?? { x: 0, y: 0 });
+      if (delta.x !== 0 || delta.y !== 0) {
+        node.scrollLeft += delta.x;
+        node.scrollTop += delta.y;
+      }
+    }
+    pendingFrame = scheduleFrame(frameTick);
+  };
+
+  const abort = (): void => {
+    cancel();
+    finish();
+  };
+
+  const begin = (): boolean => {
+    if (!pressed || dragging) {
+      return false;
+    }
+    // §13.2: the first claimant wins; a null claim means another part of the
+    // page owns the gesture, so we neither capture nor start.
+    claim = claimGesture({
+      element: root,
+      kind: gestureKind,
+      pointerId: pressed.id,
+      cancel: abort,
+    });
+    if (!claim) {
+      return false;
+    }
+    // E23: capture only after the claim is ours.
+    try {
+      pressed.element.setPointerCapture?.(pressed.id);
+    } catch {
+      // setPointerCapture throws for inactive pointers.
+    }
+    const point = { x: pressed.x, y: pressed.y };
+    const hit = hitTest(point);
+    if (!beginDrag(pressed.target, hit, point)) {
+      claim.release();
+      claim = null;
+      return false;
+    }
+    dragging = true;
+    // §4 recipe: a drag is a temporary layer. Escape cancels the drag before
+    // any popover under it closes; outside presses never end a drag (E6).
+    layer = createLayer({
+      element: root,
+      dismiss: { escapeKey: true, outsidePress: false },
+      onDismiss: abort,
+    });
+    window.addEventListener("blur", onBlur);
+    lock = acquireInteractionLock();
+    // NP9: the single loop drives both the drag updates and auto-scroll.
+    lastPoint = point;
+    pendingFrame = scheduleFrame(frameTick);
+    return true;
+  };
+
+  function onBlur(): void {
+    if (dragging) {
+      abort();
+    }
+  }
+
+  const onDown = (event: PointerEvent): void => {
+    if (event.button !== 0 || pressed) {
+      return;
+    }
+    const target = press(event);
+    if (target === null) {
+      return;
+    }
+    pressed = {
+      target,
+      x: event.clientX,
+      y: event.clientY,
+      id: event.pointerId,
+      touch: event.pointerType === "touch",
+      element: event.target as Element,
+    };
+    if (pressed.touch) {
+      longPress = setTimeout(() => {
+        longPress = undefined;
+        if (!begin()) {
+          finish();
+        }
+      }, LONG_PRESS_MS);
+    }
+  };
+
+  const onMove = (event: PointerEvent): void => {
+    if (!pressed || event.pointerId !== pressed.id) {
+      return;
+    }
+    if (!dragging) {
+      const slop = pressed.touch ? TOUCH_SLOP : THRESHOLD;
+      const far =
+        Math.abs(event.clientX - pressed.x) > slop || Math.abs(event.clientY - pressed.y) > slop;
+      if (pressed.touch) {
+        if (far && longPress !== undefined) {
+          finish(); // the finger scrolled: no drag
+        }
+        return;
+      }
+      if (!far) {
+        return;
+      }
+      if (!begin()) {
+        finish();
+        return;
+      }
+    }
+    // NP9: pointermove only stores the latest event; the frame loop applies it.
+    lastPoint = { x: event.clientX, y: event.clientY };
+    pendingMove = lastPoint;
+    if (pendingFrame === 0) {
+      pendingFrame = scheduleFrame(frameTick);
+    }
+  };
+
+  const onUp = (event: PointerEvent): void => {
+    if (!pressed || event.pointerId !== pressed.id) {
+      return;
+    }
+    if (dragging) {
+      swallowClick = true;
+      drop();
+    }
+    finish();
+  };
+
+  const onCancel = (event: PointerEvent): void => {
+    if (!pressed || event.pointerId !== pressed.id) {
+      return;
+    }
+    if (dragging) {
+      cancel();
+    }
+    finish();
+  };
+
+  /** The click after a real drag must not select or activate the target. */
+  const onClick = (event: Event): void => {
+    if (swallowClick) {
+      swallowClick = false;
+      event.stopPropagation();
+      event.preventDefault();
+    }
+  };
+
+  root.addEventListener("pointerdown", onDown);
+  root.addEventListener("pointermove", onMove);
+  root.addEventListener("pointerup", onUp);
+  root.addEventListener("pointercancel", onCancel);
+  root.addEventListener("click", onClick, true);
+
+  return {
+    destroy() {
+      if (dragging) {
+        cancel();
+      }
+      finish();
+      root.removeEventListener("pointerdown", onDown);
+      root.removeEventListener("pointermove", onMove);
+      root.removeEventListener("pointerup", onUp);
+      root.removeEventListener("pointercancel", onCancel);
+      root.removeEventListener("click", onClick, true);
+    },
+  };
+}
