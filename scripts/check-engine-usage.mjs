@@ -37,26 +37,6 @@ const ALLOW_LIST = [
       "the page-global state module is deleted by 08-2, when the drag lock becomes the engine gesture claim",
   },
   {
-    file: "packages/core/src/foundation/store/ids.ts",
-    rule: "id-counter",
-    reason: "08-1 Step 2 moves this counter to the engine createId",
-  },
-  {
-    file: "packages/core/src/foundation/store/ids.ts",
-    rule: "global-state",
-    reason: "08-1 Step 2 deletes this counter, its last getGlobalState user besides the drag lock",
-  },
-  {
-    file: "packages/core/src/calendar/controllers/shared.ts",
-    rule: "id-counter",
-    reason: "08-1 Step 2 moves this counter to the engine createId",
-  },
-  {
-    file: "packages/core/src/calendar/controllers/shared.ts",
-    rule: "global-state",
-    reason: "08-1 Step 2 removes this counter's page-global state",
-  },
-  {
     file: "packages/core/src/calendar/interaction/drag-pointer.ts",
     rule: "global-state",
     reason: "the one-drag-per-page lock is replaced by the engine claimGesture in 08-2",

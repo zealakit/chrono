@@ -10,18 +10,20 @@ import {
   dayOfWeek,
   formatMessage,
   getDateLabel,
-  getGlobalState,
+  createId,
   nextFocusedDate,
   toIsoString,
   toPlainDate,
 } from "../../foundation/index.js";
 import type { CalendarDay } from "../views/day.js";
 
-/** Counter shared by every copy of core on the page. Adapters pass framework ids for SSR. */
+/**
+ * Ids for calendar and mini-calendar roots without an app id (08-1 Step 2, X11).
+ * The engine owns the page-wide counter so two calendars or two Core copies never
+ * collide; adapters pass framework ids for SSR.
+ */
 export function nextId(prefix: string): string {
-  const state = getGlobalState("calendar-ids", () => ({ count: 0 }));
-  state.count += 1;
-  return `${prefix}-${state.count}`;
+  return createId(prefix);
 }
 
 export type Modifiers = { shift: boolean; ctrl: boolean; meta: boolean };

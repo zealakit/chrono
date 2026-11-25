@@ -1,8 +1,13 @@
-import { getGlobalState } from "./global-state.js";
+import { createId as engineCreateId } from "@zealakit/ui-engine";
 
-/** A page-wide counter; adapters pass framework ids for SSR instead. */
+/**
+ * Id source for Core-generated nodes (plan 08-1 Step 2, X11).
+ *
+ * The engine owns the page-wide counter, so every Core copy and every adapter on
+ * the page shares one sequence: ids are `zealakit-<prefix>-<n>` and two bundled
+ * copies cannot collide. Adapters still pass framework ids (`useId`, `$props.id()`)
+ * for SSR; this is the fallback for direct Core use.
+ */
 export function createId(prefix: string): string {
-  const state = getGlobalState("ids", () => ({ count: 0 }));
-  state.count += 1;
-  return `${prefix}-${state.count}`;
+  return engineCreateId(prefix);
 }
