@@ -30,15 +30,20 @@ describe("[CH-ID] engine ids in chrono-core", () => {
   });
 
   test("[CH-ID-2] the counter is shared with the engine, not per Core copy", () => {
-    const fromCore = coreCreateId("chrono-probe");
-    const id = createCalendarController().getState().id;
-    const engineId = createId("chrono-probe");
+    // Engine ids taken before and after each Core id must be consecutive with it:
+    // a counter private to Core would not advance the engine's.
+    const sequence = (id: string) => Number(id.slice(id.lastIndexOf("-") + 1));
+    const next = () => sequence(createId("chrono-probe"));
 
-    assert.match(fromCore, /^zealakit-chrono-probe-\d+$/);
-    assert.match(engineId, /^zealakit-chrono-probe-\d+$/);
-    assert.notEqual(fromCore, id);
-    assert.notEqual(id, engineId);
-    assert.notEqual(fromCore, engineId, "the engine counter is page-wide");
+    for (const [source, fromCore] of [
+      ["createId", () => coreCreateId("chrono-probe")],
+      ["nextId", () => createCalendarController().getState().id],
+    ] as const) {
+      const before = next();
+      const core = sequence(fromCore());
+      const after = next();
+      assert.deepEqual([core, after], [before + 1, before + 2], source);
+    }
   });
 
   test("[CH-ID-3] an app-provided id is kept verbatim", () => {

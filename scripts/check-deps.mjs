@@ -183,7 +183,7 @@ export function checkDeps(root) {
       }
     }
     const peer = manifest.peerDependencies?.[ENGINE];
-    const bundlesEngine = BUNDLES_ENGINE.includes(id) || (id.startsWith("picker-") && false);
+    const bundlesEngine = BUNDLES_ENGINE.includes(id);
     if (bundlesEngine && peer === undefined) {
       errors.push(
         `${where} peerDependencies.${ENGINE}: a package that bundles Core must declare the engine peer`,
