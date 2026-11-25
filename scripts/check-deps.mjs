@@ -28,8 +28,8 @@ const CORE = "@zealakit/chrono-core";
 /** Peer/dev only while the engine is unpublished (engine D23). */
 const ENGINE = "@zealakit/ui-engine";
 const ENGINE_PEER = "^1.0.0-beta.1";
-/** X23: a package whose built output imports the engine `/internal` pins the minor. */
-const INTERNAL_PEER = "~1.0.0-beta.1";
+/** X23: a package whose built output imports `/internal` pins the exact beta. */
+const INTERNAL_PEER = "1.0.0-beta.1";
 /** Published packages that bundle Core, which imports the engine (G1, spec §2.2). */
 const BUNDLES_ENGINE = ["vanilla", "react", "vue", "svelte"];
 const TEST_TOOLING = ["happy-dom"];

@@ -84,7 +84,7 @@
     "happy-dom": "^21.0.4"
   },
   "peerDependencies": {
-    "@zealakit/ui-engine": "~1.0.0-beta.1"
+    "@zealakit/ui-engine": "1.0.0-beta.1"
   },
   "engines": {
     "node": ">=20"

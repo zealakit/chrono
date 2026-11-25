@@ -141,13 +141,17 @@ test("[X23] a bundled Core that imports /internal makes the adapter pin the mino
   const manifests = { core, react: adapter("^1.0.0-beta.1") };
   const errors = run(manifests, sources);
   assert.ok(
-    errors.some((error) => /is not "~1\.0\.0-beta\.1"/.test(error)),
+    errors.some((error) => /is not "1\.0\.0-beta\.1"/.test(error)),
     `expected the caret peer to fail, got: ${errors.join("; ")}`,
   );
+  assert.ok(
+    run({ core, react: adapter("~1.0.0-beta.1") }, sources).length > 0,
+    "a tilde range still accepts later betas, so it fails",
+  );
   assert.deepEqual(
-    run({ core, react: adapter("~1.0.0-beta.1") }, sources),
+    run({ core, react: adapter("1.0.0-beta.1") }, sources),
     [],
-    "the pinned minor passes",
+    "the exact beta passes",
   );
 });
 

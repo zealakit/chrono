@@ -26,9 +26,9 @@ Status: **done** for Steps 1–4. Release note for the engine peer range change.
 ## Release note (peer range)
 
 Because `@zealakit/chrono-core` now imports `@zealakit/ui-engine/internal`, every published
-adapter (**vanilla, react, vue, svelte**) declares the engine peer as **`~1.0.0-beta.1`** instead of
-`^1.0.0-beta.1` (X23: a package whose built output imports `/internal` pins the engine minor; a
-caret range could silently pull an engine minor that changes the coordinator). The four picker
+adapter (**vanilla, react, vue, svelte**) declares the engine peer as exactly **`1.0.0-beta.1`**
+instead of `^1.0.0-beta.1` (X23: during the beta, a package whose built output imports `/internal`
+pins the exact version, so a later engine cannot change the coordinator under it). The four picker
 packages do not import the engine and keep no engine peer. No version is set here (D23).
 
 ## Verification
@@ -40,5 +40,5 @@ packages do not import the engine and keep no engine peer. No version is set her
   `[CH-DOM-1…12]` tests. `pnpm check` output and the mutation proofs are in
   `_plans/evidence/08/NFR.md`.
 - Every published package was packed after the last source change and its tarball was inspected:
-  adapters `peer ~1.0.0-beta.1`, no engine/Core in `dependencies`, `dist` imports the engine and
+  adapters `peer 1.0.0-beta.1`, no engine/Core in `dependencies`, `dist` imports the engine and
   `/internal` as external peers only; pickers have no engine peer and no engine import in `dist`.
