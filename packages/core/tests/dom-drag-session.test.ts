@@ -334,4 +334,76 @@ describe("[CH-DOM] drag-session NFR rows", () => {
     assert.equal(calls.cancel, 1000);
     assert.equal(calls.drop, 0);
   });
+
+  const startDrag = (handle: Element, id = 1) => {
+    pointer(handle, "pointerdown", { x: 10, y: 10, id });
+    pointer(handle, "pointermove", { x: 30, y: 10, id });
+  };
+
+  test("[CH-DOM-13] a root removed mid-drag is released by the next pointerup anywhere", () => {
+    const { root, handle, calls } = setup();
+    startDrag(handle);
+    assert.equal(document.body.style.userSelect, "none");
+    root.remove();
+
+    pointer(document.body, "pointerup", { x: 30, y: 10 });
+    assert.equal(document.body.style.userSelect, "", "the page can select text again");
+    assert.equal(calls.cancel, 1);
+    assert.equal(calls.drop, 0);
+    assert.equal(getActiveGesture(), null);
+  });
+
+  test("[CH-DOM-14] the lock belongs to the claim, so pruning a lost drag unlocks the page", () => {
+    const lost = setup();
+    startDrag(lost.handle);
+    lost.root.remove();
+
+    const next = setup();
+    startDrag(next.handle, 2);
+    assert.equal(next.calls.begin, 1);
+    pointer(next.handle, "pointerup", { x: 30, y: 10, id: 2 });
+    assert.equal(document.body.style.userSelect, "");
+  });
+
+  test("[CH-DOM-15] touchmove is blocked only while a touch drag runs", async () => {
+    const blocked = () => {
+      const event = new window.Event("touchmove", { bubbles: true, cancelable: true });
+      document.body.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    const { handle, calls } = setup();
+    pointer(handle, "pointerdown", { x: 10, y: 10, touch: true });
+    assert.equal(blocked(), false, "a pending long press still lets the page scroll");
+    await sleep(450);
+    assert.equal(calls.begin, 1);
+    assert.equal(blocked(), true, "the finger now moves the drag, not the page");
+    pointer(handle, "pointerup", { x: 10, y: 10, touch: true });
+    assert.equal(blocked(), false);
+
+    startDrag(handle, 2);
+    assert.equal(blocked(), false, "a mouse drag leaves touch scrolling alone");
+  });
+
+  test("[CH-DOM-16] a long press near an edge does not scroll until the pointer moves", async () => {
+    const scroller = document.createElement("div");
+    Object.defineProperty(scroller, "getBoundingClientRect", {
+      value: () => ({ top: 0, left: -500, right: 500, bottom: 400 }),
+    });
+    let top = 100;
+    Object.defineProperty(scroller, "scrollTop", {
+      get: () => top,
+      set: (value: number) => {
+        top = value;
+      },
+    });
+    const { handle, calls } = setup({ scroll: () => scroller });
+    pointer(handle, "pointerdown", { x: 0, y: 5, touch: true });
+    await sleep(500);
+    assert.equal(calls.begin, 1);
+    assert.equal(top, 100, "nothing moved yet");
+
+    pointer(handle, "pointermove", { x: 0, y: 6, touch: true });
+    await sleep(60);
+    assert.ok(top < 100, `auto-scroll runs once the pointer moves (${top})`);
+  });
 });

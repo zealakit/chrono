@@ -15,8 +15,8 @@
  *
  * The app or component must set `touch-action: none` on the drag handle before
  * `pointerdown`: pointer events only report a touch drag while the browser does
- * not scroll, so the component owns that CSS expectation. This module does not
- * inject styles or swallow `touchmove`.
+ * not scroll, so the component owns that CSS expectation. As a fallback,
+ * `touchmove` is prevented while a touch drag runs. No styles are injected.
  */
 import { createLayer, type LayerHandle } from "@zealakit/ui-engine";
 import {
@@ -25,7 +25,7 @@ import {
   type GestureClaim,
   type InteractionLock,
 } from "@zealakit/ui-engine/internal";
-import { autoScrollStep, cancelFrame, scheduleFrame, scrollParent } from "./auto-scroll.js";
+import { applyAutoScroll, cancelFrame, scheduleFrame, scrollParent } from "./auto-scroll.js";
 
 /** A pointer position in client coordinates. */
 export type DragPoint = { x: number; y: number };
@@ -94,7 +94,7 @@ export function createDragSession<TPress, THit = TPress>(
     longPress = undefined;
     cancelFrame(pendingFrame);
     pendingFrame = 0;
-    window.removeEventListener("blur", onBlur);
+    listen(false);
     if (pressed) {
       try {
         pressed.element.releasePointerCapture?.(pressed.id);
@@ -125,13 +125,12 @@ export function createDragSession<TPress, THit = TPress>(
         update(hit);
       }
     }
-    const configured = scroll?.();
-    const node = configured === false ? null : (configured ?? scrollParent(root));
-    if (node) {
-      const delta = autoScrollStep(node, lastPoint ?? { x: 0, y: 0 });
-      if (delta.x !== 0 || delta.y !== 0) {
-        node.scrollLeft += delta.x;
-        node.scrollTop += delta.y;
+    // No auto-scroll until the pointer has moved: a long press near an edge waits.
+    if (lastPoint) {
+      const configured = scroll?.();
+      const node = configured === false ? null : (configured ?? scrollParent(root));
+      if (node) {
+        applyAutoScroll(node, lastPoint);
       }
     }
     pendingFrame = scheduleFrame(frameTick);
@@ -166,9 +165,7 @@ export function createDragSession<TPress, THit = TPress>(
     const point = { x: pressed.x, y: pressed.y };
     const hit = hitTest(point);
     if (!beginDrag(pressed.target, hit, point)) {
-      claim.release();
-      claim = null;
-      return false;
+      return false; // every caller then calls `finish()`, which releases the claim
     }
     dragging = true;
     // §4 recipe: a drag is a temporary layer. Escape cancels the drag before
@@ -178,17 +175,33 @@ export function createDragSession<TPress, THit = TPress>(
       dismiss: { escapeKey: true, outsidePress: false },
       onDismiss: abort,
     });
-    window.addEventListener("blur", onBlur);
-    lock = acquireInteractionLock();
+    listen(true);
+    // §13.7: owned by the claim, so cancelling or pruning it unlocks the page.
+    lock = acquireInteractionLock({ gestureId: claim.id });
     // NP9: the single loop drives both the drag updates and auto-scroll.
-    lastPoint = point;
     pendingFrame = scheduleFrame(frameTick);
     return true;
   };
 
-  function onBlur(): void {
-    if (dragging) {
-      abort();
+  // A root removed without `destroy()` never gets its own `pointerup`.
+  function onLostPointer(event: Event): void {
+    if (!root.isConnected) {
+      onCancel(event as PointerEvent);
+    }
+  }
+
+  function onTouchMove(event: Event): void {
+    event.preventDefault();
+  }
+
+  /** The window and document listeners that exist only while a drag runs. */
+  function listen(on: boolean): void {
+    const method = on ? "addEventListener" : "removeEventListener";
+    window[method]("blur", abort);
+    window[method]("pointerup", onLostPointer);
+    window[method]("pointercancel", onLostPointer);
+    if (pressed?.touch) {
+      document[method]("touchmove", onTouchMove, { passive: false });
     }
   }
 

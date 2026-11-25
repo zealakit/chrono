@@ -54,5 +54,5 @@ export function createDragPointer(root: HTMLElement, handlers: DragPointerHandle
     cancel: handlers.cancel,
     scroll: handlers.scroll,
   });
-  return { destroy: session.destroy };
+  return session;
 }

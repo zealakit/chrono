@@ -60,3 +60,12 @@ export function autoScrollStep(
   const x = autoScrollSpeed(point.x - rect.left) * -1 + autoScrollSpeed(rect.right - point.x);
   return { x, y };
 }
+
+/** Scroll `container` one step toward `point`; the caller owns the frame loop. */
+export function applyAutoScroll(container: HTMLElement, point: { x: number; y: number }): void {
+  const delta = autoScrollStep(container, point);
+  if (delta.x !== 0 || delta.y !== 0) {
+    container.scrollLeft += delta.x;
+    container.scrollTop += delta.y;
+  }
+}

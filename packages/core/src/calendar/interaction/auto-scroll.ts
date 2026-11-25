@@ -5,15 +5,9 @@
  * behaviour and its own loop for backwards compatibility. The calendar's own
  * drag uses the drag session's single frame loop instead (NP9).
  */
-import {
-  autoScrollSpeed as genericSpeed,
-  autoScrollStep,
-  cancelFrame,
-  scheduleFrame,
-} from "../../dom/auto-scroll.js";
+import { applyAutoScroll, cancelFrame, scheduleFrame } from "../../dom/auto-scroll.js";
 
-/** `speed(d) = d >= 40 ? 0 : round(20 · (1 − d / 40))` pixels per frame. */
-export const autoScrollSpeed = genericSpeed;
+export { autoScrollSpeed } from "../../dom/auto-scroll.js";
 
 export type AutoScroll = {
   /** Start the loop for the pointer position; call again to move the point. */
@@ -32,11 +26,7 @@ export function createAutoScroll(getContainer: () => HTMLElement | null): AutoSc
     if (!point || !container) {
       return;
     }
-    const delta = autoScrollStep(container, point);
-    if (delta.x !== 0 || delta.y !== 0) {
-      container.scrollLeft += delta.x;
-      container.scrollTop += delta.y;
-    }
+    applyAutoScroll(container, point);
     handle = scheduleFrame(tick);
   };
 

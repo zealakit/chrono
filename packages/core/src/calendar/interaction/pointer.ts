@@ -1,4 +1,5 @@
 import { claimGesture, type GestureClaim } from "@zealakit/ui-engine/internal";
+import { cancelFrame, scheduleFrame } from "../../dom/auto-scroll.js";
 import { elementHitTest, type HitPoint, type HitTarget } from "./hit-test.js";
 
 const LONG_PRESS_MS = 400;
@@ -14,14 +15,6 @@ export type SelectionPointerHandlers = {
   /** Tests pass their own; the default uses `elementHitTest`. */
   hitTest?: (point: HitPoint) => HitTarget | null;
 };
-
-const hasFrames = typeof requestAnimationFrame === "function";
-const schedule = (callback: () => void): number =>
-  hasFrames ? requestAnimationFrame(callback) : (setTimeout(callback, 16) as unknown as number);
-const cancel = (handle: number): void =>
-  hasFrames
-    ? cancelAnimationFrame(handle)
-    : clearTimeout(handle as unknown as ReturnType<typeof setTimeout>);
 
 export type SelectionPointer = { destroy(): void };
 
@@ -71,13 +64,8 @@ export function createSelectionPointer(
       kind: "chrono-calendar-selection",
       pointerId,
       cancel: () => {
-        claim = null;
-        if (!selecting) {
-          return;
-        }
-        selecting = false;
-        clearLongPress();
-        handlers.cancel();
+        claim = null; // the engine already dropped it
+        onPointerCancel();
       },
     });
     if (!held) {
@@ -137,7 +125,7 @@ export function createSelectionPointer(
     if (frame !== 0) {
       return;
     }
-    frame = schedule(() => {
+    frame = scheduleFrame(() => {
       frame = 0;
       const move = lastMove;
       lastMove = undefined;
@@ -188,7 +176,7 @@ export function createSelectionPointer(
       clearLongPress();
       endSelection();
       if (frame !== 0) {
-        cancel(frame);
+        cancelFrame(frame);
         frame = 0;
       }
     },
