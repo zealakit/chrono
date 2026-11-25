@@ -45,7 +45,7 @@
     "lint:fix": "oxlint --fix",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "check": "pnpm build && pnpm typecheck && pnpm test && pnpm lint && pnpm format:check && pnpm check:deps && pnpm check:independence && pnpm check:domains && pnpm check:size",
+    "check": "pnpm build && pnpm typecheck && pnpm test && pnpm lint && pnpm format:check && pnpm check:deps && pnpm check:independence && pnpm check:domains && pnpm check:engine-usage && pnpm check:size",
     "clean": "pnpm -r exec rm -rf dist .next && rm -rf artifacts",
     "dev:vanilla": "pnpm --filter @zealakit/chrono-vanilla-example run dev",
     "dev:react": "pnpm --filter @zealakit/chrono-react-example run dev",
@@ -79,7 +79,8 @@
     "dev:react-overlay": "pnpm --filter @zealakit/chrono-react-overlay-example run dev",
     "dev:vue-overlay": "pnpm --filter @zealakit/chrono-vue-overlay-example run dev",
     "dev:svelte-overlay": "pnpm --filter @zealakit/chrono-svelte-overlay-example run dev",
-    "dev:vanilla-overlay": "pnpm --filter @zealakit/chrono-vanilla-overlay-example run dev"
+    "dev:vanilla-overlay": "pnpm --filter @zealakit/chrono-vanilla-overlay-example run dev",
+    "check:engine-usage": "node scripts/check-engine-usage.mjs"
   },
   "devDependencies": {
     "@types/node": "^24.19.0",

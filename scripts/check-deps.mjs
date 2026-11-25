@@ -27,6 +27,9 @@ const FIELDS = [
 const CORE = "@zealakit/chrono-core";
 /** Peer/dev only while the engine is unpublished (engine D23). */
 const ENGINE = "@zealakit/ui-engine";
+const ENGINE_PEER = "^1.0.0-beta.1";
+/** Published packages that bundle Core, which imports the engine (G1, spec §2.2). */
+const BUNDLES_ENGINE = ["vanilla", "react", "vue", "svelte"];
 const TEST_TOOLING = ["happy-dom"];
 
 /** Picker packages (plan 14 §4): no dependencies; the Chrono adapter and Overlay are peers. */
@@ -162,6 +165,37 @@ export function checkDeps(root) {
           errors.push(`packages/${id} ${field}.${name}: not on the allowlist (plan 02 §2.8)`);
         }
       }
+    }
+  }
+
+  // G1 manifest rules (plan 08-1 Step 1): the engine is a peer, never a
+  // dependency; a package that bundles Core declares it; a picker never does.
+  for (const id of readdirSync(join(root, "packages"))) {
+    const path = join(root, "packages", id, "package.json");
+    if (!existsSync(path)) continue;
+    const manifest = readJson(path);
+    const where = `packages/${id}`;
+    for (const field of ["dependencies", "optionalDependencies"]) {
+      if (manifest[field]?.[ENGINE] !== undefined) {
+        errors.push(
+          `${where} ${field}.${ENGINE}: the engine is a peer only; it is never installed as a dependency (spec §2.2)`,
+        );
+      }
+    }
+    const peer = manifest.peerDependencies?.[ENGINE];
+    const bundlesEngine = BUNDLES_ENGINE.includes(id) || (id.startsWith("picker-") && false);
+    if (bundlesEngine && peer === undefined) {
+      errors.push(
+        `${where} peerDependencies.${ENGINE}: a package that bundles Core must declare the engine peer`,
+      );
+    }
+    if (bundlesEngine && peer !== undefined && peer !== ENGINE_PEER) {
+      errors.push(`${where} peerDependencies.${ENGINE}: "${peer}" is not "${ENGINE_PEER}" (X23)`);
+    }
+    if (id.startsWith("picker-") && peer !== undefined) {
+      errors.push(
+        `${where} peerDependencies.${ENGINE}: a picker does not import the engine; only overlay declares it`,
+      );
     }
   }
 
