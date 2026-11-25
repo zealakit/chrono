@@ -21,9 +21,11 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-function setup() {
+function setup(handleOwner?: string) {
   const root = document.createElement("div");
-  root.innerHTML = '<button data-chrono-key="2026-11-17">cell</button>';
+  root.innerHTML = handleOwner
+    ? `<div data-zealakit-gesture-handle="${handleOwner}"><button data-chrono-key="2026-11-17">cell</button></div>`
+    : '<button data-chrono-key="2026-11-17">cell</button>';
   document.body.append(root);
   const cell = root.querySelector<HTMLElement>("[data-chrono-key]");
   if (!cell) throw new Error("fixture cell missing");
@@ -123,6 +125,25 @@ describe("[CH-DRAG] the selection pointer on the engine gesture claim", () => {
     assert.equal(getActiveGesture()?.kind, "chrono-calendar-selection");
     assert.equal(captured.length, 1);
     dispatch(cell, "pointerup", { x: 10, y: 10, touch: true });
+    assert.equal(getActiveGesture(), null);
+  });
+});
+
+describe("[E25] a marked handle decides which component owns the press", () => {
+  test("[E25] a foreign handle inside the root blocks the selection", () => {
+    const { cell, calls, captured } = setup("dashboard-grid");
+    dispatch(cell, "pointerdown", { x: 10, y: 10 });
+    assert.equal(calls.start, 0, "the foreign handle wins");
+    assert.deepEqual(captured, [], "no capture without a claim");
+    assert.equal(getActiveGesture(), null, "nothing claimed the page");
+  });
+
+  test("[E25] this component's own handle does not block the selection", () => {
+    const { cell, calls } = setup("chrono");
+    dispatch(cell, "pointerdown", { x: 10, y: 10 });
+    assert.equal(calls.start, 1);
+    assert.equal(getActiveGesture()?.kind, "chrono-calendar-selection");
+    dispatch(cell, "pointerup", { x: 20, y: 10 });
     assert.equal(getActiveGesture(), null);
   });
 });

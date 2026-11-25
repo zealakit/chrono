@@ -8,9 +8,11 @@ import { checkDeps } from "../check-deps.mjs";
 function run(manifests, sources = {}) {
   const root = mkdtempSync(join(tmpdir(), "chrono-deps-"));
   try {
+    mkdirSync(join(root, "packages"), { recursive: true });
     for (const [id, manifest] of Object.entries(manifests)) {
-      mkdirSync(join(root, "packages", id), { recursive: true });
-      writeFileSync(join(root, "packages", id, "package.json"), JSON.stringify(manifest));
+      const dir = id.startsWith("examples/") ? join(root, id) : join(root, "packages", id);
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(join(dir, "package.json"), JSON.stringify(manifest));
     }
     for (const [file, text] of Object.entries(sources)) {
       const path = join(root, file);
@@ -168,5 +170,40 @@ test("[X23] Core that does not import /internal keeps the caret peer", () => {
       "packages/core/src/store/store.ts": "export const createStore = () => null;\n",
     }),
     [],
+  );
+});
+
+test("[X3] an example may link the local Overlay pilot as a devDependency", () => {
+  const manifest = {
+    devDependencies: { "@zealakit/overlay-vanilla": "link:../../../overlay/packages/vanilla" },
+  };
+  assert.deepEqual(run({ "examples/calendar-overlay": manifest }), []);
+});
+
+test("[X3] the pilot link is only allowed in examples, as a devDependency, to the matching package", () => {
+  const outside = (manifest) => run({ "examples/bad-example": manifest });
+  assert.match(
+    outside({
+      dependencies: { "@zealakit/overlay-vanilla": "link:../../../overlay/packages/vanilla" },
+    })[0],
+    /outside the repository/,
+  );
+  assert.match(
+    outside({ devDependencies: { "@zealakit/overlay-vanilla": "link:../../../../elsewhere" } })[0],
+    /outside the repository/,
+  );
+  assert.match(
+    outside({
+      devDependencies: { "@zealakit/overlay-vue": "link:../../../overlay/packages/vanilla" },
+    })[0],
+    /outside the repository/,
+  );
+  assert.match(
+    run({
+      vanilla: {
+        devDependencies: { "@zealakit/overlay-vanilla": "link:../../../overlay/packages/vanilla" },
+      },
+    })[0],
+    /never depend on Overlay/,
   );
 });

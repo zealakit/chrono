@@ -1,4 +1,5 @@
 import { createDragSession } from "../../dom/drag-session.js";
+import { hasForeignGestureHandle } from "./gesture-handle.js";
 import { elementHitTest, type HitPoint, type HitTarget } from "./hit-test.js";
 import type { EditKind } from "./drag-keyboard.js";
 
@@ -31,6 +32,10 @@ export function createDragPointer(root: HTMLElement, handlers: DragPointerHandle
     root,
     gestureKind: "chrono-calendar-drag",
     press: (event) => {
+      // E25: another owner's marked handle on the way to our root wins.
+      if (hasForeignGestureHandle(event, root, "chrono")) {
+        return null;
+      }
       const element = (event.target as Element | null)?.closest?.("[data-chrono-event-key]");
       if (!element || !root.contains(element)) {
         return null;

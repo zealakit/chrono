@@ -1,5 +1,6 @@
 import { claimGesture, type GestureClaim } from "@zealakit/ui-engine/internal";
 import { cancelFrame, scheduleFrame } from "../../dom/auto-scroll.js";
+import { hasForeignGestureHandle } from "./gesture-handle.js";
 import { elementHitTest, type HitPoint, type HitTarget } from "./hit-test.js";
 
 const LONG_PRESS_MS = 400;
@@ -90,6 +91,10 @@ export function createSelectionPointer(
   const onPointerDown = (event: PointerEvent): void => {
     if (event.button !== 0 || handlers.ignore?.(event)) {
       return; // primary button only: a context-menu click never selects
+    }
+    // E25: another owner's marked handle on the way to our root wins.
+    if (hasForeignGestureHandle(event, root, "chrono")) {
+      return;
     }
     const target = hitTest({ x: event.clientX, y: event.clientY });
     if (!target) {

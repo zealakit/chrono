@@ -328,6 +328,9 @@ importers:
         specifier: workspace:*
         version: link:../../packages/vanilla
     devDependencies:
+      '@zealakit/overlay-vanilla':
+        specifier: link:../../../overlay/packages/vanilla
+        version: link:../../../overlay/packages/vanilla
       typescript:
         specifier: ^6.0.3
         version: 6.0.3

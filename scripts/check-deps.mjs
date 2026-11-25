@@ -244,6 +244,17 @@ export function checkDeps(root) {
         if (!match) continue;
         // The unpublished engine is linked during development (engine D23).
         if (name === ENGINE && field === "devDependencies") continue;
+        // X3: an example app may link the local Overlay pilot instead of npm overlay-*.
+        const overlayPilot = /^@zealakit\/overlay-(\w+)$/.exec(name);
+        if (
+          overlayPilot &&
+          field === "devDependencies" &&
+          where.startsWith("examples") &&
+          resolve(dirname(path), match[2]) ===
+            resolve(root, "..", "overlay", "packages", overlayPilot[1])
+        ) {
+          continue;
+        }
         const target = resolve(dirname(path), match[2]);
         if (target !== root && !target.startsWith(root + sep)) {
           errors.push(
