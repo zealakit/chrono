@@ -31,17 +31,6 @@ const INTERNAL_PEER_RANGE = "~1.0.0-beta.1";
  */
 const ALLOW_LIST = [
   {
-    file: "packages/core/src/foundation/store/global-state.ts",
-    rule: "global-state",
-    reason:
-      "the page-global state module is deleted by 08-2, when the drag lock becomes the engine gesture claim",
-  },
-  {
-    file: "packages/core/src/calendar/interaction/drag-pointer.ts",
-    rule: "global-state",
-    reason: "the one-drag-per-page lock is replaced by the engine claimGesture in 08-2",
-  },
-  {
     file: "packages/core/src/calendar/controllers/calendar-controller.ts",
     rule: "live-region",
     reason:
@@ -173,15 +162,23 @@ for (const file of sourceFiles()) {
   }
 }
 
-// X23: a package that imports the engine /internal subpath pins the minor.
+// X23: a package whose *built* output imports the engine /internal subpath (its
+// own source, or the Core it vendors into its tarball) pins the minor.
+const CORE = "@zealakit/chrono-core";
 for (const name of readdirSync(path.join(rootDir, "packages"))) {
   const manifestPath = path.join(rootDir, "packages", name, "package.json");
   if (!existsSync(manifestPath)) continue;
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-  const sources = walk(path.join(rootDir, "packages", name, "src"));
-  const importsInternal = sources.some((file) =>
-    /@zealakit\/ui-engine\/internal/.test(readFileSync(file, "utf8")),
-  );
+  const sourceText = (dir) =>
+    walk(dir)
+      .map((file) => readFileSync(file, "utf8"))
+      .join("\n");
+  const bundled =
+    manifest.dependencies?.[CORE] !== undefined
+      ? sourceText(path.join(rootDir, "packages", "core", "src"))
+      : "";
+  const combined = `${sourceText(path.join(rootDir, "packages", name, "src"))}\n${bundled}`;
+  const importsInternal = combined.includes(`${ENGINE}/internal`);
   if (
     manifest.private !== true &&
     importsInternal &&
@@ -189,7 +186,7 @@ for (const name of readdirSync(path.join(rootDir, "packages"))) {
   ) {
     fail(
       "NS1",
-      `packages/${name}/package.json: imports /internal but does not pin "${INTERNAL_PEER_RANGE}" (X23)`,
+      `packages/${name}/package.json: imports /internal (possibly through bundled Core) but does not pin "${INTERNAL_PEER_RANGE}" (X23)`,
     );
   }
 }

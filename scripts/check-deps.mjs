@@ -28,6 +28,8 @@ const CORE = "@zealakit/chrono-core";
 /** Peer/dev only while the engine is unpublished (engine D23). */
 const ENGINE = "@zealakit/ui-engine";
 const ENGINE_PEER = "^1.0.0-beta.1";
+/** X23: a package whose built output imports the engine `/internal` pins the minor. */
+const INTERNAL_PEER = "~1.0.0-beta.1";
 /** Published packages that bundle Core, which imports the engine (G1, spec §2.2). */
 const BUNDLES_ENGINE = ["vanilla", "react", "vue", "svelte"];
 const TEST_TOOLING = ["happy-dom"];
@@ -142,6 +144,26 @@ function findManifests(dir) {
 
 const PATH_PROTOCOL = /^(link|file|portal):(.*)$/;
 
+const SOURCE_EXT = /\.(?:d\.ts|ts|tsx|mts|js|mjs|svelte|vue)$/;
+
+/** All source text of a package's `src` tree (empty when it does not exist). */
+function sourceText(dir) {
+  if (!existsSync(dir)) return "";
+  const files = [];
+  const walk = (current) => {
+    for (const entry of readdirSync(current, { withFileTypes: true })) {
+      if (entry.name.startsWith(".") || entry.name === "node_modules" || entry.name === "dist") {
+        continue;
+      }
+      const full = join(current, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (SOURCE_EXT.test(entry.name)) files.push(full);
+    }
+  };
+  walk(dir);
+  return files.map((file) => readFileSync(file, "utf8")).join("\n");
+}
+
 /** Every dependency problem under `root`, one line each. */
 export function checkDeps(root) {
   const errors = [];
@@ -183,14 +205,27 @@ export function checkDeps(root) {
       }
     }
     const peer = manifest.peerDependencies?.[ENGINE];
-    const bundlesEngine = BUNDLES_ENGINE.includes(id);
+    // A published adapter vendors Core into its tarball, so it imports whatever
+    // Core imports, including `/internal` (follow bundled imports, not only the
+    // package's own src). X23 then requires the pinned minor.
+    const ownSources = sourceText(join(root, "packages", id, "src"));
+    const bundledSources =
+      manifest.dependencies?.[CORE] !== undefined
+        ? sourceText(join(root, "packages", "core", "src"))
+        : "";
+    const importsInternal = `${ownSources}\n${bundledSources}`.includes(`${ENGINE}/internal`);
+    const bundlesEngine =
+      manifest.private !== true && (BUNDLES_ENGINE.includes(id) || importsInternal);
+    const expectedPeer = importsInternal ? INTERNAL_PEER : ENGINE_PEER;
     if (bundlesEngine && peer === undefined) {
       errors.push(
         `${where} peerDependencies.${ENGINE}: a package that bundles Core must declare the engine peer`,
       );
     }
-    if (bundlesEngine && peer !== undefined && peer !== ENGINE_PEER) {
-      errors.push(`${where} peerDependencies.${ENGINE}: "${peer}" is not "${ENGINE_PEER}" (X23)`);
+    if (bundlesEngine && peer !== undefined && peer !== expectedPeer) {
+      errors.push(
+        `${where} peerDependencies.${ENGINE}: "${peer}" is not "${expectedPeer}" (X23${importsInternal ? ", imports /internal through bundled Core" : ""})`,
+      );
     }
     if (id.startsWith("picker-") && peer !== undefined) {
       errors.push(

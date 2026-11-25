@@ -1,16 +1,21 @@
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { checkDeps } from "../check-deps.mjs";
 
-function run(manifests) {
+function run(manifests, sources = {}) {
   const root = mkdtempSync(join(tmpdir(), "chrono-deps-"));
   try {
     for (const [id, manifest] of Object.entries(manifests)) {
       mkdirSync(join(root, "packages", id), { recursive: true });
       writeFileSync(join(root, "packages", id, "package.json"), JSON.stringify(manifest));
+    }
+    for (const [file, text] of Object.entries(sources)) {
+      const path = join(root, file);
+      mkdirSync(dirname(path), { recursive: true });
+      writeFileSync(path, text);
     }
     return checkDeps(root);
   } finally {
@@ -118,4 +123,46 @@ test("[G1] a picker never declares the engine", () => {
     },
   });
   assert.ok(errors.some((error) => /a picker does not import the engine/.test(error)));
+});
+
+test("[X23] a bundled Core that imports /internal makes the adapter pin the minor", () => {
+  const core = {
+    private: true,
+    devDependencies: { "@zealakit/ui-engine": "link:../../../ui-engine" },
+  };
+  const sources = {
+    "packages/core/src/region/controller.ts":
+      'import { createRegion } from "@zealakit/ui-engine/internal";\nexport const x = createRegion;\n',
+  };
+  const adapter = (peer) => ({
+    dependencies: { "@zealakit/chrono-core": "workspace:^" },
+    peerDependencies: { "@zealakit/ui-engine": peer },
+  });
+  const manifests = { core, react: adapter("^1.0.0-beta.1") };
+  const errors = run(manifests, sources);
+  assert.ok(
+    errors.some((error) => /is not "~1\.0\.0-beta\.1"/.test(error)),
+    `expected the caret peer to fail, got: ${errors.join("; ")}`,
+  );
+  assert.deepEqual(
+    run({ core, react: adapter("~1.0.0-beta.1") }, sources),
+    [],
+    "the pinned minor passes",
+  );
+});
+
+test("[X23] Core that does not import /internal keeps the caret peer", () => {
+  const manifests = {
+    core: { private: true },
+    react: {
+      dependencies: { "@zealakit/chrono-core": "workspace:^" },
+      peerDependencies: { "@zealakit/ui-engine": "^1.0.0-beta.1" },
+    },
+  };
+  assert.deepEqual(
+    run(manifests, {
+      "packages/core/src/store/store.ts": "export const createStore = () => null;\n",
+    }),
+    [],
+  );
 });

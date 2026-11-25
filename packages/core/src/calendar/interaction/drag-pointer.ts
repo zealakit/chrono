@@ -1,4 +1,4 @@
-import { getGlobalState } from "../../foundation/index.js";
+import { claimGesture, type GestureClaim } from "@zealakit/ui-engine/internal";
 import { type AutoScroll, createAutoScroll, scrollParent } from "./auto-scroll.js";
 import { elementHitTest, type HitPoint, type HitTarget } from "./hit-test.js";
 import type { EditKind } from "./drag-keyboard.js";
@@ -30,9 +30,6 @@ const unframe = (handle: number): void =>
     ? cancelAnimationFrame(handle)
     : clearTimeout(handle as unknown as ReturnType<typeof setTimeout>);
 
-/** One drag per page, even with two calendars or two copies of core (plan 09 M13). */
-const lock = () => getGlobalState("calendar-drag", () => ({ owner: null as symbol | null }));
-
 /**
  * Pointer pipeline for moving and resizing events (plan 09 M7, M13, M14): primary button
  * only, a 4 px threshold (touch: a 400 ms long press), one active drag per page, throttled
@@ -40,7 +37,7 @@ const lock = () => getGlobalState("calendar-drag", () => ({ owner: null as symbo
  */
 export function createDragPointer(root: HTMLElement, handlers: DragPointerHandlers): DragPointer {
   const hitTest = handlers.hitTest ?? elementHitTest;
-  const token = Symbol("drag");
+  let claim: GestureClaim | null = null;
   let pressed: {
     kind: EditKind;
     key: string;
@@ -83,7 +80,8 @@ export function createDragPointer(root: HTMLElement, handlers: DragPointerHandle
         // The pointer may already be gone.
       }
     }
-    if (lock().owner === token) lock().owner = null;
+    claim?.release();
+    claim = null;
     pressed = null;
     dragging = false;
     last = undefined;
@@ -91,19 +89,35 @@ export function createDragPointer(root: HTMLElement, handlers: DragPointerHandle
 
   const begin = (): boolean => {
     if (!pressed || dragging) return false;
-    if (lock().owner !== null) return false;
-    const target = hitTest({ x: pressed.x, y: pressed.y });
-    if (!target || !handlers.begin(pressed.kind, pressed.key, target)) return false;
-    lock().owner = token;
-    dragging = true;
-    document.addEventListener("selectstart", onSelectStart);
-    if (pressed.touch) document.addEventListener("touchmove", onTouchMove, { passive: false });
-    window.addEventListener("blur", onBlur);
+    // §13.2: the first claimant wins. A null claim means another part of the
+    // page owns the gesture, so we neither capture nor start.
+    const held = claimGesture({
+      element: root,
+      kind: "chrono-calendar-drag",
+      pointerId: pressed.id,
+      cancel: () => {
+        handlers.cancel();
+        finish();
+      },
+    });
+    if (!held) return false;
+    claim = held;
+    // E23: pointer capture happens only after the claim is ours.
     try {
       pressed.element.setPointerCapture?.(pressed.id);
     } catch {
       // setPointerCapture throws for inactive pointers.
     }
+    const target = hitTest({ x: pressed.x, y: pressed.y });
+    if (!target || !handlers.begin(pressed.kind, pressed.key, target)) {
+      claim.release();
+      claim = null;
+      return false;
+    }
+    dragging = true;
+    document.addEventListener("selectstart", onSelectStart);
+    if (pressed.touch) document.addEventListener("touchmove", onTouchMove, { passive: false });
+    window.addEventListener("blur", onBlur);
     const container = handlers.scroll?.();
     if (container !== false) {
       scroller = createAutoScroll(() => container ?? scrollParent(root));

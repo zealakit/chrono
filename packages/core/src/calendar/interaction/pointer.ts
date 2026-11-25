@@ -1,3 +1,4 @@
+import { claimGesture, type GestureClaim } from "@zealakit/ui-engine/internal";
 import { elementHitTest, type HitPoint, type HitTarget } from "./hit-test.js";
 
 const LONG_PRESS_MS = 400;
@@ -36,6 +37,7 @@ export function createSelectionPointer(
 ): SelectionPointer {
   const hitTest = handlers.hitTest ?? elementHitTest;
   let selecting = false;
+  let claim: GestureClaim | null = null;
   let longPressTimer: ReturnType<typeof setTimeout> | undefined;
   let frame = 0;
   let startX = 0;
@@ -47,6 +49,54 @@ export function createSelectionPointer(
       clearTimeout(longPressTimer);
       longPressTimer = undefined;
     }
+  };
+
+  /**
+   * Start a selection through the engine gesture claim (08-2 Step 2). The
+   * selection has no movement threshold today, so it claims on the press
+   * itself: it wins over an outer handle unless that handle is marked (E25),
+   * exactly like any innermost interactive element (§13.3). Capture only
+   * happens after the claim is ours (E23).
+   */
+  const beginSelection = (
+    target: HitTarget,
+    pointerId: number,
+    element: Element | null,
+  ): boolean => {
+    if (selecting || claim) {
+      return false;
+    }
+    const held = claimGesture({
+      element: root,
+      kind: "chrono-calendar-selection",
+      pointerId,
+      cancel: () => {
+        claim = null;
+        if (!selecting) {
+          return;
+        }
+        selecting = false;
+        clearLongPress();
+        handlers.cancel();
+      },
+    });
+    if (!held) {
+      return false;
+    }
+    claim = held;
+    try {
+      element?.setPointerCapture?.(pointerId);
+    } catch {
+      // setPointerCapture throws for inactive pointers.
+    }
+    selecting = true;
+    handlers.start(target);
+    return true;
+  };
+
+  const endSelection = (): void => {
+    claim?.release();
+    claim = null;
   };
 
   const onPointerDown = (event: PointerEvent): void => {
@@ -63,15 +113,11 @@ export function createSelectionPointer(
       clearLongPress();
       longPressTimer = setTimeout(() => {
         longPressTimer = undefined;
-        selecting = true;
-        (event.target as Element | null)?.setPointerCapture?.(event.pointerId);
-        handlers.start(target);
+        beginSelection(target, event.pointerId, event.target as Element | null);
       }, LONG_PRESS_MS);
       return;
     }
-    selecting = true;
-    (event.target as Element | null)?.setPointerCapture?.(event.pointerId);
-    handlers.start(target);
+    beginSelection(target, event.pointerId, event.target as Element | null);
   };
 
   const onPointerMove = (event: PointerEvent): void => {
@@ -114,6 +160,7 @@ export function createSelectionPointer(
       return;
     }
     selecting = false;
+    endSelection();
     handlers.confirm();
   };
 
@@ -123,6 +170,7 @@ export function createSelectionPointer(
       return;
     }
     selecting = false;
+    endSelection();
     handlers.cancel();
   };
 
@@ -138,6 +186,7 @@ export function createSelectionPointer(
       root.removeEventListener("pointerup", onPointerUp);
       root.removeEventListener("pointercancel", onPointerCancel);
       clearLongPress();
+      endSelection();
       if (frame !== 0) {
         cancel(frame);
         frame = 0;
