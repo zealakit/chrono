@@ -279,3 +279,59 @@ describe("[CH-DOM] drag session and auto-scroll", () => {
     assert.equal(scrollParent(child), parent);
   });
 });
+
+describe("[CH-DOM] drag-session NFR rows", () => {
+  test("[CH-DOM-11] NP1: no document or window listener exists without a drag", () => {
+    const added: string[] = [];
+    const removed: string[] = [];
+    const documentAdd = document.addEventListener.bind(document);
+    const documentRemove = document.removeEventListener.bind(document);
+    const windowAdd = window.addEventListener.bind(window);
+    const windowRemove = window.removeEventListener.bind(window);
+    const spy = (target: Document | Window, add: unknown, remove: unknown, label: string) => {
+      const boundAdd = add as (type: string, ...rest: unknown[]) => void;
+      const boundRemove = remove as (type: string, ...rest: unknown[]) => void;
+      Object.assign(target, {
+        addEventListener: (type: string, ...rest: unknown[]) => {
+          added.push(`${label}:${type}`);
+          boundAdd(type, ...rest);
+        },
+        removeEventListener: (type: string, ...rest: unknown[]) => {
+          removed.push(`${label}:${type}`);
+          boundRemove(type, ...rest);
+        },
+      });
+    };
+    spy(document, documentAdd, documentRemove, "document");
+    spy(window, windowAdd, windowRemove, "window");
+    try {
+      const { handle, calls } = setup();
+      assert.deepEqual(added, [], "mounting a session adds no listener");
+      pointer(handle, "pointerdown", { x: 10, y: 10 });
+      pointer(handle, "pointermove", { x: 30, y: 10 });
+      assert.equal(calls.begin, 1);
+      const dragListeners = added.filter((entry) => entry !== "");
+      pointer(handle, "pointerup", { x: 30, y: 10 });
+      const stillAdded = dragListeners.filter((entry) => !removed.includes(entry));
+      assert.deepEqual(stillAdded, [], `listeners left after drop: ${stillAdded.join(", ")}`);
+    } finally {
+      document.addEventListener = documentAdd;
+      document.removeEventListener = documentRemove;
+      window.addEventListener = windowAdd;
+      window.removeEventListener = windowRemove;
+    }
+  });
+
+  test("[CH-DOM-12] NP4: 1,000 drag start/cancel cycles leave no active gesture", () => {
+    const { handle, calls } = setup();
+    for (let cycle = 0; cycle < 1000; cycle += 1) {
+      pointer(handle, "pointerdown", { x: 10, y: 10, id: (cycle % 5) + 1 });
+      pointer(handle, "pointermove", { x: 30, y: 10, id: (cycle % 5) + 1 });
+      pointer(handle, "pointercancel", { x: 30, y: 10, id: (cycle % 5) + 1 });
+      assert.ok(getActiveGesture() === null, `cycle ${cycle} left a gesture owner`);
+    }
+    assert.equal(calls.begin, 1000);
+    assert.equal(calls.cancel, 1000);
+    assert.equal(calls.drop, 0);
+  });
+});

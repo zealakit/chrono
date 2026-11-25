@@ -1,0 +1,44 @@
+# Drag on the engine gesture coordinator (08-2)
+
+Status: **done** for Steps 1–4. Release note for the engine peer range change.
+
+## What changed
+
+- **One drag per page comes from the engine.** `calendar/interaction/drag-pointer.ts` no longer
+  keeps a page-global `calendar-drag` lock: it claims `@zealakit/ui-engine/internal`'s
+  `claimGesture({ kind: "chrono-calendar-drag" })` when the movement threshold is crossed (touch:
+  after the 400 ms long press), captures the pointer **after** the claim (E23), and releases the
+  claim on drop, cancel, `destroy()` or when the engine prunes a removed calendar (E19). The
+  selection pipeline claims too (`kind: "chrono-calendar-selection"`; it starts on the press with
+  no threshold today, so it wins over an outer handle unless that handle is marked, E25).
+- **Escape cancels a drag.** While a pointer drag is active, a temporary engine layer
+  (`dismiss: { escapeKey: true, outsidePress: false }`) is on top, so the first Escape cancels the
+  drag and leaves any popover below it open; a second Escape reaches the popover. Outside presses
+  never end a drag.
+- **Global state is gone.** `foundation/store/global-state.ts` and its test are deleted; no Chrono
+  package keeps page-global state any more.
+- **Generic drag mechanics moved into `src/dom/`** (`dom/drag-session.ts`, `dom/auto-scroll.ts`,
+  candidates A.4, D35): threshold, long press, claim, capture, Escape layer, one frame loop (move +
+  auto-scroll, NP9), click suppression, interaction lock, idempotent cleanup. `drag-pointer.ts` is
+  calendar wiring only; the published `createAutoScroll`/`autoScrollSpeed` helpers keep their
+  behaviour and stay in the calendar API.
+
+## Release note (peer range)
+
+Because `@zealakit/chrono-core` now imports `@zealakit/ui-engine/internal`, every published
+adapter (**vanilla, react, vue, svelte**) declares the engine peer as **`~1.0.0-beta.1`** instead of
+`^1.0.0-beta.1` (X23: a package whose built output imports `/internal` pins the engine minor; a
+caret range could silently pull an engine minor that changes the coordinator). The four picker
+packages do not import the engine and keep no engine peer. No version is set here (D23).
+
+## Verification
+
+- `pnpm check` green (core + four adapters + four pickers; `check:deps`, `check:domains`,
+  `check:engine-usage`, `check:size` with its binding ceilings; the new `src/dom/` rules are
+  enforced by `check:domains`).
+- `[CH-DRAG-1…9]` unchanged and green; new `[CH-DRAG-10…15]`, `[§13.2]`, `[E18]`, `[E19]` and
+  `[CH-DOM-1…12]` tests. `pnpm check` output and the mutation proofs are in
+  `_plans/evidence/08/NFR.md`.
+- Every published package was packed after the last source change and its tarball was inspected:
+  adapters `peer ~1.0.0-beta.1`, no engine/Core in `dependencies`, `dist` imports the engine and
+  `/internal` as external peers only; pickers have no engine peer and no engine import in `dist`.
