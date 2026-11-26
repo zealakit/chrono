@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
-import { registerHooks } from "node:module";
-import { fileURLToPath } from "node:url";
+import { createRequire, registerHooks } from "node:module";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { compile } from "svelte/compiler";
 import { Window } from "happy-dom";
 
@@ -48,8 +48,36 @@ for (const [key, value] of Object.entries(values)) {
   }
 }
 
+/**
+ * The Overlay pilot is a `link:` dependency (X3); its `.svelte` files import the
+ * Overlay workspace's Svelte runtime. Pin Svelte imports from the pilot to the
+ * copy installed here so a picker app runs one Svelte runtime.
+ */
+const requireFromHere = createRequire(import.meta.url);
+const sveltePackages: Record<string, string> = {};
+for (const name of [
+  "svelte",
+  "svelte/internal",
+  "svelte/internal/client",
+  "svelte/store",
+  "svelte/reactivity",
+]) {
+  try {
+    sveltePackages[name] = pathToFileURL(requireFromHere.resolve(name)).href;
+  } catch {
+    // Not every subpath is exported at run time (types-only subpaths).
+  }
+}
+
 /** Compile `.svelte` files on import so tests can load the built components. */
 registerHooks({
+  resolve(specifier, context, nextResolve) {
+    const target = sveltePackages[specifier];
+    if (target && context.parentURL?.includes("/overlay/")) {
+      return { url: target, shortCircuit: true };
+    }
+    return nextResolve(specifier, context);
+  },
   load(url, context, nextLoad) {
     if (url.endsWith(".svelte")) {
       const filename = fileURLToPath(url);

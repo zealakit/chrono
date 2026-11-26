@@ -431,8 +431,8 @@ importers:
         specifier: workspace:^
         version: link:../react
       '@zealakit/overlay-react':
-        specifier: ^1.0.0
-        version: 1.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: link:../../../overlay/packages/react
+        version: link:../../../overlay/packages/react
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
@@ -452,8 +452,8 @@ importers:
         specifier: workspace:^
         version: link:../svelte
       '@zealakit/overlay-svelte':
-        specifier: ^1.0.0
-        version: 1.0.0(svelte@5.57.3)
+        specifier: link:../../../overlay/packages/svelte
+        version: link:../../../overlay/packages/svelte
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
@@ -470,8 +470,8 @@ importers:
         specifier: workspace:^
         version: link:../vanilla
       '@zealakit/overlay-vanilla':
-        specifier: ^1.0.0
-        version: 1.0.0
+        specifier: link:../../../overlay/packages/vanilla
+        version: link:../../../overlay/packages/vanilla
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
@@ -485,8 +485,8 @@ importers:
         specifier: workspace:^
         version: link:../vue
       '@zealakit/overlay-vue':
-        specifier: ^1.0.0
-        version: 1.0.0(vue@3.5.45(typescript@6.0.3))
+        specifier: link:../../../overlay/packages/vue
+        version: link:../../../overlay/packages/vue
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4

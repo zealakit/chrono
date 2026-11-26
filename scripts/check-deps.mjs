@@ -245,12 +245,15 @@ export function checkDeps(root) {
         if (!match) continue;
         // The unpublished engine is linked during development (engine D23).
         if (name === ENGINE && field === "devDependencies") continue;
-        // X3: an example app may link the local Overlay pilot instead of npm overlay-*.
+        // X3: an example app or the matching picker package may link the local
+        // Overlay pilot instead of npm overlay-*.
         const overlayPilot = /^@zealakit\/overlay-(\w+)$/.exec(name);
+        const pickerId = /^packages\/(picker-(\w+))\/package\.json$/.exec(where);
+        const isPickerFor = pickerId !== null && pickerId[2] === overlayPilot?.[1];
         if (
           overlayPilot &&
           field === "devDependencies" &&
-          where.startsWith("examples") &&
+          (where.startsWith("examples") || isPickerFor) &&
           resolve(dirname(path), match[2]) ===
             resolve(root, "..", "overlay", "packages", overlayPilot[1])
         ) {

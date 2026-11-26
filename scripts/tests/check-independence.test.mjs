@@ -84,3 +84,24 @@ test("[X3] script tests are scanned too", () => {
   assert.equal(result.status, 1, result.stdout);
   assert.match(result.stderr, /scripts\/tests\/probe\.mjs:1/);
 });
+
+test("[X3] a picker may link the matching local Overlay pilot", () => {
+  assert.equal(
+    isSiblingReference(
+      "packages/picker-vanilla/package.json",
+      `    "@zealakit/overlay-vanilla": "link:${UP}/overlay/packages/vanilla",`,
+    ),
+    false,
+  );
+  assert.equal(
+    isSiblingReference(
+      "packages/picker-vanilla/package.json",
+      `    "@zealakit/overlay-vue": "link:${UP}/overlay/packages/vue",`,
+    ),
+    true,
+  );
+  assert.equal(
+    isSiblingReference("packages/vanilla/package.json", `link:${UP}/overlay/packages/vanilla`),
+    true,
+  );
+});

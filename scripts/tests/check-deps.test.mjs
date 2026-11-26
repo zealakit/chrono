@@ -237,3 +237,30 @@ test("[guard] check:deps fails on a real violation, also through a symlinked pat
   );
   assert.equal(clean.status, 0, clean.stderr);
 });
+
+test("[X3] a picker may link the matching local Overlay pilot as a devDependency", () => {
+  assert.deepEqual(
+    run({
+      "picker-vanilla": {
+        devDependencies: { "@zealakit/overlay-vanilla": `link:${UP}/overlay/packages/vanilla` },
+      },
+    }),
+    [],
+  );
+  assert.match(
+    run({
+      "picker-vanilla": {
+        devDependencies: { "@zealakit/overlay-vue": `link:${UP}/overlay/packages/vue` },
+      },
+    })[0],
+    /overlay-vue/,
+  );
+  assert.match(
+    run({
+      "picker-vanilla": {
+        dependencies: { "@zealakit/overlay-vanilla": `link:${UP}/overlay/packages/vanilla` },
+      },
+    })[0],
+    /never depend on Overlay/,
+  );
+});
