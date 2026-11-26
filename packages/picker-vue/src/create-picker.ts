@@ -209,7 +209,12 @@ export function createPicker(config: PickerConfig) {
               if (event.altKey && event.key === "ArrowDown") {
                 event.preventDefault();
                 picker.setOpen(true, "input-key");
-              } else if (event.key === "Escape" && picker.open.value) {
+              } else if (
+                event.key === "Escape" &&
+                !event.isComposing &&
+                event.keyCode !== 229 &&
+                picker.open.value
+              ) {
                 event.preventDefault();
                 picker.setOpen(false, "escape");
               }
@@ -270,7 +275,12 @@ export function createPicker(config: PickerConfig) {
             },
             onKeydown: (event: KeyboardEvent) => {
               // The panel consumes Escape while a range preview is active (P13).
-              if (event.key === "Escape" && !event.defaultPrevented) {
+              if (
+                event.key === "Escape" &&
+                !event.isComposing &&
+                event.keyCode !== 229 &&
+                !event.defaultPrevented
+              ) {
                 event.preventDefault();
                 picker.setOpen(false, "escape");
               }

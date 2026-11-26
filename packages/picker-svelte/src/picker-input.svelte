@@ -15,6 +15,8 @@ const Input = picker.config.Input;
 function keydown(event: KeyboardEvent): void {
   (onkeydown as ((e: KeyboardEvent) => void) | undefined)?.(event);
   if (event.defaultPrevented) return;
+  // E2: Escape during an IME composition is not an Escape.
+  if (event.isComposing || event.keyCode === 229) return;
   if (event.altKey && event.key === "ArrowDown") {
     event.preventDefault();
     picker.setOpen(true, "input-key");

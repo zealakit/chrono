@@ -288,6 +288,8 @@ export function createPicker<V, InputP extends object, PanelP extends object>(
         onKeyDown={(event: ReactKeyboardEvent<HTMLElement>) => {
           onKeyDown?.(event);
           if (event.defaultPrevented) return;
+          // E2: Escape during an IME composition is not an Escape.
+          if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
           if (event.altKey && event.key === "ArrowDown") {
             event.preventDefault();
             picker.setOpen(true, "input-key");
@@ -339,6 +341,8 @@ export function createPicker<V, InputP extends object, PanelP extends object>(
         ref={composeRefs(ref as Ref<HTMLDivElement>, picker.contentRef as Ref<HTMLDivElement>)}
         onKeyDown={(event: ReactKeyboardEvent<HTMLDivElement>) => {
           onKeyDown?.(event);
+          // E2: Escape during an IME composition is not an Escape.
+          if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
           // The panel consumes Escape while a range preview is active (P13).
           if (event.key === "Escape" && !event.defaultPrevented) {
             event.preventDefault();

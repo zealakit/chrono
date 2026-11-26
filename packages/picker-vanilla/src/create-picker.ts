@@ -178,6 +178,8 @@ export function createPicker(
   const onFieldKey = (event: Event): void => {
     const key = event as KeyboardEvent;
     if (key.defaultPrevented) return;
+    // E2: Escape during an IME composition is not an Escape.
+    if (key.isComposing || key.keyCode === 229) return;
     if (key.altKey && key.key === "ArrowDown") {
       key.preventDefault();
       reason = "input-key";
@@ -190,6 +192,8 @@ export function createPicker(
   const onContentKey = (event: Event): void => {
     // The panel consumes Escape while a range preview is active (P13).
     const key = event as KeyboardEvent;
+    // E2: Escape during an IME composition is not an Escape.
+    if (key.isComposing || key.keyCode === 229) return;
     if (key.key === "Escape" && !key.defaultPrevented) {
       key.preventDefault();
       closeWith("escape");

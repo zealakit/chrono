@@ -15,6 +15,8 @@ if (!picker) {
 
 function keydown(event: KeyboardEvent): void {
   (onkeydown as ((e: KeyboardEvent) => void) | undefined)?.(event);
+  // E2: Escape during an IME composition is not an Escape.
+  if (event.isComposing || event.keyCode === 229) return;
   // The panel consumes Escape while a range preview is active (P13).
   if (event.key === "Escape" && !event.defaultPrevented) {
     event.preventDefault();
