@@ -1,6 +1,6 @@
 # Pickers on the engine-based Overlay (08-3)
 
-Status: **done** (Steps 1–3; Step 4 evidence in `_plans/evidence/G1.md`). Release note for the picker
+Status: **in progress** (Steps 1–3 done; open rows under Verification; Step 4 evidence in `_plans/evidence/G1.md`). Release note for the picker
 requirement and the IME fix.
 
 ## What changed
@@ -12,10 +12,14 @@ requirement and the IME fix.
 - **A picker app installs the engine once.** `@zealakit/chrono-<fw>` and `@zealakit/overlay-<fw>`
   both peer-depend on `@zealakit/ui-engine`, so the app installs it alongside the picker; the
   README install lines list it.
-- **IME Escape (behaviour fix).** `Escape` during an IME composition no longer closes a picker.
-  The pickers own Escape (`dismissOnEscape` is off), and their field/content key handlers now
-  ignore `isComposing`/`keyCode 229` events, matching engine E2. Regression tests:
-  `[CH-PICK-6]` in every picker package. No public API, ARIA or DOM change.
+- **Escape (behaviour change).** All four pickers now let Overlay dismiss them on Escape
+  (`dismissOnEscape` is **on**; before, it was off). Escape now closes an open picker from its
+  trigger, its field, its panel, or anywhere else on the page while the picker is the top layer,
+  and `onOpenChange` reports `"escape"`. A range preview still takes the first Escape.
+- **IME Escape (behaviour fix).** `Escape` during an IME composition no longer closes a picker
+  (engine E2). Regression tests: `[CH-PICK-6]` in every picker package.
+- **Vue, controlled `open`.** A picker the app opens closes again from its trigger and from Escape.
+- No public API, ARIA or DOM change.
 
 ## Release note (cumulative, unreleased)
 
@@ -28,9 +32,10 @@ requirement and the IME fix.
 ## Verification
 
 `pnpm check` and `pnpm readme:check` green in `chrono`. `[CH-PICK-1…7]` per picker: items 3 and 5
-do not apply (one popover; no calendar drag surface); item 4 is covered for vanilla/React and open
-for Vue/Svelte (the happy-dom Dialog mount hangs, recorded in `_plans/evidence/08/NFR.md`); item 7
+do not apply (one popover; no calendar drag surface); item 4 is covered for vanilla, React and Vue,
+and open for Svelte; item 7
 is open for Svelte (closed picker adds document listeners through the Svelte input). NQ10 browser
-harness `_plans/evidence/08/browser-picker.mjs` ran item 1 on Chromium/Firefox/WebKit: 47/48 checks
-pass; WebKit+Svelte does not return focus to the field after Escape (reported, overlay source not
-changed). Item 4 is not run in a browser (the examples have no Dialog).
+harness `_plans/evidence/08/browser-picker.mjs` ran item 1 on Chromium/Firefox/WebKit: 48/48 checks
+pass (the earlier WebKit+Svelte focus failure was the Svelte picker reporting `"trigger"` for the
+engine's `"escape-key"`, so it did not restore focus). Item 4 is not run in a browser (the examples
+have no Dialog).
