@@ -63,7 +63,7 @@ Not yet: recurrence editing UI, natural-language recurrence descriptions, moving
 
 ## Examples
 
-The [`examples/`](https://github.com/zealakit/chrono/blob/main/examples) folder holds integration projects for Vanilla, React, Vue, Svelte, and Next.js: an Outlook-like shell with plain CSS. They import the compiled workspace packages, so build first.
+The [`examples/`](https://github.com/zealakit/chrono/blob/main/examples) folder holds integration projects for Vanilla, React, Vue, Svelte, and Next.js: an Outlook-like shell with plain CSS. They import the compiled workspace packages, so build first. Each example also shows the date and date-range pickers from `@zealakit/chrono-picker-<fw>`.
 
 ```bash
 pnpm install

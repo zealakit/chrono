@@ -62,7 +62,7 @@ npm i @zealakit/chrono-svelte
 
 ## Examples
 
-[`examples/`](https://github.com/zealakit/chrono/blob/main/examples) 目录包含 Vanilla、React、Vue、Svelte 和 Next.js 的集成项目：用纯 CSS 实现的类 Outlook 界面。它们导入已编译的工作区包，所以请先构建。
+[`examples/`](https://github.com/zealakit/chrono/blob/main/examples) 目录包含 Vanilla、React、Vue、Svelte 和 Next.js 的集成项目：用纯 CSS 实现的类 Outlook 界面。它们导入已编译的工作区包，所以请先构建。每个示例还展示来自 `@zealakit/chrono-picker-<fw>` 的日期和日期范围 picker。
 
 ```bash
 pnpm install

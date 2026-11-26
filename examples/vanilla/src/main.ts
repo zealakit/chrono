@@ -9,6 +9,7 @@ import {
   recurrence,
   toPlainDate,
 } from "@zealakit/chrono-vanilla";
+import { createDatePicker, createDateRangePicker } from "@zealakit/chrono-picker-vanilla";
 import { renderCalendar, renderMini } from "./render";
 import "./styles.css";
 
@@ -304,3 +305,48 @@ renderCalendar(calendarRoot, calendar);
 renderMini(miniRoot, mini);
 syncMini();
 renderDialogs();
+
+/* -------------------------------------------------------------------------- */
+/* Pickers (plan 14): a date picker and a date-range picker                    */
+/* -------------------------------------------------------------------------- */
+
+type PickerDate = { year: number; month: number; day: number };
+
+const isPickerDate = (value: unknown): value is PickerDate =>
+  typeof value === "object" &&
+  value !== null &&
+  "year" in value &&
+  "month" in value &&
+  "day" in value;
+
+const pad2 = (value: number): string => String(value).padStart(2, "0");
+const formatPickerDate = (value: unknown): string => {
+  if (typeof value === "string") return value;
+  return isPickerDate(value) ? `${value.year}-${pad2(value.month)}-${pad2(value.day)}` : "none";
+};
+
+const formatPickerRange = (value: unknown): string => {
+  if (typeof value !== "object" || value === null || !("start" in value) || !("end" in value)) {
+    return "none";
+  }
+  const range = value as { start?: unknown; end?: unknown };
+  return `${formatPickerDate(range.start)} → ${formatPickerDate(range.end)}`;
+};
+
+const dateHost = document.getElementById("picker-date");
+const rangeHost = document.getElementById("picker-range");
+const dateValue = document.querySelector<HTMLElement>('[data-picker-value="date"]');
+const rangeValue = document.querySelector<HTMLElement>('[data-picker-value="range"]');
+
+if (dateHost && rangeHost) {
+  createDatePicker(dateHost, {
+    onValueCommit: (event) => {
+      if (dateValue) dateValue.textContent = formatPickerDate(event.detail.value);
+    },
+  });
+  createDateRangePicker(rangeHost, {
+    onValueCommit: (event) => {
+      if (rangeValue) rangeValue.textContent = formatPickerRange(event.detail.value);
+    },
+  });
+}

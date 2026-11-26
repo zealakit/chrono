@@ -18,8 +18,46 @@ import {
   recurrence,
   toPlainDate,
 } from "@zealakit/chrono-vue";
+import {
+  DatePickerContent,
+  DatePickerInput,
+  DatePickerPanel,
+  DatePickerRoot,
+  DatePickerTrigger,
+  DateRangePickerContent,
+  DateRangePickerInput,
+  DateRangePickerPanel,
+  DateRangePickerRoot,
+  DateRangePickerTrigger,
+} from "@zealakit/chrono-picker-vue";
 import { computed, ref } from "vue";
 import CalendarBody from "./calendar-body.vue";
+
+const pad2 = (value: number): string => String(value).padStart(2, "0");
+const formatPickerDate = (value: unknown): string => {
+  if (typeof value === "string") return value;
+  if (typeof value === "object" && value !== null) {
+    const date = value as { year?: number; month?: number; day?: number };
+    if (
+      typeof date.year === "number" &&
+      typeof date.month === "number" &&
+      typeof date.day === "number"
+    ) {
+      return `${date.year}-${pad2(date.month)}-${pad2(date.day)}`;
+    }
+  }
+  return "none";
+};
+const formatPickerRange = (value: unknown): string => {
+  if (typeof value !== "object" || value === null || !("start" in value) || !("end" in value)) {
+    return "none";
+  }
+  const range = value as { start?: unknown; end?: unknown };
+  return `${formatPickerDate(range.start)} → ${formatPickerDate(range.end)}`;
+};
+
+const committedDate = ref("none");
+const committedRange = ref("none");
 
 const VIEWS = [
   ["month", "Month"],
@@ -262,6 +300,48 @@ function addEvent() {
         </div>
         <CalendarBody />
       </Calendar>
+
+      <section class="pickers" aria-labelledby="h-pickers">
+        <h2 id="h-pickers">Pickers</h2>
+        <div class="pickers-row">
+          <div class="field">
+            <label for="picker-date">Date</label>
+            <DatePickerRoot
+              locale="en-US"
+              time-zone="UTC"
+              @value-commit="(value: unknown) => (committedDate = formatPickerDate(value))"
+            >
+              <DatePickerInput id="picker-date" />
+              <DatePickerTrigger class="picker-trigger">Open date picker</DatePickerTrigger>
+              <DatePickerContent class="picker-content">
+                <DatePickerPanel />
+              </DatePickerContent>
+            </DatePickerRoot>
+          </div>
+          <div class="field">
+            <label for="picker-range">Date range</label>
+            <DateRangePickerRoot
+              locale="en-US"
+              time-zone="UTC"
+              @value-commit="(value: unknown) => (committedRange = formatPickerRange(value))"
+            >
+              <DateRangePickerInput id="picker-range" />
+              <DateRangePickerTrigger class="picker-trigger"
+                >Open range picker</DateRangePickerTrigger
+              >
+              <DateRangePickerContent class="picker-content">
+                <DateRangePickerPanel />
+              </DateRangePickerContent>
+            </DateRangePickerRoot>
+          </div>
+        </div>
+        <p class="pickers-value">
+          Committed date: <strong data-picker-value="date">{{ committedDate }}</strong>
+        </p>
+        <p class="pickers-value">
+          Committed range: <strong data-picker-value="range">{{ committedRange }}</strong>
+        </p>
+      </section>
     </main>
   </div>
 

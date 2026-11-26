@@ -206,12 +206,18 @@ importers:
       '@types/react-dom':
         specifier: ^19.2.2
         version: 19.3.0(@types/react@19.3.0)
+      '@zealakit/ui-engine':
+        specifier: link:../../../ui-engine
+        version: link:../../../ui-engine
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
 
   examples/react:
     dependencies:
+      '@zealakit/chrono-picker-react':
+        specifier: workspace:*
+        version: link:../../packages/picker-react
       '@zealakit/chrono-react':
         specifier: workspace:*
         version: link:../../packages/react
@@ -240,6 +246,9 @@ importers:
 
   examples/svelte:
     dependencies:
+      '@zealakit/chrono-picker-svelte':
+        specifier: workspace:*
+        version: link:../../packages/picker-svelte
       '@zealakit/chrono-svelte':
         specifier: workspace:*
         version: link:../../packages/svelte
@@ -262,6 +271,9 @@ importers:
 
   examples/vanilla:
     dependencies:
+      '@zealakit/chrono-picker-vanilla':
+        specifier: workspace:*
+        version: link:../../packages/picker-vanilla
       '@zealakit/chrono-vanilla':
         specifier: workspace:*
         version: link:../../packages/vanilla
@@ -275,6 +287,9 @@ importers:
 
   examples/vue:
     dependencies:
+      '@zealakit/chrono-picker-vue':
+        specifier: workspace:*
+        version: link:../../packages/picker-vue
       '@zealakit/chrono-vue':
         specifier: workspace:*
         version: link:../../packages/vue

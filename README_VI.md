@@ -62,7 +62,7 @@ Chưa có: UI chỉnh sửa recurrence, mô tả recurrence bằng ngôn ngữ t
 
 ## Examples
 
-Thư mục [`examples/`](https://github.com/zealakit/chrono/blob/main/examples) chứa các dự án tích hợp cho Vanilla, React, Vue, Svelte và Next.js: một giao diện giống Outlook với CSS thuần. Chúng import package workspace đã build, nên hãy build trước.
+Thư mục [`examples/`](https://github.com/zealakit/chrono/blob/main/examples) chứa các dự án tích hợp cho Vanilla, React, Vue, Svelte và Next.js: một giao diện giống Outlook với CSS thuần. Chúng import package workspace đã build, nên hãy build trước. Mỗi example cũng hiển thị picker ngày và khoảng ngày từ `@zealakit/chrono-picker-<fw>`.
 
 ```bash
 pnpm install

@@ -465,3 +465,30 @@ td {
   user-select: none;
   -webkit-user-select: none;
 }
+
+/* Pickers: the package ships no CSS, so the example styles the panel. */
+.pickers {
+  margin-top: 2rem;
+}
+.pickers-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+.pickers .field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+[data-chrono-picker] [data-content] {
+  z-index: 30;
+  padding: 0.5rem;
+  border: 1px solid var(--line, #334155);
+  border-radius: 0.75rem;
+  background: var(--panel, #0b1220);
+  box-shadow: 0 18px 40px -20px rgb(0 0 0 / 0.8);
+}
+.pickers-value {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+}

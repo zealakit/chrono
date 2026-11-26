@@ -20,8 +20,32 @@ import {
   recurrence,
   toPlainDate,
 } from "@zealakit/chrono-react";
+import { DatePicker, DateRangePicker } from "@zealakit/chrono-picker-react";
 import { useMemo, useState } from "react";
 import { CalendarBody } from "./calendar-body";
+
+const pad2 = (value: number): string => String(value).padStart(2, "0");
+const formatPickerDate = (value: unknown): string => {
+  if (typeof value === "string") return value;
+  if (typeof value === "object" && value !== null) {
+    const date = value as { year?: number; month?: number; day?: number };
+    if (
+      typeof date.year === "number" &&
+      typeof date.month === "number" &&
+      typeof date.day === "number"
+    ) {
+      return `${date.year}-${pad2(date.month)}-${pad2(date.day)}`;
+    }
+  }
+  return "none";
+};
+const formatPickerRange = (value: unknown): string => {
+  if (typeof value !== "object" || value === null || !("start" in value) || !("end" in value)) {
+    return "none";
+  }
+  const range = value as { start?: unknown; end?: unknown };
+  return `${formatPickerDate(range.start)} → ${formatPickerDate(range.end)}`;
+};
 
 const VIEWS = [
   ["month", "Month"],
@@ -201,6 +225,8 @@ export function App() {
   } | null>(null);
   // A recurring drag waits for the this/following/all choice.
   const [change, setChange] = useState<EventChangeProposal<AppEvent> | null>(null);
+  const [committedDate, setCommittedDate] = useState("none");
+  const [committedRange, setCommittedRange] = useState("none");
 
   const applyScope = (scope: RecurrenceScope) => {
     const current = change;
@@ -334,6 +360,48 @@ export function App() {
           </div>
           <CalendarBody />
         </Calendar>
+
+        <section className="pickers" aria-labelledby="h-pickers">
+          <h2 id="h-pickers">Pickers</h2>
+          <div className="pickers-row">
+            <div className="field">
+              <label htmlFor="picker-date">Date</label>
+              <DatePicker.Root
+                locale="en-US"
+                timeZone="UTC"
+                onValueCommit={(value) => setCommittedDate(formatPickerDate(value))}
+              >
+                <DatePicker.Input id="picker-date" />
+                <DatePicker.Trigger className="picker-trigger">Open date picker</DatePicker.Trigger>
+                <DatePicker.Content className="picker-content">
+                  <DatePicker.Panel />
+                </DatePicker.Content>
+              </DatePicker.Root>
+            </div>
+            <div className="field">
+              <label htmlFor="picker-range">Date range</label>
+              <DateRangePicker.Root
+                locale="en-US"
+                timeZone="UTC"
+                onValueCommit={(value) => setCommittedRange(formatPickerRange(value))}
+              >
+                <DateRangePicker.Input id="picker-range" />
+                <DateRangePicker.Trigger className="picker-trigger">
+                  Open range picker
+                </DateRangePicker.Trigger>
+                <DateRangePicker.Content className="picker-content">
+                  <DateRangePicker.Panel />
+                </DateRangePicker.Content>
+              </DateRangePicker.Root>
+            </div>
+          </div>
+          <p className="pickers-value">
+            Committed date: <strong data-picker-value="date">{committedDate}</strong>
+          </p>
+          <p className="pickers-value">
+            Committed range: <strong data-picker-value="range">{committedRange}</strong>
+          </p>
+        </section>
       </main>
 
       {moreEvents && (

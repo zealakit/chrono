@@ -11,6 +11,29 @@
       <main class="main">
         <div id="calendar"></div>
         <p class="note">Events arrive in 0.3.0. These views show the empty structure they will fill.</p>
+        <section class="pickers" aria-labelledby="h-pickers">
+          <h2 id="h-pickers">Pickers</h2>
+          <div class="pickers-row">
+            <div class="field" data-chrono-picker="date" id="picker-date">
+              <span data-chrono-label>Date</span>
+              <div data-chrono-date-input data-locale="en-US" data-time-zone="UTC"></div>
+              <button data-trigger type="button">Open date picker</button>
+              <div data-content hidden>
+                <div data-chrono-date-panel data-locale="en-US" data-time-zone="UTC"></div>
+              </div>
+            </div>
+            <div class="field" data-chrono-picker="date-range" id="picker-range">
+              <span data-chrono-label>Date range</span>
+              <div data-chrono-date-range-input data-locale="en-US" data-time-zone="UTC"></div>
+              <button data-trigger type="button">Open range picker</button>
+              <div data-content hidden>
+                <div data-chrono-date-range-panel data-locale="en-US" data-time-zone="UTC"></div>
+              </div>
+            </div>
+          </div>
+          <p class="pickers-value">Committed date: <strong data-picker-value="date">none</strong></p>
+          <p class="pickers-value">Committed range: <strong data-picker-value="range">none</strong></p>
+        </section>
       </main>
     </div>
     <script type="module" src="/src/main.ts"></script>
