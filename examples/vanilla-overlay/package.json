@@ -12,10 +12,10 @@
   },
   "dependencies": {
     "@zealakit/chrono-picker-vanilla": "workspace:*",
-    "@zealakit/chrono-vanilla": "workspace:*",
-    "@zealakit/overlay-vanilla": "^1.0.0"
+    "@zealakit/chrono-vanilla": "workspace:*"
   },
   "devDependencies": {
+    "@zealakit/overlay-vanilla": "link:../../../overlay/packages/vanilla",
     "typescript": "^6.0.3",
     "vite": "^7.1.12"
   }

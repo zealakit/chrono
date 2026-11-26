@@ -13,11 +13,11 @@
   "dependencies": {
     "@zealakit/chrono-picker-svelte": "workspace:*",
     "@zealakit/chrono-svelte": "workspace:*",
-    "@zealakit/overlay-svelte": "^1.0.0",
     "svelte": "^5.41.0"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^6.2.1",
+    "@zealakit/overlay-svelte": "link:../../../overlay/packages/svelte",
     "svelte-check": "^4.3.3",
     "typescript": "^6.0.3",
     "vite": "^7.1.12"
