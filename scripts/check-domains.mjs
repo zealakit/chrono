@@ -19,7 +19,8 @@
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
+import { isMain } from "./lib/is-main.mjs";
 
 export const DOMAINS = ["foundation", "date", "time", "datetime", "calendar"];
 const SHARED = "shared";
@@ -376,8 +377,7 @@ export function checkDomains(root) {
   return [...new Set(violations)];
 }
 
-const invoked = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
-if (invoked) {
+if (isMain(import.meta.url)) {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
   const violations = checkDomains(root);
   if (violations.length > 0) {

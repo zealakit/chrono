@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { checkDeps } from "../check-deps.mjs";
+import { runCheck } from "./support/run-check.mjs";
 
 function run(manifests, sources = {}) {
   const root = mkdtempSync(join(tmpdir(), "chrono-deps-"));
@@ -209,4 +210,30 @@ test("[X3] the pilot link is only allowed in examples, as a devDependency, to th
     })[0],
     /never depend on Overlay/,
   );
+});
+
+test("[guard] check:deps fails on a real violation, also through a symlinked path", () => {
+  const violation = {
+    "packages/core/package.json": JSON.stringify({
+      name: "@zealakit/chrono-core",
+      private: true,
+      dependencies: { "@zealakit/overlay-vanilla": "^1.0.0" },
+    }),
+  };
+  for (const viaSymlink of [false, true]) {
+    const result = runCheck("check-deps.mjs", violation, { viaSymlink });
+    assert.equal(result.status, 1, `viaSymlink=${viaSymlink}: ${result.stdout}${result.stderr}`);
+    assert.match(result.stderr, /never depend on Overlay/, `viaSymlink=${viaSymlink}`);
+  }
+  const clean = runCheck(
+    "check-deps.mjs",
+    {
+      "packages/core/package.json": JSON.stringify({
+        name: "@zealakit/chrono-core",
+        private: true,
+      }),
+    },
+    { viaSymlink: true },
+  );
+  assert.equal(clean.status, 0, clean.stderr);
 });

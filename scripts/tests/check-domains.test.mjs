@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { checkDomains, parseImports } from "../check-domains.mjs";
+import { runCheck } from "./support/run-check.mjs";
 
 /** Build a throwaway repo: `files` maps "<pkg>/<tree>/<path>" to source text. */
 function fixture(files) {
@@ -267,4 +268,36 @@ test("[CH-DOM] src/dom/ is not a core subpath", () => {
     errors.some((error) => error.includes("unknown core subpath")),
     errors.join("; "),
   );
+});
+
+test("[guard] check:domains fails on a real violation, also through a symlinked path", () => {
+  const violation = {
+    "packages/core/package.json": JSON.stringify({
+      name: "@zealakit/chrono-core",
+      private: true,
+    }),
+    "packages/core/src/foundation/bad.ts": 'import "../calendar/index.js";\n',
+    "packages/core/src/calendar/index.ts": "export const x = 1;\n",
+  };
+  for (const viaSymlink of [false, true]) {
+    const result = runCheck("check-domains.mjs", violation, { viaSymlink });
+    assert.equal(result.status, 1, `viaSymlink=${viaSymlink}: ${result.stdout}${result.stderr}`);
+    assert.match(
+      result.stderr,
+      /foundation\/ may not import calendar\//,
+      `viaSymlink=${viaSymlink}`,
+    );
+  }
+  const clean = runCheck(
+    "check-domains.mjs",
+    {
+      "packages/core/package.json": JSON.stringify({
+        name: "@zealakit/chrono-core",
+        private: true,
+      }),
+      "packages/core/src/foundation/ok.ts": "export const x = 1;\n",
+    },
+    { viaSymlink: true },
+  );
+  assert.equal(clean.status, 0, clean.stderr);
 });
