@@ -156,3 +156,37 @@ test("[CH-PICK-5] a picker hosts no calendar drag surface (item 5 does not apply
     "the picker renders read-only panels, not the draggable Calendar",
   );
 });
+
+// Compare state, never the elements themselves: printing a failing element assertion
+// walks the whole happy-dom tree and looks like a hang.
+test("[CH-PICK-4] inside an Overlay Dialog: the first Escape closes the picker, the second the Dialog; a press inside the Dialog closes only the picker", async () => {
+  const dialogOpen = () => q("dialog-content")?.getAttribute("data-state") === "open";
+  picker({}, true);
+  await wait(20);
+  click(q("dialog-trigger"));
+  await wait(60);
+  assert.equal(dialogOpen(), true, "the Dialog opens");
+
+  click(q("trigger"));
+  await wait(60);
+  assert.equal(isOpen(), true, "the picker opens inside the Dialog");
+
+  key(document.activeElement, { key: "Escape" });
+  await wait(60);
+  assert.equal(isOpen(), false, "the first Escape closes the picker");
+  assert.equal(dialogOpen(), true, "the Dialog is still open");
+
+  key(document.activeElement, { key: "Escape" });
+  await wait(60);
+  assert.equal(dialogOpen(), false, "the second Escape closes the Dialog");
+
+  click(q("dialog-trigger"));
+  await wait(60);
+  click(q("trigger"));
+  await wait(60);
+  assert.equal(isOpen(), true);
+  pointer(q("dialog-content"));
+  await wait(60);
+  assert.equal(isOpen(), false, "a press inside the Dialog closes the picker");
+  assert.equal(dialogOpen(), true, "and leaves the Dialog open");
+});
