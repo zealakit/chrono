@@ -140,10 +140,12 @@ export function useDateInput(
   options: MaybeRefOrGetter<DateInputOptions> = {},
 ): DateFieldComposable {
   const initial = toValue(options);
-  const controller = createDateInputController(definedOptions({
-    ...initial,
-    id: idOf(initial),
-  }));
+  const controller = createDateInputController(
+    definedOptions({
+      ...initial,
+      id: idOf(initial),
+    }),
+  );
   const state = shallowRef(controller.getState());
   const stop = controller.subscribe((next) => {
     state.value = next;
@@ -167,10 +169,12 @@ export function useDateInput(
 /** Headless date range input: two fields in one group. */
 export function useDateRangeInput(options: MaybeRefOrGetter<DateRangeInputOptions> = {}) {
   const initial = toValue(options);
-  const controller = createDateRangeInputController(definedOptions({
-    ...initial,
-    id: idOf(initial),
-  }));
+  const controller = createDateRangeInputController(
+    definedOptions({
+      ...initial,
+      id: idOf(initial),
+    }),
+  );
   const state = shallowRef(controller.getState());
   const startState = shallowRef(state.value.start);
   const endState = shallowRef(state.value.end);

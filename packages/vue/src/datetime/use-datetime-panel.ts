@@ -25,10 +25,12 @@ const idOf = (options: { id?: string }): string | undefined =>
 /** Headless date-time panel for Vue: one controller composing a Date and a Time panel. */
 export function useDateTimePanel(options: MaybeRefOrGetter<DateTimePanelOptions> = {}) {
   const initial = toValue(options);
-  const controller = createDateTimePanelController(definedOptions({
-    ...initial,
-    id: idOf(initial),
-  }));
+  const controller = createDateTimePanelController(
+    definedOptions({
+      ...initial,
+      id: idOf(initial),
+    }),
+  );
   const state = shallowRef(controller.getState());
   const stop = controller.subscribe((next) => {
     state.value = next;
@@ -62,10 +64,12 @@ export type DateTimePanelComposable = ReturnType<typeof useDateTimePanel>;
 /** Headless date-time range panel: a date range panel and two time panels. */
 export function useDateTimeRangePanel(options: MaybeRefOrGetter<DateTimeRangePanelOptions> = {}) {
   const initial = toValue(options);
-  const controller = createDateTimeRangePanelController(definedOptions({
-    ...initial,
-    id: idOf(initial),
-  }));
+  const controller = createDateTimeRangePanelController(
+    definedOptions({
+      ...initial,
+      id: idOf(initial),
+    }),
+  );
   const state = shallowRef(controller.getState());
   const stop = controller.subscribe((next) => {
     state.value = next;

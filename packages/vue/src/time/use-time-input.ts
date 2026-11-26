@@ -140,10 +140,12 @@ export function useTimeInput(
   options: MaybeRefOrGetter<TimeInputOptions> = {},
 ): TimeFieldComposable {
   const initial = toValue(options);
-  const controller = createTimeInputController(definedOptions({
-    ...initial,
-    id: idOf(initial),
-  }));
+  const controller = createTimeInputController(
+    definedOptions({
+      ...initial,
+      id: idOf(initial),
+    }),
+  );
   const state = shallowRef(controller.getState());
   const stop = controller.subscribe((next) => {
     state.value = next;
@@ -167,10 +169,12 @@ export function useTimeInput(
 /** Headless date range input: two fields in one group. */
 export function useTimeRangeInput(options: MaybeRefOrGetter<TimeRangeInputOptions> = {}) {
   const initial = toValue(options);
-  const controller = createTimeRangeInputController(definedOptions({
-    ...initial,
-    id: idOf(initial),
-  }));
+  const controller = createTimeRangeInputController(
+    definedOptions({
+      ...initial,
+      id: idOf(initial),
+    }),
+  );
   const state = shallowRef(controller.getState());
   const startState = shallowRef(state.value.start);
   const endState = shallowRef(state.value.end);
