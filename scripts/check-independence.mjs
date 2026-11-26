@@ -6,7 +6,7 @@
  * is copied into Chrono, never linked.
  */
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -18,31 +18,28 @@ const SELF = "scripts/check-independence.mjs";
  * link is a devDependency in `examples/<app>/package.json`; the lockfile records
  * the same spec. Nothing else may name a sibling repository by path.
  */
-const X3_FILE =
-  /^(?:examples\/[^/]+\/package\.json|pnpm-lock\.yaml|scripts\/tests\/check-deps\.test\.mjs)$/;
-const X3_LINK = /link:(?:\.\.\/)+overlay\/packages\/(?:vanilla|react|vue|svelte)\b/;
+const X3_FILE = /^(?:examples\/[^/]+\/package\.json|pnpm-lock\.yaml)$/;
+const X3_LINK = /link:(?:\.\.\/)+overlay\/packages\/(?:vanilla|react|vue|svelte)\b/g;
 
 /** Whether one committed line violates guarantee I3 (X3 links excepted). */
 export function isSiblingReference(file, line) {
-  return SIBLING_PATH.test(line) && !(X3_FILE.test(file) && X3_LINK.test(line));
+  // Only the link itself is excepted: anything else on the same line still counts.
+  return SIBLING_PATH.test(X3_FILE.test(file) ? line.replace(X3_LINK, "") : line);
 }
 
-const listing = spawnSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], {
-  cwd: root,
-  encoding: "utf8",
-});
-if (listing.status !== 0) {
-  console.error(`git ls-files failed: ${listing.stderr}`);
-  process.exit(1);
-}
+function main() {
+  const listing = spawnSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], {
+    cwd: root,
+    encoding: "utf8",
+  });
+  if (listing.status !== 0) {
+    console.error(`git ls-files failed: ${listing.stderr}`);
+    process.exit(1);
+  }
 
-const errors = [];
-const invoked = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-if (!invoked) {
-  // Imported by its test: export the predicate only.
-} else {
+  const errors = [];
   for (const file of listing.stdout.split("\n").filter(Boolean)) {
-    if (file.startsWith("plans/") || file.startsWith("scripts/tests/") || file === SELF) continue;
+    if (file.startsWith("plans/") || file === SELF) continue;
     let text;
     try {
       text = readFileSync(join(root, file), "utf8");
@@ -55,11 +52,19 @@ if (!invoked) {
       }
     });
   }
+  if (errors.length > 0) {
+    console.error(
+      `Committed files must not reference sibling repositories by path:\n${errors.join("\n")}`,
+    );
+    process.exit(1);
+  }
+  console.log("Independence check passed.");
 }
-if (errors.length > 0) {
-  console.error(
-    `Committed files must not reference sibling repositories by path:\n${errors.join("\n")}`,
-  );
-  process.exit(1);
+
+// Compare real paths: Node resolves `import.meta.url` through symlinks but not `argv[1]`.
+if (
+  process.argv[1] &&
+  realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))
+) {
+  main();
 }
-console.log("Independence check passed.");

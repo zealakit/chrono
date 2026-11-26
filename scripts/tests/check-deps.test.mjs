@@ -25,6 +25,9 @@ function run(manifests, sources = {}) {
   }
 }
 
+// Built at run time: check-independence scans this file.
+const UP = ["..", "..", ".."].join("/");
+
 test("a picker may list its Chrono adapter and Overlay as peers and devDependencies", () => {
   const manifest = {
     peerDependencies: {
@@ -175,7 +178,7 @@ test("[X23] Core that does not import /internal keeps the caret peer", () => {
 
 test("[X3] an example may link the local Overlay pilot as a devDependency", () => {
   const manifest = {
-    devDependencies: { "@zealakit/overlay-vanilla": "link:../../../overlay/packages/vanilla" },
+    devDependencies: { "@zealakit/overlay-vanilla": `link:${UP}/overlay/packages/vanilla` },
   };
   assert.deepEqual(run({ "examples/calendar-overlay": manifest }), []);
 });
@@ -184,7 +187,7 @@ test("[X3] the pilot link is only allowed in examples, as a devDependency, to th
   const outside = (manifest) => run({ "examples/bad-example": manifest });
   assert.match(
     outside({
-      dependencies: { "@zealakit/overlay-vanilla": "link:../../../overlay/packages/vanilla" },
+      dependencies: { "@zealakit/overlay-vanilla": `link:${UP}/overlay/packages/vanilla` },
     })[0],
     /outside the repository/,
   );
@@ -194,14 +197,14 @@ test("[X3] the pilot link is only allowed in examples, as a devDependency, to th
   );
   assert.match(
     outside({
-      devDependencies: { "@zealakit/overlay-vue": "link:../../../overlay/packages/vanilla" },
+      devDependencies: { "@zealakit/overlay-vue": `link:${UP}/overlay/packages/vanilla` },
     })[0],
     /outside the repository/,
   );
   assert.match(
     run({
       vanilla: {
-        devDependencies: { "@zealakit/overlay-vanilla": "link:../../../overlay/packages/vanilla" },
+        devDependencies: { "@zealakit/overlay-vanilla": `link:${UP}/overlay/packages/vanilla` },
       },
     })[0],
     /never depend on Overlay/,
