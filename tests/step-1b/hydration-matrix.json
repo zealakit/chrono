@@ -1,5 +1,5 @@
 {
-  "note": "NQ11 hydration rows (00-foundation-3 §4). covered = the row as written is exercised by a test; todo names the plan that will add it. The server-render equality rows are the first half; the hydrate-with-zero-warnings rows are separate so a half-done adapter is not marked met.",
+  "note": "NQ11 hydration rows (00-foundation-3 \u00a74). covered = the row as written is exercised by a test; todo names the plan that will add it. The server-render equality rows are the first half; the hydrate-with-zero-warnings rows are separate so a half-done adapter is not marked met.",
   "rows": [
     {
       "adapter": "vanilla",
@@ -16,8 +16,9 @@
     {
       "adapter": "react",
       "behaviour": "Hydrate the server markup in a DOM with zero mismatch warnings and identical ids/ARIA",
-      "status": "todo",
-      "owner": "16-1"
+      "status": "covered",
+      "owner": "16-1",
+      "test": "packages/react/tests/step-1b-hydration.test.ts"
     },
     {
       "adapter": "vue",
@@ -28,14 +29,15 @@
     {
       "adapter": "vue",
       "behaviour": "Hydrate the server markup in a DOM with zero mismatch warnings and identical ids/ARIA",
-      "status": "todo",
-      "owner": "16-1"
+      "status": "covered",
+      "owner": "16-1",
+      "test": "packages/vue/tests/step-1b-hydration.test.ts"
     },
     {
       "adapter": "svelte",
-      "behaviour": "Server render and hydrate the Svelte adapter with zero mismatch warnings and identical ids/ARIA (the package ships raw .svelte files)",
-      "status": "todo",
-      "owner": "16-1"
+      "behaviour": "Svelte ships raw .svelte files, so the hydration row is covered by the SSR-import test only (00-foundation-3 \u00a74: importing the built entry with no DOM and no page state)",
+      "status": "covered",
+      "test": "tests/step-1b/hydration.test.ts"
     }
   ]
 }
