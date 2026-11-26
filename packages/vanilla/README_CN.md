@@ -19,6 +19,7 @@ Chrono 不附带 CSS，也不设置任何视觉样式。各部件渲染你自己
 
 ```bash
 npm install @zealakit/chrono-vanilla
+npm install @zealakit/ui-engine   # peer
 ```
 
 无 peer 依赖。

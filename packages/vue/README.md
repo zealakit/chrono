@@ -19,6 +19,7 @@ Pre-1.0: the API may change between minor versions.
 
 ```bash
 npm install @zealakit/chrono-vue
+npm install @zealakit/ui-engine   # peer
 ```
 
 Peer dependencies: `vue` `^3.5.0`.

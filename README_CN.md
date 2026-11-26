@@ -37,9 +37,13 @@ Chrono 是 UI 基础设施。它只提出变更，例如选中的范围或移动
 
 ```bash
 npm i @zealakit/chrono-vanilla
+npm i @zealakit/ui-engine   # peer
 npm i @zealakit/chrono-react
+npm i @zealakit/ui-engine   # peer
 npm i @zealakit/chrono-vue
+npm i @zealakit/ui-engine   # peer
 npm i @zealakit/chrono-svelte
+npm i @zealakit/ui-engine   # peer
 
 # or yarn, pnpm, ...
 ```

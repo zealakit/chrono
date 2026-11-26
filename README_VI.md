@@ -37,9 +37,13 @@ Cài một adapter cho framework của bạn và import từ root entry hoặc t
 
 ```bash
 npm i @zealakit/chrono-vanilla
+npm i @zealakit/ui-engine   # peer
 npm i @zealakit/chrono-react
+npm i @zealakit/ui-engine   # peer
 npm i @zealakit/chrono-vue
+npm i @zealakit/ui-engine   # peer
 npm i @zealakit/chrono-svelte
+npm i @zealakit/ui-engine   # peer
 
 # or yarn, pnpm, ...
 ```

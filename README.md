@@ -37,9 +37,13 @@ Install one adapter for your framework and import from its root entry or from a 
 
 ```bash
 npm i @zealakit/chrono-vanilla
+npm i @zealakit/ui-engine   # peer
 npm i @zealakit/chrono-react
+npm i @zealakit/ui-engine   # peer
 npm i @zealakit/chrono-vue
+npm i @zealakit/ui-engine   # peer
 npm i @zealakit/chrono-svelte
+npm i @zealakit/ui-engine   # peer
 
 # or yarn, pnpm, ...
 ```
