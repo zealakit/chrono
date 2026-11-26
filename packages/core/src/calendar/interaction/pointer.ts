@@ -167,6 +167,15 @@ export function createSelectionPointer(
     handlers.cancel();
   };
 
+  /** E26: a native drag cannot run inside a pointer session. */
+  const onDragStart = (event: Event): void => {
+    if (selecting) {
+      event.preventDefault();
+      onPointerCancel();
+    }
+  };
+
+  root.addEventListener("dragstart", onDragStart);
   root.addEventListener("pointerdown", onPointerDown);
   root.addEventListener("pointermove", onPointerMove);
   root.addEventListener("pointerup", onPointerUp);
@@ -174,6 +183,7 @@ export function createSelectionPointer(
 
   return {
     destroy() {
+      root.removeEventListener("dragstart", onDragStart);
       root.removeEventListener("pointerdown", onPointerDown);
       root.removeEventListener("pointermove", onPointerMove);
       root.removeEventListener("pointerup", onPointerUp);

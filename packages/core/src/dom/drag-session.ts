@@ -194,9 +194,16 @@ export function createDragSession<TPress, THit = TPress>(
     event.preventDefault();
   }
 
-  /** The window and document listeners that exist only while a drag runs. */
+  /** E26: a native drag cannot run inside a pointer session. */
+  function onDragStart(event: Event): void {
+    event.preventDefault();
+    abort();
+  }
+
+  /** The listeners that exist only while a drag runs. */
   function listen(on: boolean): void {
     const method = on ? "addEventListener" : "removeEventListener";
+    root[method]("dragstart", onDragStart);
     window[method]("blur", abort);
     window[method]("pointerup", onLostPointer);
     window[method]("pointercancel", onLostPointer);

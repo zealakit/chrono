@@ -172,6 +172,8 @@ test("attributes: editable, dragging, shortcuts and handle", () => {
   assert.equal(controller.getRootAttributes()["data-dragging"], true);
   const handle = controller.getResizeHandleAttributes(seg, "end") as Record<string, unknown>;
   assert.equal(handle["data-chrono-resize"], "end");
+  assert.equal(handle["data-zealakit-gesture-handle"], "chrono", "E25: this handle is ours");
+  assert.equal(handle.draggable, "false", "E26: never natively draggable");
   const off = createCalendarController({
     ...base,
     events,

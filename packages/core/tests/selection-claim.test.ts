@@ -147,3 +147,22 @@ describe("[E25] a marked handle decides which component owns the press", () => {
     assert.equal(getActiveGesture(), null);
   });
 });
+
+describe("[E26] a native drag and the selection", () => {
+  const dragStart = (target: Element) => {
+    const event = new window.Event("dragstart", { bubbles: true, cancelable: true });
+    target.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+
+  test("[E26] a native dragstart during a selection cancels it", () => {
+    const { cell, calls } = setup();
+    assert.equal(dragStart(cell), false, "no selection yet");
+    dispatch(cell, "pointerdown", { x: 10, y: 10 });
+    assert.equal(dragStart(cell), true);
+    assert.equal(calls.cancel, 1);
+    assert.equal(calls.confirm, 0);
+    assert.equal(getActiveGesture(), null);
+    assert.equal(dragStart(cell), false, "the session is over");
+  });
+});

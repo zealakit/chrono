@@ -23,6 +23,17 @@ Status: **done** for Steps 1–4. Release note for the engine peer range change.
   calendar wiring only; the published `createAutoScroll`/`autoScrollSpeed` helpers keep their
   behaviour and stay in the calendar API.
 
+## Release note (drag handles, E25 and E26)
+
+- A press that starts on an element marked `data-zealakit-gesture-handle="<owner>"` **inside** the
+  calendar, with an owner other than `chrono`, no longer starts a calendar drag or selection. A
+  marked element that wraps the whole calendar is not consulted.
+- The resize handle attributes now include `data-zealakit-gesture-handle="chrono"` and
+  `draggable="false"`.
+- A native `dragstart` during a pointer drag or selection is prevented and cancels it.
+- Do not put natively draggable content (for example an image) inside a resize handle: before a
+  drag has started, the browser may still start its own drag from it.
+
 ## Release note (peer range)
 
 Because `@zealakit/chrono-core` now imports `@zealakit/ui-engine/internal`, every published

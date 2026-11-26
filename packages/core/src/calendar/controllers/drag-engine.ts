@@ -494,6 +494,9 @@ export function createDragEngine<TEvent extends CalendarEventInput>(ctx: DragCon
       const norm = normalizedOf(segmentKey);
       return {
         "data-chrono-resize": edge,
+        // E25/E26: our own handle, and never a native drag source.
+        "data-zealakit-gesture-handle": "chrono",
+        draggable: "false",
         "aria-hidden": "true",
         "data-disabled": !norm || !canEdit(norm, edge === "start" ? "resize-start" : "resize-end"),
       };

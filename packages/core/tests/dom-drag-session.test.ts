@@ -406,4 +406,32 @@ describe("[CH-DOM] drag-session NFR rows", () => {
     await sleep(60);
     assert.ok(top < 100, `auto-scroll runs once the pointer moves (${top})`);
   });
+
+  test("[CH-DOM-17] [E26] a native dragstart during a drag cancels it", () => {
+    const { handle, calls } = setup();
+    startDrag(handle);
+    const event = new window.Event("dragstart", { bubbles: true, cancelable: true });
+    handle.dispatchEvent(event);
+    assert.equal(event.defaultPrevented, true, "no native drag runs inside a pointer session");
+    assert.equal(calls.cancel, 1);
+    assert.equal(calls.drop, 0);
+    assert.equal(getActiveGesture(), null);
+    assert.equal(document.body.style.userSelect, "");
+  });
+
+  test("[CH-DOM-18] [E26] a dragstart outside a drag is left alone", () => {
+    const { handle, calls } = setup();
+    const dragStart = () => {
+      const event = new window.Event("dragstart", { bubbles: true, cancelable: true });
+      handle.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    assert.equal(dragStart(), false, "before any press");
+    pointer(handle, "pointerdown", { x: 10, y: 10 });
+    assert.equal(dragStart(), false, "a press under the threshold owns nothing");
+    startDrag(handle);
+    pointer(handle, "pointerup", { x: 30, y: 10 });
+    assert.equal(dragStart(), false, "after the drop");
+    assert.equal(calls.cancel, 0);
+  });
 });
