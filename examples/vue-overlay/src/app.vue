@@ -7,6 +7,7 @@ import {
 } from "@zealakit/chrono-picker-vue";
 import { toIsoString } from "@zealakit/chrono-vue";
 import { ref } from "vue";
+import { Dialog, DialogContent, DialogTrigger } from "@zealakit/overlay-vue";
 
 // Pinned so the page looks the same for everyone; real apps omit `now`.
 const fixed = {
@@ -38,6 +39,22 @@ const show = (value: unknown): string => {
         or Alt+ArrowDown in the field; pick to close. All styling is in styles.css.
       </p>
     </div>
+
+    <section>
+      <h2>Picker inside an Overlay Dialog</h2>
+      <Dialog>
+        <DialogTrigger data-testid="dialog-trigger">Open dialog</DialogTrigger>
+        <DialogContent data-testid="dialog-content">
+          <DatePicker.Root v-bind="fixed" v-model:value="date">
+            <div class="row">
+              <DatePicker.Input />
+              <DatePicker.Trigger>📅</DatePicker.Trigger>
+            </div>
+            <DatePicker.Content />
+          </DatePicker.Root>
+        </DialogContent>
+      </Dialog>
+    </section>
 
     <section>
       <h2>DatePicker</h2>

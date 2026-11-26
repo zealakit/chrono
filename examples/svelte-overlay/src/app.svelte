@@ -18,6 +18,7 @@ import {
   DateTimePickerTrigger,
 } from "@zealakit/chrono-picker-svelte";
 import { toIsoString } from "@zealakit/chrono-svelte";
+import { Dialog, DialogContent, DialogTrigger } from "@zealakit/overlay-svelte";
 
 // Pinned so the page looks the same for everyone; real apps omit `now`.
 const fixed = {
@@ -46,6 +47,21 @@ const show = (value: unknown): string => {
       Alt+ArrowDown in the field; pick to close. All styling is in styles.css.
     </p>
   </div>
+    <section>
+      <h2>Picker inside an Overlay Dialog</h2>
+      <Dialog>
+        <DialogTrigger data-testid="dialog-trigger">Open dialog</DialogTrigger>
+        <DialogContent data-testid="dialog-content">
+          <DatePickerRoot {...fixed} bind:value={datePickerValue}>
+            <div class="row">
+              <DatePickerInput />
+              <DatePickerTrigger>📅</DatePickerTrigger>
+            </div>
+            <DatePickerContent />
+          </DatePickerRoot>
+        </DialogContent>
+      </Dialog>
+    </section>
     <section>
       <h2>DatePicker</h2>
       <DatePickerRoot {...fixed} bind:value={datePickerValue}>

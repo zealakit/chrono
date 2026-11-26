@@ -17,6 +17,23 @@
       </div>
 
       <section>
+        <h2>Picker inside an Overlay Dialog</h2>
+        <button id="dialog-trigger" data-testid="dialog-trigger" type="button">Open dialog</button>
+        <div id="dialog-content" data-testid="dialog-content" hidden>
+          <p>Pick a date inside the dialog.</p>
+          <div data-chrono-picker="date">
+            <div class="row">
+              <div id="in-dialog" data-chrono-date-input data-locale="en-US" data-time-zone="UTC" data-now="1794916800000"></div>
+              <button data-trigger type="button">📅</button>
+            </div>
+            <div data-content hidden>
+              <div data-chrono-date-panel data-locale="en-US" data-time-zone="UTC" data-now="1794916800000"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
         <h2>DatePicker</h2>
         <div data-chrono-picker="date">
           <div class="row">
