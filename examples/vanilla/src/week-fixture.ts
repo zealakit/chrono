@@ -22,9 +22,6 @@ if (
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");
-const iso = (day: { year: number; month: number; day: number }) =>
-  `${day.year}-${pad(day.month)}-${pad(day.day)}`;
-
 /** 500 timed events across the visible week plus seven all-day events. */
 function seedEvents(today: { year: number; month: number; day: number }) {
   const events: Array<Record<string, unknown>> = [];
@@ -59,7 +56,7 @@ function seedEvents(today: { year: number; month: number; day: number }) {
 
 // The fixture's week starts on Sunday 2026-11-22 (weekStartsOn defaults to 0).
 const today = toPlainDate(new Date(Date.UTC(2026, 10, 22)), "UTC");
-let events = seedEvents(today);
+const events = seedEvents(today);
 
 const calendar = createCalendar(root, {
   defaultDate: today,
@@ -199,10 +196,9 @@ title.addEventListener("pointerup", () => {
 });
 
 declare global {
+  // oxlint-disable-next-line typescript/consistent-type-definitions -- Window augmentation needs an interface
   interface Window {
     __weekFixture: { calendar: typeof calendar; events: typeof events; widget: HTMLElement };
   }
 }
 window.__weekFixture = { calendar, events, widget };
-
-void iso;
