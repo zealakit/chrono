@@ -59,9 +59,10 @@ test("[NQ11] every published entry imports without a DOM and creates no page sta
       imported.push(entry);
     }
     assert.ok(imported.length > 0, "at least one non-Svelte entry imported");
-    // Chrono and the engine must stay lazy. The picker adapters also import
-    // Overlay, whose `@zealakit/overlay-core/v1/*` state is created at import
-    // time (tracked by the overlay 01-2 follow-up, not by chrono).
+    // Chrono and the engine must stay lazy. The picker adapters still resolve the
+    // npm release `@zealakit/overlay-*@1.0.0`, which creates its own
+    // `@zealakit/overlay-core/v1/*` state at import time. Plan 08-3 Step 1 links
+    // the engine-based Overlay pilot instead; recheck this filter then.
     const added = Object.getOwnPropertySymbols(globalThis)
       .filter((symbol) => !symbolsBefore.has(symbol))
       .map((symbol) => String(symbol))
