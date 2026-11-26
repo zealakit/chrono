@@ -92,6 +92,16 @@ test("[CH-PICK-1] open, Escape closes and returns focus; an outside press closes
   assert.equal(isOpen(), true, "a press on the field keeps it open, no close-then-reopen (E4)");
 });
 
+test("[CH-PICK-1] Escape from outside the picker (focus on the page) closes the top picker", async () => {
+  mount();
+  click(trigger());
+  await wait();
+  (document.activeElement as HTMLElement | null)?.blur();
+  key(document.body, { key: "Escape" });
+  await wait();
+  assert.equal(isOpen(), false, "the engine layer closes the picker from a page-level Escape");
+});
+
 test("[CH-PICK-2] a text-mode date input handles Escape itself: it reverts the text and keeps the popover open (E3, pinned)", async () => {
   // `handleTextKeyDown` (packages/core/src/date/input/date-input-controller.ts:501)
   // consumes Escape, and the vanilla date input calls `preventDefault` and

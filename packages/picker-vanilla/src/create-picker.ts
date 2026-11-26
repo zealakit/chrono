@@ -135,7 +135,7 @@ export function createPicker(
       defaultOpen: options.defaultOpen,
       // The field sits outside Overlay's trigger but inside the picker (plan 14 O1).
       boundaries: [field],
-      dismissOnEscape: false,
+      dismissOnEscape: true,
       initialFocus: false,
       restoreFocus: false,
       trapFocus: false,
@@ -156,8 +156,14 @@ export function createPicker(
           reason = "trigger";
           return;
         }
+        const overlay = String(overlayReason);
         const why: PickerOpenChangeReason =
-          pending ?? (String(overlayReason) === "outside-press" ? "outside-press" : "trigger");
+          pending ??
+          (overlay === "outside-press"
+            ? "outside-press"
+            : overlay === "escape"
+              ? "escape"
+              : "trigger");
         pending = null;
         options.onOpenChange?.(false, why);
         if (why === "commit" || why === "escape") {
@@ -205,8 +211,18 @@ export function createPicker(
     options.onValueCommit?.(event as CustomEvent<{ value: unknown }>);
     closeWith("commit");
   };
+  /** E1/E2: Escape on the trigger closes the picker itself (the layer is escapeKey:false). */
+  const onTriggerKey = (event: Event): void => {
+    const key = event as KeyboardEvent;
+    if (key.defaultPrevented || key.isComposing || key.keyCode === 229) return;
+    if (key.key === "Escape" && controller.isOpen) {
+      key.preventDefault();
+      closeWith("escape");
+    }
+  };
   field.addEventListener("keydown", onFieldKey);
   content.addEventListener("keydown", onContentKey);
+  trigger.addEventListener("keydown", onTriggerKey);
   content.addEventListener("chrono:valuecommit", onCommit);
 
   return {
@@ -219,6 +235,7 @@ export function createPicker(
     destroy() {
       field.removeEventListener("keydown", onFieldKey);
       content.removeEventListener("keydown", onContentKey);
+      trigger.removeEventListener("keydown", onTriggerKey);
       content.removeEventListener("chrono:valuecommit", onCommit);
       controller.destroy();
       stopChrono();

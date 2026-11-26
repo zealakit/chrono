@@ -72,6 +72,16 @@ test("[CH-PICK-1] open, Escape closes and returns focus; an outside press closes
   assert.equal(isOpen(), true, "a press on the field keeps it open (E4)");
 });
 
+test("[CH-PICK-1] Escape from outside the picker (focus on the page) closes the top picker", async () => {
+  render(picker());
+  fireEvent.click(need(trigger(), "trigger"));
+  await wait();
+  (document.activeElement as HTMLElement | null)?.blur();
+  fireEvent.keyDown(document.body, { key: "Escape" });
+  await wait();
+  assert.equal(isOpen(), false, "the engine layer closes the picker from a page-level Escape");
+});
+
 test("[CH-PICK-2] a text-mode input handles Escape itself and keeps the popover open (E3, pinned)", async () => {
   render(picker({ mode: "text" }));
   fireEvent.click(need(trigger(), "trigger"));

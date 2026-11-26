@@ -259,9 +259,9 @@ export function createPicker<V, InputP extends object, PanelP extends object>(
       <PickerContext.Provider value={context}>
         <Popover
           open={isOpen}
-          onOpenChange={(next) => setOpen(next, "trigger")}
+          onOpenChange={(next, reason) => setOpen(next, reason === "escape" ? "escape" : "trigger")}
           dismissOnOutsidePress={false}
-          dismissOnEscape={false}
+          dismissOnEscape
         >
           {children}
         </Popover>
@@ -302,22 +302,33 @@ export function createPicker<V, InputP extends object, PanelP extends object>(
     );
   });
 
-  const Trigger = forwardRef<HTMLButtonElement, PickerTriggerProps>(
-    function PickerTrigger(props, ref) {
-      const picker = usePicker("Trigger");
-      return (
-        <PopoverTrigger
-          aria-haspopup="dialog"
-          aria-label={config.label}
-          {...props}
-          ref={composeRefs(
-            ref as Ref<HTMLButtonElement>,
-            picker.triggerRef as Ref<HTMLButtonElement>,
-          )}
-        />
-      );
-    },
-  );
+  const Trigger = forwardRef<HTMLButtonElement, PickerTriggerProps>(function PickerTrigger(
+    { onKeyDown, ...props },
+    ref,
+  ) {
+    const picker = usePicker("Trigger");
+    return (
+      <PopoverTrigger
+        aria-haspopup="dialog"
+        aria-label={config.label}
+        {...props}
+        onKeyDown={(event: ReactKeyboardEvent<HTMLButtonElement>) => {
+          onKeyDown?.(event);
+          if (event.defaultPrevented) return;
+          // E2: Escape during an IME composition is not an Escape.
+          if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
+          if (event.key === "Escape" && picker.open) {
+            event.preventDefault();
+            picker.setOpen(false, "escape");
+          }
+        }}
+        ref={composeRefs(
+          ref as Ref<HTMLButtonElement>,
+          picker.triggerRef as Ref<HTMLButtonElement>,
+        )}
+      />
+    );
+  });
 
   const Content = forwardRef<HTMLDivElement, PickerContentProps>(function PickerContent(
     { children, onKeyDown, ...rest },

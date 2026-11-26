@@ -116,8 +116,11 @@ export function createPicker(config: PickerConfig) {
         if (props.value === undefined) innerValue.value = next;
         emit("update:value", next);
       };
+      /** The last state the picker asked Overlay for, so Overlay's echo is ignored. */
+      let lastRequestedOpen = open.value;
       const setOpen = (next: boolean, reason: PickerOpenChangeReason): void => {
         if (next === open.value) return;
+        lastRequestedOpen = next;
         if (next) {
           const active = document.activeElement;
           opener = reason === "input-key" && active instanceof HTMLElement ? active : trigger.value;
@@ -180,10 +183,13 @@ export function createPicker(config: PickerConfig) {
           mergeProps(attrs, {
             open: open.value,
             dismissOnOutsidePress: false,
-            dismissOnEscape: false,
+            dismissOnEscape: true,
             initialFocus: false,
             restoreFocus: false,
-            "onUpdate:open": (next: boolean) => setOpen(next, "trigger"),
+            "onUpdate:open": (next: boolean) => {
+              if (next === lastRequestedOpen) return;
+              setOpen(next, "trigger");
+            },
           }),
           { default: () => slots.default?.() },
         );
@@ -236,6 +242,13 @@ export function createPicker(config: PickerConfig) {
           mergeProps({ "aria-haspopup": "dialog", "aria-label": config.label }, attrs, {
             ref: (instance: unknown) => {
               picker.trigger.value = elementOf(instance);
+            },
+            onKeydown: (event: KeyboardEvent) => {
+              if (event.isComposing || event.keyCode === 229) return;
+              if (event.key === "Escape" && picker.open.value) {
+                event.preventDefault();
+                picker.setOpen(false, "escape");
+              }
             },
           }),
           slots,

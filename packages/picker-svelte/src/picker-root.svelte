@@ -129,9 +129,10 @@ setContext(PICKER_KEY, context);
 <Popover
   {...popover}
   open={isOpen}
-  onOpenChange={(next: boolean) => setOpen(next, "trigger")}
+  onOpenChange={(next: boolean, reason: string) =>
+    setOpen(next, reason === "escape" ? "escape" : "trigger")}
   dismissOnOutsidePress={false}
-  dismissOnEscape={false}
+  dismissOnEscape
   initialFocus={false}
   restoreFocus={false}
 >
