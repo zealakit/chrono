@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { compile } from "svelte/compiler";
-import { flushSync, mount, tick, unmount } from "svelte";
+import { flushSync, hydrate, mount, tick, unmount } from "svelte";
 
 const packageRoot = fileURLToPath(new URL("../..", import.meta.url));
 export const entryUrl = pathToFileURL(join(packageRoot, "dist", "index.js")).href;
@@ -127,8 +127,16 @@ export type Mounted = {
   destroy(): void;
 };
 
-/** Compile a Svelte source string and mount it into a fresh element. */
-export async function mountSource(source: string, initial: object = {}): Promise<Mounted> {
+/**
+ * Compile a Svelte source string and mount it into a fresh element. With
+ * `serverHtml`, the element starts with that markup and the component hydrates
+ * it; a structural mismatch throws instead of being silently re-rendered.
+ */
+export async function mountSource(
+  source: string,
+  initial: object = {},
+  serverHtml?: string,
+): Promise<Mounted> {
   count += 1;
   const compiled = compile(source, {
     generate: "client",
@@ -142,7 +150,13 @@ export async function mountSource(source: string, initial: object = {}): Promise
   };
   const target = document.createElement("div");
   document.body.append(target);
-  const app = mount(module.default, { target, props: { initial } }) as Record<string, unknown>;
+  const options = { target, props: { initial } };
+  if (serverHtml !== undefined) target.innerHTML = serverHtml;
+  const app = (
+    serverHtml === undefined
+      ? mount(module.default, options)
+      : hydrate(module.default, { ...options, recover: false })
+  ) as Record<string, unknown>;
   flushSync();
   await tick();
   return {
