@@ -18,10 +18,12 @@
 ## Install
 
 ```bash
-npm install @zealakit/chrono-react @zealakit/overlay-react @zealakit/chrono-picker-react
+npm install @zealakit/chrono-react @zealakit/overlay-react @zealakit/chrono-picker-react @zealakit/ui-engine
 ```
 
 Peer dependencies: `@zealakit/chrono-react`, `@zealakit/overlay-react`, `react` and `react-dom`. 两个 peer 都是必需的；版本由应用选择，并与应用自己的弹出层和对话框共用同一份。
+
+适配器和 Overlay 都将 `@zealakit/ui-engine` 作为 peer 依赖；picker 应用只需安装一次，版本需同时满足两者（不低于 Overlay 的 engine 发布）。
 
 ## Picker
 

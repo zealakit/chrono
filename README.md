@@ -44,6 +44,8 @@ npm i @zealakit/chrono-svelte
 # or yarn, pnpm, ...
 ```
 
+Every adapter peer-depends on `@zealakit/ui-engine`. The optional picker packages also need Overlay, which peers the same engine; install the engine once.
+
 ## Available now
 
 - **Calendar views** — month, week, work week, day, agenda, multi-month and custom views, with navigation, headers, week numbers and keyboard support.

@@ -44,6 +44,8 @@ npm i @zealakit/chrono-svelte
 # or yarn, pnpm, ...
 ```
 
+所有适配器都将 `@zealakit/ui-engine` 作为 peer 依赖。可选的 picker 包还需要 Overlay（同样以该 engine 为 peer）；engine 只需安装一次。
+
 ## Available now
 
 - **日历视图** — 月、周、工作周、日、议程、多月和自定义视图，带导航、标题、周数和键盘支持。

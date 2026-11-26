@@ -18,10 +18,12 @@ Pre-1.0: the API may change between minor versions.
 ## Install
 
 ```bash
-npm install @zealakit/chrono-svelte @zealakit/overlay-svelte @zealakit/chrono-picker-svelte
+npm install @zealakit/chrono-svelte @zealakit/overlay-svelte @zealakit/chrono-picker-svelte @zealakit/ui-engine
 ```
 
 Peer dependencies: `@zealakit/chrono-svelte`, `@zealakit/overlay-svelte`, `svelte`. Both peers are required; the app chooses their versions and shares one copy with its own popovers and dialogs.
+
+The adapters and Overlay peer-depend on `@zealakit/ui-engine`; a picker app installs it once at a version that satisfies both (Overlay's engine release or newer).
 
 ## Picker
 

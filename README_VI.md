@@ -44,6 +44,8 @@ npm i @zealakit/chrono-svelte
 # or yarn, pnpm, ...
 ```
 
+Mọi adapter đều peer-depend vào `@zealakit/ui-engine`. Các gói picker tùy chọn cũng cần Overlay (cũng peer-depend engine đó); chỉ cần cài engine một lần.
+
 ## Available now
 
 - **Calendar view** — tháng, tuần, tuần làm việc, ngày, agenda, nhiều tháng và view tùy chỉnh, kèm điều hướng, tiêu đề, số tuần và hỗ trợ bàn phím.

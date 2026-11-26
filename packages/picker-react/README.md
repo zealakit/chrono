@@ -18,10 +18,12 @@ Pre-1.0: the API may change between minor versions.
 ## Install
 
 ```bash
-npm install @zealakit/chrono-react @zealakit/overlay-react @zealakit/chrono-picker-react
+npm install @zealakit/chrono-react @zealakit/overlay-react @zealakit/chrono-picker-react @zealakit/ui-engine
 ```
 
 Peer dependencies: `@zealakit/chrono-react`, `@zealakit/overlay-react`, `react` and `react-dom`. Both peers are required; the app chooses their versions and shares one copy with its own popovers and dialogs.
+
+The adapters and Overlay peer-depend on `@zealakit/ui-engine`; a picker app installs it once at a version that satisfies both (Overlay's engine release or newer).
 
 ## Picker
 
