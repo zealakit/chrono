@@ -4,6 +4,7 @@ import { mergeProps } from "../shared/props.js";
 import { setMiniCalendarContext } from "./context.js";
 import type { MiniCalendarProps } from "./types.js";
 import { useMiniCalendar } from "./use-mini-calendar.js";
+import { definedProps } from "../shared/defined-props.js";
 
 let {
   month = $bindable(),
@@ -50,16 +51,18 @@ const options = $derived({
   },
 });
 
-const mini = useMiniCalendar({
-  ...untrack(() => options),
-  id: untrack(() => id) ?? uid,
-});
+const mini = useMiniCalendar(
+  definedProps({
+    ...untrack(() => options),
+    id: untrack(() => id) ?? uid,
+  }),
+);
 setMiniCalendarContext(mini);
 const miniState = mini.state;
 let root = $state<HTMLElement | null>(null);
 
 $effect.pre(() => {
-  mini.controller.setOptions(options);
+  mini.controller.setOptions(options as never);
 });
 $effect(() => {
   mini.setRoot(root);

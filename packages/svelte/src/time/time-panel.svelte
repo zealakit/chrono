@@ -3,6 +3,7 @@ import { untrack } from "svelte";
 import TimePanelRoot from "./time-panel-root.svelte";
 import type { TimePanelProps } from "./types.js";
 import { useTimePanel } from "./use-time-panel.js";
+import { definedProps } from "../shared/defined-props.js";
 
 let {
   value = $bindable(),
@@ -83,4 +84,4 @@ $effect.pre(() => {
 });
 </script>
 
-<TimePanelRoot {api} {rest} {children} />
+<TimePanelRoot {api} {rest} {...definedProps({ children })} />

@@ -3,6 +3,7 @@ import { untrack } from "svelte";
 import DatePanelRoot from "./date-panel-root.svelte";
 import type { DateRangePanelProps } from "./types.js";
 import { useDateRangePanel } from "./use-date-panel.js";
+import { definedProps } from "../shared/defined-props.js";
 
 let {
   value = $bindable(),
@@ -102,4 +103,4 @@ $effect.pre(() => {
 });
 </script>
 
-<DatePanelRoot {api} {rest} {children} />
+<DatePanelRoot {api} {rest} {...definedProps({ children })} />

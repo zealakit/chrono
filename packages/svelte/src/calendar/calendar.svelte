@@ -5,6 +5,7 @@ import { mergeProps } from "../shared/props.js";
 import { setCalendarContext } from "./context.js";
 import type { CalendarProps } from "./types.js";
 import { useCalendar } from "./use-calendar.js";
+import { definedProps } from "../shared/defined-props.js";
 
 let {
   view = $bindable(),
@@ -161,16 +162,18 @@ const options = $derived({
   },
 });
 
-const calendar = useCalendar({
-  ...untrack(() => options),
-  id: untrack(() => id) ?? uid,
-});
+const calendar = useCalendar(
+  definedProps({
+    ...untrack(() => options),
+    id: untrack(() => id) ?? uid,
+  }),
+);
 setCalendarContext(calendar);
 const calendarState = calendar.state;
 let root = $state<HTMLElement | null>(null);
 
 $effect.pre(() => {
-  calendar.controller.setOptions(options);
+  calendar.controller.setOptions(options as never);
 });
 $effect(() => {
   calendar.setRoot(root);
