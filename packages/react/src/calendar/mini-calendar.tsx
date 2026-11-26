@@ -9,6 +9,7 @@ import { composeRefs } from "../shared/slot.js";
 import { MiniCalendarContext, useMiniCalendarContext } from "./context.js";
 import { splitMiniCalendarProps } from "./options.js";
 import { useMiniCalendar } from "./use-mini-calendar.js";
+import { definedOptions } from "./../shared/defined-options.js";
 
 type PartProps<T extends keyof React.JSX.IntrinsicElements> = Omit<
   ComponentPropsWithoutRef<T>,
@@ -27,10 +28,12 @@ export const MiniCalendar = forwardRef<HTMLElement, MiniCalendarProps>(function 
   ref,
 ) {
   const [options, rest] = splitMiniCalendarProps(props);
-  const mini = useMiniCalendar({
-    ...options,
-    id: (props as { id?: string }).id,
-  });
+  const mini = useMiniCalendar(
+    definedOptions({
+      ...options,
+      id: (props as { id?: string }).id,
+    }),
+  );
   const { ref: rootRef, ...rootProps } = mini.getRootProps();
   const { id: _id, ...elementProps } = rest;
   return (
@@ -84,13 +87,13 @@ const NavButton = forwardRef<HTMLButtonElement, NavButtonProps>(function NavButt
 
 export const MiniCalendarPrevButton = forwardRef<HTMLButtonElement, ButtonProps>(
   function MiniCalendarPrevButton(props, ref) {
-    return <NavButton ref={ref} kind="prev" part="MiniCalendarPrevButton" {...props} />;
+    return <NavButton {...props} ref={ref} kind="prev" part="MiniCalendarPrevButton" />;
   },
 );
 
 export const MiniCalendarNextButton = forwardRef<HTMLButtonElement, ButtonProps>(
   function MiniCalendarNextButton(props, ref) {
-    return <NavButton ref={ref} kind="next" part="MiniCalendarNextButton" {...props} />;
+    return <NavButton {...props} ref={ref} kind="next" part="MiniCalendarNextButton" />;
   },
 );
 

@@ -28,6 +28,7 @@ import { composeRefs } from "../shared/slot.js";
 import { CalendarContext, useCalendarContext } from "./context.js";
 import { splitCalendarProps } from "./options.js";
 import { type EventSegment, useCalendar } from "./use-calendar.js";
+import { definedOptions } from "./../shared/defined-options.js";
 
 type PartProps<T extends keyof React.JSX.IntrinsicElements> = Omit<
   ComponentPropsWithoutRef<T>,
@@ -46,10 +47,12 @@ export const Calendar = forwardRef<HTMLElement, CalendarProps>(function Calendar
   ref,
 ) {
   const [options, rest] = splitCalendarProps(props);
-  const calendar = useCalendar({
-    ...options,
-    id: (props as { id?: string }).id,
-  });
+  const calendar = useCalendar(
+    definedOptions({
+      ...options,
+      id: (props as { id?: string }).id,
+    }),
+  );
   const { ref: rootRef, ...rootProps } = calendar.getRootProps();
   const { id: _id, ...elementProps } = rest;
   return (
@@ -109,19 +112,19 @@ const NavButton = forwardRef<HTMLButtonElement, NavButtonProps>(function NavButt
 
 export const CalendarPrevButton = forwardRef<HTMLButtonElement, ButtonProps>(
   function CalendarPrevButton(props, ref) {
-    return <NavButton ref={ref} kind="prev" part="CalendarPrevButton" {...props} />;
+    return <NavButton {...props} ref={ref} kind="prev" part="CalendarPrevButton" />;
   },
 );
 
 export const CalendarNextButton = forwardRef<HTMLButtonElement, ButtonProps>(
   function CalendarNextButton(props, ref) {
-    return <NavButton ref={ref} kind="next" part="CalendarNextButton" {...props} />;
+    return <NavButton {...props} ref={ref} kind="next" part="CalendarNextButton" />;
   },
 );
 
 export const CalendarTodayButton = forwardRef<HTMLButtonElement, ButtonProps>(
   function CalendarTodayButton(props, ref) {
-    return <NavButton ref={ref} kind="today" part="CalendarTodayButton" {...props} />;
+    return <NavButton {...props} ref={ref} kind="today" part="CalendarTodayButton" />;
   },
 );
 
@@ -550,7 +553,7 @@ export const CalendarResourceGroupHeader = forwardRef<
 export const CalendarTimeline = forwardRef<
   HTMLElement,
   Omit<PartProps<"div">, "children"> & {
-    asChild?: boolean;
+    asChild?: boolean | undefined;
     children?: (layout: TimelineLayout) => ReactNode;
   }
 >(function CalendarTimeline({ children, asChild, ...rest }, ref) {
@@ -573,7 +576,7 @@ export const CalendarTimeline = forwardRef<
 export const CalendarResourceGrid = forwardRef<
   HTMLElement,
   Omit<PartProps<"div">, "children"> & {
-    asChild?: boolean;
+    asChild?: boolean | undefined;
     children?: (layout: ResourceTimeGridLayout) => ReactNode;
   }
 >(function CalendarResourceGrid({ children, asChild, ...rest }, ref) {

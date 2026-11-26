@@ -167,10 +167,12 @@ export const DateInput = forwardRef<HTMLElement, DateInputProps>(function DateIn
   ref,
 ) {
   const [options, rest] = splitDateInputProps(props);
-  const input = useDateInput({
-    ...options,
-    id: (props as { id?: string }).id,
-  });
+  const input = useDateInput(
+    definedOptions({
+      ...options,
+      id: (props as { id?: string }).id,
+    }),
+  );
   const { ref: rootRef, ...rootProps } = input.getRootProps();
   const { id: _id, ...elementProps } = rest;
   return (
@@ -224,6 +226,7 @@ function RangeField({
 }
 
 import { createContext, useContext } from "react";
+import { definedOptions } from "./../shared/defined-options.js";
 
 type RangeContextValue = ReturnType<typeof useDateRangeInput>;
 const RangeContext = createContext<RangeContextValue | null>(null);
@@ -256,10 +259,12 @@ export const DateRangeInput = forwardRef<HTMLElement, DateRangeInputProps>(funct
   ref,
 ) {
   const [options, rest] = splitDateRangeInputProps(props);
-  const range = useDateRangeInput({
-    ...options,
-    id: (props as { id?: string }).id,
-  });
+  const range = useDateRangeInput(
+    definedOptions({
+      ...options,
+      id: (props as { id?: string }).id,
+    }),
+  );
   const { ref: rootRef, ...rootProps } = range.getRootProps();
   const { id: _id, ...elementProps } = rest;
   return (
@@ -337,13 +342,13 @@ const NavButton = forwardRef<
 
 export const DatePanelPrevButton = forwardRef<HTMLButtonElement, ButtonProps>(
   function DatePanelPrevButton(props, ref) {
-    return <NavButton ref={ref} kind="prev" part="DatePanelPrevButton" {...props} />;
+    return <NavButton {...props} ref={ref} kind="prev" part="DatePanelPrevButton" />;
   },
 );
 
 export const DatePanelNextButton = forwardRef<HTMLButtonElement, ButtonProps>(
   function DatePanelNextButton(props, ref) {
-    return <NavButton ref={ref} kind="next" part="DatePanelNextButton" {...props} />;
+    return <NavButton {...props} ref={ref} kind="next" part="DatePanelNextButton" />;
   },
 );
 
@@ -517,7 +522,7 @@ function PanelRoot({
 }: {
   panel: DatePanelContextValue;
   forwardedRef: React.ForwardedRef<HTMLElement>;
-  asChild?: boolean;
+  asChild?: boolean | undefined;
   children?: ReactNode;
   rest: Record<string, unknown>;
 }) {
@@ -546,10 +551,12 @@ export const DatePanel = forwardRef<HTMLElement, DatePanelProps>(function DatePa
   ref,
 ) {
   const [options, rest] = splitDatePanelProps(props);
-  const panel = useDatePanel({
-    ...options,
-    id: (props as { id?: string }).id,
-  });
+  const panel = useDatePanel(
+    definedOptions({
+      ...options,
+      id: (props as { id?: string }).id,
+    }),
+  );
   return (
     <PanelRoot panel={panel as never} forwardedRef={ref} asChild={asChild} rest={rest}>
       {children}
@@ -566,11 +573,13 @@ export const DateRangePanel = forwardRef<HTMLElement, DateRangePanelProps>(funct
   ref,
 ) {
   const [options, rest] = splitDateRangePanelProps(props);
-  const panel = useDateRangePanel({
-    ...options,
-    months,
-    id: (props as { id?: string }).id,
-  });
+  const panel = useDateRangePanel(
+    definedOptions({
+      ...options,
+      months,
+      id: (props as { id?: string }).id,
+    }),
+  );
   return (
     <PanelRoot panel={panel as never} forwardedRef={ref} asChild={asChild} rest={rest}>
       {children}
@@ -587,10 +596,12 @@ export const MultiDatePanel = forwardRef<HTMLElement, MultiDatePanelProps>(funct
   ref,
 ) {
   const [options, rest] = splitMultiDatePanelProps(props);
-  const panel = useMultiDatePanel({
-    ...options,
-    id: (props as { id?: string }).id,
-  });
+  const panel = useMultiDatePanel(
+    definedOptions({
+      ...options,
+      id: (props as { id?: string }).id,
+    }),
+  );
   return (
     <PanelRoot panel={panel as never} forwardedRef={ref} asChild={asChild} rest={rest}>
       {children}

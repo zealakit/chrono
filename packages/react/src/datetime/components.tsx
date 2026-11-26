@@ -42,6 +42,7 @@ import {
 } from "./options.js";
 import { useDateTimeInput, useDateTimeRangeInput } from "./use-datetime-input.js";
 import { useDateTimePanel, useDateTimeRangePanel } from "./use-datetime-panel.js";
+import { definedOptions } from "./../shared/defined-options.js";
 
 type PartProps<T extends keyof React.JSX.IntrinsicElements> = Omit<
   ComponentPropsWithoutRef<T>,
@@ -196,10 +197,12 @@ export const DateTimeInput = forwardRef<HTMLElement, DateTimeInputProps>(functio
   ref,
 ) {
   const [options, rest] = splitDateTimeInputProps(props);
-  const input = useDateTimeInput({
-    ...options,
-    id: (props as { id?: string }).id,
-  });
+  const input = useDateTimeInput(
+    definedOptions({
+      ...options,
+      id: (props as { id?: string }).id,
+    }),
+  );
   const { ref: rootRef, ...rootProps } = input.getRootProps();
   const { id: _id, ...elementProps } = rest;
   return (
@@ -277,10 +280,12 @@ export type DateTimeRangeInputProps = Omit<PartProps<"div">, keyof DateTimeRange
 export const DateTimeRangeInput = forwardRef<HTMLElement, DateTimeRangeInputProps>(
   function DateTimeRangeInput({ children, asChild, ...props }, ref) {
     const [options, rest] = splitDateTimeRangeInputProps(props);
-    const range = useDateTimeRangeInput({
-      ...options,
-      id: (props as { id?: string }).id,
-    });
+    const range = useDateTimeRangeInput(
+      definedOptions({
+        ...options,
+        id: (props as { id?: string }).id,
+      }),
+    );
     const { id: _id, ...elementProps } = rest;
     return (
       <RangeContext.Provider value={range}>
@@ -450,7 +455,7 @@ function PanelRoot({
 }: {
   panel: DateTimePanelContextValue;
   forwardedRef: React.ForwardedRef<HTMLElement>;
-  asChild?: boolean;
+  asChild?: boolean | undefined;
   children?: ReactNode;
   rest: Record<string, unknown>;
   range: boolean;
@@ -491,10 +496,12 @@ export const DateTimePanel = forwardRef<HTMLElement, DateTimePanelProps>(functio
   ref,
 ) {
   const [options, rest] = splitDateTimePanelProps(props);
-  const panel = useDateTimePanel({
-    ...options,
-    id: (props as { id?: string }).id,
-  });
+  const panel = useDateTimePanel(
+    definedOptions({
+      ...options,
+      id: (props as { id?: string }).id,
+    }),
+  );
   return (
     <PanelRoot panel={panel} forwardedRef={ref} asChild={asChild} rest={rest} range={false}>
       {children}
@@ -509,10 +516,12 @@ export type DateTimeRangePanelProps = Omit<PartProps<"div">, keyof DateTimeRange
 export const DateTimeRangePanel = forwardRef<HTMLElement, DateTimeRangePanelProps>(
   function DateTimeRangePanel({ children, asChild, ...props }, ref) {
     const [options, rest] = splitDateTimeRangePanelProps(props);
-    const panel = useDateTimeRangePanel({
-      ...options,
-      id: (props as { id?: string }).id,
-    });
+    const panel = useDateTimeRangePanel(
+      definedOptions({
+        ...options,
+        id: (props as { id?: string }).id,
+      }),
+    );
     return (
       <PanelRoot panel={panel} forwardedRef={ref} asChild={asChild} rest={rest} range>
         {children}

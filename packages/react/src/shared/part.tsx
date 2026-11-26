@@ -5,7 +5,7 @@ import { Slot } from "./slot.js";
 
 type PartElementProps = {
   as: ElementType;
-  asChild?: boolean;
+  asChild?: boolean | undefined;
   children?: ReactNode;
   [key: string]: unknown;
 };

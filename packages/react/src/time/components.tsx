@@ -167,10 +167,12 @@ export const TimeInput = forwardRef<HTMLElement, TimeInputProps>(function TimeIn
   ref,
 ) {
   const [options, rest] = splitTimeInputProps(props);
-  const input = useTimeInput({
-    ...options,
-    id: (props as { id?: string }).id,
-  });
+  const input = useTimeInput(
+    definedOptions({
+      ...options,
+      id: (props as { id?: string }).id,
+    }),
+  );
   const { ref: rootRef, ...rootProps } = input.getRootProps();
   const { id: _id, ...elementProps } = rest;
   return (
@@ -224,6 +226,7 @@ function RangeField({
 }
 
 import { createContext, useContext } from "react";
+import { definedOptions } from "./../shared/defined-options.js";
 
 type RangeContextValue = ReturnType<typeof useTimeRangeInput>;
 const RangeContext = createContext<RangeContextValue | null>(null);
@@ -256,10 +259,12 @@ export const TimeRangeInput = forwardRef<HTMLElement, TimeRangeInputProps>(funct
   ref,
 ) {
   const [options, rest] = splitTimeRangeInputProps(props);
-  const range = useTimeRangeInput({
-    ...options,
-    id: (props as { id?: string }).id,
-  });
+  const range = useTimeRangeInput(
+    definedOptions({
+      ...options,
+      id: (props as { id?: string }).id,
+    }),
+  );
   const { ref: rootRef, ...rootProps } = range.getRootProps();
   const { id: _id, ...elementProps } = rest;
   return (
@@ -483,7 +488,7 @@ function PanelRoot({
 }: {
   panel: TimePanelContextValue;
   forwardedRef: React.ForwardedRef<HTMLElement>;
-  asChild?: boolean;
+  asChild?: boolean | undefined;
   children?: ReactNode;
   rest: Record<string, unknown>;
 }) {
@@ -512,10 +517,12 @@ export const TimePanel = forwardRef<HTMLElement, TimePanelProps>(function TimePa
   ref,
 ) {
   const [options, rest] = splitTimePanelProps(props);
-  const panel = useTimePanel({
-    ...options,
-    id: (props as { id?: string }).id,
-  });
+  const panel = useTimePanel(
+    definedOptions({
+      ...options,
+      id: (props as { id?: string }).id,
+    }),
+  );
   return (
     <PanelRoot panel={panel as never} forwardedRef={ref} asChild={asChild} rest={rest}>
       {children}
@@ -532,10 +539,12 @@ export const TimeRangePanel = forwardRef<HTMLElement, TimeRangePanelProps>(funct
   ref,
 ) {
   const [options, rest] = splitTimeRangePanelProps(props);
-  const panel = useTimeRangePanel({
-    ...options,
-    id: (props as { id?: string }).id,
-  });
+  const panel = useTimeRangePanel(
+    definedOptions({
+      ...options,
+      id: (props as { id?: string }).id,
+    }),
+  );
   return (
     <PanelRoot panel={panel as never} forwardedRef={ref} asChild={asChild} rest={rest}>
       {children}
