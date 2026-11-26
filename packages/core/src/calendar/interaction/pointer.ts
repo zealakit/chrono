@@ -48,9 +48,12 @@ export function createSelectionPointer(
   /**
    * Start a selection through the engine gesture claim (08-2 Step 2). The
    * selection has no movement threshold today, so it claims on the press
-   * itself: it wins over an outer handle unless that handle is marked (E25),
-   * exactly like any innermost interactive element (§13.3). Capture only
-   * happens after the claim is ours (E23).
+   * itself.
+   *
+   * E25 as decided (Q10): only marks between the pressed element and `root`
+   * are read, so a marked element inside the calendar with another owner
+   * blocks the press, while a marked wrapper *around* the calendar is never
+   * consulted. Capture only happens after the claim is ours (E23).
    */
   const beginSelection = (
     target: HitTarget,

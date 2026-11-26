@@ -10,7 +10,9 @@ Status: **done** for Steps 1–4. Release note for the engine peer range change.
   after the 400 ms long press), captures the pointer **after** the claim (E23), and releases the
   claim on drop, cancel, `destroy()` or when the engine prunes a removed calendar (E19). The
   selection pipeline claims too (`kind: "chrono-calendar-selection"`; it starts on the press with
-  no threshold today, so it wins over an outer handle unless that handle is marked, E25).
+  no threshold today). E25 only reads marks between the pressed element and the calendar root
+  (Q10, accepted 2026-11-26): a marked wrapper *around* the calendar is never consulted, and a
+  marked element *inside* it with another owner blocks the press.
 - **Escape cancels a drag.** While a pointer drag is active, a temporary engine layer
   (`dismiss: { escapeKey: true, outsidePress: false }`) is on top, so the first Escape cancels the
   drag and leaves any popover below it open; a second Escape reaches the popover. Outside presses
