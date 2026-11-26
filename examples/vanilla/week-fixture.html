@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chrono week fixture (NP10 / E23)</title>
+    <link rel="stylesheet" href="/src/week-fixture.css" />
+  </head>
+  <body>
+    <main class="fixture-shell">
+      <section id="widget" class="fixture-widget">
+        <header id="widget-title" data-zealakit-gesture-handle="dashboard-widget">
+          Dashboard widget — drag this title bar
+        </header>
+        <div id="widget-body">The widget moves with its title bar; the calendar beside it drags events.</div>
+      </section>
+      <div id="calendar" class="fixture-calendar"></div>
+    </main>
+    <script type="module" src="/src/week-fixture.ts"></script>
+  </body>
+</html>

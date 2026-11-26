@@ -110,5 +110,6 @@
   "data-week-numbers",
   "data-week-starts-on",
   "data-weekend",
-  "data-working-hours"
+  "data-working-hours",
+  "data-zealakit-gesture-handle"
 ]
