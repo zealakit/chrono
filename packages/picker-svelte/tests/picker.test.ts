@@ -140,3 +140,20 @@ test("time and date-time pickers open with their own labels", async () => {
   await settle();
   assert.equal((q("content") as HTMLElement).getAttribute("aria-label"), "Choose date and time");
 });
+
+test("[eOPT] an explicitly undefined root prop still means uncontrolled", async () => {
+  // The root forwards its rest props to the internal PickerRoot; an explicit
+  // `undefined` must behave exactly like an absent prop (Svelte gives a prop its
+  // default when the value is undefined). This is the case the strict-types fix
+  // had to keep, and it passed before the type-only change too.
+  await open("DatePicker", {
+    open: undefined,
+    defaultOpen: undefined,
+    onOpenChange: undefined,
+    locale: "en-US",
+  });
+  assert.equal(isOpen(), false);
+  click(q("trigger") as HTMLElement);
+  await settle();
+  assert.equal(isOpen(), true);
+});

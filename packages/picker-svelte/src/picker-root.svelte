@@ -9,6 +9,18 @@ import {
 } from "./picker-context.js";
 import type { PickerRootProps } from "./types.js";
 
+/**
+ * This component is internal (not exported): `open` may be passed as an
+ * explicit `undefined` by the public roots' `bind:open`, which is exactly what
+ * `exactOptionalPropertyTypes` forbids on the public `PickerRootProps`. The
+ * runtime treats it as "uncontrolled", so only the local type is widened.
+ */
+type PickerRootInternalProps = {
+  [K in keyof PickerRootProps<unknown>]: K extends "open"
+    ? boolean | undefined
+    : PickerRootProps<unknown>[K];
+} & { config: PickerConfig };
+
 let {
   config,
   value = $bindable(),
@@ -27,7 +39,7 @@ let {
   now,
   children,
   ...popover
-}: PickerRootProps<unknown> & { config: PickerConfig } = $props();
+}: PickerRootInternalProps = $props();
 
 const uid = $props.id();
 let currentValue = $state<unknown>(
