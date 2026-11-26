@@ -63,7 +63,7 @@ test("[NP6] an entry inside the tolerance passes, and other private packages are
     "packages/internal-tool/package.json": JSON.stringify({ name: "x", private: true }),
     "size-baseline.json": JSON.stringify({
       note: "test",
-      packages: { "@zealakit/chrono-vanilla": { gzip: 0, raw: 10 } },
+      packages: { "@zealakit/chrono-vanilla": { gzip: 50, raw: 10 } },
     }),
   });
   assert.equal(result.status, 0, result.stderr);

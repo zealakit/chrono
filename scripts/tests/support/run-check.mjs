@@ -28,6 +28,10 @@ export function runCheck(script, files, { viaSymlink = false, nodeModules = fals
       join(chronoRoot, "scripts", "lib", "is-main.mjs"),
       join(repo, "scripts", "lib", "is-main.mjs"),
     );
+    copyFileSync(
+      join(chronoRoot, "scripts", "lib", "size-budget.mjs"),
+      join(repo, "scripts", "lib", "size-budget.mjs"),
+    );
     for (const [file, text] of Object.entries(files)) {
       const target = join(repo, file);
       mkdirSync(dirname(target), { recursive: true });
