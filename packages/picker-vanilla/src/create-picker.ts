@@ -161,7 +161,7 @@ export function createPicker(
           pending ??
           (overlay === "outside-press"
             ? "outside-press"
-            : overlay === "escape"
+            : overlay === "escape" || overlay === "escape-key" // the engine's own Escape
               ? "escape"
               : "trigger");
         pending = null;

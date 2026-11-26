@@ -116,11 +116,10 @@ export function createPicker(config: PickerConfig) {
         if (props.value === undefined) innerValue.value = next;
         emit("update:value", next);
       };
-      /** The last state the picker asked Overlay for, so Overlay's echo is ignored. */
-      let lastRequestedOpen = open.value;
       const setOpen = (next: boolean, reason: PickerOpenChangeReason): void => {
-        if (next === open.value) return;
-        lastRequestedOpen = next;
+        // Compare with the state as it is now: `open` follows it one watcher later,
+        // and Overlay repeats a request in between (after its own Escape handling).
+        if (next === (props.open ?? innerOpen.value)) return;
         if (next) {
           const active = document.activeElement;
           opener = reason === "input-key" && active instanceof HTMLElement ? active : trigger.value;
@@ -186,10 +185,10 @@ export function createPicker(config: PickerConfig) {
             dismissOnEscape: true,
             initialFocus: false,
             restoreFocus: false,
-            "onUpdate:open": (next: boolean) => {
-              if (next === lastRequestedOpen) return;
-              setOpen(next, "trigger");
-            },
+            // `openChange`, not `update:open`: only it says why Overlay is closing.
+            // Overlay Vue passes the engine's "escape-key" through.
+            onOpenChange: (next: boolean, reason?: string) =>
+              setOpen(next, reason === "escape" || reason === "escape-key" ? "escape" : "trigger"),
           }),
           { default: () => slots.default?.() },
         );

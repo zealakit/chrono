@@ -163,3 +163,14 @@ test("time pickers get their own label, and initPickers reads the markup", async
   assert.equal(isOpen(), true);
   stop();
 });
+
+test("Escape pressed on the page closes the popup and reports escape", async () => {
+  const reasons: string[] = [];
+  date({ onOpenChange: (_o: boolean, r: string) => reasons.push(r) });
+  click(trigger());
+  await wait();
+  key(document.body, { key: "Escape" });
+  await wait();
+  assert.equal(isOpen(), false);
+  assert.deepEqual(reasons, ["trigger", "escape"]);
+});

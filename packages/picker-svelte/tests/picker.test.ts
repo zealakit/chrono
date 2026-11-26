@@ -157,3 +157,16 @@ test("[eOPT] an explicitly undefined root prop still means uncontrolled", async 
   await settle();
   assert.equal(isOpen(), true);
 });
+
+test("Escape pressed on the page closes the popup and reports escape", async () => {
+  const reasons: string[] = [];
+  await open("DatePicker", {
+    onOpenChange: (_o: boolean, reason: string) => reasons.push(reason),
+  });
+  click(q("trigger") as HTMLElement);
+  await settle();
+  key(document.body, { key: "Escape" });
+  await settle();
+  assert.equal(isOpen(), false);
+  assert.deepEqual(reasons, ["trigger", "escape"]);
+});

@@ -230,3 +230,18 @@ test("a part prop passed as undefined still overrides the picker's value", async
   await wait();
   assert.equal(open.getByTestId("content").getAttribute("aria-label"), null);
 });
+
+test("Escape pressed on the page closes the popup and reports escape", async () => {
+  const reasons: string[] = [];
+  const { getByTestId, queryByTestId } = render(
+    datePicker({
+      onOpenChange: (_: boolean, reason: string) => reasons.push(reason),
+    }),
+  );
+  fireEvent.click(getByTestId("trigger"));
+  await wait();
+  fireEvent.keyDown(document.body, { key: "Escape" });
+  await wait();
+  assert.equal(queryByTestId("content"), null);
+  assert.deepEqual(reasons, ["trigger", "escape"]);
+});

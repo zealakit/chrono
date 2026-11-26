@@ -207,3 +207,55 @@ test("time and date-time pickers open with their own labels", async () => {
   await wait();
   assert.equal((q("content") as HTMLElement).getAttribute("aria-label"), "Choose date and time");
 });
+
+// The app owns `open` and also opens the picker itself, without the picker asking.
+for (const how of ["a trigger click", "Escape on the content", "Escape on the page"]) {
+  test(`a controlled picker opened by the app closes with ${how}, asking once`, async () => {
+    const flag = ref(false);
+    const requests: boolean[] = [];
+    const reasons: string[] = [];
+    const wrapper = mount(
+      defineComponent({
+        setup: () => () =>
+          h(
+            DatePicker.Root as never,
+            {
+              ...base,
+              open: flag.value,
+              "onUpdate:open": (next: boolean) => {
+                requests.push(next);
+                flag.value = next;
+              },
+              onOpenChange: (_next: boolean, reason: string) => reasons.push(reason),
+            },
+            () => [
+              h(DatePicker.Input as never),
+              h(DatePicker.Trigger as never, { "data-testid": "trigger" }, () => "Open"),
+              h(DatePicker.Content as never, { "data-testid": "content" }, () =>
+                h(DatePicker.Panel as never),
+              ),
+            ],
+          ),
+      }),
+      { attachTo: document.body },
+    );
+    mounted.push(wrapper);
+    await wait(20);
+    flag.value = true;
+    await wait();
+    assert.equal(isOpen(), true);
+    assert.deepEqual(requests, [], "opening by the app asks nothing back");
+
+    if (how === "a trigger click") click(q("trigger") as HTMLElement);
+    else {
+      const target = how === "Escape on the page" ? document.body : (q("content") as HTMLElement);
+      target.dispatchEvent(
+        new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }),
+      );
+    }
+    await wait();
+    assert.equal(isOpen(), false);
+    assert.deepEqual(requests, [false]);
+    assert.deepEqual(reasons, [how === "a trigger click" ? "trigger" : "escape"]);
+  });
+}

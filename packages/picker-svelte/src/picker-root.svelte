@@ -130,7 +130,8 @@ setContext(PICKER_KEY, context);
   {...popover}
   open={isOpen}
   onOpenChange={(next: boolean, reason: string) =>
-    setOpen(next, reason === "escape" ? "escape" : "trigger")}
+    // Overlay Svelte passes the engine's "escape-key" through.
+    setOpen(next, reason === "escape" || reason === "escape-key" ? "escape" : "trigger")}
   dismissOnOutsidePress={false}
   dismissOnEscape
   initialFocus={false}
