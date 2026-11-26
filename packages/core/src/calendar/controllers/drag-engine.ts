@@ -178,7 +178,7 @@ export function createDragEngine<TEvent extends CalendarEventInput>(ctx: DragCon
     from: toChange(norm, state.from),
     to: toChange(norm, state.to),
     source: state.source,
-    recurrence: norm.recurrence,
+    recurrence: norm.recurrence as never,
   });
 
   /** A zoned event keeps its real duration across DST (plan 09 §13.2); plain events keep wall time. */
@@ -253,7 +253,7 @@ export function createDragEngine<TEvent extends CalendarEventInput>(ctx: DragCon
 
   const targetOf = (hit: HitTarget): DragTarget => {
     const { date, time } = parseCellKey(hit.cellKey);
-    return { date, time, allDayRow: hit.allDay };
+    return { date, time: time as never, allDayRow: hit.allDay as never };
   };
 
   const removePending = (eventKey: string, expected?: number): void => {

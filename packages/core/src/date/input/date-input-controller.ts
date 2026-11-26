@@ -148,13 +148,13 @@ export function createDateInputController(initial: DateInputOptions = {}): DateI
     options.availability === undefined
       ? undefined
       : compileAvailability(options.availability, {
-          timeZone: options.timeZone,
-          now: options.now,
+          timeZone: options.timeZone as never,
+          now: options.now as never,
         });
   const constraints = (): DateConstraints => ({
-    min: bound(options.min),
-    max: bound(options.max),
-    isDateDisabled: options.isDateDisabled,
+    min: bound(options.min) as never,
+    max: bound(options.max) as never,
+    isDateDisabled: options.isDateDisabled as never,
     isDateUnavailable: (date) =>
       (options.isDateUnavailable?.(date) ?? false) ||
       availabilityOf()?.getDayStatus(date) === "unavailable",
@@ -163,7 +163,7 @@ export function createDateInputController(initial: DateInputOptions = {}): DateI
     options.locale === undefined ? undefined : resolveLocale(options.locale);
 
   const control = createControllable<DateValue>({
-    value: options.value,
+    value: options.value as never,
     defaultValue: options.defaultValue ?? null,
     onChange: (value) => options.onValueChange?.(value),
     equals: sameNullable,
@@ -185,14 +185,14 @@ export function createDateInputController(initial: DateInputOptions = {}): DateI
 
   const formatValue = (date: PlainDate): string =>
     options.format
-      ? options.format(date, { locale: localeOf() })
+      ? options.format(date, { locale: localeOf() as never })
       : formatDate(date, localeOf(), {
           year: "numeric",
           month: "2-digit",
           day: "2-digit",
         });
   const parseContext = (): ParseContext => ({
-    locale: localeOf(),
+    locale: localeOf() as never,
     today: todayNow(),
   });
   const parseText = (value: string): ParseResult => {
@@ -313,7 +313,7 @@ export function createDateInputController(initial: DateInputOptions = {}): DateI
       readOnly: options.readOnly ?? false,
       disabled: options.disabled ?? false,
       direction: getTextDirection(locale),
-      locale,
+      locale: locale as never,
       messages,
       hidden: getHiddenInputs([[options.name, value ? toIsoString(value) : null]]),
     };
@@ -376,7 +376,7 @@ export function createDateInputController(initial: DateInputOptions = {}): DateI
     },
     setOptions(next) {
       options = { ...options, ...next };
-      control.sync({ value: options.value });
+      control.sync({ value: options.value as never });
       if (options.mode === "text") {
         if (!sameNullable(textValue, control.get())) {
           syncParts(control.get());

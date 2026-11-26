@@ -80,7 +80,7 @@ export function layoutAllDayRow<T extends CalendarEventInput>(
       continuesBefore: firstVisibleDay > firstDay,
       continuesAfter: lastVisibleDay < lastDay,
       past: options.now !== undefined && compare(event.end, options.now) <= 0,
-      recurrence: event.recurrence,
+      recurrence: event.recurrence as never,
       dayKey: firstKey,
       startColumn,
       days: endColumn - startColumn + 1,

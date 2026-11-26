@@ -66,7 +66,7 @@ export function layoutAgenda<T extends CalendarEventInput>(
         continuesBefore: day > firstDay,
         continuesAfter: day < lastDay,
         past: now !== undefined && compare(event.end, now) <= 0,
-        recurrence: event.recurrence,
+        recurrence: event.recurrence as never,
         dayKey,
       };
       const list = byDay.get(index);

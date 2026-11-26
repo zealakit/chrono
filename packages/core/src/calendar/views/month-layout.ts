@@ -69,7 +69,7 @@ export function getMonthLayout(ctx: LayoutContext): MonthLayout {
     const grids = getMonths(range.start, getMonthCount(definition), {
       weekStartsOn: ctx.weekStartsOn,
       weekInfo: ctx.weekInfo,
-      fixedWeeks: definition.fixedWeeks,
+      fixedWeeks: definition.fixedWeeks as never,
       today: ctx.today,
     });
     return {

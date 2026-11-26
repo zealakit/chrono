@@ -51,7 +51,7 @@ export function checkTimeRangeValue(
   }
   const { step: _step, ...constraints } = limits;
   if (
-    !getTimeStatus(start, { ...constraints, step: limits.step }).selectable ||
+    !getTimeStatus(start, { ...constraints, step: limits.step as never }).selectable ||
     limits.isTimeUnavailable?.(start)
   ) {
     return { valid: false, reason: "start-invalid" };

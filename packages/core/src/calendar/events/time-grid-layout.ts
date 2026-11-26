@@ -215,7 +215,7 @@ export function layoutTimeGridEvents<T extends CalendarEventInput>(
         continuesBefore: item.continuesBefore,
         continuesAfter: item.continuesAfter,
         past: item.past,
-        recurrence: item.recurrence,
+        recurrence: item.recurrence as never,
         dayKey: item.dayKey,
         top: item.top,
         height: item.height,

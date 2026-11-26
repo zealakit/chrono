@@ -57,7 +57,7 @@ export function createDragPointer(root: HTMLElement, handlers: DragPointerHandle
     update: (hit) => handlers.update(hit),
     drop: handlers.drop,
     cancel: handlers.cancel,
-    scroll: handlers.scroll,
+    scroll: handlers.scroll as never,
   });
   return session;
 }

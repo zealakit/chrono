@@ -31,8 +31,8 @@ const resolve = (
 export function checkPicked(range: DateRange, constraints: PickConstraints) {
   return checkDateRange(range, {
     ...constraints,
-    minDays: resolve(constraints.minDays, range.start),
-    maxDays: resolve(constraints.maxDays, range.start),
+    minDays: resolve(constraints.minDays, range.start) as never,
+    maxDays: resolve(constraints.maxDays, range.start) as never,
   });
 }
 

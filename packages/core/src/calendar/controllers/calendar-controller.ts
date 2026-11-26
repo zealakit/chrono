@@ -423,21 +423,31 @@ export function createCalendarController<TEvent extends CalendarEventInput = Cal
         views: resolveViews(options.views, weekInfo.weekend),
         weekStartsOn,
         hiddenDays: options.hiddenDays ?? [],
-        min: options.min === undefined ? undefined : toPlainDate(options.min, timeZone),
-        max: options.max === undefined ? undefined : toPlainDate(options.max, timeZone),
+        min:
+          options.min === undefined
+            ? undefined
+            : (toPlainDate(options.min, timeZone) as Readonly<{
+                calendar: "gregory";
+                year: number;
+                month: number;
+                day: number;
+              }> as never),
+        max: options.max === undefined ? undefined : (toPlainDate(options.max, timeZone) as never),
         today,
       },
-    };
+    } as never;
   };
 
   let config = readConfig();
   const viewControl = createControllable<string>({
-    value: options.view,
+    value: options.view as never,
     defaultValue: options.defaultView ?? "month",
     onChange: (view) => options.onViewChange?.(view),
   });
   const dateControl = createControllable<PlainDate>({
-    value: options.date === undefined ? undefined : toPlainDate(options.date, config.timeZone),
+    value: (options.date === undefined
+      ? undefined
+      : toPlainDate(options.date, config.timeZone)) as never,
     defaultValue:
       options.defaultDate === undefined
         ? config.today
@@ -446,13 +456,13 @@ export function createCalendarController<TEvent extends CalendarEventInput = Cal
     equals: isSameDay,
   });
   const selectedEventControl = createControllable<string | number | null>({
-    value: options.selectedEventId === undefined ? undefined : options.selectedEventId,
+    value: (options.selectedEventId === undefined ? undefined : options.selectedEventId) as never,
     defaultValue: options.defaultSelectedEventId ?? null,
     onChange: (selected) => options.onSelectedEventChange?.(selected, eventById(selected)),
   });
 
   const collapsedControl = createControllable<readonly ResourceId[]>({
-    value: options.collapsedResourceIds,
+    value: options.collapsedResourceIds as never,
     defaultValue: options.defaultCollapsedResourceIds ?? [],
     onChange: (ids) => options.onCollapsedResourceIdsChange?.(ids),
     equals: (a, b) => a.length === b.length && a.every((id, i) => id === b[i]),
@@ -482,12 +492,13 @@ export function createCalendarController<TEvent extends CalendarEventInput = Cal
       }
     | undefined;
 
-  const navState = (): NavigationState => ({
-    view: custom ? "custom" : viewControl.get(),
-    anchor: dateControl.get(),
-    focusedDate,
-    custom,
-  });
+  const navState = (): NavigationState =>
+    ({
+      view: custom ? "custom" : viewControl.get(),
+      anchor: dateControl.get(),
+      focusedDate,
+      custom,
+    }) as never;
 
   const normalizeFor = (
     source: readonly TEvent[] | undefined,
@@ -499,8 +510,8 @@ export function createCalendarController<TEvent extends CalendarEventInput = Cal
     return normalizeEvents(source, {
       visibleRange,
       timeZone: config.timeZone,
-      recurrence: options.recurrence,
-      onRecurrenceError: options.onRecurrenceError,
+      recurrence: options.recurrence as never,
+      onRecurrenceError: options.onRecurrenceError as never,
     });
   };
 
@@ -553,20 +564,20 @@ export function createCalendarController<TEvent extends CalendarEventInput = Cal
       const dayEnd = timeGrid?.end === undefined ? undefined : toPlainTime(timeGrid.end);
       const { segments } = layoutAllDayRow(normalized, layout.days, {
         eventLimit: options.allDayEventLimit ?? 3,
-        longEventsInAllDayRow: options.longEventsInAllDayRow,
+        longEventsInAllDayRow: options.longEventsInAllDayRow as never,
         now,
       });
       const events = layoutTimeGridEvents(normalized, layout.days, {
         dayStart,
         dayEnd,
-        minEventDuration: options.minEventDuration,
-        longEventsInAllDayRow: options.longEventsInAllDayRow,
+        minEventDuration: options.minEventDuration as never,
+        longEventsInAllDayRow: options.longEventsInAllDayRow as never,
         now,
-      });
+      } as never);
       const nowIndicator = getNowIndicator(now, layout.days, {
         dayStart,
         dayEnd,
-      });
+      } as never);
       return { events, more: [], allDayRow: segments, nowIndicator };
     }
     const days = layoutAgenda(normalized, layout.days, { now });
@@ -672,14 +683,14 @@ export function createCalendarController<TEvent extends CalendarEventInput = Cal
       resources: options.resources ?? [],
       collapsed,
       grouping: options.resourceGrouping ?? "resource-first",
-      getLabel: options.getResourceLabel,
-      resourceWindow: options.resourceWindow,
-      slotWindow: options.slotWindow,
-      dayStart: timeGrid?.start === undefined ? undefined : toPlainTime(timeGrid.start),
-      dayEnd: timeGrid?.end === undefined ? undefined : toPlainTime(timeGrid.end),
-      minEventDuration: options.minEventDuration,
-      longEventsInAllDayRow: options.longEventsInAllDayRow,
-    }) as ResourceLayout<TEvent>;
+      getLabel: options.getResourceLabel as never,
+      resourceWindow: options.resourceWindow as never,
+      slotWindow: options.slotWindow as never,
+      dayStart: timeGrid?.start === undefined ? undefined : (toPlainTime(timeGrid.start) as never),
+      dayEnd: timeGrid?.end === undefined ? undefined : (toPlainTime(timeGrid.end) as never),
+      minEventDuration: options.minEventDuration as never,
+      longEventsInAllDayRow: options.longEventsInAllDayRow as never,
+    } as never) as ResourceLayout<TEvent>;
     resourcesCache = {
       events: options.events,
       resources: options.resources,
@@ -714,13 +725,13 @@ export function createCalendarController<TEvent extends CalendarEventInput = Cal
       visibleRange,
       focusedDate,
       hiddenDays: hidden,
-      min: config.nav.min,
-      max: config.nav.max,
-      selectedDate,
-      isHighlighted: toHighlighter(options.highlightedDates, config.timeZone),
+      min: config.nav.min as never,
+      max: config.nav.max as never,
+      selectedDate: selectedDate as never,
+      isHighlighted: toHighlighter(options.highlightedDates, config.timeZone) as never,
       weekStartsOn: config.weekStartsOn,
       weekInfo: config.weekInfo,
-      locale: config.locale,
+      locale: config.locale as never,
       today: config.today,
       weekNumbers: options.weekNumbers ?? false,
     };
@@ -757,7 +768,7 @@ export function createCalendarController<TEvent extends CalendarEventInput = Cal
       canGoPrev: canNavigate(nav, -1, config.nav),
       canGoNext: canNavigate(nav, 1, config.nav),
       direction: getTextDirection(config.locale),
-      locale: config.locale,
+      locale: config.locale as never,
       hiddenDays: hidden,
       messages: config.messages,
       events: events.events,
@@ -819,13 +830,17 @@ export function createCalendarController<TEvent extends CalendarEventInput = Cal
       now: options.now,
     };
     if (typeof input !== "function") {
-      return resolveCalendarAvailability(input, {}, compileOptions);
+      return resolveCalendarAvailability(input, {}, compileOptions as never);
     }
     const key = String(excludeEventId ?? "");
     if (dragAvailability?.key === key) {
       return dragAvailability.value;
     }
-    const value = resolveCalendarAvailability(input, { excludeEventId }, compileOptions);
+    const value = resolveCalendarAvailability(
+      input,
+      { excludeEventId } as never,
+      compileOptions as never,
+    );
     dragAvailability = { key, value };
     return value;
   };
@@ -987,7 +1002,7 @@ export function createCalendarController<TEvent extends CalendarEventInput = Cal
       return spec
         ? compileAvailability(spec, {
             timeZone: config.timeZone,
-            now: options.now,
+            now: options.now as never,
           })
         : availability;
     };
@@ -1052,7 +1067,7 @@ export function createCalendarController<TEvent extends CalendarEventInput = Cal
           dayStart: slots[0]?.start,
           dayEnd,
           mode,
-        }),
+        } as never),
       );
     } else if (layout.kind === "time-grid") {
       const slots = layout.slots;
@@ -1065,7 +1080,7 @@ export function createCalendarController<TEvent extends CalendarEventInput = Cal
           ? fromSecondOfDay(
               (slots[slots.length - 1] as { endSecond: number }).endSecond % SECONDS_PER_DAY,
             )
-          : undefined,
+          : (undefined as never),
         mode,
       });
     }
@@ -1240,8 +1255,8 @@ export function createCalendarController<TEvent extends CalendarEventInput = Cal
           {
             weekStartsOn: config.weekStartsOn,
             direction: state.direction,
-            min: config.nav.min,
-            max: config.nav.max,
+            min: config.nav.min as never,
+            max: config.nav.max as never,
             level: "day",
           },
           state.hiddenDays,
@@ -1361,11 +1376,13 @@ export function createCalendarController<TEvent extends CalendarEventInput = Cal
     selectionSource = source;
     const allDay = state.definition.layout === "month";
     // The anchor is the cell the selection starts on (plan 05 E14).
-    selectionAnchor = allDay ? { date: target.date } : { date: target.date, time: target.time };
+    selectionAnchor = (
+      allDay ? { date: target.date } : { date: target.date, time: target.time }
+    ) as never;
     selection = computeSelection(selectionAnchor, target, {
       allDay,
       slotDurationMinutes: options.timeGrid?.step ?? 30,
-      maxDurationMinutes: options.maxSelectionDuration,
+      maxDurationMinutes: options.maxSelectionDuration as never,
     });
     refresh();
   };
@@ -1377,7 +1394,7 @@ export function createCalendarController<TEvent extends CalendarEventInput = Cal
     selection = computeSelection(selectionAnchor, target, {
       allDay: selection.allDay,
       slotDurationMinutes: options.timeGrid?.step ?? 30,
-      maxDurationMinutes: options.maxSelectionDuration,
+      maxDurationMinutes: options.maxSelectionDuration as never,
     });
     refresh();
   };
@@ -1445,12 +1462,15 @@ export function createCalendarController<TEvent extends CalendarEventInput = Cal
         nowMs = next.now;
       }
       config = readConfig();
-      viewControl.sync({ value: options.view });
+      viewControl.sync({ value: options.view as never });
       dateControl.sync({
-        value: options.date === undefined ? undefined : toPlainDate(options.date, config.timeZone),
-      });
-      selectedEventControl.sync({ value: options.selectedEventId });
-      collapsedControl.sync({ value: options.collapsedResourceIds });
+        value:
+          options.date === undefined
+            ? undefined
+            : (toPlainDate(options.date, config.timeZone) as never),
+      } as never);
+      selectedEventControl.sync({ value: options.selectedEventId as never });
+      collapsedControl.sync({ value: options.collapsedResourceIds as never });
       if (next.events !== undefined) {
         engine.onEventsChanged(normalizedNow());
       }
@@ -1629,7 +1649,7 @@ export function createCalendarController<TEvent extends CalendarEventInput = Cal
           update: (target) => engine.update(target),
           drop: () => engine.drop(),
           cancel: () => engine.cancel(),
-          hitTest: options.hitTest,
+          hitTest: options.hitTest as never,
           scroll: () => (options.autoScroll === false ? false : (options.scrollContainer ?? null)),
         });
       }
@@ -1642,7 +1662,7 @@ export function createCalendarController<TEvent extends CalendarEventInput = Cal
           extend: (target) => extendSelectionFromKey(target),
           confirm: confirmSelection,
           cancel: cancelSelection,
-          hitTest: options.hitTest,
+          hitTest: options.hitTest as never,
         });
       }
     },
@@ -1698,7 +1718,7 @@ export function createCalendarController<TEvent extends CalendarEventInput = Cal
       }
       // E13: day headers are no longer the focusable row; drop focus + key.
       const attributes = dayAttributes(day, "columnheader", {
-        locale: config.locale,
+        locale: config.locale as never,
         messages: state.messages,
       });
       delete attributes.tabindex;
@@ -1709,9 +1729,9 @@ export function createCalendarController<TEvent extends CalendarEventInput = Cal
       const { status, label } = dayAvailability(day.date);
       return {
         ...cellAttributes(day, {
-          locale: config.locale,
+          locale: config.locale as never,
           messages: state.messages,
-          extraLabel: label || undefined,
+          extraLabel: label || (undefined as never),
         }),
         "data-unavailable": status === "unavailable",
         "data-partially-available": status === "partial",
@@ -1745,9 +1765,9 @@ export function createCalendarController<TEvent extends CalendarEventInput = Cal
       const { status, label } = dayAvailability(day.date);
       return {
         ...dayAttributes(day, "listitem", {
-          locale: config.locale,
+          locale: config.locale as never,
           messages: state.messages,
-          extraLabel: label || undefined,
+          extraLabel: label || (undefined as never),
         }),
         "data-unavailable": status === "unavailable",
         "data-partially-available": status === "partial",

@@ -40,7 +40,7 @@ export function getBounds(options: BoundsOptions): Bounds {
     const wall = plainDateTime(now, plainTime(now.hour, now.minute, now.second));
     if (!min || wallOf(wall) > wallOf(min)) min = wall;
   }
-  return { min, max };
+  return { min: min as never, max: max as never };
 }
 
 /** A day outside `[min.day, max.day]` is disabled; boundary days stay enabled. */

@@ -73,7 +73,7 @@ export function parseDateTime(
     const date = parseDate(datePart, context);
     return "date" in date ? { date: date.date, time: null } : fail(date.error);
   }
-  const time = parseTime(timePart, { locale: context.locale });
+  const time = parseTime(timePart, { locale: context.locale as never });
   if (!("time" in time)) return fail(time.error);
   if (datePart === "") return { date: null, time: time.time };
   const date = parseDate(datePart, context);

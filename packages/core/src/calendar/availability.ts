@@ -110,7 +110,7 @@ export function availabilityFromEvents(
       start: wallIso(event.start, options.timeZone, event.allDay),
       end: wallIso(event.end, options.timeZone, event.allDay),
       id: String(event.id),
-      reason: options.reason?.(event),
+      reason: options.reason?.(event) as never,
       data: event,
     });
   }

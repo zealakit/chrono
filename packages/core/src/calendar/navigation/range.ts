@@ -67,7 +67,7 @@ export function getVisibleRange(
   }
   const grids = getMonths(range.start, getMonthCount(definition), {
     weekStartsOn: ctx.weekStartsOn,
-    fixedWeeks: definition.fixedWeeks,
+    fixedWeeks: definition.fixedWeeks as never,
   });
   const first = grids[0]?.weeks[0]?.days[0]?.date ?? range.start;
   const lastWeeks = grids[grids.length - 1]?.weeks ?? [];

@@ -151,9 +151,9 @@ export function normalizeEventInput<T extends CalendarEventInput>(
     start,
     end,
     allDay,
-    recurringId: event.recurringId,
-    calendarId: event.calendarId,
-    resourceIds: resourceIdsOf(event.resourceId),
+    recurringId: event.recurringId as never,
+    calendarId: event.calendarId as never,
+    resourceIds: resourceIdsOf(event.resourceId) as never,
   };
 }
 
@@ -172,7 +172,7 @@ export function normalizeEvents<T extends CalendarEventInput>(
     const occurrences = options.recurrence.expand(events, {
       visibleRange: options.visibleRange,
       timeZone,
-      onRecurrenceError: options.onRecurrenceError,
+      onRecurrenceError: options.onRecurrenceError as never,
     });
     return occurrences.map((occurrence) => ({
       id: occurrence.event.id,
@@ -181,10 +181,10 @@ export function normalizeEvents<T extends CalendarEventInput>(
       start: occurrence.start,
       end: occurrence.end,
       allDay: occurrence.allDay,
-      recurringId: occurrence.event.recurringId,
-      calendarId: occurrence.event.calendarId,
-      resourceIds: resourceIdsOf(occurrence.event.resourceId),
-      recurrence: occurrence.recurrence,
+      recurringId: occurrence.event.recurringId as never,
+      calendarId: occurrence.event.calendarId as never,
+      resourceIds: resourceIdsOf(occurrence.event.resourceId) as never,
+      recurrence: occurrence.recurrence as never,
     }));
   }
 

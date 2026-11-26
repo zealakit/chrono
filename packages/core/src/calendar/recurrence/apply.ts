@@ -151,7 +151,7 @@ function occurrenceIndex(
   };
   // EXDATE does not reduce COUNT and RDATE is not counted, so index the bare rule.
   const bare = { ...series, exdates: undefined, rdates: undefined };
-  const occurrences = expandRecurrence(bare, range, { timeZone });
+  const occurrences = expandRecurrence(bare as never, range, { timeZone });
   return occurrences.filter((item) => compare(item.start, occurrenceStart) < 0).length;
 }
 
@@ -304,7 +304,7 @@ export function applyRecurrenceChange<T extends CalendarEventInput>(
     ...(rdates ? { rdates } : {}),
   } as Omit<T, "id">;
   return {
-    series: split.series,
+    series: split.series as never,
     newSeries,
     removed: split.series === undefined,
   };
@@ -327,7 +327,7 @@ export function applyRecurrenceDelete<T extends CalendarEventInput>(
   if (scope === "following") {
     const split = splitSeries(series, occurrenceStart, timeZone);
     return {
-      series: split.series,
+      series: split.series as never,
       removed: split.series === undefined,
     };
   }

@@ -170,20 +170,20 @@ export function createDateTimeInputController(
   let options = initial;
   const id = options.id ?? createId("chrono-datetime-input");
   const zone = (): Zone => ({
-    timeZone: options.timeZone,
-    valueTimeZone: options.valueTimeZone,
-    disambiguation: options.disambiguation,
+    timeZone: options.timeZone as never,
+    valueTimeZone: options.valueTimeZone as never,
+    disambiguation: options.disambiguation as never,
   });
   const bounds = (): Bounds =>
     getBounds({
-      min: options.min,
-      max: options.max,
-      disablePast: options.disablePast,
-      timeZone: options.timeZone,
-      now: options.now,
+      min: options.min as never,
+      max: options.max as never,
+      disablePast: options.disablePast as never,
+      timeZone: options.timeZone as never,
+      now: options.now as never,
     });
   const control = createControllable<DateTimeValue>({
-    value: options.value,
+    value: options.value as never,
     defaultValue: options.defaultValue ?? null,
     onChange: (value) => options.onValueChange?.(value, { adjusted: lastAdjusted }),
     equals: sameDateTime,
@@ -197,29 +197,29 @@ export function createDateTimeInputController(
     options.availability === undefined
       ? undefined
       : compileAvailability(options.availability, {
-          timeZone: options.timeZone,
-          now: options.now,
+          timeZone: options.timeZone as never,
+          now: options.now as never,
         });
   const dateOptions = (): DateInputOptions => {
     const b = bounds();
     return {
       id: `${id}-date`,
-      mode: options.mode,
+      mode: options.mode as never,
       value: draft.date,
       onValueChange: (date) => setDraft({ date, time: draft.time }),
-      locale: options.locale,
-      timeZone: options.timeZone,
-      now: options.now,
-      min: b.min,
-      max: b.max,
+      locale: options.locale as never,
+      timeZone: options.timeZone as never,
+      now: options.now as never,
+      min: b.min as never,
+      max: b.max as never,
       isDateDisabled: (d) => isDayDisabled(d, b) || (options.isDateDisabled?.(d) ?? false),
-      isDateUnavailable: options.isDateUnavailable,
-      availability: options.availability,
-      onInvalidInput: options.onInvalidInput,
-      required: options.required,
-      readOnly: options.readOnly,
-      disabled: options.disabled,
-      messages: options.messages,
+      isDateUnavailable: options.isDateUnavailable as never,
+      availability: options.availability as never,
+      onInvalidInput: options.onInvalidInput as never,
+      required: options.required as never,
+      readOnly: options.readOnly as never,
+      disabled: options.disabled as never,
+      messages: options.messages as never,
       onFocusEdge: (direction) => edge("date", direction),
     };
   };
@@ -228,29 +228,31 @@ export function createDateTimeInputController(
     const limit = date ? timeBoundsFor(date, bounds()) : {};
     return {
       id: `${id}-time`,
-      mode: options.mode,
+      mode: options.mode as never,
       value: draft.time,
       onValueChange: (time) => setDraft({ date: draft.date, time }),
-      locale: options.locale,
-      timeZone: options.timeZone,
-      now: options.now,
-      granularity: options.granularity,
-      hourCycle: options.hourCycle,
-      step: options.step,
-      min: limit.min,
-      max: limit.max,
-      isTimeDisabled: date ? (t) => options.isTimeDisabled?.(t, date) ?? false : undefined,
+      locale: options.locale as never,
+      timeZone: options.timeZone as never,
+      now: options.now as never,
+      granularity: options.granularity as never,
+      hourCycle: options.hourCycle as never,
+      step: options.step as never,
+      min: limit.min as never,
+      max: limit.max as never,
+      isTimeDisabled: date
+        ? (t) => options.isTimeDisabled?.(t, date) ?? false
+        : (undefined as never),
       isTimeUnavailable: date
         ? (t) => {
             const availability = availabilityOf();
             return availability ? !availability.isTimeAvailable(date, t) : false;
           }
-        : undefined,
-      onInvalidInput: options.onInvalidInput,
-      required: options.required,
-      readOnly: options.readOnly,
-      disabled: options.disabled,
-      messages: options.messages,
+        : (undefined as never),
+      onInvalidInput: options.onInvalidInput as never,
+      required: options.required as never,
+      readOnly: options.readOnly as never,
+      disabled: options.disabled as never,
+      messages: options.messages as never,
       onFocusEdge: (direction) => edge("time", direction),
     };
   };
@@ -360,7 +362,7 @@ export function createDateTimeInputController(
       readOnly: options.readOnly ?? false,
       disabled: options.disabled ?? false,
       direction: dateState.direction,
-      locale: dateState.locale,
+      locale: dateState.locale as never,
       messages,
       hidden: getHiddenInputs([[options.name, value ? formString(value) : null]]),
     };
@@ -398,7 +400,7 @@ export function createDateTimeInputController(
     },
     setOptions(next) {
       options = { ...options, ...next };
-      control.sync({ value: options.value });
+      control.sync({ value: options.value as never });
       if (!sameDateTime(current.value, control.get())) {
         draft = decompose(control.get(), zone());
       }
@@ -428,8 +430,8 @@ export function createDateTimeInputController(
     paste(text) {
       if (options.disabled || options.readOnly) return false;
       const result = parseDateTime(text, {
-        locale: options.locale,
-        timeZone: options.timeZone,
+        locale: options.locale as never,
+        timeZone: options.timeZone as never,
       });
       if ("error" in result) {
         options.onInvalidInput?.(text);

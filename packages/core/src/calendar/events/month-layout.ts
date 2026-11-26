@@ -129,7 +129,7 @@ export function layoutMonthEvents<T extends CalendarEventInput>(
             lane: 0,
             hidden: false,
           },
-        });
+        } as never);
       } else {
         for (const cell of row.cells) {
           pieces.push({
@@ -148,7 +148,7 @@ export function layoutMonthEvents<T extends CalendarEventInput>(
               lane: 0,
               hidden: false,
             },
-          });
+          } as never);
         }
       }
     }

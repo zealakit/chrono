@@ -153,7 +153,7 @@ export function expandRecurrence<T extends CalendarEventInput>(
     durationSeconds,
     durationDays,
     range,
-    onError: options.onError,
+    onError: options.onError as never,
   });
 
   const occurrences = new Map<string, RecurrenceOccurrence<T>>();

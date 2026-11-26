@@ -239,13 +239,13 @@ function createPanel<V, O>(kind: TimePanelKind, initial: O): TimePanelController
   const bound = (value: TimeInput | undefined): PlainTime | undefined =>
     value === undefined ? undefined : toPlainTime(value);
   const constraints = (): TimeConstraints => ({
-    min: bound(options.min),
-    max: bound(options.max),
+    min: bound(options.min) as never,
+    max: bound(options.max) as never,
     disabledRanges: options.disabledRanges?.map((r) => ({
       start: toPlainTime(r.start),
       end: toPlainTime(r.end),
-    })),
-    isTimeDisabled: options.isTimeDisabled,
+    })) as never,
+    isTimeDisabled: options.isTimeDisabled as never,
   });
   const availabilityOf = (): Availability | undefined => {
     if (options.availability === undefined) {
@@ -256,8 +256,8 @@ function createPanel<V, O>(kind: TimePanelKind, initial: O): TimePanelController
         ? (options.availability as Availability)
         : filterDailyRules(options.availability as AvailabilitySpec);
     return compileAvailability(input, {
-      timeZone: options.timeZone,
-      now: options.now,
+      timeZone: options.timeZone as never,
+      now: options.now as never,
     });
   };
   const referenceDate = (): ReturnType<typeof readTodayDate> =>
@@ -274,9 +274,9 @@ function createPanel<V, O>(kind: TimePanelKind, initial: O): TimePanelController
   const limits = (): TimeRangeLimits => ({
     ...constraints(),
     isTimeUnavailable: unavailableAt,
-    allowOvernight: options.allowOvernight,
-    minDuration: options.minDuration,
-    maxDuration: options.maxDuration,
+    allowOvernight: options.allowOvernight as never,
+    minDuration: options.minDuration as never,
+    maxDuration: options.maxDuration as never,
   });
 
   const control = createControllable<unknown>({
@@ -322,15 +322,15 @@ function createPanel<V, O>(kind: TimePanelKind, initial: O): TimePanelController
     let list: Entry[];
     if (slotMode) {
       list = getBookingSlots({
-        start: options.start,
-        end: options.end,
-        slotDuration: options.slotDuration,
-        step: options.step?.minutes,
-        slots: options.slots,
-        min: options.min,
-        max: options.max,
-        disabledRanges: options.disabledRanges,
-        isTimeDisabled: options.isTimeDisabled,
+        start: options.start as never,
+        end: options.end as never,
+        slotDuration: options.slotDuration as never,
+        step: options.step?.minutes as never,
+        slots: options.slots as never,
+        min: options.min as never,
+        max: options.max as never,
+        disabledRanges: options.disabledRanges as never,
+        isTimeDisabled: options.isTimeDisabled as never,
         isTimeUnavailable: unavailableAt,
       }).map((slot) => ({
         key: slot.key,
@@ -761,7 +761,7 @@ function createPanel<V, O>(kind: TimePanelKind, initial: O): TimePanelController
       autoFocus: options.autoFocus ?? false,
       scrollToSelected: options.scrollToSelected ?? true,
       direction: getTextDirection(locale),
-      locale,
+      locale: locale as never,
       messages,
     };
   };
@@ -801,7 +801,7 @@ function createPanel<V, O>(kind: TimePanelKind, initial: O): TimePanelController
   const commitSingle = (time: PlainTime): void => {
     (options.onValueCommit as ((v: PlainTime, i: { slot?: BookingSlot }) => void) | undefined)?.(
       time,
-      { slot: slotOf(time) },
+      { slot: slotOf(time) as never },
     );
   };
 

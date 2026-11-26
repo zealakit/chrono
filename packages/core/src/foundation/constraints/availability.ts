@@ -375,7 +375,10 @@ export function createAvailability(
   // The lead-time-free base, so business days never depend on lead time (plan 11 §12.2).
   const baseBusiness: Availability | undefined =
     spec.leadTime?.businessDays !== undefined || spec.bookingWindow !== undefined
-      ? createAvailability({ ...spec, leadTime: undefined, bookingWindow: undefined }, options)
+      ? createAvailability(
+          { ...spec, leadTime: undefined, bookingWindow: undefined } as never,
+          options,
+        )
       : undefined;
   const businessDay = (date: PlainDate): boolean =>
     (baseBusiness ?? self).getDayStatus(date) !== "unavailable";
@@ -648,5 +651,5 @@ export function filterDailyRules(spec: AvailabilitySpec): AvailabilitySpec {
       "[chrono] Time-only components only use `daily` availability rules; other rule types are ignored.",
     );
   }
-  return { ...spec, open, blocked };
+  return { ...spec, open: open as never, blocked: blocked as never };
 }

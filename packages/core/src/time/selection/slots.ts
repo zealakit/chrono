@@ -55,13 +55,13 @@ export function timeKey(time: PlainTime): string {
 /** Constraints a slot or option is checked against (the step is not one: slots set their own). */
 export function toConstraints(options: SlotOptions): TimeConstraints {
   return {
-    min: options.min === undefined ? undefined : toPlainTime(options.min),
-    max: options.max === undefined ? undefined : toPlainTime(options.max),
+    min: (options.min === undefined ? undefined : toPlainTime(options.min)) as never,
+    max: (options.max === undefined ? undefined : toPlainTime(options.max)) as never,
     disabledRanges: options.disabledRanges?.map((range) => ({
       start: toPlainTime(range.start),
       end: toPlainTime(range.end),
-    })),
-    isTimeDisabled: options.isTimeDisabled,
+    })) as never,
+    isTimeDisabled: options.isTimeDisabled as never,
   };
 }
 

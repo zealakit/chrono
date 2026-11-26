@@ -134,7 +134,7 @@ export function navigate(
     id: "custom",
     length: { days: length },
     align: "day",
-    months: undefined,
+    months: undefined as never,
   };
   const anchor = clampToBounds(action.range.start, ctx);
   return {

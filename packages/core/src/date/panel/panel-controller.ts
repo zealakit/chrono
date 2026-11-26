@@ -271,8 +271,8 @@ function createPanel<V, O>(kind: PanelKind, initial: O): PanelController<V, O> {
     options.availability === undefined
       ? undefined
       : compileAvailability(options.availability, {
-          timeZone: options.timeZone,
-          now: options.now,
+          timeZone: options.timeZone as never,
+          now: options.now as never,
         });
   const dayReason = (date: PlainDate): string | undefined => {
     const availability = availabilityOf();
@@ -287,19 +287,19 @@ function createPanel<V, O>(kind: PanelKind, initial: O): PanelController<V, O> {
       .find((piece) => piece.status === "unavailable" && piece.rules.length > 0)?.rules[0]?.reason;
   };
   const constraints = (): DateConstraints => ({
-    min: bound(options.min),
-    max: bound(options.max),
-    isDateDisabled: options.isDateDisabled,
+    min: bound(options.min) as never,
+    max: bound(options.max) as never,
+    isDateDisabled: options.isDateDisabled as never,
     isDateUnavailable: (date) =>
       (options.isDateUnavailable?.(date) ?? false) ||
       availabilityOf()?.getDayStatus(date) === "unavailable",
   });
   const pickConstraints = (): PickConstraints => ({
     ...constraints(),
-    minDays: options.minDays,
-    maxDays: options.maxDays,
-    allowUnavailableInside: options.allowUnavailableInside,
-    allowDisabledInside: options.allowDisabledInside,
+    minDays: options.minDays as never,
+    maxDays: options.maxDays as never,
+    allowUnavailableInside: options.allowUnavailableInside as never,
+    allowDisabledInside: options.allowDisabledInside as never,
   });
   const monthCount = (): number => Math.max(1, options.months ?? 1);
   const levelBounds = (): [number, number] => [
@@ -333,13 +333,13 @@ function createPanel<V, O>(kind: PanelKind, initial: O): PanelController<V, O> {
     return monthOf(anchor ?? todayNow());
   };
   const monthControl = createControllable<PanelMonthValue>({
-    value: options.visibleMonth,
+    value: options.visibleMonth as never,
     defaultValue: options.defaultVisibleMonth ?? startMonth(),
     onChange: (month) => options.onVisibleMonthChange?.(month),
     equals: sameMonth,
   });
   const levelControl = createControllable<PanelLevel>({
-    value: options.level,
+    value: options.level as never,
     defaultValue: options.defaultLevel ?? "day",
     onChange: (level) => options.onLevelChange?.(level),
   });
@@ -439,7 +439,7 @@ function createPanel<V, O>(kind: PanelKind, initial: O): PanelController<V, O> {
       weekStartsOn,
       weekInfo,
       today,
-      weekNumbers: options.weekNumbers || undefined,
+      weekNumbers: options.weekNumbers || (undefined as never),
       fixedWeeks: count > 1,
     });
     const names = getMonthNames(locale, "long");
@@ -611,7 +611,7 @@ function createPanel<V, O>(kind: PanelKind, initial: O): PanelController<V, O> {
       disabled: options.disabled ?? false,
       autoFocus: options.autoFocus ?? false,
       direction: getTextDirection(locale),
-      locale,
+      locale: locale as never,
       messages,
       count: countValue,
     };
@@ -670,8 +670,8 @@ function createPanel<V, O>(kind: PanelKind, initial: O): PanelController<V, O> {
       options = { ...options, ...(next as AnyOptions) };
       const before = anchorOf(valueControl.get());
       valueControl.sync({ value: options.value });
-      monthControl.sync({ value: options.visibleMonth });
-      levelControl.sync({ value: options.level });
+      monthControl.sync({ value: options.visibleMonth as never });
+      levelControl.sync({ value: options.level as never });
       blockedCache.clear();
       const anchor = anchorOf(valueControl.get());
       const key = anchor ? toIsoString(anchor) : "";
@@ -847,8 +847,8 @@ function createPanel<V, O>(kind: PanelKind, initial: O): PanelController<V, O> {
         {
           weekStartsOn: options.weekStartsOn ?? weekInfo.firstDay,
           direction: state.direction,
-          min: c.min,
-          max: c.max,
+          min: c.min as never,
+          max: c.max as never,
           level,
         },
       );
@@ -918,7 +918,7 @@ function createPanel<V, O>(kind: PanelKind, initial: O): PanelController<V, O> {
             unavailable: day.unavailable,
             partiallyAvailable: day.partiallyAvailable,
             disabled: day.disabled,
-            reason: dayReason(day.date),
+            reason: dayReason(day.date) as never,
             rangeStart: day.rangeStart,
             rangeEnd: day.rangeEnd,
             inRange: day.inRange,

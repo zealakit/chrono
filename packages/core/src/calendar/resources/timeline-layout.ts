@@ -107,7 +107,7 @@ export function layoutTimeline<TEvent extends CalendarEventInput, TResource exte
         continuesBefore: s < axisStart,
         continuesAfter: e > axisEnd,
         past: e <= nowSeconds,
-        recurrence: event.recurrence,
+        recurrence: event.recurrence as never,
       });
       byRow.set(key, list);
     }

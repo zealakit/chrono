@@ -109,7 +109,7 @@ export function layoutBackgrounds(options: BackgroundLayoutOptions): BackgroundP
       pieces.push({
         key: `${day.resourceKey ?? ""}:${day.key}:${interval.start}`,
         dayKey: day.key,
-        resourceKey: day.resourceKey,
+        resourceKey: day.resourceKey as never,
         top: clampedTop,
         height: Math.max(0, Math.min(1 - clampedTop, height)),
         status: interval.status,
@@ -152,7 +152,7 @@ export function layoutTimelineBackgrounds(
       pieces.push({
         key: `${row.resourceKey ?? row.key}:${interval.start}`,
         rowKey: row.key,
-        resourceKey: row.resourceKey,
+        resourceKey: row.resourceKey as never,
         left: clampedLeft,
         width: Math.max(0, Math.min(1 - clampedLeft, width)),
         status: interval.status,

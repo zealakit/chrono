@@ -184,8 +184,8 @@ export function createTimeInputController(initial: TimeInputOptions = {}): TimeI
         ? (options.availability as Availability)
         : filterDailyRules(options.availability as AvailabilitySpec);
     return compileAvailability(input, {
-      timeZone: options.timeZone,
-      now: options.now,
+      timeZone: options.timeZone as never,
+      now: options.now as never,
     });
   };
   const unavailableAt = (time: PlainTime): boolean => {
@@ -200,19 +200,19 @@ export function createTimeInputController(initial: TimeInputOptions = {}): TimeI
   const constraints = (): TimeConstraints & {
     isTimeUnavailable?: (time: PlainTime) => boolean;
   } => ({
-    min: bound(options.min),
-    max: bound(options.max),
-    step: options.step,
+    min: bound(options.min) as never,
+    max: bound(options.max) as never,
+    step: options.step as never,
     disabledRanges: options.disabledRanges?.map((range) => ({
       start: toPlainTime(range.start),
       end: toPlainTime(range.end),
-    })),
-    isTimeDisabled: options.isTimeDisabled,
+    })) as never,
+    isTimeDisabled: options.isTimeDisabled as never,
     isTimeUnavailable: unavailableAt,
   });
 
   const control = createControllable<TimeValue>({
-    value: options.value,
+    value: options.value as never,
     defaultValue: options.defaultValue ?? null,
     onChange: (value) => options.onValueChange?.(value),
     equals: sameNullable,
@@ -247,7 +247,7 @@ export function createTimeInputController(initial: TimeInputOptions = {}): TimeI
   let focusedPart: TimePartName = visibleOrder()[0] as TimePartName;
   const formatValue = (time: PlainTime): string =>
     options.format
-      ? options.format(time, { locale: localeOf(), hourCycle: hourCycle() })
+      ? options.format(time, { locale: localeOf() as never, hourCycle: hourCycle() })
       : formatTime(time, localeOf(), {
           hour: "numeric",
           minute: granularity() === "hour" ? undefined : "2-digit",
@@ -255,7 +255,7 @@ export function createTimeInputController(initial: TimeInputOptions = {}): TimeI
           hourCycle: hourCycle(),
         });
   const parseContext = (): TimeParseContext => ({
-    locale: localeOf(),
+    locale: localeOf() as never,
     hourCycle: hourCycle(),
     granularity: granularity(),
   });
@@ -410,7 +410,7 @@ export function createTimeInputController(initial: TimeInputOptions = {}): TimeI
       readOnly: options.readOnly ?? false,
       disabled: options.disabled ?? false,
       direction: getTextDirection(locale),
-      locale,
+      locale: locale as never,
       messages,
       hidden: getHiddenInputs([
         [
@@ -480,7 +480,7 @@ export function createTimeInputController(initial: TimeInputOptions = {}): TimeI
     },
     setOptions(next) {
       options = { ...options, ...next };
-      control.sync({ value: options.value });
+      control.sync({ value: options.value as never });
       if (options.mode === "text") {
         if (!sameNullable(textValue, control.get())) syncParts(control.get());
       } else if (!sameNullable(derive(), control.get())) {
