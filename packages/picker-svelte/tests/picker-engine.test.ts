@@ -10,9 +10,10 @@ import { cleanupFixtures, entryUrl, mountSource, settle, type Mounted } from "./
  * Dialog) is not covered here: mounting the Overlay Svelte Dialog in this
  * happy-dom rig has the same harness problem recorded for Vue; vanilla and
  * React cover the composition. Item 5 (calendar drag): does not apply — pickers
- * host the read-only panels, not the Calendar. Item 7 (NP1) is **open for Svelte**: a
- * closed picker adds `document` `keydown`, `keyup` and `focusout` listeners through the
- * chrono-svelte input part (measured 2026-11-26); recorded in `_plans/evidence/08/NFR.md`.
+ * host the read-only panels, not the Calendar. Item 7 (NP1): a closed picker adds
+ * `document` `keydown`/`keyup`/`focusout`, and the same three appear for a bare
+ * Svelte element with those handlers: Svelte 5 event delegation, so the row is
+ * reworded rather than treated as picker state (Q13, measured 2026-11-26).
  */
 
 const NOW = Date.UTC(2026, 10, 17, 12);
@@ -84,6 +85,55 @@ test("[CH-PICK-1] Escape from outside the picker (focus on the page) closes the 
   key(document.body, { key: "Escape" });
   await settle();
   assert.equal(isOpen(), false, "the engine layer closes the picker from a page-level Escape");
+});
+
+test("[CH-PICK-4] inside an Overlay Dialog: the first Escape closes the picker, the second the Dialog; a press inside the Dialog closes only the picker", async () => {
+  // Compare state, never the elements themselves: printing a failing element assertion
+  // walks the whole happy-dom tree and looks like a hang.
+  const dialogOpen = () => q("dialog-content")?.getAttribute("data-state") === "open";
+  const mounted = await mountSource(`<script>
+    import { Dialog, DialogTrigger, DialogContent } from "@zealakit/overlay-svelte";
+    import { DatePickerRoot, DatePickerInput, DatePickerTrigger, DatePickerContent, DatePickerPanel } from "${entryUrl}";
+  </script>
+  <Dialog>
+    <DialogTrigger data-testid="dialog-trigger">Open dialog</DialogTrigger>
+    <DialogContent data-testid="dialog-content">
+      <DatePickerRoot locale="en-US" timeZone="UTC" now={${Date.UTC(2026, 10, 17, 12)}} portal={false}>
+        <DatePickerInput data-testid="input" />
+        <DatePickerTrigger data-testid="trigger">Open</DatePickerTrigger>
+        <DatePickerContent data-testid="content"><DatePickerPanel /></DatePickerContent>
+      </DatePickerRoot>
+    </DialogContent>
+  </Dialog>`);
+  live.push(mounted);
+  await settle();
+
+  click(q("dialog-trigger"));
+  await settle(80);
+  assert.equal(dialogOpen(), true, "the Dialog opens");
+
+  click(q("trigger"));
+  await settle(80);
+  assert.equal(isOpen(), true, "the picker opens inside the Dialog");
+
+  key(document.activeElement, { key: "Escape" });
+  await settle(80);
+  assert.equal(isOpen(), false, "the first Escape closes the picker");
+  assert.equal(dialogOpen(), true, "the Dialog is still open");
+
+  key(document.activeElement, { key: "Escape" });
+  await settle(80);
+  assert.equal(dialogOpen(), false, "the second Escape closes the Dialog");
+
+  click(q("dialog-trigger"));
+  await settle(80);
+  click(q("trigger"));
+  await settle(80);
+  assert.equal(isOpen(), true);
+  pointer(q("dialog-content"));
+  await settle(80);
+  assert.equal(isOpen(), false, "a press inside the Dialog closes the picker");
+  assert.equal(dialogOpen(), true, "and leaves the Dialog open");
 });
 
 test("[CH-PICK-2] a text-mode input handles Escape itself and keeps the popover open (E3, pinned)", async () => {
