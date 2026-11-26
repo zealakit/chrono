@@ -23,6 +23,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { withoutUndefined } from "./without-undefined.js";
 
 /** Why a picker opened or closed (plan 14 P9, P11, P13). */
 export type PickerOpenChangeReason =
@@ -278,7 +279,7 @@ export function createPicker<V, InputP extends object, PanelP extends object>(
     return (
       <InputPart
         {...picker.shared}
-        {...rest}
+        {...withoutUndefined(rest)}
         ref={composeRefs(ref as Ref<HTMLElement>, picker.setAnchor)}
         value={picker.value}
         onValueChange={(next: unknown) => {
@@ -329,8 +330,8 @@ export function createPicker<V, InputP extends object, PanelP extends object>(
         aria-label={config.label}
         side="bottom"
         align="start"
-        {...rest}
-        anchor={picker.anchor ?? undefined}
+        {...withoutUndefined(rest)}
+        {...(picker.anchor ? { anchor: picker.anchor } : {})}
         initialFocus={false}
         trapFocus={false}
         restoreFocus={false}
@@ -360,7 +361,7 @@ export function createPicker<V, InputP extends object, PanelP extends object>(
         // oxlint-disable-next-line jsx-a11y/no-autofocus -- this is a component prop forwarded to the panel input, which takes focus when the picker opens.
         autoFocus
         {...picker.shared}
-        {...rest}
+        {...withoutUndefined(rest)}
         ref={ref}
         value={picker.value}
         onValueChange={(next: unknown) => {
