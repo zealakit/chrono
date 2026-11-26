@@ -13,6 +13,7 @@ import {
 } from "../../foundation/index.js";
 import type { RecurrencePack, RRuleError } from "../recurrence/types.js";
 import type { CalendarEventInput, EventId, NormalizedEvent } from "./types.js";
+import { withOptional } from "../../foundation/store/with-optional.js";
 
 export type NormalizeOptions = {
   /** Events fully outside this range are dropped (plan 05 §2.2). */
@@ -20,8 +21,8 @@ export type NormalizeOptions = {
   /** Display zone. Defaults to `"UTC"`, never the host zone. */
   timeZone?: string;
   /** The opt-in recurrence pack (plan 12 RR2). */
-  recurrence?: RecurrencePack;
-  onRecurrenceError?: (event: CalendarEventInput, error: RRuleError) => void;
+  recurrence?: RecurrencePack | undefined;
+  onRecurrenceError?: ((event: CalendarEventInput, error: RRuleError) => void) | undefined;
 };
 
 const MIDNIGHT = { hour: 0, minute: 0, second: 0 } as const;
@@ -144,17 +145,17 @@ export function normalizeEventInput<T extends CalendarEventInput>(
     warnOnce(`[chrono] Event "${String(event.id)}" has end before start; swapped.`);
   }
 
-  return {
+  return withOptional({
     id: event.id,
     key: String(event.id),
     event,
     start,
     end,
     allDay,
-    recurringId: event.recurringId as never,
-    calendarId: event.calendarId as never,
-    resourceIds: resourceIdsOf(event.resourceId) as never,
-  };
+    recurringId: event.recurringId,
+    calendarId: event.calendarId,
+    resourceIds: resourceIdsOf(event.resourceId),
+  });
 }
 
 /**
@@ -172,20 +173,22 @@ export function normalizeEvents<T extends CalendarEventInput>(
     const occurrences = options.recurrence.expand(events, {
       visibleRange: options.visibleRange,
       timeZone,
-      onRecurrenceError: options.onRecurrenceError as never,
+      onRecurrenceError: options.onRecurrenceError,
     });
-    return occurrences.map((occurrence) => ({
-      id: occurrence.event.id,
-      key: occurrence.key,
-      event: occurrence.event,
-      start: occurrence.start,
-      end: occurrence.end,
-      allDay: occurrence.allDay,
-      recurringId: occurrence.event.recurringId as never,
-      calendarId: occurrence.event.calendarId as never,
-      resourceIds: resourceIdsOf(occurrence.event.resourceId) as never,
-      recurrence: occurrence.recurrence as never,
-    }));
+    return occurrences.map((occurrence) =>
+      withOptional<NormalizedEvent<T>>({
+        id: occurrence.event.id,
+        key: occurrence.key,
+        event: occurrence.event,
+        start: occurrence.start,
+        end: occurrence.end,
+        allDay: occurrence.allDay,
+        recurringId: occurrence.event.recurringId,
+        calendarId: occurrence.event.calendarId,
+        resourceIds: resourceIdsOf(occurrence.event.resourceId),
+        recurrence: occurrence.recurrence,
+      }),
+    );
   }
 
   const rangeStart = toEpochDay(options.visibleRange.start);

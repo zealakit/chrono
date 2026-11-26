@@ -204,13 +204,13 @@ export type ResourceBuildContext<
   resources: readonly TResource[];
   collapsed: readonly ResourceId[];
   grouping: ResourceGrouping;
-  getLabel?: (resource: TResource) => string;
-  resourceWindow?: WindowRange;
-  slotWindow?: WindowRange;
-  dayStart?: PlainTime;
-  dayEnd?: PlainTime;
-  minEventDuration?: number;
-  longEventsInAllDayRow?: boolean;
+  getLabel?: ((resource: TResource) => string) | undefined;
+  resourceWindow?: WindowRange | undefined;
+  slotWindow?: WindowRange | undefined;
+  dayStart?: PlainTime | undefined;
+  dayEnd?: PlainTime | undefined;
+  minEventDuration?: number | undefined;
+  longEventsInAllDayRow?: boolean | undefined;
 };
 
 export type ResourceLayoutBuilder = (

@@ -45,17 +45,17 @@ export type AvailabilityBookingWindow = {
 /** The one availability model (plan 11 V1–V5, V13). */
 export type AvailabilitySpec = {
   /** Only times inside an `open` rule are available. Without `open`, everything is open. */
-  open?: readonly AvailabilityRule[];
+  open?: readonly AvailabilityRule[] | undefined;
   /** Always unavailable; `blocked` wins over `open`. */
-  blocked?: readonly AvailabilityRule[];
+  blocked?: readonly AvailabilityRule[] | undefined;
   /** The zone the rule wall times are written in. */
   timeZone?: string;
   /** Nothing before `now` + lead time is available. Needs `now` at compile time. */
-  leadTime?: AvailabilityLeadTime;
+  leadTime?: AvailabilityLeadTime | undefined;
   /** Wall time after which "today" no longer counts for `businessDays` lead time. */
   cutoffTime?: string;
   /** Nothing after `now` + the window is available. */
-  bookingWindow?: AvailabilityBookingWindow;
+  bookingWindow?: AvailabilityBookingWindow | undefined;
 };
 
 /** The pre-plan-11 shape, accepted for one minor version (plan 11 R1). */
@@ -102,9 +102,9 @@ export type AvailabilityInput = PlainDate | PlainDateTime | ZonedDateTime | stri
 
 export type AvailabilityOptions = {
   /** The display zone; defaults to `spec.timeZone`. */
-  timeZone?: string;
+  timeZone?: string | undefined;
   /** The instant "now" for lead time and booking windows (epoch ms). */
-  now?: number;
+  now?: number | undefined;
 };
 
 const MIN_DAY = -719162; // 0001-01-01
@@ -375,10 +375,7 @@ export function createAvailability(
   // The lead-time-free base, so business days never depend on lead time (plan 11 §12.2).
   const baseBusiness: Availability | undefined =
     spec.leadTime?.businessDays !== undefined || spec.bookingWindow !== undefined
-      ? createAvailability(
-          { ...spec, leadTime: undefined, bookingWindow: undefined } as never,
-          options,
-        )
+      ? createAvailability({ ...spec, leadTime: undefined, bookingWindow: undefined }, options)
       : undefined;
   const businessDay = (date: PlainDate): boolean =>
     (baseBusiness ?? self).getDayStatus(date) !== "unavailable";
@@ -651,5 +648,5 @@ export function filterDailyRules(spec: AvailabilitySpec): AvailabilitySpec {
       "[chrono] Time-only components only use `daily` availability rules; other rule types are ignored.",
     );
   }
-  return { ...spec, open: open as never, blocked: blocked as never };
+  return { ...spec, open, blocked };
 }

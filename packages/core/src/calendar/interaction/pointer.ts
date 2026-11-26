@@ -14,7 +14,7 @@ export type SelectionPointerHandlers = {
   /** Skip a press (for example on an event that is being dragged instead). */
   ignore?: (event: PointerEvent) => boolean;
   /** Tests pass their own; the default uses `elementHitTest`. */
-  hitTest?: (point: HitPoint) => HitTarget | null;
+  hitTest?: ((point: HitPoint) => HitTarget | null) | undefined;
 };
 
 export type SelectionPointer = { destroy(): void };

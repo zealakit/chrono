@@ -105,21 +105,21 @@ export function createDateTimePanelController(
   let options = initial;
   const id = options.id ?? createId("chrono-datetime-panel");
   const zone = (): Zone => ({
-    timeZone: options.timeZone as never,
-    valueTimeZone: options.valueTimeZone as never,
-    disambiguation: options.disambiguation as never,
+    timeZone: options.timeZone,
+    valueTimeZone: options.valueTimeZone,
+    disambiguation: options.disambiguation,
   });
   const bounds = (): Bounds =>
     getBounds({
-      min: options.min as never,
-      max: options.max as never,
-      disablePast: options.disablePast as never,
-      timeZone: options.timeZone as never,
-      now: options.now as never,
+      min: options.min,
+      max: options.max,
+      disablePast: options.disablePast,
+      timeZone: options.timeZone,
+      now: options.now,
     });
 
   const control = createControllable<DateTimeValue>({
-    value: options.value as never,
+    value: options.value,
     defaultValue: options.defaultValue ?? null,
     onChange: (value) => options.onValueChange?.(value, { adjusted: lastAdjusted }),
     equals: sameDateTime,
@@ -142,28 +142,28 @@ export function createDateTimePanelController(
     options.availability === undefined
       ? undefined
       : compileAvailability(options.availability, {
-          timeZone: options.timeZone as never,
-          now: options.now as never,
+          timeZone: options.timeZone,
+          now: options.now,
         });
   const dateOptions = (): DatePanelOptions => {
     const b = bounds();
     return {
       ...options.date,
       id: `${id}-date`,
-      locale: options.locale as never,
-      timeZone: options.timeZone ?? (options.date?.timeZone as never),
-      now: options.now as never,
-      min: b.min as never,
-      max: b.max as never,
+      locale: options.locale,
+      timeZone: options.timeZone ?? options.date?.timeZone,
+      now: options.now,
+      min: b.min,
+      max: b.max,
       isDateDisabled: (date) => isDayDisabled(date, b) || (options.isDateDisabled?.(date) ?? false),
-      isDateUnavailable: options.isDateUnavailable as never,
-      availability: options.availability as never,
+      isDateUnavailable: options.isDateUnavailable,
+      availability: options.availability,
       value: draft.date,
       onValueChange: (date) => setDate(date),
-      readOnly: options.readOnly as never,
-      disabled: options.disabled as never,
-      autoFocus: options.autoFocus as never,
-      messages: options.messages as never,
+      readOnly: options.readOnly,
+      disabled: options.disabled,
+      autoFocus: options.autoFocus,
+      messages: options.messages,
     };
   };
   const timeOptions = (): TimePanelOptions => {
@@ -172,14 +172,12 @@ export function createDateTimePanelController(
     return {
       ...options.time,
       id: `${id}-time`,
-      locale: options.locale as never,
-      timeZone: options.timeZone ?? (options.time?.timeZone as never),
-      now: options.now as never,
-      min: limit.min as never,
-      max: limit.max as never,
-      isTimeDisabled: date
-        ? (time) => options.isTimeDisabled?.(time, date) ?? false
-        : (undefined as never),
+      locale: options.locale,
+      timeZone: options.timeZone ?? options.time?.timeZone,
+      now: options.now,
+      min: limit.min,
+      max: limit.max,
+      isTimeDisabled: date ? (time) => options.isTimeDisabled?.(time, date) ?? false : undefined,
       isTimeUnavailable: date
         ? (time) => {
             const availability = availabilityOf();
@@ -188,13 +186,13 @@ export function createDateTimePanelController(
               (availability ? !availability.isTimeAvailable(date, time) : false)
             );
           }
-        : (undefined as never),
+        : undefined,
       value: draft.time,
       onValueChange: (time) => setTime(time),
       onValueCommit: () => commitNow(),
-      readOnly: options.readOnly as never,
-      disabled: options.disabled as never,
-      messages: options.messages as never,
+      readOnly: options.readOnly,
+      disabled: options.disabled,
+      messages: options.messages,
     };
   };
 
@@ -263,7 +261,7 @@ export function createDateTimePanelController(
     },
     setOptions(next) {
       options = { ...options, ...next };
-      control.sync({ value: options.value as never });
+      control.sync({ value: options.value });
       const current = control.get();
       if (!sameDateTime(composed.value, current)) {
         draft = current ? decompose(current, zone()) : { date: null, time: null };

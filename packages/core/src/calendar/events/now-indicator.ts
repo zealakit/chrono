@@ -19,7 +19,7 @@ export type NowIndicatorDay = { date: PlainDate; key: string };
 export function getNowIndicator(
   now: PlainDateTime,
   days: readonly NowIndicatorDay[],
-  options: { dayStart?: PlainTime; dayEnd?: PlainTime } = {},
+  options: { dayStart?: PlainTime | undefined; dayEnd?: PlainTime | undefined } = {},
 ): NowIndicator | null {
   const axisStart = options.dayStart ? toSecondOfDay(options.dayStart) : 0;
   const axisEnd = options.dayEnd ? toSecondOfDay(options.dayEnd) : 86400;

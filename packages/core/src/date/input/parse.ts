@@ -11,9 +11,9 @@ import {
 } from "../../foundation/index.js";
 
 export type ParseContext = {
-  locale?: string;
+  locale?: string | undefined;
   today?: PlainDate;
-  timeZone?: string;
+  timeZone?: string | undefined;
 };
 export type ParseResult = { date: PlainDate } | { error: "empty" | "unparseable" | "invalid-date" };
 

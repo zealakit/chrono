@@ -8,10 +8,10 @@ import {
 export type TimeRangeLimits = TimeConstraints & {
   isTimeUnavailable?: (time: PlainTime) => boolean;
   /** `end <= start` means the next day (a range of 24 h or more cannot be represented). */
-  allowOvernight?: boolean;
+  allowOvernight?: boolean | undefined;
   /** Minutes. */
-  minDuration?: number;
-  maxDuration?: number;
+  minDuration?: number | undefined;
+  maxDuration?: number | undefined;
 };
 
 export type TimeRangeInvalidReason =
@@ -51,7 +51,7 @@ export function checkTimeRangeValue(
   }
   const { step: _step, ...constraints } = limits;
   if (
-    !getTimeStatus(start, { ...constraints, step: limits.step as never }).selectable ||
+    !getTimeStatus(start, { ...constraints, step: limits.step }).selectable ||
     limits.isTimeUnavailable?.(start)
   ) {
     return { valid: false, reason: "start-invalid" };

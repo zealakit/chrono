@@ -10,15 +10,16 @@ import {
 import { wallSecondsOf } from "./normalize.js";
 import { compareEventIds } from "./sort.js";
 import type { CalendarEventInput, NormalizedEvent, TimeGridSegment } from "./types.js";
+import { withOptional } from "../../foundation/store/with-optional.js";
 
 export type TimeGridEventsOptions = {
-  dayStart?: PlainTime;
+  dayStart?: PlainTime | undefined;
   /** Exclusive; omit for 24:00. */
-  dayEnd?: PlainTime;
+  dayEnd?: PlainTime | undefined;
   /** Minimum drawn height in minutes (plan 05 E4), default 15. */
-  minEventDuration?: number;
+  minEventDuration?: number | undefined;
   /** Timed events of 24h or more move to the all-day row (E5), default `true`. */
-  longEventsInAllDayRow?: boolean;
+  longEventsInAllDayRow?: boolean | undefined;
   now?: PlainDateTime;
 };
 
@@ -206,23 +207,25 @@ export function layoutTimeGridEvents<T extends CalendarEventInput>(
       assignColumns(cluster.members);
     }
     for (const item of group) {
-      result.push({
-        key: item.key,
-        event: item.event,
-        start: item.start,
-        end: item.end,
-        allDay: false,
-        continuesBefore: item.continuesBefore,
-        continuesAfter: item.continuesAfter,
-        past: item.past,
-        recurrence: item.recurrence as never,
-        dayKey: item.dayKey,
-        top: item.top,
-        height: item.height,
-        column: item.column,
-        columns: item.columns,
-        span: item.span,
-      });
+      result.push(
+        withOptional({
+          key: item.key,
+          event: item.event,
+          start: item.start,
+          end: item.end,
+          allDay: false,
+          continuesBefore: item.continuesBefore,
+          continuesAfter: item.continuesAfter,
+          past: item.past,
+          recurrence: item.recurrence,
+          dayKey: item.dayKey,
+          top: item.top,
+          height: item.height,
+          column: item.column,
+          columns: item.columns,
+          span: item.span,
+        }),
+      );
     }
   }
   return result;

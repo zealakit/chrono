@@ -35,11 +35,11 @@ export type DayContext = {
   inRangeOf?: DateRange | null;
   focusedDate: PlainDate;
   hiddenDays: readonly DayOfWeek[];
-  min?: PlainDate;
-  max?: PlainDate;
-  selectedDate?: PlainDate;
-  isHighlighted?: (date: PlainDate) => boolean;
-  isMarked?: (date: PlainDate) => boolean;
+  min?: PlainDate | undefined;
+  max?: PlainDate | undefined;
+  selectedDate?: PlainDate | undefined;
+  isHighlighted?: ((date: PlainDate) => boolean) | undefined;
+  isMarked?: ((date: PlainDate) => boolean) | undefined;
 };
 
 /** Outside `min` / `max`. */

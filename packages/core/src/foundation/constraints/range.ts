@@ -9,10 +9,10 @@ import { type DateConstraints, getDateStatus } from "./date.js";
 import { type TimeConstraints, getTimeStatus } from "./time.js";
 
 export type DateRangeConstraints = DateConstraints & {
-  minDays?: number;
-  maxDays?: number;
-  allowUnavailableInside?: boolean;
-  allowDisabledInside?: boolean;
+  minDays?: number | undefined;
+  maxDays?: number | undefined;
+  allowUnavailableInside?: boolean | undefined;
+  allowDisabledInside?: boolean | undefined;
   /** Extra unavailable days from {@link createAvailability}. */
   availability?: Availability;
 };

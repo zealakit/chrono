@@ -44,7 +44,7 @@ export type ExpandRuleOptions = {
   /** All-day series: length in days (end is exclusive). */
   durationDays: number;
   range: DateRange;
-  onError?: (error: RRuleError) => void;
+  onError?: ((error: RRuleError) => void) | undefined;
 };
 
 const wallSeconds = (value: PlainDateTime): number =>

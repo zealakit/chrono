@@ -22,8 +22,8 @@ export type GridNavKey =
 export type GridNavContext = {
   weekStartsOn: DayOfWeek;
   direction: "ltr" | "rtl";
-  min?: PlainDate;
-  max?: PlainDate;
+  min?: PlainDate | undefined;
+  max?: PlainDate | undefined;
   level: "day" | "month" | "year";
   /** Cells per row of the month and year grids (default 4). */
   columns?: number;

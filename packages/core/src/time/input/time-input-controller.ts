@@ -39,38 +39,42 @@ import {
 import type { HourCycle, TimeGranularity, TimePartName, TimeValue } from "../types.js";
 import { type TimeParseContext, type TimeParseResult, parseTime } from "./parse.js";
 import { type TimeValidity, getTimeValidity, isTimeInvalid } from "./validity.js";
+import { withOptional } from "../../foundation/store/with-optional.js";
 
 export type TimeInputOptions = {
   id?: string;
   value?: TimeValue;
-  defaultValue?: TimeValue;
+  defaultValue?: TimeValue | undefined;
   onValueChange?: (value: TimeValue) => void;
   /** On blur or Enter with a valid value. */
   onValueCommit?: (value: PlainTime) => void;
-  mode?: "segmented" | "text";
-  granularity?: TimeGranularity;
-  hourCycle?: HourCycle;
-  step?: { minutes?: number; seconds?: number };
+  mode?: "segmented" | "text" | undefined;
+  granularity?: TimeGranularity | undefined;
+  hourCycle?: HourCycle | undefined;
+  step?: { minutes?: number; seconds?: number } | undefined;
   /** The value ↑/↓ starts from on an empty part (default: now, rounded down to the step). */
   placeholderValue?: TimeInput;
   parse?: (text: string, context: TimeParseContext) => PlainTime | null;
-  format?: (time: PlainTime, context: { locale?: string; hourCycle: HourCycle }) => string;
-  onInvalidInput?: (text: string) => void;
+  format?: (
+    time: PlainTime,
+    context: { locale?: string | undefined; hourCycle: HourCycle },
+  ) => string;
+  onInvalidInput?: ((text: string) => void) | undefined;
   name?: string;
-  required?: boolean;
-  readOnly?: boolean;
-  disabled?: boolean;
-  min?: TimeInput;
-  max?: TimeInput;
+  required?: boolean | undefined;
+  readOnly?: boolean | undefined;
+  disabled?: boolean | undefined;
+  min?: TimeInput | undefined;
+  max?: TimeInput | undefined;
   disabledRanges?: readonly { start: TimeInput; end: TimeInput }[];
-  isTimeDisabled?: (time: PlainTime) => boolean;
-  isTimeUnavailable?: (time: PlainTime) => boolean;
+  isTimeDisabled?: ((time: PlainTime) => boolean) | undefined;
+  isTimeUnavailable?: ((time: PlainTime) => boolean) | undefined;
   /** Availability model (plan 11 V6): `daily` rules only. */
   availability?: AvailabilitySpec | Availability;
-  locale?: string;
-  timeZone?: string;
-  now?: number;
-  messages?: Partial<Messages>;
+  locale?: string | undefined;
+  timeZone?: string | undefined;
+  now?: number | undefined;
+  messages?: Partial<Messages> | undefined;
   /** Internal: called when focus tries to leave the first (-1) or last (1) part. */
   onFocusEdge?: (direction: 1 | -1) => void;
 };
@@ -184,8 +188,8 @@ export function createTimeInputController(initial: TimeInputOptions = {}): TimeI
         ? (options.availability as Availability)
         : filterDailyRules(options.availability as AvailabilitySpec);
     return compileAvailability(input, {
-      timeZone: options.timeZone as never,
-      now: options.now as never,
+      timeZone: options.timeZone,
+      now: options.now,
     });
   };
   const unavailableAt = (time: PlainTime): boolean => {
@@ -200,19 +204,19 @@ export function createTimeInputController(initial: TimeInputOptions = {}): TimeI
   const constraints = (): TimeConstraints & {
     isTimeUnavailable?: (time: PlainTime) => boolean;
   } => ({
-    min: bound(options.min) as never,
-    max: bound(options.max) as never,
-    step: options.step as never,
+    min: bound(options.min),
+    max: bound(options.max),
+    step: options.step,
     disabledRanges: options.disabledRanges?.map((range) => ({
       start: toPlainTime(range.start),
       end: toPlainTime(range.end),
-    })) as never,
-    isTimeDisabled: options.isTimeDisabled as never,
+    })),
+    isTimeDisabled: options.isTimeDisabled,
     isTimeUnavailable: unavailableAt,
   });
 
   const control = createControllable<TimeValue>({
-    value: options.value as never,
+    value: options.value,
     defaultValue: options.defaultValue ?? null,
     onChange: (value) => options.onValueChange?.(value),
     equals: sameNullable,
@@ -247,7 +251,7 @@ export function createTimeInputController(initial: TimeInputOptions = {}): TimeI
   let focusedPart: TimePartName = visibleOrder()[0] as TimePartName;
   const formatValue = (time: PlainTime): string =>
     options.format
-      ? options.format(time, { locale: localeOf() as never, hourCycle: hourCycle() })
+      ? options.format(time, { locale: localeOf(), hourCycle: hourCycle() })
       : formatTime(time, localeOf(), {
           hour: "numeric",
           minute: granularity() === "hour" ? undefined : "2-digit",
@@ -255,7 +259,7 @@ export function createTimeInputController(initial: TimeInputOptions = {}): TimeI
           hourCycle: hourCycle(),
         });
   const parseContext = (): TimeParseContext => ({
-    locale: localeOf() as never,
+    locale: localeOf(),
     hourCycle: hourCycle(),
     granularity: granularity(),
   });
@@ -395,7 +399,7 @@ export function createTimeInputController(initial: TimeInputOptions = {}): TimeI
     const pattern = segments
       .map((item) => (item.type === "literal" ? item.text : item.placeholder))
       .join("");
-    return {
+    return withOptional({
       id,
       mode: options.mode ?? "segmented",
       segments,
@@ -410,7 +414,7 @@ export function createTimeInputController(initial: TimeInputOptions = {}): TimeI
       readOnly: options.readOnly ?? false,
       disabled: options.disabled ?? false,
       direction: getTextDirection(locale),
-      locale: locale as never,
+      locale,
       messages,
       hidden: getHiddenInputs([
         [
@@ -420,7 +424,7 @@ export function createTimeInputController(initial: TimeInputOptions = {}): TimeI
             : null,
         ],
       ]),
-    };
+    });
   };
 
   const refresh = (): void => {
@@ -480,7 +484,7 @@ export function createTimeInputController(initial: TimeInputOptions = {}): TimeI
     },
     setOptions(next) {
       options = { ...options, ...next };
-      control.sync({ value: options.value as never });
+      control.sync({ value: options.value });
       if (options.mode === "text") {
         if (!sameNullable(textValue, control.get())) syncParts(control.get());
       } else if (!sameNullable(derive(), control.get())) {

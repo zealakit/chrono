@@ -11,7 +11,7 @@ export type DragPointerHandlers = {
   update(target: HitTarget): void;
   drop(): void;
   cancel(): void;
-  hitTest?: (point: HitPoint) => HitTarget | null;
+  hitTest?: ((point: HitPoint) => HitTarget | null) | undefined;
   /** Scroll container for auto-scroll; `false` turns it off. */
   scroll?: () => HTMLElement | null | false;
 };
@@ -57,7 +57,7 @@ export function createDragPointer(root: HTMLElement, handlers: DragPointerHandle
     update: (hit) => handlers.update(hit),
     drop: handlers.drop,
     cancel: handlers.cancel,
-    scroll: handlers.scroll as never,
+    scroll: handlers.scroll,
   });
   return session;
 }

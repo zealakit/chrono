@@ -11,6 +11,7 @@ import {
   toSecondOfDay,
 } from "../../foundation/index.js";
 import { wallSecondsOf } from "./normalize.js";
+import { withOptional } from "../../foundation/store/with-optional.js";
 
 /** Which pieces a layout emits (plan 11 V9). */
 export type BackgroundMode = "unavailable" | "available" | "both" | false;
@@ -57,7 +58,7 @@ export type BackgroundLayoutOptions = {
   days: readonly BackgroundDay[];
   dayStart?: PlainTime;
   /** Exclusive. */
-  dayEnd?: PlainTime;
+  dayEnd?: PlainTime | undefined;
   /** Default `"unavailable"`. */
   mode?: BackgroundMode;
 };
@@ -106,15 +107,17 @@ export function layoutBackgrounds(options: BackgroundLayoutOptions): BackgroundP
       const top = (toSecondOfDay(wallStart) - axisStart) / axisLength;
       const height = (wallSecondsOf(wallEnd) - wallSecondsOf(wallStart)) / axisLength;
       const clampedTop = Math.max(0, Math.min(1, top));
-      pieces.push({
-        key: `${day.resourceKey ?? ""}:${day.key}:${interval.start}`,
-        dayKey: day.key,
-        resourceKey: day.resourceKey as never,
-        top: clampedTop,
-        height: Math.max(0, Math.min(1 - clampedTop, height)),
-        status: interval.status,
-        rules: interval.rules,
-      });
+      pieces.push(
+        withOptional({
+          key: `${day.resourceKey ?? ""}:${day.key}:${interval.start}`,
+          dayKey: day.key,
+          resourceKey: day.resourceKey,
+          top: clampedTop,
+          height: Math.max(0, Math.min(1 - clampedTop, height)),
+          status: interval.status,
+          rules: interval.rules,
+        }),
+      );
     }
   }
   return pieces;
@@ -149,15 +152,17 @@ export function layoutTimelineBackgrounds(
       const left = (wallSecondsOf(wallStart) - startSeconds) / length;
       const width = (wallSecondsOf(wallEnd) - wallSecondsOf(wallStart)) / length;
       const clampedLeft = Math.max(0, Math.min(1, left));
-      pieces.push({
-        key: `${row.resourceKey ?? row.key}:${interval.start}`,
-        rowKey: row.key,
-        resourceKey: row.resourceKey as never,
-        left: clampedLeft,
-        width: Math.max(0, Math.min(1 - clampedLeft, width)),
-        status: interval.status,
-        rules: interval.rules,
-      });
+      pieces.push(
+        withOptional({
+          key: `${row.resourceKey ?? row.key}:${interval.start}`,
+          rowKey: row.key,
+          resourceKey: row.resourceKey,
+          left: clampedLeft,
+          width: Math.max(0, Math.min(1 - clampedLeft, width)),
+          status: interval.status,
+          rules: interval.rules,
+        }),
+      );
     }
   }
   return pieces;

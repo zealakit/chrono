@@ -46,6 +46,7 @@ import type {
   TimeRangeValue,
   TimeValue,
 } from "../types.js";
+import { withOptional } from "../../foundation/store/with-optional.js";
 
 const DAY = 86400;
 export type TimePanelModifiers = {
@@ -68,11 +69,11 @@ export type TimePanelBaseOptions = {
   slotDuration?: number;
   slots?: readonly BookingSlotInput[];
   groupBy?: false | "hour" | "dayPeriod" | ((time: PlainTime) => { key: string; label: string });
-  min?: TimeInput;
-  max?: TimeInput;
+  min?: TimeInput | undefined;
+  max?: TimeInput | undefined;
   disabledRanges?: readonly { start: TimeInput; end: TimeInput }[];
-  isTimeDisabled?: (time: PlainTime) => boolean;
-  isTimeUnavailable?: (time: PlainTime) => boolean;
+  isTimeDisabled?: ((time: PlainTime) => boolean) | undefined;
+  isTimeUnavailable?: ((time: PlainTime) => boolean) | undefined;
   /**
    * Availability model (plan 11 V6, V8). Time-only components use `daily`
    * rules only; other rule types are ignored with a development warning.
@@ -80,12 +81,12 @@ export type TimePanelBaseOptions = {
   availability?: AvailabilitySpec | Availability;
   scrollToSelected?: boolean;
   autoFocus?: boolean;
-  readOnly?: boolean;
-  disabled?: boolean;
-  locale?: string;
-  timeZone?: string;
-  now?: number;
-  messages?: Partial<Messages>;
+  readOnly?: boolean | undefined;
+  disabled?: boolean | undefined;
+  locale?: string | undefined;
+  timeZone?: string | undefined;
+  now?: number | undefined;
+  messages?: Partial<Messages> | undefined;
   /** Clock for type-ahead (milliseconds). Default `Date.now`. */
   timer?: () => number;
 };
@@ -95,7 +96,7 @@ export type TimePanelOptions = TimePanelBaseOptions & {
   value?: TimeValue;
   defaultValue?: TimeValue;
   onValueChange?: (value: TimeValue, info: { slot?: BookingSlot }) => void;
-  onValueCommit?: (value: PlainTime, info: { slot?: BookingSlot }) => void;
+  onValueCommit?: ((value: PlainTime, info: { slot?: BookingSlot }) => void) | undefined;
 };
 
 export type TimeRangePanelOptions = TimePanelBaseOptions & {
@@ -239,13 +240,13 @@ function createPanel<V, O>(kind: TimePanelKind, initial: O): TimePanelController
   const bound = (value: TimeInput | undefined): PlainTime | undefined =>
     value === undefined ? undefined : toPlainTime(value);
   const constraints = (): TimeConstraints => ({
-    min: bound(options.min) as never,
-    max: bound(options.max) as never,
+    min: bound(options.min),
+    max: bound(options.max),
     disabledRanges: options.disabledRanges?.map((r) => ({
       start: toPlainTime(r.start),
       end: toPlainTime(r.end),
-    })) as never,
-    isTimeDisabled: options.isTimeDisabled as never,
+    })),
+    isTimeDisabled: options.isTimeDisabled,
   });
   const availabilityOf = (): Availability | undefined => {
     if (options.availability === undefined) {
@@ -256,8 +257,8 @@ function createPanel<V, O>(kind: TimePanelKind, initial: O): TimePanelController
         ? (options.availability as Availability)
         : filterDailyRules(options.availability as AvailabilitySpec);
     return compileAvailability(input, {
-      timeZone: options.timeZone as never,
-      now: options.now as never,
+      timeZone: options.timeZone,
+      now: options.now,
     });
   };
   const referenceDate = (): ReturnType<typeof readTodayDate> =>
@@ -274,9 +275,9 @@ function createPanel<V, O>(kind: TimePanelKind, initial: O): TimePanelController
   const limits = (): TimeRangeLimits => ({
     ...constraints(),
     isTimeUnavailable: unavailableAt,
-    allowOvernight: options.allowOvernight as never,
-    minDuration: options.minDuration as never,
-    maxDuration: options.maxDuration as never,
+    allowOvernight: options.allowOvernight,
+    minDuration: options.minDuration,
+    maxDuration: options.maxDuration,
   });
 
   const control = createControllable<unknown>({
@@ -322,15 +323,15 @@ function createPanel<V, O>(kind: TimePanelKind, initial: O): TimePanelController
     let list: Entry[];
     if (slotMode) {
       list = getBookingSlots({
-        start: options.start as never,
-        end: options.end as never,
-        slotDuration: options.slotDuration as never,
-        step: options.step?.minutes as never,
-        slots: options.slots as never,
-        min: options.min as never,
-        max: options.max as never,
-        disabledRanges: options.disabledRanges as never,
-        isTimeDisabled: options.isTimeDisabled as never,
+        start: options.start,
+        end: options.end,
+        slotDuration: options.slotDuration,
+        step: options.step?.minutes,
+        slots: options.slots,
+        min: options.min,
+        max: options.max,
+        disabledRanges: options.disabledRanges,
+        isTimeDisabled: options.isTimeDisabled,
         isTimeUnavailable: unavailableAt,
       }).map((slot) => ({
         key: slot.key,
@@ -744,7 +745,7 @@ function createPanel<V, O>(kind: TimePanelKind, initial: O): TimePanelController
       const endSecond = toSecondOfDay(end);
       return e.slot ? e.endSecond % DAY === endSecond : e.startSecond === endSecond;
     }
-    return {
+    return withOptional({
       id,
       kind,
       layout: lay,
@@ -761,9 +762,9 @@ function createPanel<V, O>(kind: TimePanelKind, initial: O): TimePanelController
       autoFocus: options.autoFocus ?? false,
       scrollToSelected: options.scrollToSelected ?? true,
       direction: getTextDirection(locale),
-      locale: locale as never,
+      locale,
       messages,
-    };
+    });
   };
 
   const refresh = (): void => {
@@ -799,10 +800,11 @@ function createPanel<V, O>(kind: TimePanelKind, initial: O): TimePanelController
   };
 
   const commitSingle = (time: PlainTime): void => {
-    (options.onValueCommit as ((v: PlainTime, i: { slot?: BookingSlot }) => void) | undefined)?.(
-      time,
-      { slot: slotOf(time) as never },
-    );
+    (
+      options.onValueCommit as
+        | ((v: PlainTime, i: { slot?: BookingSlot | undefined }) => void)
+        | undefined
+    )?.(time, { slot: slotOf(time) });
   };
 
   const pickColumn = (key: string): void => {

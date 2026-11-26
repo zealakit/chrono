@@ -3,12 +3,13 @@ import { coveredDays, wallSecondsOf } from "./normalize.js";
 import { applyPieceLimit, type DayOverflow } from "./overflow.js";
 import { compareMonthSegments } from "./sort.js";
 import type { AllDayRowSegment, CalendarEventInput, NormalizedEvent } from "./types.js";
+import { withOptional } from "../../foundation/store/with-optional.js";
 
 export type AllDayRowOptions = {
   /** `allDayEventLimit`, default 3 (plan 05 §2.6). */
   eventLimit?: number;
   /** Timed events of 24h or more move here (plan 05 E5), default `true`. */
-  longEventsInAllDayRow?: boolean;
+  longEventsInAllDayRow?: boolean | undefined;
   now?: PlainDateTime;
 };
 
@@ -71,22 +72,24 @@ export function layoutAllDayRow<T extends CalendarEventInput>(
       continue; // no visible day
     }
     const firstKey = days[startColumn]?.key as string;
-    pieces.push({
-      key: `${event.key}:${firstKey}`,
-      event: event.event,
-      start: event.start,
-      end: event.end,
-      allDay: event.allDay,
-      continuesBefore: firstVisibleDay > firstDay,
-      continuesAfter: lastVisibleDay < lastDay,
-      past: options.now !== undefined && compare(event.end, options.now) <= 0,
-      recurrence: event.recurrence as never,
-      dayKey: firstKey,
-      startColumn,
-      days: endColumn - startColumn + 1,
-      lane: 0,
-      hidden: false,
-    });
+    pieces.push(
+      withOptional({
+        key: `${event.key}:${firstKey}`,
+        event: event.event,
+        start: event.start,
+        end: event.end,
+        allDay: event.allDay,
+        continuesBefore: firstVisibleDay > firstDay,
+        continuesAfter: lastVisibleDay < lastDay,
+        past: options.now !== undefined && compare(event.end, options.now) <= 0,
+        recurrence: event.recurrence,
+        dayKey: firstKey,
+        startColumn,
+        days: endColumn - startColumn + 1,
+        lane: 0,
+        hidden: false,
+      }),
+    );
   }
 
   pieces.sort(compareMonthSegments);

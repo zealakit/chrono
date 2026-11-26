@@ -12,6 +12,7 @@ import type {
   TimelineUnit,
 } from "./types.js";
 import { clampWindow, windowInfo } from "./windowing.js";
+import { withOptional } from "../../foundation/store/with-optional.js";
 
 const DAY = 86400;
 const wall = (v: {
@@ -92,23 +93,25 @@ export function layoutTimeline<TEvent extends CalendarEventInput, TResource exte
       const key = String(id);
       if (!visibleKeys.has(key)) continue;
       const list = byRow.get(key) ?? [];
-      list.push({
-        key: `${event.key}:${encodeURIComponent(key)}`,
-        event: event.event,
-        eventId: event.id,
-        start: event.start,
-        end: event.end,
-        allDay: event.allDay,
-        resourceKey: key,
-        resourceId: id,
-        rowKey: key,
-        left: (from - axisStart) / axis.length,
-        width: (to - from) / axis.length,
-        continuesBefore: s < axisStart,
-        continuesAfter: e > axisEnd,
-        past: e <= nowSeconds,
-        recurrence: event.recurrence as never,
-      });
+      list.push(
+        withOptional({
+          key: `${event.key}:${encodeURIComponent(key)}`,
+          event: event.event,
+          eventId: event.id,
+          start: event.start,
+          end: event.end,
+          allDay: event.allDay,
+          resourceKey: key,
+          resourceId: id,
+          rowKey: key,
+          left: (from - axisStart) / axis.length,
+          width: (to - from) / axis.length,
+          continuesBefore: s < axisStart,
+          continuesAfter: e > axisEnd,
+          past: e <= nowSeconds,
+          recurrence: event.recurrence,
+        }),
+      );
       byRow.set(key, list);
     }
   }

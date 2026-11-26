@@ -9,9 +9,9 @@ import { parseDate } from "../../date/index.js";
 import { dayPeriodOf, parseTime } from "../../time/index.js";
 
 export type DateTimeParseContext = {
-  locale?: string;
+  locale?: string | undefined;
   /** The display zone; an ISO string with an offset or `Z` is converted into it. */
-  timeZone?: string;
+  timeZone?: string | undefined;
   today?: PlainDate;
 };
 
@@ -73,7 +73,7 @@ export function parseDateTime(
     const date = parseDate(datePart, context);
     return "date" in date ? { date: date.date, time: null } : fail(date.error);
   }
-  const time = parseTime(timePart, { locale: context.locale as never });
+  const time = parseTime(timePart, { locale: context.locale });
   if (!("time" in time)) return fail(time.error);
   if (datePart === "") return { date: null, time: time.time };
   const date = parseDate(datePart, context);

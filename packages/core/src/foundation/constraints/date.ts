@@ -2,9 +2,9 @@ import { compare } from "../values/compare.js";
 import type { PlainDate } from "../values/types.js";
 
 export type DateConstraints = {
-  min?: PlainDate;
-  max?: PlainDate;
-  isDateDisabled?: (date: PlainDate) => boolean;
+  min?: PlainDate | undefined;
+  max?: PlainDate | undefined;
+  isDateDisabled?: ((date: PlainDate) => boolean) | undefined;
   isDateUnavailable?: (date: PlainDate) => boolean;
 };
 

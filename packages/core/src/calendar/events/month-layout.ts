@@ -7,6 +7,7 @@ import type {
   MonthSegment,
   NormalizedEvent,
 } from "./types.js";
+import { withOptional } from "../../foundation/store/with-optional.js";
 
 export type MonthLayoutEventsOptions = {
   /** Wall time in the display zone, used to set `past` (plan 05 E19). */
@@ -116,7 +117,7 @@ export function layoutMonthEvents<T extends CalendarEventInput>(
         pieces.push({
           month: row.month,
           week: row.week,
-          segment: {
+          segment: withOptional<MonthSegment<T>>({
             ...base,
             key: `${event.key}:${first.key}`,
             allDay: true,
@@ -128,14 +129,14 @@ export function layoutMonthEvents<T extends CalendarEventInput>(
             days: row.cells.length,
             lane: 0,
             hidden: false,
-          },
-        } as never);
+          }),
+        });
       } else {
         for (const cell of row.cells) {
           pieces.push({
             month: row.month,
             week: row.week,
-            segment: {
+            segment: withOptional<MonthSegment<T>>({
               ...base,
               key: `${event.key}:${cell.key}`,
               allDay: false,
@@ -147,8 +148,8 @@ export function layoutMonthEvents<T extends CalendarEventInput>(
               days: 1,
               lane: 0,
               hidden: false,
-            },
-          } as never);
+            }),
+          });
         }
       }
     }

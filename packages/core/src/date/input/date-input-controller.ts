@@ -39,36 +39,37 @@ import {
 import type { DateValue, PartName } from "../types.js";
 import { type ParseContext, type ParseResult, parseDate, resolveTwoDigitYear } from "./parse.js";
 import { type DateValidity, getValidity, isInvalid } from "./validity.js";
+import { withOptional } from "../../foundation/store/with-optional.js";
 
-export type FormatContext = { locale?: string };
+export type FormatContext = { locale?: string | undefined };
 
 export type DateInputOptions = {
   id?: string;
   value?: DateValue;
-  defaultValue?: DateValue;
+  defaultValue?: DateValue | undefined;
   onValueChange?: (value: DateValue) => void;
   /** On blur or Enter with a valid value. */
   onValueCommit?: (value: PlainDate) => void;
-  mode?: "segmented" | "text";
+  mode?: "segmented" | "text" | undefined;
   /** The value ↑/↓ starts from on an empty part (default today). */
   placeholderValue?: DateInput;
   parse?: (text: string, context: ParseContext) => PlainDate | null;
   format?: (date: PlainDate, context: FormatContext) => string;
-  onInvalidInput?: (text: string) => void;
+  onInvalidInput?: ((text: string) => void) | undefined;
   name?: string;
-  required?: boolean;
-  readOnly?: boolean;
-  disabled?: boolean;
-  min?: DateInput;
-  max?: DateInput;
+  required?: boolean | undefined;
+  readOnly?: boolean | undefined;
+  disabled?: boolean | undefined;
+  min?: DateInput | undefined;
+  max?: DateInput | undefined;
   isDateDisabled?: (date: PlainDate) => boolean;
-  isDateUnavailable?: (date: PlainDate) => boolean;
+  isDateUnavailable?: ((date: PlainDate) => boolean) | undefined;
   /** Availability model (plan 11 V7): fully unavailable days are not selectable. */
-  availability?: AvailabilitySpec | Availability;
-  locale?: string;
-  timeZone?: string;
-  now?: number;
-  messages?: Partial<Messages>;
+  availability?: AvailabilitySpec | Availability | undefined;
+  locale?: string | undefined;
+  timeZone?: string | undefined;
+  now?: number | undefined;
+  messages?: Partial<Messages> | undefined;
   /** Internal: called when focus tries to leave the first (-1) or last (1) part. */
   onFocusEdge?: (direction: 1 | -1) => void;
 };
@@ -148,13 +149,13 @@ export function createDateInputController(initial: DateInputOptions = {}): DateI
     options.availability === undefined
       ? undefined
       : compileAvailability(options.availability, {
-          timeZone: options.timeZone as never,
-          now: options.now as never,
+          timeZone: options.timeZone,
+          now: options.now,
         });
   const constraints = (): DateConstraints => ({
-    min: bound(options.min) as never,
-    max: bound(options.max) as never,
-    isDateDisabled: options.isDateDisabled as never,
+    min: bound(options.min),
+    max: bound(options.max),
+    isDateDisabled: options.isDateDisabled,
     isDateUnavailable: (date) =>
       (options.isDateUnavailable?.(date) ?? false) ||
       availabilityOf()?.getDayStatus(date) === "unavailable",
@@ -163,7 +164,7 @@ export function createDateInputController(initial: DateInputOptions = {}): DateI
     options.locale === undefined ? undefined : resolveLocale(options.locale);
 
   const control = createControllable<DateValue>({
-    value: options.value as never,
+    value: options.value,
     defaultValue: options.defaultValue ?? null,
     onChange: (value) => options.onValueChange?.(value),
     equals: sameNullable,
@@ -185,14 +186,14 @@ export function createDateInputController(initial: DateInputOptions = {}): DateI
 
   const formatValue = (date: PlainDate): string =>
     options.format
-      ? options.format(date, { locale: localeOf() as never })
+      ? options.format(date, { locale: localeOf() })
       : formatDate(date, localeOf(), {
           year: "numeric",
           month: "2-digit",
           day: "2-digit",
         });
   const parseContext = (): ParseContext => ({
-    locale: localeOf() as never,
+    locale: localeOf(),
     today: todayNow(),
   });
   const parseText = (value: string): ParseResult => {
@@ -300,7 +301,7 @@ export function createDateInputController(initial: DateInputOptions = {}): DateI
     });
     if (suffix) segments.push(literal(suffix));
     const value = control.get();
-    return {
+    return withOptional({
       id,
       mode: options.mode ?? "segmented",
       segments,
@@ -313,10 +314,10 @@ export function createDateInputController(initial: DateInputOptions = {}): DateI
       readOnly: options.readOnly ?? false,
       disabled: options.disabled ?? false,
       direction: getTextDirection(locale),
-      locale: locale as never,
+      locale,
       messages,
       hidden: getHiddenInputs([[options.name, value ? toIsoString(value) : null]]),
-    };
+    });
   };
 
   const refresh = (): void => {
@@ -376,7 +377,7 @@ export function createDateInputController(initial: DateInputOptions = {}): DateI
     },
     setOptions(next) {
       options = { ...options, ...next };
-      control.sync({ value: options.value as never });
+      control.sync({ value: options.value });
       if (options.mode === "text") {
         if (!sameNullable(textValue, control.get())) {
           syncParts(control.get());

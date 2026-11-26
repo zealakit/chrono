@@ -11,17 +11,17 @@ export type MiniCalendarLayoutOptions = {
   month: { year: number; month: number };
   weekStartsOn: DayOfWeek;
   weekInfo: Pick<WeekInfo, "weekend" | "firstDay" | "minimalDays">;
-  locale?: string;
+  locale?: string | undefined;
   today: PlainDate;
   focusedDate: PlainDate;
   /** Days inside it get `inRange` (the main calendar's visible range, C11). */
-  highlight?: DateRange;
-  isMarked?: (date: PlainDate) => boolean;
-  selectedDate?: PlainDate;
-  isHighlighted?: (date: PlainDate) => boolean;
-  min?: PlainDate;
-  max?: PlainDate;
-  weekNumbers?: "iso" | "locale" | false;
+  highlight?: DateRange | undefined;
+  isMarked?: ((date: PlainDate) => boolean) | undefined;
+  selectedDate?: PlainDate | undefined;
+  isHighlighted?: ((date: PlainDate) => boolean) | undefined;
+  min?: PlainDate | undefined;
+  max?: PlainDate | undefined;
+  weekNumbers?: "iso" | "locale" | false | undefined;
 };
 
 /** One 6-row month grid. Every day adds `marked`, and `inRange` for the synced range. */
@@ -42,13 +42,13 @@ export function getMiniCalendarLayout(options: MiniCalendarLayoutOptions): Month
     hiddenDays: [],
     weekStartsOn: options.weekStartsOn,
     weekInfo: options.weekInfo,
-    locale: options.locale as never,
+    locale: options.locale,
     today: options.today,
-    min: options.min as never,
-    max: options.max as never,
-    selectedDate: options.selectedDate as never,
-    isHighlighted: options.isHighlighted as never,
-    isMarked: options.isMarked as never,
+    min: options.min,
+    max: options.max,
+    selectedDate: options.selectedDate,
+    isHighlighted: options.isHighlighted,
+    isMarked: options.isMarked,
     weekNumbers: options.weekNumbers ?? false,
   };
   return getMonthLayout(ctx);

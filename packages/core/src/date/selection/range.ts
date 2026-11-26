@@ -11,8 +11,8 @@ import type { DateRangeValue } from "../types.js";
 
 /** Range constraints whose day limits may depend on the start (plan 06 A23). */
 export type PickConstraints = Omit<DateRangeConstraints, "minDays" | "maxDays"> & {
-  minDays?: number | ((start: PlainDate) => number);
-  maxDays?: number | ((start: PlainDate) => number);
+  minDays?: number | ((start: PlainDate) => number) | undefined;
+  maxDays?: number | ((start: PlainDate) => number) | undefined;
 };
 
 export type RangeReason = DateRangeReason | "end-before-start";
@@ -31,8 +31,8 @@ const resolve = (
 export function checkPicked(range: DateRange, constraints: PickConstraints) {
   return checkDateRange(range, {
     ...constraints,
-    minDays: resolve(constraints.minDays, range.start) as never,
-    maxDays: resolve(constraints.maxDays, range.start) as never,
+    minDays: resolve(constraints.minDays, range.start),
+    maxDays: resolve(constraints.maxDays, range.start),
   });
 }
 

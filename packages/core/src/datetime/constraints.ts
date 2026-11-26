@@ -16,17 +16,17 @@ import {
 } from "../foundation/index.js";
 
 export type BoundsOptions = {
-  min?: DateTimeInput;
-  max?: DateTimeInput;
+  min?: DateTimeInput | undefined;
+  max?: DateTimeInput | undefined;
   /** `min` becomes now in `timeZone` (plan 08 X5). */
-  disablePast?: boolean;
+  disablePast?: boolean | undefined;
   /** The display zone; plain values are read in it, zoned ones converted to it. */
-  timeZone?: string;
-  now?: number;
+  timeZone?: string | undefined;
+  now?: number | undefined;
 };
 
 /** Wall-time bounds in the display zone. Both ends are inclusive. */
-export type Bounds = { min?: PlainDateTime; max?: PlainDateTime };
+export type Bounds = { min?: PlainDateTime | undefined; max?: PlainDateTime | undefined };
 
 const wallOf = (value: PlainDateTime | ZonedDateTime): number =>
   toEpochDay(value) * 86400 + toSecondOfDay(value);
@@ -40,7 +40,7 @@ export function getBounds(options: BoundsOptions): Bounds {
     const wall = plainDateTime(now, plainTime(now.hour, now.minute, now.second));
     if (!min || wallOf(wall) > wallOf(min)) min = wall;
   }
-  return { min: min as never, max: max as never };
+  return { min, max };
 }
 
 /** A day outside `[min.day, max.day]` is disabled; boundary days stay enabled. */
@@ -79,8 +79,8 @@ export type DateTimeRangeCheck =
 
 export type DateTimeRangeLimits = {
   /** Minutes. */
-  minDuration?: number;
-  maxDuration?: number;
+  minDuration?: number | undefined;
+  maxDuration?: number | undefined;
   bounds?: Bounds;
 };
 

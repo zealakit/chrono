@@ -2,6 +2,7 @@ import { type PlainDate, type PlainDateTime, compare, toEpochDay } from "../../f
 import { coveredDays, wallSecondsOf } from "./normalize.js";
 import { compareEventIds } from "./sort.js";
 import type { AgendaItem, CalendarEventInput, NormalizedEvent } from "./types.js";
+import { withOptional } from "../../foundation/store/with-optional.js";
 
 export type AgendaOptions = {
   /** Include days with no events (plan 05 §2.5), default `false`. */
@@ -57,7 +58,7 @@ export function layoutAgenda<T extends CalendarEventInput>(
         continue;
       }
       const dayKey = (days[index] as { key: string }).key;
-      const item: AgendaItem<T> = {
+      const item: AgendaItem<T> = withOptional({
         key: `${event.key}:${dayKey}`,
         event: event.event,
         start: event.start,
@@ -66,9 +67,9 @@ export function layoutAgenda<T extends CalendarEventInput>(
         continuesBefore: day > firstDay,
         continuesAfter: day < lastDay,
         past: now !== undefined && compare(event.end, now) <= 0,
-        recurrence: event.recurrence as never,
+        recurrence: event.recurrence,
         dayKey,
-      };
+      });
       const list = byDay.get(index);
       if (list) {
         list.push(item);

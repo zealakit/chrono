@@ -112,21 +112,21 @@ export function createDateTimeRangePanelController(
   let options = initial;
   const id = options.id ?? createId("chrono-datetime-range-panel");
   const zone = (): Zone => ({
-    timeZone: options.timeZone as never,
-    valueTimeZone: options.valueTimeZone as never,
-    disambiguation: options.disambiguation as never,
+    timeZone: options.timeZone,
+    valueTimeZone: options.valueTimeZone,
+    disambiguation: options.disambiguation,
   });
   const bounds = (): Bounds =>
     getBounds({
-      min: options.min as never,
-      max: options.max as never,
-      disablePast: options.disablePast as never,
-      timeZone: options.timeZone as never,
-      now: options.now as never,
+      min: options.min,
+      max: options.max,
+      disablePast: options.disablePast,
+      timeZone: options.timeZone,
+      now: options.now,
     });
 
   const control = createControllable<DateTimeRangeValue>({
-    value: options.value as never,
+    value: options.value,
     defaultValue: options.defaultValue ?? null,
     onChange: (value) => options.onValueChange?.(value),
     equals: sameRange,
@@ -153,8 +153,8 @@ export function createDateTimeRangePanelController(
   };
   const checkNow = (start: Value, end: Value) =>
     checkDateTimeRange(start, end, {
-      minDuration: options.minDuration as never,
-      maxDuration: options.maxDuration as never,
+      minDuration: options.minDuration,
+      maxDuration: options.maxDuration,
       bounds: bounds(),
     });
   /** The end time options that would break the range are disabled (X9). */
@@ -175,11 +175,11 @@ export function createDateTimeRangePanelController(
     return {
       ...user,
       id: `${id}-${kind}-time`,
-      locale: options.locale as never,
-      timeZone: options.timeZone as never,
-      now: options.now as never,
-      min: limit.min as never,
-      max: limit.max as never,
+      locale: options.locale,
+      timeZone: options.timeZone,
+      now: options.now,
+      min: limit.min,
+      max: limit.max,
       isTimeDisabled: (t) =>
         (date ? options.isTimeDisabled?.(t, date) : false) || (kind === "end" && endBreaks(t)),
       value: time,
@@ -187,10 +187,10 @@ export function createDateTimeRangePanelController(
         draft = kind === "start" ? { ...draft, startTime: next } : { ...draft, endTime: next };
         update();
       },
-      onValueCommit: kind === "end" ? () => commitNow() : (undefined as never),
-      readOnly: options.readOnly as never,
-      disabled: options.disabled as never,
-      messages: options.messages as never,
+      onValueCommit: kind === "end" ? () => commitNow() : undefined,
+      readOnly: options.readOnly,
+      disabled: options.disabled,
+      messages: options.messages,
     };
   };
   const dateOpts = (): DateRangePanelOptions => {
@@ -198,22 +198,22 @@ export function createDateTimeRangePanelController(
     return {
       ...options.date,
       id: `${id}-date`,
-      locale: options.locale as never,
-      timeZone: options.timeZone as never,
-      now: options.now as never,
-      min: b.min as never,
-      max: b.max as never,
+      locale: options.locale,
+      timeZone: options.timeZone,
+      now: options.now,
+      min: b.min,
+      max: b.max,
       isDateDisabled: (d) => isDayDisabled(d, b) || (options.isDateDisabled?.(d) ?? false),
-      isDateUnavailable: options.isDateUnavailable as never,
+      isDateUnavailable: options.isDateUnavailable,
       value: draft.range,
       onValueChange: (range) => {
         draft = { ...draft, range };
         update();
       },
-      readOnly: options.readOnly as never,
-      disabled: options.disabled as never,
-      autoFocus: options.autoFocus as never,
-      messages: options.messages as never,
+      readOnly: options.readOnly,
+      disabled: options.disabled,
+      autoFocus: options.autoFocus,
+      messages: options.messages,
     };
   };
 
@@ -297,7 +297,7 @@ export function createDateTimeRangePanelController(
     },
     setOptions(next) {
       options = { ...options, ...next };
-      control.sync({ value: options.value as never });
+      control.sync({ value: options.value });
       if (!sameRange(current.value, control.get())) draft = initialDraft(control.get());
       update();
     },

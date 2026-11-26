@@ -41,26 +41,18 @@ export function getTimeGridLayout(
   );
   const workingHours = options.workingHours;
   const slots = getTimeAxis({
-    start: options.start === undefined ? undefined : (toPlainTime(options.start) as never),
-    end: options.end === undefined ? undefined : (toPlainTime(options.end) as never),
+    start: options.start === undefined ? undefined : toPlainTime(options.start),
+    end: options.end === undefined ? undefined : toPlainTime(options.end),
     step: { minutes: options.step ?? 30 },
     workingHours: workingHours
       ? [
           {
-            start: toPlainTime(workingHours.start) as Readonly<{
-              hour: number;
-              minute: number;
-              second: number;
-            }> as Readonly<{ hour: number; minute: number; second: number }> as Readonly<{
-              hour: number;
-              minute: number;
-              second: number;
-            }>,
+            start: toPlainTime(workingHours.start),
             end: toPlainTime(workingHours.end),
           },
         ]
-      : (undefined as never),
-  } as never);
+      : undefined,
+  });
   return {
     kind: "time-grid",
     days,

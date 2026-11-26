@@ -30,7 +30,7 @@ export type RecurrenceExpandOptions = {
   /** Display zone; the expansion keeps DTSTART's wall time in this zone. */
   timeZone: string;
   /** Called once per series object and error code (plan 12 R5). */
-  onRecurrenceError?: RecurrenceErrorHandler;
+  onRecurrenceError?: RecurrenceErrorHandler | undefined;
 };
 
 /**

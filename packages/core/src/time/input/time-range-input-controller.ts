@@ -84,7 +84,7 @@ export function createTimeRangeInputController(
   let options = initial;
   const id = options.id ?? createId("chrono-time-range-input");
   const control = createControllable<TimeRangeValue>({
-    value: options.value as never,
+    value: options.value,
     defaultValue: options.defaultValue ?? null,
     onChange: (value) => options.onValueChange?.(value),
     equals: sameRange,
@@ -125,14 +125,14 @@ export function createTimeRangeInputController(
     ...childOptions(),
     id: `${id}-start`,
     value: control.get()?.start ?? null,
-    defaultValue: undefined as never,
+    defaultValue: undefined,
     onValueChange: (value) => setSide("start", value),
   });
   const endController = createTimeInputController({
     ...childOptions(),
     id: `${id}-end`,
     value: control.get()?.end ?? null,
-    defaultValue: undefined as never,
+    defaultValue: undefined,
     onValueChange: (value) => setSide("end", value),
   });
   function propagate(): void {
@@ -145,9 +145,9 @@ export function createTimeRangeInputController(
   const listeners = new Set<(state: TimeRangeInputState) => void>();
 
   const limits = (): TimeRangeLimits => ({
-    allowOvernight: options.allowOvernight as never,
-    minDuration: options.minDuration as never,
-    maxDuration: options.maxDuration as never,
+    allowOvernight: options.allowOvernight,
+    minDuration: options.minDuration,
+    maxDuration: options.maxDuration,
   });
 
   const compute = (): TimeRangeInputState => {
@@ -210,7 +210,7 @@ export function createTimeRangeInputController(
     },
     setOptions(next) {
       options = { ...options, ...next };
-      control.sync({ value: options.value as never });
+      control.sync({ value: options.value });
       const shared = childOptions();
       startController.setOptions({
         ...shared,

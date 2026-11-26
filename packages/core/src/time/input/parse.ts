@@ -9,7 +9,7 @@ import {
 import type { HourCycle, TimeGranularity } from "../types.js";
 
 export type TimeParseContext = {
-  locale?: string;
+  locale?: string | undefined;
   hourCycle?: HourCycle;
   granularity?: TimeGranularity;
 };

@@ -27,7 +27,7 @@ export type SelectionOptions = {
   /** Snap granularity for timed selection (plan 05 E14), default 30 minutes. */
   slotDurationMinutes?: number;
   /** Clamp the selection length (E14); clamping is not invalidation. */
-  maxDurationMinutes?: number;
+  maxDurationMinutes?: number | undefined;
 };
 
 /** The half-open `[start, end)` selection. All-day ends are exclusive midnights. */

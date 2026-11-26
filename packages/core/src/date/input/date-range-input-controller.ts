@@ -78,7 +78,7 @@ export function createDateRangeInputController(
   const id = options.id ?? createId("chrono-date-range-input");
 
   const control = createControllable<DateRangeValue>({
-    value: options.value as never,
+    value: options.value,
     defaultValue: options.defaultValue ?? null,
     onChange: (value) => options.onValueChange?.(value),
     equals: sameRange,
@@ -121,14 +121,14 @@ export function createDateRangeInputController(
     ...childOptions(),
     id: `${id}-start`,
     value: control.get()?.start ?? null,
-    defaultValue: undefined as never,
+    defaultValue: undefined,
     onValueChange: (value) => setSide("start", value),
   });
   const endController = createDateInputController({
     ...childOptions(),
     id: `${id}-end`,
     value: control.get()?.end ?? null,
-    defaultValue: undefined as never,
+    defaultValue: undefined,
     onValueChange: (value) => setSide("end", value),
   });
 
@@ -145,15 +145,15 @@ export function createDateRangeInputController(
     options.availability === undefined
       ? undefined
       : compileAvailability(options.availability, {
-          timeZone: options.timeZone as never,
-          now: options.now as never,
+          timeZone: options.timeZone,
+          now: options.now,
         });
   const pickConstraints = (): PickConstraints => ({
-    minDays: options.minDays as never,
-    maxDays: options.maxDays as never,
-    allowUnavailableInside: options.allowUnavailableInside as never,
-    allowDisabledInside: options.allowDisabledInside as never,
-    isDateDisabled: options.isDateDisabled as never,
+    minDays: options.minDays,
+    maxDays: options.maxDays,
+    allowUnavailableInside: options.allowUnavailableInside,
+    allowDisabledInside: options.allowDisabledInside,
+    isDateDisabled: options.isDateDisabled,
     isDateUnavailable: (date) =>
       (options.isDateUnavailable?.(date) ?? false) ||
       availabilityOf()?.getDayStatus(date) === "unavailable",
@@ -219,7 +219,7 @@ export function createDateRangeInputController(
     },
     setOptions(next) {
       options = { ...options, ...next };
-      control.sync({ value: options.value as never });
+      control.sync({ value: options.value });
       const shared = childOptions();
       startController.setOptions({
         ...shared,

@@ -40,7 +40,7 @@ export type LayoutContext = DayContext & {
   visibleRange: DateRange;
   weekStartsOn: DayOfWeek;
   weekInfo: Pick<WeekInfo, "weekend" | "firstDay" | "minimalDays">;
-  locale?: string;
+  locale?: string | undefined;
   today: PlainDate;
   weekNumbers: "iso" | "locale" | false;
 };
@@ -69,7 +69,7 @@ export function getMonthLayout(ctx: LayoutContext): MonthLayout {
     const grids = getMonths(range.start, getMonthCount(definition), {
       weekStartsOn: ctx.weekStartsOn,
       weekInfo: ctx.weekInfo,
-      fixedWeeks: definition.fixedWeeks as never,
+      fixedWeeks: definition.fixedWeeks,
       today: ctx.today,
     });
     return {

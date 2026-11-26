@@ -39,6 +39,7 @@ import {
   toHighlighter,
   weekNumberAttributes,
 } from "./shared.js";
+import { withOptional } from "../../foundation/store/with-optional.js";
 
 export type MonthValue = { year: number; month: number };
 
@@ -122,7 +123,7 @@ export function createMiniCalendarController(
   const bound = (value: DateInput | undefined): PlainDate | undefined =>
     value === undefined ? undefined : toPlainDate(value, options.timeZone);
   const monthControl = createControllable<MonthValue>({
-    value: options.month as never,
+    value: options.month,
     defaultValue:
       options.defaultMonth ??
       (options.syncWith ? monthOf(options.syncWith.date) : monthOf(todayNow())),
@@ -150,7 +151,7 @@ export function createMiniCalendarController(
         Math.min(focusedDate.day, endOfMonth(first).day),
       );
     }
-    return {
+    return withOptional({
       id,
       month,
       title: getCalendarTitle({ start: first, end: endOfMonth(first) }, MONTH_VIEW, locale),
@@ -160,23 +161,23 @@ export function createMiniCalendarController(
         month,
         weekStartsOn: options.weekStartsOn ?? weekInfo.firstDay,
         weekInfo,
-        locale: locale as never,
+        locale,
         today,
         focusedDate,
-        highlight: options.syncWith?.visibleRange as never,
-        isMarked: options.isMarked as never,
-        selectedDate: bound(options.selectedDate) as never,
-        isHighlighted: toHighlighter(options.highlightedDates, options.timeZone) as never,
+        highlight: options.syncWith?.visibleRange,
+        isMarked: options.isMarked,
+        selectedDate: bound(options.selectedDate),
+        isHighlighted: toHighlighter(options.highlightedDates, options.timeZone),
         min,
         max,
-        weekNumbers: options.weekNumbers as never,
-      } as never),
+        weekNumbers: options.weekNumbers,
+      }),
       canGoPrev: min === undefined || compare(first, min) > 0,
       canGoNext: max === undefined || compare(endOfMonth(first), max) < 0,
       direction: getTextDirection(locale),
-      locale: locale as never,
+      locale,
       messages: mergeMessages(defaultMessages, options.messages),
-    };
+    });
   };
 
   const refresh = (): void => {
@@ -208,7 +209,7 @@ export function createMiniCalendarController(
     },
     setOptions(next) {
       options = { ...options, ...next };
-      monthControl.sync({ value: options.month as never });
+      monthControl.sync({ value: options.month });
       const sync = options.syncWith;
       if (sync && (!lastSyncDate || !isSameDay(lastSyncDate, sync.date))) {
         lastSyncDate = sync.date;
@@ -247,8 +248,8 @@ export function createMiniCalendarController(
           {
             weekStartsOn: options.weekStartsOn ?? weekInfo.firstDay,
             direction: state.direction,
-            min: bound(options.min) as never,
-            max: bound(options.max) as never,
+            min: bound(options.min),
+            max: bound(options.max),
             level: "day",
           },
           [],
@@ -271,9 +272,9 @@ export function createMiniCalendarController(
     getColumnHeaderAttributes: columnHeaderAttributes,
     getCellAttributes: (day) => ({
       ...cellAttributes(day, {
-        locale: state.locale as never,
+        locale: state.locale,
         messages: state.messages,
-        extraLabel: day.marked ? state.messages.hasEvents : (undefined as never),
+        extraLabel: day.marked ? state.messages.hasEvents : undefined,
       }),
       "data-in-range": day.inRange,
       "data-marked": day.marked,

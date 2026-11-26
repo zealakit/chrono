@@ -51,7 +51,7 @@ export type DragSessionOptions<TPress, THit = TPress> = {
   drop: () => void;
   cancel: () => void;
   /** Scroll container for auto-scroll; `false` turns it off. */
-  scroll?: () => HTMLElement | null | false;
+  scroll?: (() => HTMLElement | null | false) | undefined;
 };
 
 export type DragSession = { destroy(): void };

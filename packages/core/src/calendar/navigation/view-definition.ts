@@ -21,7 +21,7 @@ export type ViewDefinition = {
   align: "day" | "week" | "month" | "year";
   hiddenDays?: DayOfWeek[];
   /** Month layout only: how many month grids to show. */
-  months?: number;
+  months?: number | undefined;
   /** Month layout only: always render 6 rows per month. */
   fixedWeeks?: boolean;
   /** Resource packs (plan 10 IG1): builds the layout; never serialized. */

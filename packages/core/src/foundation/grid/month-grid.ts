@@ -27,9 +27,9 @@ export type MonthGridOptions = {
   /** Source of the weekend days (default Saturday and Sunday) and of locale week numbers. */
   weekInfo?: Pick<WeekInfo, "weekend"> & Partial<Pick<WeekInfo, "firstDay" | "minimalDays">>;
   /** Always render 6 rows so the grid height is stable. */
-  fixedWeeks?: boolean;
+  fixedWeeks?: boolean | undefined;
   today?: PlainDate;
-  weekNumbers?: "iso" | "locale";
+  weekNumbers?: "iso" | "locale" | undefined;
 };
 
 const DEFAULT_WEEKEND: readonly DayOfWeek[] = [6, 7];

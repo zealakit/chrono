@@ -18,9 +18,9 @@ import { resolveWall, toValueZone } from "./zone/resolve.js";
 export type Draft = { date: PlainDate | null; time: PlainTime | null };
 
 export type Zone = {
-  timeZone?: string;
-  valueTimeZone?: string;
-  disambiguation?: Disambiguation;
+  timeZone?: string | undefined;
+  valueTimeZone?: string | undefined;
+  disambiguation?: Disambiguation | undefined;
 };
 
 export type Composed = {

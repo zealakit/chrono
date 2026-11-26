@@ -74,7 +74,7 @@ export function createDateTimeRangeInputController(
   let options = initial;
   const id = options.id ?? createId("chrono-datetime-range-input");
   const control = createControllable<DateTimeRangeValue>({
-    value: options.value as never,
+    value: options.value,
     defaultValue: options.defaultValue ?? null,
     onChange: (value) => options.onValueChange?.(value),
     equals: sameRange,
@@ -96,7 +96,7 @@ export function createDateTimeRangeInputController(
     // The fields only format the hidden value; this range names the inputs.
     return {
       ...shared,
-      name: options.name || options.startName || options.endName ? "value" : (undefined as never),
+      name: options.name || options.startName || options.endName ? "value" : undefined,
     };
   };
   const combine = (start: DateTimeValue, end: DateTimeValue): DateTimeRangeValue =>
@@ -116,14 +116,14 @@ export function createDateTimeRangeInputController(
     ...childOptions(),
     id: `${id}-start`,
     value: control.get()?.start ?? null,
-    defaultValue: undefined as never,
+    defaultValue: undefined,
     onValueChange: (value) => setSide("start", value),
   });
   const endCtl = createDateTimeInputController({
     ...childOptions(),
     id: `${id}-end`,
     value: control.get()?.end ?? null,
-    defaultValue: undefined as never,
+    defaultValue: undefined,
     onValueChange: (value) => setSide("end", value),
   });
   function propagate(): void {
@@ -145,14 +145,14 @@ export function createDateTimeRangeInputController(
     else if (!start.value || !end.value) validity = "incomplete";
     else {
       const check = checkDateTimeRange(start.value, end.value, {
-        minDuration: options.minDuration as never,
-        maxDuration: options.maxDuration as never,
+        minDuration: options.minDuration,
+        maxDuration: options.maxDuration,
         bounds: getBounds({
-          min: options.min as never,
-          max: options.max as never,
-          disablePast: options.disablePast as never,
-          timeZone: options.timeZone as never,
-          now: options.now as never,
+          min: options.min,
+          max: options.max,
+          disablePast: options.disablePast,
+          timeZone: options.timeZone,
+          now: options.now,
         }),
       });
       validity = check.valid ? "valid" : check.reason;
@@ -196,7 +196,7 @@ export function createDateTimeRangeInputController(
     },
     setOptions(next) {
       options = { ...options, ...next };
-      control.sync({ value: options.value as never });
+      control.sync({ value: options.value });
       const shared = childOptions();
       // The hidden values belong to this range; the two fields carry no `name`.
       startCtl.setOptions({ ...shared, value: control.get()?.start ?? null });

@@ -5,12 +5,12 @@ import type { PlainTime } from "../values/types.js";
 export type TimeStep = { minutes?: number; seconds?: number };
 
 export type TimeConstraints = {
-  min?: PlainTime;
-  max?: PlainTime;
-  step?: TimeStep;
+  min?: PlainTime | undefined;
+  max?: PlainTime | undefined;
+  step?: TimeStep | undefined;
   /** Half-open `[start, end)`. */
-  disabledRanges?: readonly { start: PlainTime; end: PlainTime }[];
-  isTimeDisabled?: (time: PlainTime) => boolean;
+  disabledRanges?: readonly { start: PlainTime; end: PlainTime }[] | undefined;
+  isTimeDisabled?: ((time: PlainTime) => boolean) | undefined;
 };
 
 export type TimeStatusReason =

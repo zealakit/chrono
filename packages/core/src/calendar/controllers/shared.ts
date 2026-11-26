@@ -60,7 +60,7 @@ export function moveInMonthGrid(
 export function dayAttributes(
   day: CalendarDay,
   role: string,
-  options: { locale?: string; messages: Messages; extraLabel?: string },
+  options: { locale?: string | undefined; messages: Messages; extraLabel?: string | undefined },
 ): Attributes {
   const label = getDateLabel(
     day.date,
@@ -86,7 +86,7 @@ export function dayAttributes(
 
 export function cellAttributes(
   day: CalendarDay,
-  options: { locale?: string; messages: Messages; extraLabel?: string },
+  options: { locale?: string | undefined; messages: Messages; extraLabel?: string | undefined },
 ): Attributes {
   return {
     ...dayAttributes(day, "gridcell", options),

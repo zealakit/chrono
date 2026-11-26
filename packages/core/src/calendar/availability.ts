@@ -10,6 +10,7 @@ import {
 } from "../foundation/index.js";
 import type { CalendarEventInput } from "./events/types.js";
 import type { EventId } from "./events/types.js";
+import { withOptional } from "../foundation/store/with-optional.js";
 
 /**
  * Context passed to the Calendar `availability` function option (plan 11 R6).
@@ -17,7 +18,7 @@ import type { EventId } from "./events/types.js";
  * blocks its own new position.
  */
 export type AvailabilityContext = {
-  excludeEventId?: EventId;
+  excludeEventId?: EventId | undefined;
 };
 
 /** What the Calendar `availability` option accepts (plan 11 V4, R6, R7). */
@@ -105,14 +106,16 @@ export function availabilityFromEvents(
     if (!eventResourceMatch(event, options.resourceId)) {
       continue;
     }
-    rules.push({
-      type: "range",
-      start: wallIso(event.start, options.timeZone, event.allDay),
-      end: wallIso(event.end, options.timeZone, event.allDay),
-      id: String(event.id),
-      reason: options.reason?.(event) as never,
-      data: event,
-    });
+    rules.push(
+      withOptional({
+        type: "range",
+        start: wallIso(event.start, options.timeZone, event.allDay),
+        end: wallIso(event.end, options.timeZone, event.allDay),
+        id: String(event.id),
+        reason: options.reason?.(event),
+        data: event,
+      }),
+    );
   }
   return options.timeZone === undefined
     ? { blocked: rules }
@@ -122,7 +125,7 @@ export function availabilityFromEvents(
 export function resolveCalendarAvailability(
   input: CalendarAvailabilityInput | undefined,
   context: AvailabilityContext,
-  options: { timeZone?: string; now?: number } = {},
+  options: { timeZone?: string; now?: number | undefined } = {},
 ): Availability | undefined {
   if (input === undefined) {
     return undefined;

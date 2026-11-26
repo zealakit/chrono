@@ -17,15 +17,15 @@ export type NavigationState = {
   anchor: PlainDate;
   focusedDate: PlainDate;
   /** Ad-hoc definition made by `{ range }` navigation (`setRange`). */
-  custom?: ViewDefinition;
+  custom?: ViewDefinition | undefined;
 };
 
 export type NavigationContext = {
   views: Record<string, ViewDefinition>;
   weekStartsOn: DayOfWeek;
   hiddenDays: readonly DayOfWeek[];
-  min?: PlainDate;
-  max?: PlainDate;
+  min?: PlainDate | undefined;
+  max?: PlainDate | undefined;
   today: PlainDate;
 };
 
@@ -134,7 +134,7 @@ export function navigate(
     id: "custom",
     length: { days: length },
     align: "day",
-    months: undefined as never,
+    months: undefined,
   };
   const anchor = clampToBounds(action.range.start, ctx);
   return {

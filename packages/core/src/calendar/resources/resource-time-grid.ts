@@ -96,7 +96,7 @@ export function layoutResourceTimeGrid<
       longEventsInAllDayRow: ctx.longEventsInAllDayRow,
       now: ctx.now,
     };
-    for (const segment of layoutTimeGridEvents(events, one as never, options as never)) {
+    for (const segment of layoutTimeGridEvents(events, one, options)) {
       pieces.push({
         ...segment,
         key: `${segment.key}@${encode(column.resourceKey)}`,
@@ -106,7 +106,7 @@ export function layoutResourceTimeGrid<
       });
     }
     const row = layoutAllDayRow(events, one, {
-      longEventsInAllDayRow: ctx.longEventsInAllDayRow as never,
+      longEventsInAllDayRow: ctx.longEventsInAllDayRow,
       now: ctx.now,
     });
     for (const segment of row.segments) {

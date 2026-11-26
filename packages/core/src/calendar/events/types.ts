@@ -44,9 +44,9 @@ export type CalendarEventInput = {
   /** RFC 5545 rule or parsed rule: the event is a series (plan 12 RR1). */
   rrule?: string | RRule;
   /** Occurrence starts removed from the rule (RR1). */
-  exdates?: readonly (DateTimeInput | DateInput)[];
+  exdates?: readonly (DateTimeInput | DateInput)[] | undefined;
   /** Extra occurrence starts (RR1). */
-  rdates?: readonly (DateTimeInput | DateInput)[];
+  rdates?: readonly (DateTimeInput | DateInput)[] | undefined;
   /** With `recurringId`: the original occurrence this event replaces (RR6). */
   recurrenceId?: DateTimeInput | DateInput;
   /** Resource(s) the event belongs to, for resource views (plan 10 R2). */

@@ -14,12 +14,12 @@ export type TimeSlot = {
 };
 
 export type TimeAxisOptions = {
-  start?: PlainTime;
+  start?: PlainTime | undefined;
   /** Exclusive. Omit for the end of the day (24:00). */
-  end?: PlainTime;
+  end?: PlainTime | undefined;
   step: TimeStep;
   /** Half-open `[start, end)` ranges; an `end` of 00:00 means 24:00. */
-  workingHours?: readonly { start: PlainTime; end: PlainTime }[];
+  workingHours?: readonly { start: PlainTime; end: PlainTime }[] | undefined;
 };
 
 /** Wall-time slots. DST is handled at layout time, where real days are known. */

@@ -1,6 +1,6 @@
 export type ControllableOptions<T> = {
   /** Controlled when not `undefined`. */
-  value?: T;
+  value?: T | undefined;
   defaultValue: T;
   onChange?: (value: T) => void;
   /** Suppresses change events for equal values (`isSameDay`, ...). */

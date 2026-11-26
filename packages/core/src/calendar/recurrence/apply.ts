@@ -20,6 +20,7 @@ import type { CalendarEventInput, EventId } from "../events/types.js";
 import { parseRRule, stringifyRRule } from "./rrule.js";
 import { expandRecurrence, recurrenceWall } from "./series.js";
 import type { RRule, RRuleUntil } from "./types.js";
+import { withOptional } from "../../foundation/store/with-optional.js";
 
 const SECONDS_PER_DAY = 86400;
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
@@ -151,7 +152,7 @@ function occurrenceIndex(
   };
   // EXDATE does not reduce COUNT and RDATE is not counted, so index the bare rule.
   const bare = { ...series, exdates: undefined, rdates: undefined };
-  const occurrences = expandRecurrence(bare as never, range, { timeZone });
+  const occurrences = expandRecurrence(bare, range, { timeZone });
   return occurrences.filter((item) => compare(item.start, occurrenceStart) < 0).length;
 }
 
@@ -303,11 +304,11 @@ export function applyRecurrenceChange<T extends CalendarEventInput>(
     ...(exdates ? { exdates } : {}),
     ...(rdates ? { rdates } : {}),
   } as Omit<T, "id">;
-  return {
-    series: split.series as never,
+  return withOptional({
+    series: split.series,
     newSeries,
     removed: split.series === undefined,
-  };
+  });
 }
 
 /**
@@ -326,10 +327,10 @@ export function applyRecurrenceDelete<T extends CalendarEventInput>(
   }
   if (scope === "following") {
     const split = splitSeries(series, occurrenceStart, timeZone);
-    return {
-      series: split.series as never,
+    return withOptional({
+      series: split.series,
       removed: split.series === undefined,
-    };
+    });
   }
   const shape = series as T & SeriesShape;
   return {

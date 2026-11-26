@@ -41,6 +41,7 @@ import type { HitTarget } from "../interaction/hit-test.js";
 import type { RecurrenceInfo } from "../recurrence/types.js";
 import { type PendingChange, unresolved } from "../interaction/pending.js";
 import type { Modifiers } from "./shared.js";
+import { withOptional } from "../../foundation/store/with-optional.js";
 
 export type ChangeValue = {
   start: PlainDateTime | ZonedDateTime | PlainDate;
@@ -172,14 +173,15 @@ export function createDragEngine<TEvent extends CalendarEventInput>(ctx: DragCon
   const proposalOf = (
     state: Pick<DragState<TEvent>, "kind" | "from" | "to" | "source">,
     norm: NormalizedEvent<TEvent>,
-  ): EventChangeProposal<TEvent> => ({
-    kind: state.kind,
-    event: norm.event,
-    from: toChange(norm, state.from),
-    to: toChange(norm, state.to),
-    source: state.source,
-    recurrence: norm.recurrence as never,
-  });
+  ): EventChangeProposal<TEvent> =>
+    withOptional({
+      kind: state.kind,
+      event: norm.event,
+      from: toChange(norm, state.from),
+      to: toChange(norm, state.to),
+      source: state.source,
+      recurrence: norm.recurrence,
+    });
 
   /** A zoned event keeps its real duration across DST (plan 09 §13.2); plain events keep wall time. */
   const keepRealDuration = (norm: NormalizedEvent<TEvent>, to: EditValue): EditValue => {
@@ -253,7 +255,7 @@ export function createDragEngine<TEvent extends CalendarEventInput>(ctx: DragCon
 
   const targetOf = (hit: HitTarget): DragTarget => {
     const { date, time } = parseCellKey(hit.cellKey);
-    return { date, time: time as never, allDayRow: hit.allDay as never };
+    return withOptional({ date, time, allDayRow: hit.allDay });
   };
 
   const removePending = (eventKey: string, expected?: number): void => {
