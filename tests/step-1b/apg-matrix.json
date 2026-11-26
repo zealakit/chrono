@@ -1,0 +1,54 @@
+{
+  "note": "APG rows (00-foundation-3 §4, NQ13). status: covered | todo; owner is the plan that fills a todo row; test is the file that proves a covered row.",
+  "rows": [
+    {
+      "component": "calendar grid",
+      "behaviour": "Grid/row/gridcell roles, accessible names and roving tabindex: exactly one tab stop",
+      "keys": "Tab",
+      "status": "covered",
+      "test": "packages/core/tests/calendar-attributes.test.ts"
+    },
+    {
+      "component": "calendar grid",
+      "behaviour": "Arrow keys, Home/End and PageUp/PageDown move focus and tabindex; unhandled keys are not prevented",
+      "keys": "Arrows, Home, End, PageUp, PageDown",
+      "status": "covered",
+      "test": "packages/react/tests/calendar-keyboard.test.ts"
+    },
+    {
+      "component": "calendar grid",
+      "behaviour": "Enter activates the focused day; leaving the visible range navigates and keeps focus in the grid",
+      "keys": "Enter",
+      "status": "covered",
+      "test": "packages/vanilla/tests/calendar-keyboard.test.ts"
+    },
+    {
+      "component": "calendar grid",
+      "behaviour": "RTL swaps only the horizontal arrows; the time grid focuses its slot row (E13); agenda days take up/down",
+      "keys": "Arrows",
+      "status": "covered",
+      "test": "packages/react/tests/calendar-keyboard.test.ts"
+    },
+    {
+      "component": "date panel grid",
+      "behaviour": "Day/month/year grid: arrows move focus, paging crosses months, Enter picks, Ctrl+Up goes up a level",
+      "keys": "Arrows, PageUp, PageDown, Enter, Ctrl+ArrowUp",
+      "status": "covered",
+      "test": "packages/core/tests/date-panel.test.ts"
+    },
+    {
+      "component": "time panel listbox",
+      "behaviour": "List and column listboxes: one tab stop, arrows, paging, type-ahead, Enter commits",
+      "keys": "Arrows, Home, End, PageUp, PageDown, Enter, printable",
+      "status": "covered",
+      "test": "packages/core/tests/time-panel.test.ts"
+    },
+    {
+      "component": "picker",
+      "behaviour": "Trigger opens the popover and Escape returns focus to the field (APG dialog-popover focus order)",
+      "keys": "Enter, Space, Escape",
+      "status": "todo",
+      "owner": "08-3"
+    }
+  ]
+}

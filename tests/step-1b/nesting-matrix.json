@@ -1,0 +1,30 @@
+{
+  "note": "NQ14 nesting rows (00-foundation-3 \u00a74). Each row names the composition and the Escape/focus rule it must hold.",
+  "rows": [
+    {
+      "composition": "Overlay pilot Popover > calendar",
+      "rule": "Escape cancels an active drag first; the second Escape closes the popover. A foreign marked handle inside the calendar wins, a marked wrapper is not consulted (Q10)",
+      "status": "covered",
+      "owner": "08-2",
+      "test": "packages/core/tests/drag-escape.test.ts"
+    },
+    {
+      "composition": "Overlay pilot Dialog > picker",
+      "rule": "First Escape closes the picker, second closes the Dialog; a press inside the Dialog outside the picker closes only the picker (E12)",
+      "status": "todo",
+      "owner": "08-3"
+    },
+    {
+      "composition": "Overlay pilot Popover > picker > calendar",
+      "rule": "Calendar drag Escape order inside a picker popover: cancel the drag, then the picker",
+      "status": "todo",
+      "owner": "08-3"
+    },
+    {
+      "composition": "Dashboard-grid > calendar",
+      "rule": "A marked dashboard title bar beside the calendar moves the widget while a drag inside the calendar moves the event (E23)",
+      "status": "todo",
+      "owner": "08-2"
+    }
+  ]
+}

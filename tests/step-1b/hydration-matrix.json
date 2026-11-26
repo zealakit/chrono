@@ -1,0 +1,41 @@
+{
+  "note": "NQ11 hydration rows (00-foundation-3 §4). covered = the row as written is exercised by a test; todo names the plan that will add it. The server-render equality rows are the first half; the hydrate-with-zero-warnings rows are separate so a half-done adapter is not marked met.",
+  "rows": [
+    {
+      "adapter": "vanilla",
+      "behaviour": "Import every built entry with no window/document and create no page-global state",
+      "status": "covered",
+      "test": "tests/step-1b/hydration.test.ts"
+    },
+    {
+      "adapter": "react",
+      "behaviour": "Server render equals the client's first render for calendar and mini calendar, ids and ARIA included",
+      "status": "covered",
+      "test": "packages/react/tests/ssr.test.ts"
+    },
+    {
+      "adapter": "react",
+      "behaviour": "Hydrate the server markup in a DOM with zero mismatch warnings and identical ids/ARIA",
+      "status": "todo",
+      "owner": "16-1"
+    },
+    {
+      "adapter": "vue",
+      "behaviour": "Server render equals the client's first render for calendar and mini calendar, ids and ARIA included",
+      "status": "covered",
+      "test": "packages/vue/tests/ssr.test.ts"
+    },
+    {
+      "adapter": "vue",
+      "behaviour": "Hydrate the server markup in a DOM with zero mismatch warnings and identical ids/ARIA",
+      "status": "todo",
+      "owner": "16-1"
+    },
+    {
+      "adapter": "svelte",
+      "behaviour": "Server render and hydrate the Svelte adapter with zero mismatch warnings and identical ids/ARIA (the package ships raw .svelte files)",
+      "status": "todo",
+      "owner": "16-1"
+    }
+  ]
+}
