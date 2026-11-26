@@ -188,3 +188,45 @@ test("time and date-time pickers open with their own labels", async () => {
   await wait();
   assert.equal(dateTime.getByTestId("content").getAttribute("aria-label"), "Choose date and time");
 });
+
+test("a part prop passed as undefined still overrides the picker's value", async () => {
+  const markup = async (inputProps: Record<string, unknown>) => {
+    const view = render(
+      h(
+        DatePicker.Root as never,
+        { ...base, disabled: true },
+        h("div", { "data-testid": "field" }, h(DatePicker.Input, inputProps as never)),
+        h(
+          DatePicker.Content,
+          { portal: false, "data-testid": "content", "aria-label": undefined } as never,
+          h(DatePicker.Panel, null),
+        ),
+      ),
+    );
+    const field = view
+      .getByTestId("field")
+      .innerHTML.replaceAll(/zealakit-[a-z-]+-\d+|_r_\w+_/g, "id");
+    cleanup();
+    resetDom();
+    return field;
+  };
+  const inherited = await markup({});
+  const overridden = await markup({ disabled: undefined });
+  assert.match(inherited, /disabled/, "the Root's disabled reaches the input");
+  assert.doesNotMatch(overridden, /data-disabled="true"|aria-disabled="true"| disabled=""/);
+
+  const open = render(
+    h(
+      DatePicker.Root as never,
+      { ...base, defaultOpen: true },
+      h(DatePicker.Input, null),
+      h(
+        DatePicker.Content,
+        { portal: false, "data-testid": "content", "aria-label": undefined } as never,
+        h(DatePicker.Panel, null),
+      ),
+    ),
+  );
+  await wait();
+  assert.equal(open.getByTestId("content").getAttribute("aria-label"), null);
+});
