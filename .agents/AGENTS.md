@@ -118,12 +118,11 @@ pnpm monitor            # dependency dashboard at http://127.0.0.1:4177
 - **No popup code (core and the four adapters):** no popup, portal, positioning, layering, or
   dismissal behavior, not even as optional helpers. Composition with a popup is the app's job.
   The only exception is the `@zealakit/chrono-picker-<fw>` packages (plan 14, `packages/picker-<fw>/`),
-  which compose Chrono Inputs/Panels with Overlay's Popover.
+  which compose Chrono Inputs/Panels with the engine's floating primitive.
 - **Independence (plan 02 §2.8, I1–I8):** core and the four adapters have no dependency on
-  `@zealakit/overlay-*`, not even an optional peer, and no external UI library (Overlay, Radix,
-  Base UI, …) in any dependency field, direct or indirect. Plan 14's picker packages may list
-  `@zealakit/overlay-<fw>` only as a peer (plus the matching devDependency from npm), never in
-  `dependencies` and never bundled; they import only public Chrono adapter and Overlay entries,
+  another component package, not even an optional peer, and no external UI library (Overlay, Radix,
+  Base UI, …) in any dependency field, direct or indirect. The picker packages list the engine as a peer (and the matching dev dependency), never another
+  component; they import only public Chrono adapter and engine entries,
   never `@zealakit/chrono-core`. No `link:`/`file:`/`portal:` specifier and no path to a
   sibling repository in any committed file. Integrations live only in example apps that install
   the library themselves from npm. Code reused from Overlay is copied, never imported.

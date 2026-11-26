@@ -691,20 +691,10 @@ export function createCalendarController<TEvent extends CalendarEventInput = Cal
     return result;
   };
 
-  const compute = (fix = false): CalendarState<TEvent> => {
-    const nav = navState();
-    const definition = getDefinition(nav, config.nav);
-    const range = getRange(definition, nav.anchor, config.nav);
+  /** Everything a view shows apart from events, selection and the drag preview. */
+  const buildView = (nav: NavigationState, definition: ViewDefinition, range: DateRange) => {
     const visibleRange = getVisibleRange(definition, range, config.nav);
     const hidden = getHiddenDays(definition, config.nav);
-    const scope = definition.layout === "month" ? visibleRange : range;
-    if (fix && (!isDateInRange(focusedDate, scope) || hidden.includes(dayOfWeek(focusedDate)))) {
-      focusedDate =
-        isDateInRange(nav.anchor, range) && !hidden.includes(dayOfWeek(nav.anchor))
-          ? nav.anchor
-          : firstVisibleDay(range, hidden);
-    }
-
     const selectedDate =
       options.selectedDate === undefined
         ? undefined
@@ -732,6 +722,48 @@ export function createCalendarController<TEvent extends CalendarEventInput = Cal
         : definition.layout === "list"
           ? getListLayout(ctx)
           : getTimeGridLayout(ctx, options.timeGrid);
+    return {
+      nav,
+      definition,
+      range,
+      visibleRange,
+      hidden,
+      layout,
+      title: getCalendarTitle(range, definition, config.locale),
+      direction: getTextDirection(config.locale),
+      cellKey: focusCellKey(layout, focusedDate),
+    };
+  };
+
+  // A drag rebuilds the state on every frame, but the view only changes with these inputs, so it
+  // is built once and keeps its identity. Outside a drag it is always rebuilt, so app functions
+  // such as `highlightedDates` are read again.
+  let dragInputs: unknown[] = [];
+  let dragView: ReturnType<typeof buildView> | undefined;
+
+  const compute = (fix = false): CalendarState<TEvent> => {
+    const nav = navState();
+    const inputs = [options, config, nav.view, custom, nav.anchor, focusedDate];
+    const reused =
+      engine.drag && inputs.every((input, index) => input === dragInputs[index])
+        ? dragView
+        : undefined;
+    const definition = reused?.definition ?? getDefinition(nav, config.nav);
+    const range = reused?.range ?? getRange(definition, nav.anchor, config.nav);
+    const visibleRange = reused?.visibleRange ?? getVisibleRange(definition, range, config.nav);
+    const hidden = reused?.hidden ?? getHiddenDays(definition, config.nav);
+    const scope = definition.layout === "month" ? visibleRange : range;
+    if (fix && (!isDateInRange(focusedDate, scope) || hidden.includes(dayOfWeek(focusedDate)))) {
+      focusedDate =
+        isDateInRange(nav.anchor, range) && !hidden.includes(dayOfWeek(nav.anchor))
+          ? nav.anchor
+          : firstVisibleDay(range, hidden);
+    }
+
+    const view = reused ?? buildView(nav, definition, range);
+    dragInputs = inputs;
+    dragView = engine.drag ? view : undefined;
+    const { layout } = view;
 
     const now = nowDateTime();
     const events = eventsFor(layout, visibleRange, now);
@@ -739,10 +771,7 @@ export function createCalendarController<TEvent extends CalendarEventInput = Cal
       definition.layoutBuilder && layout.kind === "time-grid"
         ? resourcesFor(definition, range, visibleRange, layout, now)
         : null;
-    const currentFocus = focus ?? {
-      mode: "navigation" as const,
-      cellKey: focusCellKey(layout, focusedDate),
-    };
+    const currentFocus = focus ?? { mode: "navigation" as const, cellKey: view.cellKey };
 
     return withOptional({
       id,
@@ -751,15 +780,15 @@ export function createCalendarController<TEvent extends CalendarEventInput = Cal
       date: nav.anchor,
       focusedDate,
       today: config.today,
-      range,
-      visibleRange,
-      title: getCalendarTitle(range, definition, config.locale),
+      range: view.range,
+      visibleRange: view.visibleRange,
+      title: view.title,
       layout,
       canGoPrev: canNavigate(nav, -1, config.nav),
       canGoNext: canNavigate(nav, 1, config.nav),
-      direction: getTextDirection(config.locale),
+      direction: view.direction,
       locale: config.locale,
-      hiddenDays: hidden,
+      hiddenDays: view.hidden,
       messages: config.messages,
       events: events.events,
       more: events.more,

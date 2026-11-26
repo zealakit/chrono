@@ -1,20 +1,26 @@
 // `createPicker` runs once at module load (see pickers.ts), never during render, so each part keeps a stable identity.
 "use client";
 
+/* oxlint-disable react-hooks/exhaustive-deps -- the context refs are stable and the panel effect reads them on purpose. */
+/* oxlint-disable jsx-a11y/prefer-tag-over-role, jsx-a11y/no-noninteractive-element-interactions -- the panel must stay a div with role="dialog" for the picker DOM contract. */
+
 import {
-  PopoverContent,
-  type PopoverContentProps,
-  Popover,
-  PopoverTrigger,
-  type PopoverTriggerProps,
-} from "@zealakit/overlay-react";
+  type FloatingHandle,
+  createFloating,
+  resolvePortalTarget,
+} from "@zealakit/ui-engine/floating";
+import type { Placement } from "@zealakit/ui-engine/position";
+import { createPortal, flushSync } from "react-dom";
 import {
+  type ButtonHTMLAttributes,
   type ComponentType,
   type ForwardRefExoticComponent,
+  type HTMLAttributes,
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
   type RefAttributes,
   createContext,
+  useId,
   forwardRef,
   useCallback,
   useContext,
@@ -58,11 +64,25 @@ export type PickerRootProps<V> = PickerSharedOptions & {
   children?: ReactNode;
 };
 
+export type PickerTriggerProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+  "data-testid"?: string;
+};
+
+export type PickerContentProps = Omit<HTMLAttributes<HTMLDivElement>, "role"> & {
+  children?: ReactNode;
+  side?: "top" | "right" | "bottom" | "left";
+  align?: "start" | "center" | "end";
+  sideOffset?: number;
+  alignOffset?: number;
+  portal?: boolean | Element | null;
+};
+
 type PickerContextValue = {
   value: unknown;
   setValue: (value: unknown) => void;
   commit: (value: unknown) => void;
   open: boolean;
+  openRef: { current: boolean };
   setOpen: (open: boolean, reason: PickerOpenChangeReason) => void;
   shared: Record<string, unknown>;
   anchor: HTMLElement | null;
@@ -70,6 +90,10 @@ type PickerContextValue = {
   triggerRef: { current: HTMLElement | null };
   contentRef: { current: HTMLElement | null };
   openerRef: { current: HTMLElement | null };
+  contentId: string;
+  triggerId: string;
+  mounted: boolean;
+  setMounted: (mounted: boolean) => void;
 };
 
 const PickerContext = createContext<PickerContextValue | null>(null);
@@ -95,7 +119,6 @@ const composeRefs =
     for (const ref of refs) assign(ref, value);
   };
 
-/** A value that is controlled when the prop is not `undefined` (`null` is a real value). */
 function useControllable<T>(
   controlled: T | undefined,
   initial: T | undefined,
@@ -123,10 +146,6 @@ type PartConfig<InputP, PanelP> = {
 
 type InputPartProps<InputP> = Omit<InputP, "value" | "defaultValue">;
 type PanelPartProps<PanelP> = Omit<PanelP, "value" | "defaultValue">;
-export type PickerTriggerProps = PopoverTriggerProps;
-export type PickerContentProps = Omit<PopoverContentProps, "anchor"> & {
-  children?: ReactNode;
-};
 
 /** The five parts of one picker (plan 14 P8). */
 export type PickerParts<V, InputP, PanelP> = {
@@ -140,8 +159,8 @@ export type PickerParts<V, InputP, PanelP> = {
 /**
  * Build the compound picker for one Chrono Input and Panel pair. State lives in
  * the root; the parts only read it, so any part can be swapped or restyled.
- * Overlay's Popover supplies positioning, layering and the trigger; outside
- * press and Escape are decided here (plan 14 §3, O1, P13).
+ * The engine's `createFloating` supplies layering and positioning; the picker
+ * owns showing/hiding, ARIA, ids and the focus return (08-4).
  */
 export function createPicker<V, InputP extends object, PanelP extends object>(
   config: PartConfig<InputP, PanelP>,
@@ -171,32 +190,34 @@ export function createPicker<V, InputP extends object, PanelP extends object>(
       undefined,
     );
     const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+    const uid = useId();
+    const contentId = `${uid}-content`;
+    const triggerId = `${uid}-trigger`;
+    const [mounted, setMounted] = useState(open ?? false);
     const triggerRef = useRef<HTMLElement | null>(null);
     const contentRef = useRef<HTMLElement | null>(null);
     const openerRef = useRef<HTMLElement | null>(null);
+    const openRef = useRef(open ?? false);
+    openRef.current = open ?? false;
 
     const { locale, timeZone, min, max, disabled, readOnly, now } = props;
     const shared = useMemo(() => {
-      const all: Record<string, unknown> = {
-        locale,
-        timeZone,
-        min,
-        max,
-        disabled,
-        readOnly,
-        now,
-      };
+      const all: Record<string, unknown> = { locale, timeZone, min, max, disabled, readOnly, now };
       const picked: Record<string, unknown> = {};
-      for (const key of SHARED_KEYS) {
-        if (all[key] !== undefined) picked[key] = all[key];
-      }
+      for (const key of SHARED_KEYS) if (all[key] !== undefined) picked[key] = all[key];
       return picked;
     }, [locale, timeZone, min, max, disabled, readOnly, now]);
 
     const isOpen = open ?? false;
+    // The panel stays mounted from the first open until its exit ends, however it was opened.
+    if (isOpen && !mounted) setMounted(true);
+    const isControlled = openProp !== undefined;
+
     const setOpen = useCallback(
       (next: boolean, reason: PickerOpenChangeReason) => {
-        if (next === isOpen) return;
+        if (next === openRef.current) return;
+        // Controlled: the prop is the only truth, so a refused change is reported again.
+        if (!isControlled) openRef.current = next;
         if (next) {
           const active = document.activeElement;
           openerRef.current =
@@ -206,13 +227,12 @@ export function createPicker<V, InputP extends object, PanelP extends object>(
         onOpenChange?.(next, reason);
         if (!next && (reason === "commit" || reason === "escape")) {
           const target = openerRef.current ?? triggerRef.current;
-          // After the popup unmounts, hand focus back (plan 14 P10, O4).
           queueMicrotask(() => {
-            if (target?.isConnected) target.focus();
+            if (!openRef.current && target?.isConnected) target.focus();
           });
         }
       },
-      [isOpen, onOpenChange, setOpenState],
+      [isControlled, onOpenChange, setOpenState],
     );
 
     const commit = useCallback(
@@ -223,27 +243,13 @@ export function createPicker<V, InputP extends object, PanelP extends object>(
       [onValueCommit, setOpen],
     );
 
-    // Outside press: anything but the popup, the field group or the trigger (plan 14 O1).
-    useEffect(() => {
-      if (!isOpen) return;
-      const onPress = (event: PointerEvent): void => {
-        const target = event.target as Node | null;
-        if (!target) return;
-        const inside = [contentRef.current, anchor, triggerRef.current].some((element) =>
-          element?.contains(target),
-        );
-        if (!inside) setOpen(false, "outside-press");
-      };
-      document.addEventListener("pointerdown", onPress, true);
-      return () => document.removeEventListener("pointerdown", onPress, true);
-    }, [isOpen, anchor, setOpen]);
-
     const context = useMemo<PickerContextValue>(
       () => ({
         value,
         setValue: setValue as (value: unknown) => void,
         commit,
         open: isOpen,
+        openRef,
         setOpen,
         shared,
         anchor,
@@ -251,22 +257,15 @@ export function createPicker<V, InputP extends object, PanelP extends object>(
         triggerRef,
         contentRef,
         openerRef,
+        contentId,
+        triggerId,
+        mounted: mounted || isOpen,
+        setMounted,
       }),
-      [value, setValue, commit, isOpen, setOpen, shared, anchor],
+      [value, setValue, commit, isOpen, setOpen, shared, anchor, contentId, triggerId, mounted],
     );
 
-    return (
-      <PickerContext.Provider value={context}>
-        <Popover
-          open={isOpen}
-          onOpenChange={(next, reason) => setOpen(next, reason === "escape" ? "escape" : "trigger")}
-          dismissOnOutsidePress={false}
-          dismissOnEscape
-        >
-          {children}
-        </Popover>
-      </PickerContext.Provider>
-    );
+    return <PickerContext.Provider value={context}>{children}</PickerContext.Provider>;
   }
 
   const Input = forwardRef<HTMLElement, Record<string, unknown>>(function PickerInput(props, ref) {
@@ -288,7 +287,6 @@ export function createPicker<V, InputP extends object, PanelP extends object>(
         onKeyDown={(event: ReactKeyboardEvent<HTMLElement>) => {
           onKeyDown?.(event);
           if (event.defaultPrevented) return;
-          // E2: Escape during an IME composition is not an Escape.
           if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
           if (event.altKey && event.key === "ArrowDown") {
             event.preventDefault();
@@ -303,58 +301,147 @@ export function createPicker<V, InputP extends object, PanelP extends object>(
   });
 
   const Trigger = forwardRef<HTMLButtonElement, PickerTriggerProps>(function PickerTrigger(
-    { onKeyDown, ...props },
+    { onClick, onKeyDown, id, children, ...props },
     ref,
   ) {
     const picker = usePicker("Trigger");
     return (
-      <PopoverTrigger
-        aria-haspopup="dialog"
-        aria-label={config.label}
+      <button
+        type="button"
         {...props}
+        id={id ?? picker.triggerId}
+        aria-haspopup="dialog"
+        aria-label={props["aria-label"] ?? config.label}
+        aria-expanded={picker.open}
+        aria-controls={picker.open ? picker.contentId : undefined}
+        ref={composeRefs(
+          ref as Ref<HTMLButtonElement>,
+          picker.triggerRef as Ref<HTMLButtonElement>,
+        )}
+        onClick={(event) => {
+          onClick?.(event);
+          if (event.defaultPrevented) return;
+          picker.setOpen(!picker.openRef.current, "trigger");
+        }}
         onKeyDown={(event: ReactKeyboardEvent<HTMLButtonElement>) => {
           onKeyDown?.(event);
           if (event.defaultPrevented) return;
-          // E2: Escape during an IME composition is not an Escape.
           if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
           if (event.key === "Escape" && picker.open) {
             event.preventDefault();
             picker.setOpen(false, "escape");
           }
         }}
-        ref={composeRefs(
-          ref as Ref<HTMLButtonElement>,
-          picker.triggerRef as Ref<HTMLButtonElement>,
-        )}
-      />
+      >
+        {children}
+      </button>
     );
   });
 
   const Content = forwardRef<HTMLDivElement, PickerContentProps>(function PickerContent(
-    { children, onKeyDown, ...rest },
+    {
+      children,
+      onKeyDown,
+      side = "bottom",
+      align = "start",
+      sideOffset,
+      alignOffset,
+      portal,
+      className,
+      style,
+      ...rest
+    },
     ref,
   ) {
     const picker = usePicker("Content");
-    return (
-      <PopoverContent
-        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- PopoverContent renders a positioned div; a native dialog would change focus and layer semantics.
+    const floatingRef = useRef<FloatingHandle | null>(null);
+    const trigger = picker.triggerRef.current;
+    const target =
+      portal === false || portal === null
+        ? null
+        : portal instanceof Element
+          ? portal
+          : typeof document === "undefined" || trigger === null
+            ? null
+            : resolvePortalTarget(trigger);
+
+    useEffect(() => {
+      if (!picker.mounted) return;
+      const content = picker.contentRef.current;
+      const anchor = picker.triggerRef.current;
+      if (!content || !anchor) return;
+      const floating: FloatingHandle = createFloating({
+        anchor,
+        floating: content,
+        placement: (align === "center" ? side : `${side}-${align}`) as Placement,
+        // Always passed: the picker's default gap is 0, the engine's is 4.
+        offset: {
+          ...(sideOffset === undefined ? {} : { mainAxis: sideOffset }),
+          ...(alignOffset === undefined ? {} : { alignmentAxis: alignOffset }),
+        },
+        // The panel is rendered by React into `target`; the engine must not move it.
+        portal: null,
+        inside: picker.anchor ? [picker.anchor] : [],
+        strategy: "absolute",
+        onOpenChange: (next, reason) => {
+          // A `"programmatic"` close is the effect below following the picker's own state.
+          if (next || reason === "programmatic") return;
+          const mapped =
+            reason === "escape-key"
+              ? "escape"
+              : reason === "outside-press"
+                ? "outside-press"
+                : "trigger";
+          // Report and render at once: a controlled app decides whether the picker stays, and
+          // the closed state must be in the DOM before the engine looks for an exit animation.
+          flushSync(() => picker.setOpen(false, mapped));
+          if (picker.openRef.current) {
+            // Kept open: restore the layer the dismissal released.
+            floating.open();
+            return;
+          }
+          void floating.close().then(() => {
+            if (!picker.openRef.current) picker.setMounted(false);
+          });
+        },
+      });
+      floatingRef.current = floating;
+      if (picker.openRef.current) floating.open();
+      return () => {
+        floating.destroy();
+        floatingRef.current = null;
+      };
+    }, [picker.mounted, picker.anchor, target, side, align, sideOffset, alignOffset]);
+
+    useEffect(() => {
+      const floating = floatingRef.current;
+      if (!floating) return;
+      if (picker.open) {
+        floating.open();
+        return;
+      }
+      // Unmount only after the exit; `close()` returns the pending one if already closing.
+      void floating.close().then(() => {
+        if (!picker.openRef.current) picker.setMounted(false);
+      });
+    }, [picker.open]);
+
+    if (!picker.mounted) return null;
+    const panel = (
+      <div
         role="dialog"
         aria-label={config.label}
-        side="bottom"
-        align="start"
         {...rest}
-        // The assertion is for exactOptionalPropertyTypes only: with no anchor yet,
-        // Overlay has always received `undefined` here.
-        anchor={(picker.anchor ?? undefined) as HTMLElement}
-        initialFocus={false}
-        trapFocus={false}
-        restoreFocus={false}
         ref={composeRefs(ref as Ref<HTMLDivElement>, picker.contentRef as Ref<HTMLDivElement>)}
+        id={picker.contentId}
+        className={className}
+        data-state={picker.open ? "open" : "closed"}
+        data-open={picker.open ? "" : undefined}
+        data-closed={picker.open ? undefined : ""}
+        style={{ position: "absolute", ...style }}
         onKeyDown={(event: ReactKeyboardEvent<HTMLDivElement>) => {
           onKeyDown?.(event);
-          // E2: Escape during an IME composition is not an Escape.
           if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
-          // The panel consumes Escape while a range preview is active (P13).
           if (event.key === "Escape" && !event.defaultPrevented) {
             event.preventDefault();
             picker.setOpen(false, "escape");
@@ -362,8 +449,9 @@ export function createPicker<V, InputP extends object, PanelP extends object>(
         }}
       >
         {children ?? <Panel />}
-      </PopoverContent>
+      </div>
     );
+    return target ? createPortal(panel, target) : panel;
   });
 
   const Panel = forwardRef<HTMLElement, Record<string, unknown>>(function PickerPanel(props, ref) {
@@ -374,23 +462,23 @@ export function createPicker<V, InputP extends object, PanelP extends object>(
     } & Record<string, unknown>;
     return (
       <PanelPart
-        // oxlint-disable-next-line jsx-a11y/no-autofocus -- this is a component prop forwarded to the panel input, which takes focus when the picker opens.
+        // oxlint-disable-next-line jsx-a11y/no-autofocus -- a component prop forwarded to the panel input.
         autoFocus
         {...picker.shared}
         {...rest}
-        ref={ref}
+        ref={ref as Ref<HTMLElement>}
         value={picker.value}
         onValueChange={(next: unknown) => {
           picker.setValue(next);
           onValueChange?.(next);
         }}
         onValueCommit={(next: unknown) => {
-          onValueCommit?.(next);
           picker.commit(next);
+          onValueCommit?.(next);
         }}
       />
     );
   });
 
-  return { Root, Input, Trigger, Content, Panel } as unknown as PickerParts<V, InputP, PanelP>;
+  return { Root, Input, Trigger, Content, Panel };
 }

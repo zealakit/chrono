@@ -1,7 +1,7 @@
 import type { Snippet } from "svelte";
 import type { PickerOpenChangeReason } from "./picker-context.js";
 
-/** Props every picker root takes: the value and open state, shared options, and the Popover's own props. */
+/** Props every picker root takes: the value and open state, shared options, and the engine positioning props. */
 export type PickerRootProps<V> = {
   value?: V;
   defaultValue?: V;
@@ -19,7 +19,7 @@ export type PickerRootProps<V> = {
   readOnly?: boolean;
   now?: number;
   children?: Snippet;
-  /** Popover options (`placement`, `offset`, `portal` …) go through to Overlay. */
+  /** Positioning options (`placement`, `offset`, `portal` …) go to the engine floating panel. */
   [popoverOption: string]: unknown;
 };
 

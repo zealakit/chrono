@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, test } from "node:test";
-import { createDialog } from "@zealakit/overlay-vanilla";
+import {
+  createFocusScope,
+  createLayer,
+  type FocusScopeHandle,
+  type LayerHandle,
+} from "@zealakit/ui-engine";
 import { type VanillaPicker, createDatePicker } from "../dist/index.js";
 import { resetDom } from "./support/dom.ts";
 
@@ -23,6 +28,48 @@ const NOW = Date.UTC(2026, 10, 17, 12);
 const wait = (ms = 40) => new Promise((resolve) => setTimeout(resolve, ms));
 const live: VanillaPicker[] = [];
 let dialog: { destroy(): void } | undefined;
+
+/** A modal Dialog host built from ui-engine primitives (X36: no second component). */
+function engineDialog(trigger: HTMLElement, content: HTMLElement): { destroy(): void } {
+  let layer: LayerHandle | null = null;
+  let scope: FocusScopeHandle | null = null;
+  const close = (): void => {
+    scope?.deactivate({ returnFocus: false });
+    scope = null;
+    layer?.release();
+    layer = null;
+    content.hidden = true;
+    content.setAttribute("data-state", "closed");
+    trigger.setAttribute("aria-expanded", "false");
+  };
+  const open = (): void => {
+    content.hidden = false;
+    content.setAttribute("data-state", "open");
+    trigger.setAttribute("aria-expanded", "true");
+    layer = createLayer({
+      element: content,
+      modal: true,
+      inside: [trigger],
+      dismiss: { escapeKey: true, outsidePress: true },
+      onDismiss: () => close(),
+    });
+    scope = createFocusScope({
+      container: content,
+      trap: true,
+      initialFocus: "first",
+      returnFocus: true,
+      layer,
+    });
+    scope.activate();
+  };
+  trigger.addEventListener("click", open);
+  return {
+    destroy() {
+      trigger.removeEventListener("click", open);
+      close();
+    },
+  };
+}
 beforeEach(resetDom);
 afterEach(() => {
   for (const picker of live.splice(0)) picker.destroy();
@@ -127,7 +174,7 @@ test("[CH-PICK-4] inside an Overlay Dialog: the first Escape closes the picker, 
     <div id="dialog-content" hidden>${markup("inner")}</div>`;
   const triggerButton = q("#dialog-trigger") as HTMLElement;
   const dialogContent = q("#dialog-content") as HTMLElement;
-  dialog = createDialog({ trigger: triggerButton, content: dialogContent });
+  dialog = engineDialog(triggerButton, dialogContent);
   click(triggerButton);
   await wait(60);
   assert.equal(dialogContent.hasAttribute("hidden"), false, "the Dialog opens");
@@ -212,4 +259,60 @@ test("[CH-PICK-5] a picker hosts no calendar drag surface (item 5 does not apply
     0,
     "the picker renders read-only panels, not the draggable Calendar",
   );
+});
+
+for (const [how, again] of [
+  [
+    "close() then open()",
+    (picker: VanillaPicker): void => {
+      picker.close();
+      picker.open();
+    },
+  ],
+  [
+    "trigger, trigger",
+    (): void => {
+      click(trigger());
+      click(trigger());
+    },
+  ],
+] as const) {
+  test(`[CH-PICK-1] reopening in the same task stays open (${how})`, async () => {
+    const reasons: string[] = [];
+    document.body.innerHTML = markup();
+    const picker = createDatePicker(q("[data-chrono-picker]") as HTMLElement, {
+      onOpenChange: (open, why) => reasons.push(`${open}:${why}`),
+    });
+    live.push(picker);
+    picker.open();
+    await wait();
+    reasons.length = 0;
+    again(picker);
+    await wait();
+    assert.equal(picker.isOpen, true);
+    assert.equal(content().hasAttribute("hidden"), false);
+    assert.equal(trigger().getAttribute("aria-expanded"), "true");
+    assert.deepEqual(reasons, ["false:trigger", "true:trigger"]);
+  });
+}
+
+test("[CH-PICK-1] open() from inside onOpenChange(false) stays open", async () => {
+  let reopen = true;
+  document.body.innerHTML = markup();
+  const picker: VanillaPicker = createDatePicker(q("[data-chrono-picker]") as HTMLElement, {
+    onOpenChange: (open) => {
+      if (!open && reopen) {
+        reopen = false;
+        picker.open();
+      }
+    },
+  });
+  live.push(picker);
+  picker.open();
+  await wait();
+  picker.close();
+  await wait();
+  assert.equal(picker.isOpen, true);
+  assert.equal(content().hasAttribute("hidden"), false);
+  assert.equal(trigger().getAttribute("data-state"), "open");
 });

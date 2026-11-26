@@ -1,7 +1,7 @@
 {
   "name": "@zealakit/chrono-picker-svelte",
   "version": "1.0.0-beta.1",
-  "description": "Ready-made date, time and date-time pickers for Svelte: Chrono inputs and panels in an Overlay popover.",
+  "description": "Ready-made date, time and date-time pickers for Svelte: Chrono inputs and panels positioned by the Zealakit engine.",
   "keywords": [
     "chrono",
     "datepicker",
@@ -56,14 +56,14 @@
   "devDependencies": {
     "@sveltejs/package": "^3.0.2",
     "@zealakit/chrono-svelte": "workspace:^",
-    "@zealakit/overlay-svelte": "link:../../../overlay/packages/svelte",
+    "@zealakit/ui-engine": "link:../../../ui-engine",
     "happy-dom": "^21.0.4",
     "svelte": "^5.57.3",
     "svelte-check": "^4.7.8"
   },
   "peerDependencies": {
     "@zealakit/chrono-svelte": "workspace:^",
-    "@zealakit/overlay-svelte": "^1.0.0",
+    "@zealakit/ui-engine": "^1.0.0-beta.1",
     "svelte": "^5.20.0"
   },
   "engines": {

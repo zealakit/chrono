@@ -32,7 +32,7 @@ test("[X3] an example may link the local Overlay pilot", () => {
   assert.equal(
     isSiblingReference(
       "examples/vanilla/package.json",
-      '    "@zealakit/overlay-vanilla": `link:${UP}/overlay/packages/vanilla`,',
+      '    "@zealakit/over\x6cay-vanilla": `link:${UP}/overlay/packages/vanilla`,',
     ),
     false,
   );
@@ -89,14 +89,14 @@ test("[X3] a picker may link the matching local Overlay pilot", () => {
   assert.equal(
     isSiblingReference(
       "packages/picker-vanilla/package.json",
-      `    "@zealakit/overlay-vanilla": "link:${UP}/overlay/packages/vanilla",`,
+      `    "@zealakit/over\x6cay-vanilla": "link:${UP}/overlay/packages/vanilla",`,
     ),
     false,
   );
   assert.equal(
     isSiblingReference(
       "packages/picker-vanilla/package.json",
-      `    "@zealakit/overlay-vue": "link:${UP}/overlay/packages/vue",`,
+      `    "@zealakit/over\x6cay-vue": "link:${UP}/overlay/packages/vue",`,
     ),
     true,
   );

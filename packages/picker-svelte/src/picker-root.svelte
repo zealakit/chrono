@@ -1,5 +1,4 @@
 <script lang="ts">
-import { Popover } from "@zealakit/overlay-svelte";
 import { setContext, tick, untrack } from "svelte";
 import {
   PICKER_KEY,
@@ -38,14 +37,19 @@ let {
   readOnly,
   now,
   children,
-  ...popover
 }: PickerRootInternalProps = $props();
 
 const uid = $props.id();
+// Svelte's own id matches between the server render and hydration; an engine counter does not (X11).
+const contentId = `${uid}-content`;
+const triggerId = `${uid}-trigger`;
 let currentValue = $state<unknown>(
   untrack(() => (value !== undefined ? value : (defaultValue ?? null))),
 );
 let isOpen = $state(untrack(() => (open !== undefined ? open : defaultOpen)));
+let mounted = $state(isOpen);
+const controlled = untrack(() => open !== undefined);
+const canBind = onOpenChange === undefined;
 let opener: HTMLElement | null = null;
 
 $effect.pre(() => {
@@ -54,11 +58,9 @@ $effect.pre(() => {
 $effect.pre(() => {
   if (open !== undefined) isOpen = open;
 });
-
-const part = (name: string): HTMLElement | null =>
-  document.querySelector<HTMLElement>(
-    `[data-chrono-picker="${uid}"][data-chrono-picker-part="${name}"]`,
-  );
+$effect(() => {
+  if (isOpen) mounted = true;
+});
 
 function setOpen(next: boolean, reason: PickerOpenChangeReason): void {
   if (next === isOpen) return;
@@ -67,31 +69,23 @@ function setOpen(next: boolean, reason: PickerOpenChangeReason): void {
     opener =
       reason === "input-key" && active instanceof HTMLElement
         ? active
-        : part("trigger");
+        : (document.querySelector<HTMLElement>(
+            `[data-chrono-picker="${uid}"][data-chrono-picker-part="trigger"]`,
+          ) ?? null);
+    mounted = true;
   }
-  isOpen = next;
-  open = next;
+  if (!controlled || canBind) {
+    isOpen = next;
+    open = next;
+  }
   onOpenChange?.(next, reason);
   if (!next && (reason === "commit" || reason === "escape")) {
-    const target = opener ?? part("trigger");
+    const target = opener;
     void tick().then(() => {
       if (target?.isConnected) target.focus();
     });
   }
 }
-
-$effect(() => {
-  if (!isOpen) return;
-  // Anything inside the field, trigger or popup is inside (plan 14 O1).
-  const onPress = (event: PointerEvent): void => {
-    const target = event.target as Element | null;
-    if (target && !target.closest(`[data-chrono-picker="${uid}"]`)) {
-      setOpen(false, "outside-press");
-    }
-  };
-  document.addEventListener("pointerdown", onPress, true);
-  return () => document.removeEventListener("pointerdown", onPress, true);
-});
 
 const context: PickerContext = {
   get config() {
@@ -122,20 +116,20 @@ const context: PickerContext = {
     }
     return picked;
   },
+  get contentId() {
+    return contentId;
+  },
+  get triggerId() {
+    return triggerId;
+  },
+  get mounted() {
+    return mounted;
+  },
+  setMounted(next: boolean) {
+    mounted = next;
+  },
 };
 setContext(PICKER_KEY, context);
 </script>
 
-<Popover
-  {...popover}
-  open={isOpen}
-  onOpenChange={(next: boolean, reason: string) =>
-    // Overlay Svelte passes the engine's "escape-key" through.
-    setOpen(next, reason === "escape" || reason === "escape-key" ? "escape" : "trigger")}
-  dismissOnOutsidePress={false}
-  dismissOnEscape
-  initialFocus={false}
-  restoreFocus={false}
->
-  {@render children?.()}
-</Popover>
+{@render children?.()}

@@ -2,7 +2,7 @@
 /**
  * Independence path scan (plan 02 §2.8, guarantee I3): no committed file
  * outside `plans/` may reference a sibling repository by path, for example
- * `../overlay`, `../disclosure` or `../zealakit`. Code reused from a sibling
+ * the folder of another component repository or `../zealakit`. Code reused from a sibling
  * is copied into Chrono, never linked.
  */
 import { spawnSync } from "node:child_process";

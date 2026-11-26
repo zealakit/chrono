@@ -34,8 +34,8 @@ const PEERS = [
   "@zealakit/ui-engine",
   "@zealakit/ui-engine/*",
 ];
-/** A picker's peers: its Chrono adapter and Overlay stay external (plan 14 §4). */
-const PICKER_PEERS = ["@zealakit/chrono-*", "@zealakit/overlay-*"];
+/** A picker's own peer besides the shared ones (which include the engine): its Chrono adapter. */
+const PICKER_PEERS = ["@zealakit/chrono-*"];
 
 /** Compile `.svelte` files (adapter parts) the way a consumer's bundler would. */
 function sveltePlugin(rootDir) {

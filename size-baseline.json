@@ -6,20 +6,20 @@
       "raw": 520926
     },
     "@zealakit/chrono-picker-react": {
-      "gzip": 3164,
-      "raw": 12461
+      "gzip": 3817,
+      "reason": "08-4: the picker now carries its own floating wiring (engine createFloating, ids/ARIA/panel state, absolute positioning and exit timing) instead of delegating to Overlay."
     },
     "@zealakit/chrono-picker-svelte": {
       "gzip": 561,
       "raw": 3717
     },
     "@zealakit/chrono-picker-vanilla": {
-      "gzip": 2477,
-      "raw": 8622
+      "gzip": 3200,
+      "reason": "08-4: the vanilla picker now carries its own floating wiring (engine createFloating, ids/ARIA/panel state, absolute positioning and exit timing) instead of delegating to Overlay; the old 2477 B entry was the Overlay-based package."
     },
     "@zealakit/chrono-picker-vue": {
-      "gzip": 2861,
-      "raw": 12558
+      "gzip": 3604,
+      "reason": "08-4: the picker now carries its own floating wiring (engine createFloating, ids/ARIA/panel state, absolute positioning and exit timing) instead of delegating to Overlay."
     },
     "@zealakit/chrono-react": {
       "gzip": 18384,

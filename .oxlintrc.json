@@ -59,8 +59,7 @@
         "**/*.svelte",
         "packages/vue/**",
         "packages/picker-vue/**",
-        "examples/vue/**",
-        "examples/vue-overlay/**"
+        "examples/vue/**"
       ],
       "rules": {
         "no-unused-vars": "off",

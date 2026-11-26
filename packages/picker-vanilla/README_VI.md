@@ -11,19 +11,19 @@ Picker không kèm CSS và không đặt style hiển thị. Các part render ch
 Trước 1.0: API có thể thay đổi giữa các bản minor.
 
 > **Note**
-> Package này là tùy chọn. Nó kết hợp `@zealakit/chrono-vanilla` và `@zealakit/overlay-vanilla`, và là package Chrono duy nhất làm việc với Overlay. Core và bốn adapter không bao giờ phụ thuộc Overlay.
+> Package này là tùy chọn. Nó ghép `@zealakit/chrono-vanilla` với primitive floating của engine; không cần component Chrono nào khác.
 >
 > Chrono không phải thư viện UI đầy đủ hay design system. Với thư viện popup khác, hãy tự ghép input và panel của Chrono.
 
 ## Install
 
 ```bash
-npm install @zealakit/chrono-vanilla @zealakit/overlay-vanilla @zealakit/chrono-picker-vanilla @zealakit/ui-engine
+npm install @zealakit/chrono-vanilla @zealakit/chrono-picker-vanilla @zealakit/ui-engine
 ```
 
-Peer dependencies: `@zealakit/chrono-vanilla`, `@zealakit/overlay-vanilla`. Cả hai peer đều bắt buộc; ứng dụng chọn phiên bản và dùng chung một bản với popover và dialog của chính nó.
+Peer dependencies: `@zealakit/chrono-vanilla` và `@zealakit/ui-engine`. Cả hai đều bắt buộc; ứng dụng chọn phiên bản.
 
-Các adapter và Overlay đều peer-depend vào `@zealakit/ui-engine`; ứng dụng dùng picker cài một lần với phiên bản thỏa mãn cả hai (bản engine của Overlay trở lên).
+Picker tự khai báo peer engine; nó chỉ import các entry công khai của engine (`/floating`, `/position`) và không bao giờ import component khác. Id sinh ra dùng định dạng `createId` của engine (`zealakit-picker-N`).
 
 ## Picker
 

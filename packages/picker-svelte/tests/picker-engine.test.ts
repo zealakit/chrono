@@ -45,7 +45,14 @@ const isOpen = () => q("content")?.getAttribute("data-state") === "open";
 const click = (el: Element | null) =>
   el?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
 const pointer = (el: Element | null) =>
-  el?.dispatchEvent(new window.PointerEvent("pointerdown", { bubbles: true, button: 0 }));
+  el?.dispatchEvent(
+    new window.PointerEvent("pointerdown", {
+      bubbles: true,
+      button: 0,
+      isPrimary: true,
+      pointerType: "mouse",
+    }),
+  );
 const key = (el: EventTarget | null, init: KeyboardEventInit) =>
   el?.dispatchEvent(
     new window.KeyboardEvent("keydown", { bubbles: true, cancelable: true, ...init }),
@@ -87,24 +94,41 @@ test("[CH-PICK-1] Escape from outside the picker (focus on the page) closes the 
   assert.equal(isOpen(), false, "the engine layer closes the picker from a page-level Escape");
 });
 
-test("[CH-PICK-4] inside an Overlay Dialog: the first Escape closes the picker, the second the Dialog; a press inside the Dialog closes only the picker", async () => {
+test("[CH-PICK-4] inside a modal Dialog: the first Escape closes the picker, the second the Dialog; a press inside the Dialog closes only the picker", async () => {
   // Compare state, never the elements themselves: printing a failing element assertion
   // walks the whole happy-dom tree and looks like a hang.
   const dialogOpen = () => q("dialog-content")?.getAttribute("data-state") === "open";
   const mounted = await mountSource(`<script>
-    import { Dialog, DialogTrigger, DialogContent } from "@zealakit/overlay-svelte";
+    import { createFocusScope, createLayer } from "@zealakit/ui-engine";
     import { DatePickerRoot, DatePickerInput, DatePickerTrigger, DatePickerContent, DatePickerPanel } from "${entryUrl}";
+    let open = $state(false);
+    let contentEl = $state(null);
+    $effect(() => {
+      if (!open || !contentEl) return;
+      const layer = createLayer({
+        element: contentEl,
+        modal: true,
+        dismiss: { escapeKey: true, outsidePress: true },
+        onDismiss: () => (open = false),
+      });
+      const scope = createFocusScope({ container: contentEl, trap: true, initialFocus: "first", returnFocus: false, layer });
+      scope.activate();
+      return () => {
+        scope.deactivate({ returnFocus: false });
+        layer.release();
+      };
+    });
   </script>
-  <Dialog>
-    <DialogTrigger data-testid="dialog-trigger">Open dialog</DialogTrigger>
-    <DialogContent data-testid="dialog-content">
+  <button type="button" data-testid="dialog-trigger" onclick={() => (open = true)}>Open dialog</button>
+  <div data-testid="dialog-content" data-state={open ? "open" : "closed"} hidden={!open} bind:this={contentEl}>
+    {#if open}
       <DatePickerRoot locale="en-US" timeZone="UTC" now={${Date.UTC(2026, 10, 17, 12)}} portal={false}>
         <DatePickerInput data-testid="input" />
         <DatePickerTrigger data-testid="trigger">Open</DatePickerTrigger>
         <DatePickerContent data-testid="content"><DatePickerPanel /></DatePickerContent>
       </DatePickerRoot>
-    </DialogContent>
-  </Dialog>`);
+    {/if}
+  </div>`);
   live.push(mounted);
   await settle();
 
@@ -174,4 +198,48 @@ test("[CH-PICK-5] a picker hosts no calendar drag surface (item 5 does not apply
     0,
     "the picker renders read-only panels, not the draggable Calendar",
   );
+});
+
+test("[CH-PICK-1] two trigger clicks in one task and a controlled dismissal", async () => {
+  const mounted = await mountSource(`<script>
+    import { DatePickerRoot, DatePickerInput, DatePickerTrigger, DatePickerContent, DatePickerPanel } from "${entryUrl}";
+    let { open = false, onOpenChange = () => {} } = $props();
+  </script>
+  <DatePickerRoot locale="en-US" timeZone="UTC" now={${Date.UTC(2026, 10, 17, 12)}} portal={false} {open} {onOpenChange}>
+    <DatePickerInput data-testid="input" />
+    <DatePickerTrigger data-testid="trigger">Open</DatePickerTrigger>
+    <DatePickerContent data-testid="content"><DatePickerPanel /></DatePickerContent>
+  </DatePickerRoot>`);
+  live.push(mounted);
+  await settle();
+  click(q("trigger"));
+  click(q("trigger"));
+  await settle();
+  assert.equal(isOpen(), false, "two clicks in one task toggle twice");
+});
+
+test("[CH-PICK-1] controlled open keeps the panel and reports each dismissal's own reason", async () => {
+  const mounted = await mountSource(`<script>
+    import { DatePickerRoot, DatePickerInput, DatePickerTrigger, DatePickerContent, DatePickerPanel } from "${entryUrl}";
+    let open = $state(true);
+    let events = $state([]);
+  </script>
+  <DatePickerRoot locale="en-US" timeZone="UTC" now={${Date.UTC(2026, 10, 17, 12)}} {open} onOpenChange={(next, reason) => events.push(next + ":" + reason)}>
+    <DatePickerInput data-testid="input" />
+    <DatePickerTrigger data-testid="trigger">Open</DatePickerTrigger>
+    <DatePickerContent data-testid="content"><DatePickerPanel /></DatePickerContent>
+  </DatePickerRoot>
+  <output data-testid="events">{events.join(",")}</output>`);
+  live.push(mounted);
+  await settle();
+  assert.equal(isOpen(), true);
+  key(q("content"), { key: "Escape" });
+  await settle(80);
+  assert.equal(isOpen(), true, "the app kept open, so the panel stays");
+  key(document.body, { key: "Escape" });
+  await settle(80);
+  assert.equal(isOpen(), true);
+  const events = q("events")?.textContent ?? "";
+  assert.match(events, /false:escape/);
+  assert.equal((events.match(/false:escape/g) ?? []).length, 2, "each dismissal reports once");
 });

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, test } from "node:test";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
-import { createElement as h } from "react";
+import { createElement as h, StrictMode, useState } from "react";
 import { DatePicker, DateRangePicker, DateTimePicker, TimePicker } from "../dist/index.js";
 import { resetDom } from "./support/dom.ts";
 
@@ -15,11 +15,7 @@ const datePicker = (props: Record<string, unknown> = {}) =>
     { ...base, ...props },
     h(DatePicker.Input, { "data-testid": "input" } as never),
     h(DatePicker.Trigger, { "data-testid": "trigger" } as never, "Open"),
-    h(
-      DatePicker.Content,
-      { portal: false, "data-testid": "content" } as never,
-      h(DatePicker.Panel, null),
-    ),
+    h(DatePicker.Content, { "data-testid": "content" } as never, h(DatePicker.Panel, null)),
   );
 const rangePicker = () =>
   h(
@@ -29,7 +25,7 @@ const rangePicker = () =>
     h(DateRangePicker.Trigger, { "data-testid": "trigger" } as never, "Open"),
     h(
       DateRangePicker.Content,
-      { portal: false, "data-testid": "content" } as never,
+      { "data-testid": "content" } as never,
       h(DateRangePicker.Panel, null),
     ),
   );
@@ -87,10 +83,14 @@ test("a press on an input segment while open keeps it open (O1); a press outside
   fireEvent.click(getByTestId("trigger"));
   await wait();
   const segment = getByTestId("input").querySelector("[role=spinbutton]") as HTMLElement;
-  fireEvent.pointerDown(segment);
+  fireEvent.pointerDown(segment, { isPrimary: true, button: 0, pointerType: "mouse" });
   await wait();
   assert.ok(queryByTestId("content"), "still open");
-  fireEvent.pointerDown(getByTestId("outside"));
+  fireEvent.pointerDown(getByTestId("outside"), {
+    isPrimary: true,
+    button: 0,
+    pointerType: "mouse",
+  });
   await wait();
   assert.equal(queryByTestId("content"), null);
 });
@@ -198,7 +198,7 @@ test("a part prop passed as undefined still overrides the picker's value", async
         h("div", { "data-testid": "field" }, h(DatePicker.Input, inputProps as never)),
         h(
           DatePicker.Content,
-          { portal: false, "data-testid": "content", "aria-label": undefined } as never,
+          { "data-testid": "content", "aria-label": undefined } as never,
           h(DatePicker.Panel, null),
         ),
       ),
@@ -222,7 +222,7 @@ test("a part prop passed as undefined still overrides the picker's value", async
       h(DatePicker.Input, null),
       h(
         DatePicker.Content,
-        { portal: false, "data-testid": "content", "aria-label": undefined } as never,
+        { "data-testid": "content", "aria-label": undefined } as never,
         h(DatePicker.Panel, null),
       ),
     ),
@@ -244,4 +244,109 @@ test("Escape pressed on the page closes the popup and reports escape", async () 
   await wait();
   assert.equal(queryByTestId("content"), null);
   assert.deepEqual(reasons, ["trigger", "escape"]);
+});
+
+test("[CH-PICK-1] two trigger clicks in one task toggle once each", async () => {
+  const { getByTestId, queryByTestId } = render(datePicker());
+  const trigger = getByTestId("trigger");
+  fireEvent.click(trigger);
+  fireEvent.click(trigger);
+  await wait();
+  assert.equal(queryByTestId("content"), null, "the second click closed it");
+});
+
+test("[CH-PICK-1] close then open in the same task stays open", async () => {
+  const { getByTestId, queryByTestId } = render(datePicker());
+  const trigger = getByTestId("trigger");
+  fireEvent.click(trigger);
+  await wait();
+  fireEvent.keyDown(getByTestId("content"), { key: "Escape" });
+  fireEvent.click(trigger);
+  await wait();
+  assert.ok(queryByTestId("content"), "reopened before the exit finished");
+});
+
+test("[CH-PICK-1] a controlled dismissal reports and leaves the panel open", async () => {
+  const reasons: string[] = [];
+  const { getByTestId, queryByTestId } = render(
+    datePicker({ open: true, onOpenChange: (_o: boolean, r: string) => reasons.push(r) }),
+  );
+  await wait();
+  fireEvent.keyDown(getByTestId("content"), { key: "Escape" });
+  await wait();
+  assert.deepEqual(reasons, ["escape"]);
+  assert.ok(queryByTestId("content"), "the app did not change the prop, so it stays open");
+});
+
+test("[CH-PICK-1] unmount while open and during the exit does not throw", async () => {
+  const view = render(datePicker());
+  fireEvent.click(view.getByTestId("trigger"));
+  await wait();
+  view.unmount();
+  const second = render(datePicker());
+  fireEvent.click(second.getByTestId("trigger"));
+  await wait();
+  fireEvent.keyDown(second.getByTestId("content"), { key: "Escape" });
+  second.unmount();
+});
+
+test("[CH-PICK-1] Strict Mode double mount opens once and closes cleanly", async () => {
+  const { getByTestId, queryByTestId } = render(h(StrictMode, null, datePicker()));
+  fireEvent.click(getByTestId("trigger"));
+  await wait();
+  assert.ok(queryByTestId("content"));
+  fireEvent.keyDown(getByTestId("content"), { key: "Escape" });
+  await wait();
+  assert.equal(queryByTestId("content"), null);
+});
+
+test("[CH-PICK-1] a parent can reopen inside the close callback without focus stealing", async () => {
+  function Parent() {
+    const [open, setOpen] = useState(false);
+    return h(
+      DatePicker.Root as never,
+      {
+        ...base,
+        open,
+        onOpenChange: (next: boolean, reason: string) => {
+          if (!next && reason === "escape") setOpen(true);
+          else setOpen(next);
+        },
+      },
+      h(DatePicker.Input, null),
+      h(DatePicker.Trigger, { "data-testid": "trigger" } as never, "Open"),
+      h(DatePicker.Content, { "data-testid": "content" } as never, h(DatePicker.Panel, null)),
+    );
+  }
+  const { getByTestId, queryByTestId } = render(h(Parent));
+  fireEvent.click(getByTestId("trigger"));
+  await wait();
+  fireEvent.keyDown(getByTestId("content"), { key: "Escape" });
+  await wait();
+  assert.ok(queryByTestId("content"), "the parent reopened it in the callback");
+});
+
+test("[CH-PICK-1] the default portal renders into body; portal={false} stays in place", async () => {
+  const view = render(datePicker());
+  fireEvent.click(view.getByTestId("trigger"));
+  await wait();
+  assert.equal(view.getByTestId("content").parentElement, document.body, "default portal target");
+  view.unmount();
+
+  const inPlace = render(
+    h(
+      DatePicker.Root as never,
+      base,
+      h(DatePicker.Input, null),
+      h(DatePicker.Trigger, { "data-testid": "trigger" } as never, "Open"),
+      h(
+        DatePicker.Content,
+        { portal: false, "data-testid": "content" } as never,
+        h(DatePicker.Panel, null),
+      ),
+    ),
+  );
+  fireEvent.click(inPlace.getByTestId("trigger"));
+  await wait();
+  assert.notEqual(inPlace.getByTestId("content").parentElement, document.body);
 });

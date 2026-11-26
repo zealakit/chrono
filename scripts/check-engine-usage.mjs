@@ -20,6 +20,7 @@ const PUBLIC_SUBPATHS = new Set([
   `${ENGINE}/pointer`,
   `${ENGINE}/keyboard`,
   `${ENGINE}/position`,
+  `${ENGINE}/floating`,
   `${ENGINE}/presence`,
   `${ENGINE}/internal`,
   `${ENGINE}/package.json`,

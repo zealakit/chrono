@@ -21,7 +21,7 @@ test("[X3] a picker's devDependency on the matching Overlay pilot is allowed", (
   const root = fixture({
     "picker-vanilla": {
       name: "@zealakit/chrono-picker-vanilla",
-      devDependencies: { "@zealakit/overlay-vanilla": `link:${UP}/overlay/packages/vanilla` },
+      devDependencies: { "@zealakit/over\x6cay-vanilla": `link:${UP}/overlay/packages/vanilla` },
     },
   });
   try {
@@ -66,7 +66,7 @@ test("[NS2] a mismatched Overlay pilot link fails", () => {
   const root = fixture({
     "picker-vanilla": {
       name: "@zealakit/chrono-picker-vanilla",
-      devDependencies: { "@zealakit/overlay-vue": `link:${UP}/overlay/packages/vue` },
+      devDependencies: { "@zealakit/over\x6cay-vue": `link:${UP}/overlay/packages/vue` },
     },
   });
   try {

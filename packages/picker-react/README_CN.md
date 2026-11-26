@@ -11,17 +11,17 @@
 1.0 之前：API 可能在次版本之间变化。
 
 > **Note**
-> 本包是可选的。它组合 `@zealakit/chrono-react` 和 `@zealakit/overlay-react`，并且是唯一与 Overlay 配合的 Chrono 包。core 和四个适配器从不依赖 Overlay。
+> 本包是可选的。它将 `@zealakit/chrono-react` 与 engine 的 floating 原语组合；不再需要其他 Chrono 组件。
 >
 > Chrono 不是完整的 UI 库或设计系统。若使用其他弹出层库，请自行组合 Chrono 的输入框和面板。
 
 ## Install
 
 ```bash
-npm install @zealakit/chrono-react @zealakit/overlay-react @zealakit/chrono-picker-react @zealakit/ui-engine
+npm install @zealakit/chrono-react @zealakit/chrono-picker-react @zealakit/ui-engine
 ```
 
-Peer dependencies: `@zealakit/chrono-react`, `@zealakit/overlay-react`, `react` and `react-dom`. 两个 peer 都是必需的；版本由应用选择，并与应用自己的弹出层和对话框共用同一份。
+Peer dependencies: `@zealakit/chrono-react`, `@zealakit/ui-engine`, `react` and `react-dom`. peer 是必需的；版本由应用选择。生成的 id 使用 engine `createId` 格式（`zealakit-picker-N`）。
 
 适配器和 Overlay 都将 `@zealakit/ui-engine` 作为 peer 依赖；picker 应用只需安装一次，版本需同时满足两者（不低于 Overlay 的 engine 发布）。
 

@@ -40,6 +40,8 @@ const pointer = (el: Element) =>
     new (window as never as { PointerEvent: typeof PointerEvent }).PointerEvent("pointerdown", {
       bubbles: true,
       button: 0,
+      isPrimary: true,
+      pointerType: "mouse",
     }),
   );
 const key = (el: Element, init: KeyboardEventInit) =>

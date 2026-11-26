@@ -323,7 +323,7 @@ export function checkPickers(root, report) {
         : specifier.split("/")[0];
       return (
         pkg === `${ADAPTER_PREFIX}${framework}` ||
-        pkg === `@zealakit/overlay-${framework}` ||
+        pkg === "@zealakit/ui-engine" ||
         frameworkPackages.includes(pkg) ||
         (framework === "svelte" && pkg === "svelte")
       );
@@ -340,7 +340,7 @@ export function checkPickers(root, report) {
               specifier,
               specifier.startsWith(CORE_NAME)
                 ? "a picker never imports core"
-                : "a picker imports only its Chrono adapter, its Overlay package and its framework",
+                : "a picker imports only its Chrono adapter, the public engine entries and its framework",
             );
           }
         }

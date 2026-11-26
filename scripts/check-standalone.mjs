@@ -55,7 +55,7 @@ function entrySpecifiers(name, tarball) {
     .map((key) => (key === "." ? name : `${name}/${key.slice(2)}`));
 }
 
-function checkFramework(id, peers, tarball, workDir) {
+function checkFramework(id, peers, tarball, engineTarball, workDir) {
   const name = `@zealakit/chrono-${id}`;
   const project = join(workDir, id);
   mkdirSync(join(project, "src"), { recursive: true });
@@ -66,7 +66,11 @@ function checkFramework(id, peers, tarball, workDir) {
         name: `chrono-standalone-${id}`,
         private: true,
         type: "module",
-        dependencies: { [name]: `file:${tarball}`, ...peers },
+        dependencies: {
+          [name]: `file:${tarball}`,
+          "@zealakit/ui-engine": `file:${engineTarball}`,
+          ...peers,
+        },
         devDependencies: {
           vite: VITE,
           ...(id === "svelte" ? { "@sveltejs/vite-plugin-svelte": "^6.2.1" } : {}),
@@ -113,11 +117,10 @@ function checkFramework(id, peers, tarball, workDir) {
 }
 
 /**
- * A picker (plan 14 §4): an empty project with the framework, the matching adapter
- * tarball and Overlay from npm; every entry imports and builds. The adapter-only
- * checks above stay as they are: they prove the adapters work with no Overlay.
+ * A picker (plan 08-4): an empty project with the framework, the matching adapter tarball, the
+ * picker tarball and the engine; every entry imports and builds. No other component is installed.
  */
-function checkPicker(id, peers, adapterTarball, pickerTarball, workDir) {
+function checkPicker(id, peers, adapterTarball, pickerTarball, engineTarball, workDir) {
   const name = `@zealakit/chrono-picker-${id}`;
   const project = join(workDir, `picker-${id}`);
   mkdirSync(join(project, "src"), { recursive: true });
@@ -131,7 +134,7 @@ function checkPicker(id, peers, adapterTarball, pickerTarball, workDir) {
         dependencies: {
           [`@zealakit/chrono-${id}`]: `file:${adapterTarball}`,
           [name]: `file:${pickerTarball}`,
-          [`@zealakit/overlay-${id}`]: "^1.0.0",
+          "@zealakit/ui-engine": `file:${engineTarball}`,
           ...peers,
         },
         devDependencies: {
@@ -171,7 +174,7 @@ function checkPicker(id, peers, adapterTarball, pickerTarball, workDir) {
     `${imports}\nconsole.log([${list}].map((entry) => Object.keys(entry)));\n`,
   );
   run("npx", ["--no-install", "vite", "build", "--logLevel", "error"], project);
-  console.log(`${name}: ${specifiers.join(", ")} import and build with Overlay`);
+  console.log(`${name}: ${specifiers.join(", ")} import and build standalone`);
 }
 
 const pack = spawnSync("node", [join(root, "scripts", "pack-packages.mjs")], {
@@ -185,7 +188,16 @@ if (pack.status !== 0) {
 const tarballs = readdirSync(artifacts).filter((file) => file.endsWith(".tgz"));
 const workDir = mkdtempSync(join(tmpdir(), "chrono-standalone-"));
 let failed = false;
+
+/** The engine is not published (engine D23), so the empty projects install a packed local build. */
+function packEngine(destination) {
+  run("pnpm", ["pack", "--pack-destination", destination], resolve(root, "..", "ui-engine"));
+  const file = readdirSync(destination).find((name) => name.startsWith("zealakit-ui-engine-"));
+  if (!file) throw new Error("packing @zealakit/ui-engine produced no tarball");
+  return join(destination, file);
+}
 try {
+  const engineTarball = packEngine(workDir);
   for (const [id, peers] of Object.entries(FRAMEWORKS)) {
     const file = tarballs.find((name) => name.startsWith(`zealakit-chrono-${id}-`));
     if (!file) {
@@ -194,7 +206,7 @@ try {
       continue;
     }
     try {
-      checkFramework(id, peers, join(artifacts, file), workDir);
+      checkFramework(id, peers, join(artifacts, file), engineTarball, workDir);
     } catch (error) {
       console.error(error instanceof Error ? error.message : String(error));
       failed = true;
@@ -209,7 +221,14 @@ try {
       continue;
     }
     try {
-      checkPicker(id, peers, join(artifacts, adapter), join(artifacts, picker), workDir);
+      checkPicker(
+        id,
+        peers,
+        join(artifacts, adapter),
+        join(artifacts, picker),
+        engineTarball,
+        workDir,
+      );
     } catch (error) {
       console.error(error instanceof Error ? error.message : String(error));
       failed = true;

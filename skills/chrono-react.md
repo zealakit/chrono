@@ -171,14 +171,14 @@ One `open`/`blocked` spec drives the calendar and every picker.
 - `availabilityBlocksInteraction` (default `true`) refuses selections and moves over closed time; the app still decides real availability.
 - Keep the spec a module constant or `useMemo`; compilation is cached per identity.
 
-## Ready-made picker (optional, needs Overlay)
+## Ready-made picker (optional)
 
-When the app already uses Overlay, `@zealakit/chrono-picker-react` joins a Chrono input, an Overlay popover and a Chrono panel. Install `@zealakit/chrono-react`, `@zealakit/overlay-react` and `@zealakit/chrono-picker-react`.
+`@zealakit/chrono-picker-react` joins a Chrono input and a Chrono panel in a popup built on `@zealakit/ui-engine`. Install `@zealakit/chrono-react`, `@zealakit/ui-engine` and `@zealakit/chrono-picker-react`.
 
 1. Compose `DatePicker.Root`, `.Input`, `.Trigger`, `.Content` (its `Panel` is the default child), for example `<DatePicker.Root value={value} onValueChange={setValue}>`. The root shares the value and open state; `Alt+ArrowDown` on the field opens the popup, a pick commits and closes it, and focus returns to what opened it.
 2. Pickers exist for date, time and date-time, each with a range variant (`DateRangePicker`, `TimePicker`, ...).
 3. `onOpenChange(open, reason)` reports `trigger`, `input-key`, `outside-press`, `escape` or `commit`.
-4. For another popup library, compose the Chrono input and panel yourself (see the popup recipes above). Core and the adapters never import Overlay.
+4. For another popup library, compose the Chrono input and panel yourself (see the popup recipes above). Core and the adapters contain no popup code.
 
 ## Rules
 

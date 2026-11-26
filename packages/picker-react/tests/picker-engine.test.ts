@@ -1,8 +1,20 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, test } from "node:test";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
-import { createElement as h, type ComponentType } from "react";
-import { Dialog, DialogContent, DialogTrigger } from "@zealakit/overlay-react";
+import {
+  createElement as h,
+  type ComponentType,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import {
+  createFocusScope,
+  createLayer,
+  type FocusScopeHandle,
+  type LayerHandle,
+} from "@zealakit/ui-engine";
 import { DatePicker } from "../dist/index.js";
 import { resetDom } from "./support/dom.ts";
 
@@ -33,15 +45,67 @@ const picker = (inputProps: Record<string, unknown> = {}) =>
     { ...base },
     h(part(DatePicker.Input), { "data-testid": "input", ...inputProps }),
     h(part(DatePicker.Trigger), { "data-testid": "trigger" }, "Open"),
-    h(
-      part(DatePicker.Content),
-      { portal: false, "data-testid": "content" },
-      h(part(DatePicker.Panel)),
-    ),
+    h(part(DatePicker.Content), { "data-testid": "content" }, h(part(DatePicker.Panel))),
   );
 const content = () => document.querySelector<HTMLElement>('[data-testid="content"]');
 const trigger = () => document.querySelector<HTMLElement>('[data-testid="trigger"]');
 const isOpen = () => content()?.getAttribute("data-state") === "open";
+
+/** A modal Dialog host built from ui-engine primitives (X36: no overlay). */
+function EngineDialog({ children }: { children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    const content = contentRef.current;
+    if (!content) return;
+    let layer: LayerHandle | null = createLayer({
+      element: content,
+      modal: true,
+      inside: triggerRef.current ? [triggerRef.current] : [],
+      dismiss: { escapeKey: true, outsidePress: true },
+      onDismiss: () => setOpen(false),
+    });
+    const scope: FocusScopeHandle | null = createFocusScope({
+      container: content,
+      trap: true,
+      initialFocus: "first",
+      returnFocus: false,
+      layer,
+    });
+    scope.activate();
+    return () => {
+      scope.deactivate({ returnFocus: false });
+      layer?.release();
+      layer = null;
+    };
+  }, [open]);
+  return h(
+    "div",
+    null,
+    h(
+      "button",
+      {
+        type: "button",
+        "data-testid": "dialog-trigger",
+        ref: triggerRef,
+        onClick: () => setOpen(true),
+      },
+      "Open dialog",
+    ),
+    h(
+      "div",
+      {
+        "data-testid": "dialog-content",
+        hidden: !open,
+        ref: contentRef,
+        "data-state": open ? "open" : "closed",
+      },
+      open ? children : null,
+    ),
+  );
+}
 
 beforeEach(resetDom);
 afterEach(cleanup);
@@ -59,7 +123,7 @@ test("[CH-PICK-1] open, Escape closes and returns focus; an outside press closes
 
   fireEvent.click(need(trigger(), "trigger"));
   await wait();
-  fireEvent.pointerDown(document.body);
+  fireEvent.pointerDown(document.body, { isPrimary: true, button: 0, pointerType: "mouse" });
   await wait();
   assert.equal(isOpen(), false, "an outside press closes it");
 
@@ -67,7 +131,7 @@ test("[CH-PICK-1] open, Escape closes and returns focus; an outside press closes
   await wait();
   const segment = document.querySelector<HTMLElement>('[data-testid="input"] [data-chrono-part]');
   assert.ok(segment);
-  fireEvent.pointerDown(segment);
+  fireEvent.pointerDown(segment, { isPrimary: true, button: 0, pointerType: "mouse" });
   await wait();
   assert.equal(isOpen(), true, "a press on the field keeps it open (E4)");
 });
@@ -96,17 +160,14 @@ test("[CH-PICK-2] a text-mode input handles Escape itself and keeps the popover 
 });
 
 test("[CH-PICK-4] inside an Overlay Dialog: the first Escape closes the picker, the second the Dialog; a press inside the Dialog closes only the picker", async () => {
-  const result = render(
-    h(
-      Dialog,
-      null,
-      h(DialogTrigger, { "data-testid": "dialog-trigger" }, "Open dialog"),
-      h(DialogContent, { "data-testid": "dialog-content" }, picker()),
-    ),
-  );
+  const result = render(h(EngineDialog, null, picker()));
   fireEvent.click(result.getByTestId("dialog-trigger"));
   await wait(60);
-  assert.ok(result.queryByTestId("dialog-content"), "the Dialog opens");
+  assert.equal(
+    result.queryByTestId("dialog-content")?.getAttribute("data-state"),
+    "open",
+    "the Dialog opens",
+  );
 
   fireEvent.click(need(trigger(), "trigger"));
   await wait();
@@ -115,20 +176,36 @@ test("[CH-PICK-4] inside an Overlay Dialog: the first Escape closes the picker, 
   fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
   await wait(60);
   assert.equal(isOpen(), false, "the first Escape closes the picker");
-  assert.ok(result.queryByTestId("dialog-content"), "the Dialog is still open");
+  assert.equal(
+    result.queryByTestId("dialog-content")?.getAttribute("data-state"),
+    "open",
+    "the Dialog is still open",
+  );
 
   fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
   await wait(60);
-  assert.equal(result.queryByTestId("dialog-content"), null, "the second Escape closes the Dialog");
+  assert.equal(
+    result.queryByTestId("dialog-content")?.getAttribute("data-state"),
+    "closed",
+    "the second Escape closes the Dialog",
+  );
 
   fireEvent.click(result.getByTestId("dialog-trigger"));
   await wait(60);
   fireEvent.click(need(trigger(), "trigger"));
   await wait();
-  fireEvent.pointerDown(result.getByTestId("dialog-content"));
+  fireEvent.pointerDown(result.getByTestId("dialog-content"), {
+    isPrimary: true,
+    button: 0,
+    pointerType: "mouse",
+  });
   await wait(60);
   assert.equal(isOpen(), false, "the press closes only the picker");
-  assert.ok(result.queryByTestId("dialog-content"), "the Dialog stays open");
+  assert.equal(
+    result.queryByTestId("dialog-content")?.getAttribute("data-state"),
+    "open",
+    "the Dialog stays open",
+  );
 });
 
 test("[CH-PICK-6] Escape while an IME composition is active does not close the picker (E2, synthetic)", async () => {
@@ -171,4 +248,84 @@ test("[CH-PICK-5] a picker hosts no calendar drag surface (item 5 does not apply
     0,
     "the picker renders read-only panels, not the draggable Calendar",
   );
+});
+
+const escapeFromPage = () => fireEvent.keyDown(document.body, { key: "Escape" });
+const pressOutside = () =>
+  document.body.dispatchEvent(
+    new window.PointerEvent("pointerdown", {
+      bubbles: true,
+      cancelable: true,
+      pointerType: "mouse",
+      button: 0,
+      isPrimary: true,
+    }),
+  );
+
+function ControlledPicker({ accept, reports }: { accept: boolean; reports: string[] }) {
+  const [open, setOpen] = useState(true);
+  return h(
+    part(DatePicker.Root),
+    {
+      ...base,
+      open,
+      onOpenChange: (next: boolean, reason: string) => {
+        reports.push(`${next}:${reason}`);
+        if (accept) setOpen(next);
+      },
+    },
+    h(part(DatePicker.Input), { "data-testid": "input" }),
+    h(part(DatePicker.Trigger), { "data-testid": "trigger" }, "Open"),
+    h(part(DatePicker.Content), { "data-testid": "content" }, h(part(DatePicker.Panel))),
+  );
+}
+
+test("[CH-PICK-1] a controlled picker the app keeps open reports every dismissal and stays intact", async () => {
+  const reports: string[] = [];
+  render(h(ControlledPicker, { accept: false, reports }));
+  await wait();
+  const intact = (when: string): void => {
+    assert.equal(isOpen(), true, `${when}: data-state stays open`);
+    assert.equal(content()?.hasAttribute("data-closed"), false, `${when}: no data-closed`);
+    assert.equal(trigger()?.getAttribute("aria-expanded"), "true", `${when}: expanded`);
+  };
+  for (const [index, dismiss] of [
+    escapeFromPage,
+    escapeFromPage,
+    pressOutside,
+    escapeFromPage,
+  ].entries()) {
+    await act(async () => {
+      dismiss();
+    });
+    await wait();
+    assert.equal(reports.length, index + 1, `dismissal ${index + 1} is reported`);
+    intact(`after dismissal ${index + 1}`);
+  }
+  assert.deepEqual(reports, [
+    "false:escape",
+    "false:escape",
+    "false:outside-press",
+    "false:escape",
+  ]);
+});
+
+test("[CH-PICK-1] a controlled picker the app closes unmounts, and can open and dismiss again", async () => {
+  const reports: string[] = [];
+  render(h(ControlledPicker, { accept: true, reports }));
+  await wait();
+  await act(async () => {
+    escapeFromPage();
+  });
+  await wait();
+  assert.equal(content(), null, "the panel is gone");
+  fireEvent.click(need(trigger(), "trigger"));
+  await wait();
+  assert.equal(isOpen(), true);
+  await act(async () => {
+    pressOutside();
+  });
+  await wait();
+  assert.equal(content(), null);
+  assert.deepEqual(reports, ["false:escape", "true:trigger", "false:outside-press"]);
 });

@@ -11,17 +11,17 @@ The picker ships no CSS and sets no visual styles. Parts render your own element
 Pre-1.0: the API may change between minor versions.
 
 > **Note**
-> This package is optional. It combines `@zealakit/chrono-vue` and `@zealakit/overlay-vue`, and is the only Chrono package that works with Overlay. Core and the four adapters never depend on Overlay.
+> This package is optional. It composes `@zealakit/chrono-vue` with the engine's floating primitive; no other Chrono component is required.
 >
 > Chrono is not a full UI library or design system. For another popup library, compose a Chrono input and panel yourself.
 
 ## Install
 
 ```bash
-npm install @zealakit/chrono-vue @zealakit/overlay-vue @zealakit/chrono-picker-vue @zealakit/ui-engine
+npm install @zealakit/chrono-vue @zealakit/chrono-picker-vue @zealakit/ui-engine
 ```
 
-Peer dependencies: `@zealakit/chrono-vue`, `@zealakit/overlay-vue`, `vue`. Both peers are required; the app chooses their versions and shares one copy with its own popovers and dialogs.
+Peer dependencies: `@zealakit/chrono-vue`, `@zealakit/ui-engine`, `vue`. The peers are required; the app chooses their versions. Generated ids use the engine `createId` format (`zealakit-picker-N`).
 
 The adapters and Overlay peer-depend on `@zealakit/ui-engine`; a picker app installs it once at a version that satisfies both (Overlay's engine release or newer).
 

@@ -238,40 +238,6 @@ importers:
         specifier: ^7.1.12
         version: 7.3.8(@types/node@24.19.2)
 
-  examples/react-overlay:
-    dependencies:
-      '@zealakit/chrono-picker-react':
-        specifier: workspace:*
-        version: link:../../packages/picker-react
-      '@zealakit/chrono-react':
-        specifier: workspace:*
-        version: link:../../packages/react
-      react:
-        specifier: ^19.2.0
-        version: 19.3.1
-      react-dom:
-        specifier: ^19.2.0
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: ^19.2.2
-        version: 19.3.0
-      '@types/react-dom':
-        specifier: ^19.2.2
-        version: 19.3.0(@types/react@19.3.0)
-      '@vitejs/plugin-react':
-        specifier: ^5.0.4
-        version: 5.2.0(vite@7.3.8(@types/node@24.19.2))
-      '@zealakit/overlay-react':
-        specifier: link:../../../overlay/packages/react
-        version: link:../../../overlay/packages/react
-      typescript:
-        specifier: ^6.0.3
-        version: 6.0.3
-      vite:
-        specifier: ^7.1.12
-        version: 7.3.8(@types/node@24.19.2)
-
   examples/svelte:
     dependencies:
       '@zealakit/chrono-svelte':
@@ -294,62 +260,12 @@ importers:
         specifier: ^7.1.12
         version: 7.3.8(@types/node@24.19.2)
 
-  examples/svelte-overlay:
-    dependencies:
-      '@zealakit/chrono-picker-svelte':
-        specifier: workspace:*
-        version: link:../../packages/picker-svelte
-      '@zealakit/chrono-svelte':
-        specifier: workspace:*
-        version: link:../../packages/svelte
-      svelte:
-        specifier: ^5.41.0
-        version: 5.57.3
-    devDependencies:
-      '@sveltejs/vite-plugin-svelte':
-        specifier: ^6.2.1
-        version: 6.2.4(svelte@5.57.3)(vite@7.3.8(@types/node@24.19.2))
-      '@zealakit/overlay-svelte':
-        specifier: link:../../../overlay/packages/svelte
-        version: link:../../../overlay/packages/svelte
-      svelte-check:
-        specifier: ^4.3.3
-        version: 4.7.8(picomatch@4.0.7)(svelte@5.57.3)(typescript@6.0.3)
-      typescript:
-        specifier: ^6.0.3
-        version: 6.0.3
-      vite:
-        specifier: ^7.1.12
-        version: 7.3.8(@types/node@24.19.2)
-
   examples/vanilla:
     dependencies:
       '@zealakit/chrono-vanilla':
         specifier: workspace:*
         version: link:../../packages/vanilla
     devDependencies:
-      '@zealakit/overlay-vanilla':
-        specifier: link:../../../overlay/packages/vanilla
-        version: link:../../../overlay/packages/vanilla
-      typescript:
-        specifier: ^6.0.3
-        version: 6.0.3
-      vite:
-        specifier: ^7.1.12
-        version: 7.3.8(@types/node@24.19.2)
-
-  examples/vanilla-overlay:
-    dependencies:
-      '@zealakit/chrono-picker-vanilla':
-        specifier: workspace:*
-        version: link:../../packages/picker-vanilla
-      '@zealakit/chrono-vanilla':
-        specifier: workspace:*
-        version: link:../../packages/vanilla
-    devDependencies:
-      '@zealakit/overlay-vanilla':
-        specifier: link:../../../overlay/packages/vanilla
-        version: link:../../../overlay/packages/vanilla
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
@@ -369,34 +285,6 @@ importers:
       '@vitejs/plugin-vue':
         specifier: ^6.0.1
         version: 6.0.11(vite@7.3.8(@types/node@24.19.2))(vue@3.5.45(typescript@6.0.3))
-      typescript:
-        specifier: ^6.0.3
-        version: 6.0.3
-      vite:
-        specifier: ^7.1.12
-        version: 7.3.8(@types/node@24.19.2)
-      vue-tsc:
-        specifier: ^3.1.1
-        version: 3.3.14(typescript@6.0.3)
-
-  examples/vue-overlay:
-    dependencies:
-      '@zealakit/chrono-picker-vue':
-        specifier: workspace:*
-        version: link:../../packages/picker-vue
-      '@zealakit/chrono-vue':
-        specifier: workspace:*
-        version: link:../../packages/vue
-      vue:
-        specifier: ^3.5.22
-        version: 3.5.45(typescript@6.0.3)
-    devDependencies:
-      '@vitejs/plugin-vue':
-        specifier: ^6.0.1
-        version: 6.0.11(vite@7.3.8(@types/node@24.19.2))(vue@3.5.45(typescript@6.0.3))
-      '@zealakit/overlay-vue':
-        specifier: link:../../../overlay/packages/vue
-        version: link:../../../overlay/packages/vue
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
@@ -430,9 +318,9 @@ importers:
       '@zealakit/chrono-react':
         specifier: workspace:^
         version: link:../react
-      '@zealakit/overlay-react':
-        specifier: link:../../../overlay/packages/react
-        version: link:../../../overlay/packages/react
+      '@zealakit/ui-engine':
+        specifier: link:../../../ui-engine
+        version: link:../../../ui-engine
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
@@ -451,9 +339,9 @@ importers:
       '@zealakit/chrono-svelte':
         specifier: workspace:^
         version: link:../svelte
-      '@zealakit/overlay-svelte':
-        specifier: link:../../../overlay/packages/svelte
-        version: link:../../../overlay/packages/svelte
+      '@zealakit/ui-engine':
+        specifier: link:../../../ui-engine
+        version: link:../../../ui-engine
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
@@ -469,9 +357,9 @@ importers:
       '@zealakit/chrono-vanilla':
         specifier: workspace:^
         version: link:../vanilla
-      '@zealakit/overlay-vanilla':
-        specifier: link:../../../overlay/packages/vanilla
-        version: link:../../../overlay/packages/vanilla
+      '@zealakit/ui-engine':
+        specifier: link:../../../ui-engine
+        version: link:../../../ui-engine
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
@@ -484,9 +372,9 @@ importers:
       '@zealakit/chrono-vue':
         specifier: workspace:^
         version: link:../vue
-      '@zealakit/overlay-vue':
-        specifier: link:../../../overlay/packages/vue
-        version: link:../../../overlay/packages/vue
+      '@zealakit/ui-engine':
+        specifier: link:../../../ui-engine
+        version: link:../../../ui-engine
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4

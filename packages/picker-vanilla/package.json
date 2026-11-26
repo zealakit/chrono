@@ -54,12 +54,12 @@
   },
   "devDependencies": {
     "@zealakit/chrono-vanilla": "workspace:^",
-    "@zealakit/overlay-vanilla": "link:../../../overlay/packages/vanilla",
+    "@zealakit/ui-engine": "link:../../../ui-engine",
     "happy-dom": "^21.0.4"
   },
   "peerDependencies": {
     "@zealakit/chrono-vanilla": "workspace:^",
-    "@zealakit/overlay-vanilla": "^1.0.0"
+    "@zealakit/ui-engine": "^1.0.0-beta.1"
   },
   "engines": {
     "node": ">=20"

@@ -1,4 +1,9 @@
-import { Popover, PopoverContent, PopoverTrigger } from "@zealakit/overlay-vue";
+import {
+  createFloating,
+  resolvePortalTarget,
+  type FloatingHandle,
+} from "@zealakit/ui-engine/floating";
+import type { Placement } from "@zealakit/ui-engine/position";
 import {
   type Component,
   type InjectionKey,
@@ -10,12 +15,14 @@ import {
   mergeProps,
   nextTick,
   onBeforeUnmount,
+  onUpdated,
   provide,
   ref,
+  Teleport,
+  useId,
   watch,
 } from "vue";
 
-/** Why a picker opened or closed (plan 14 P9, P11, P13). */
 export type PickerOpenChangeReason =
   | "trigger"
   | "input-key"
@@ -23,7 +30,6 @@ export type PickerOpenChangeReason =
   | "escape"
   | "commit";
 
-/** Options the root passes to both the input and the panel. */
 const SHARED_KEYS = ["locale", "timeZone", "min", "max", "disabled", "readOnly", "now"] as const;
 
 type PickerState = {
@@ -36,15 +42,17 @@ type PickerState = {
   anchor: Ref<HTMLElement | null>;
   trigger: Ref<HTMLElement | null>;
   content: Ref<HTMLElement | null>;
+  contentId: string;
+  triggerId: string;
+  mounted: Ref<boolean>;
+  setMounted: (mounted: boolean) => void;
 };
 
 const PickerKey: InjectionKey<PickerState> = Symbol("chrono-picker");
 
 function usePicker(part: string): PickerState {
   const state = inject(PickerKey, null);
-  if (!state) {
-    throw new Error(`[chrono-picker-vue] <${part}> must be used inside the picker Root.`);
-  }
+  if (!state) throw new Error(`[chrono-picker-vue] <${part}> must be used inside the picker Root.`);
   return state;
 }
 
@@ -53,30 +61,15 @@ const elementOf = (instance: unknown): HTMLElement | null => {
   return node instanceof HTMLElement ? node : null;
 };
 
-export type PickerConfig = {
-  Input: Component;
-  Panel: Component;
-  /** The popup's accessible name (plan 14 P12). */
-  label: string;
-};
+export type PickerConfig = { Input: Component; Panel: Component; label: string };
 
-/**
- * One compound picker (plan 14 P8). State lives in the root; the parts read it.
- * Overlay's Popover supplies layering and the trigger; outside press and Escape
- * are decided here because the Input sits outside Overlay's trigger (O1).
- * Positioning props (`placement`, `offset`, `portal` …) go on the Root and are
- * forwarded to the Popover; the popup is positioned against the trigger.
- */
 export function createPicker(config: PickerConfig) {
   const Root = defineComponent({
     name: "PickerRoot",
     inheritAttrs: false,
     props: {
       value: { type: Object as PropType<unknown> },
-      defaultValue: {
-        type: null as unknown as PropType<unknown>,
-        default: undefined,
-      },
+      defaultValue: { type: null as unknown as PropType<unknown>, default: undefined },
       open: { type: Boolean, default: undefined },
       defaultOpen: { type: Boolean, default: false },
       locale: String,
@@ -110,6 +103,13 @@ export function createPicker(config: PickerConfig) {
       const anchor = ref<HTMLElement | null>(null);
       const trigger = ref<HTMLElement | null>(null);
       const content = ref<HTMLElement | null>(null);
+      const uid = useId();
+      const contentId = `${uid}-content`;
+      const triggerId = `${contentId}-trigger`;
+      const mounted = ref(open.value);
+      watch(open, (isOpen) => {
+        if (isOpen) mounted.value = true;
+      });
       let opener: HTMLElement | null = null;
 
       const setValue = (next: unknown): void => {
@@ -117,14 +117,16 @@ export function createPicker(config: PickerConfig) {
         emit("update:value", next);
       };
       const setOpen = (next: boolean, reason: PickerOpenChangeReason): void => {
-        // Compare with the state as it is now: `open` follows it one watcher later,
-        // and Overlay repeats a request in between (after its own Escape handling).
         if (next === (props.open ?? innerOpen.value)) return;
         if (next) {
           const active = document.activeElement;
           opener = reason === "input-key" && active instanceof HTMLElement ? active : trigger.value;
+          mounted.value = true;
         }
-        if (props.open === undefined) innerOpen.value = next;
+        if (props.open === undefined) {
+          innerOpen.value = next;
+          open.value = next;
+        }
         emit("update:open", next);
         emit("openChange", next, reason);
         if (!next && (reason === "commit" || reason === "escape")) {
@@ -139,25 +141,6 @@ export function createPicker(config: PickerConfig) {
         setOpen(false, "commit");
       };
 
-      const onPress = (event: PointerEvent): void => {
-        const target = event.target as Node | null;
-        if (!target) return;
-        const inside = [content.value, anchor.value, trigger.value].some((el) =>
-          el?.contains(target),
-        );
-        if (!inside) setOpen(false, "outside-press");
-      };
-      watch(
-        open,
-        (isOpen, _previous, onCleanup) => {
-          if (!isOpen || typeof document === "undefined") return;
-          document.addEventListener("pointerdown", onPress, true);
-          onCleanup(() => document.removeEventListener("pointerdown", onPress, true));
-        },
-        { immediate: true, flush: "post" },
-      );
-      onBeforeUnmount(() => document.removeEventListener("pointerdown", onPress, true));
-
       provide(PickerKey, {
         value,
         setValue,
@@ -166,32 +149,19 @@ export function createPicker(config: PickerConfig) {
         setOpen,
         shared: () => {
           const picked: Record<string, unknown> = {};
-          for (const key of SHARED_KEYS) {
-            if (props[key] !== undefined) picked[key] = props[key];
-          }
+          for (const key of SHARED_KEYS) if (props[key] !== undefined) picked[key] = props[key];
           return picked;
         },
         anchor,
         trigger,
         content,
+        contentId,
+        triggerId,
+        mounted,
+        setMounted: (next) => (mounted.value = next),
       });
 
-      return () =>
-        h(
-          Popover,
-          mergeProps(attrs, {
-            open: open.value,
-            dismissOnOutsidePress: false,
-            dismissOnEscape: true,
-            initialFocus: false,
-            restoreFocus: false,
-            // `openChange`, not `update:open`: only it says why Overlay is closing.
-            // Overlay Vue passes the engine's "escape-key" through.
-            onOpenChange: (next: boolean, reason?: string) =>
-              setOpen(next, reason === "escape" || reason === "escape-key" ? "escape" : "trigger"),
-          }),
-          { default: () => slots.default?.() },
-        );
+      return () => h("div", mergeProps({ "data-picker-root": "" }, attrs), slots.default?.());
     },
   });
 
@@ -214,14 +184,6 @@ export function createPicker(config: PickerConfig) {
               if (event.altKey && event.key === "ArrowDown") {
                 event.preventDefault();
                 picker.setOpen(true, "input-key");
-              } else if (
-                event.key === "Escape" &&
-                !event.isComposing &&
-                event.keyCode !== 229 &&
-                picker.open.value
-              ) {
-                event.preventDefault();
-                picker.setOpen(false, "escape");
               }
             },
           }),
@@ -237,12 +199,31 @@ export function createPicker(config: PickerConfig) {
       const picker = usePicker("Trigger");
       return () =>
         h(
-          PopoverTrigger,
-          mergeProps({ "aria-haspopup": "dialog", "aria-label": config.label }, attrs, {
-            ref: (instance: unknown) => {
-              picker.trigger.value = elementOf(instance);
+          "button",
+          mergeProps(
+            {
+              type: "button",
+              "aria-haspopup": "dialog",
+              "aria-label": config.label,
+              "aria-expanded": picker.open.value,
+              "aria-controls": picker.open.value ? picker.contentId : undefined,
+              "data-state": picker.open.value ? "open" : "closed",
+              id: picker.triggerId,
             },
-          }),
+            attrs,
+            {
+              ref: (instance: unknown) => {
+                picker.trigger.value = elementOf(instance);
+              },
+              onClick: (event: MouseEvent) => {
+                if (event.defaultPrevented) return;
+                picker.setOpen(!picker.open.value, "trigger");
+              },
+              onKeydown: () => {
+                // The engine layer owns Escape (X36 rule).
+              },
+            },
+          ),
           slots,
         );
     },
@@ -271,32 +252,176 @@ export function createPicker(config: PickerConfig) {
     inheritAttrs: false,
     setup(_props, { attrs, slots }) {
       const picker = usePicker("Content");
-      return () =>
-        h(
-          PopoverContent,
-          mergeProps({ role: "dialog", "aria-label": config.label }, attrs, {
+      let floating: FloatingHandle | null = null;
+      // `attrs` is read on every use, never captured: these props may change at any time.
+      const options = () => ({
+        side: (attrs.side as "top" | "right" | "bottom" | "left" | undefined) ?? "bottom",
+        align: (attrs.align as "start" | "center" | "end" | undefined) ?? "start",
+        sideOffset: attrs.sideOffset as number | undefined,
+        alignOffset: attrs.alignOffset as number | undefined,
+        portal: attrs.portal as boolean | Element | null | undefined,
+      });
+      // What the live floating handle was built from.
+      let built: { element: HTMLElement; key: string } | null = null;
+      const keyOf = (): string => {
+        const { side, align, sideOffset, alignOffset } = options();
+        return `${side} ${align} ${sideOffset} ${alignOffset}`;
+      };
+
+      const cleanup = (): void => {
+        floating?.destroy();
+        floating = null;
+        built = null;
+      };
+      const create = (): void => {
+        if (floating) return;
+        const content = picker.content.value;
+        const trigger = picker.trigger.value;
+        if (!content || !trigger) return;
+        const { side, align, sideOffset, alignOffset } = options();
+        built = { element: content, key: keyOf() };
+        floating = createFloating({
+          anchor: trigger,
+          floating: content,
+          placement: (align === "center" ? side : `${side}-${align}`) as Placement,
+          // Always passed: the picker's default gap is 0, the engine's is 4.
+          offset: {
+            ...(sideOffset === undefined ? {} : { mainAxis: sideOffset }),
+            ...(alignOffset === undefined ? {} : { alignmentAxis: alignOffset }),
+          },
+          portal: null,
+          inside: picker.anchor.value ? [picker.anchor.value] : [],
+          strategy: "absolute",
+          onOpenChange: (next, reason) => {
+            if (next || reason === "programmatic") return;
+            const mapped =
+              reason === "escape-key"
+                ? "escape"
+                : reason === "outside-press"
+                  ? "outside-press"
+                  : "trigger";
+            picker.setOpen(false, mapped);
+            // Vue updates the DOM after the callback, while the engine already waits for the
+            // exit. Report, let the closed state render, restore the layer, then close again so
+            // the exit is awaited with the updated DOM.
+            void nextTick().then(() => {
+              if (picker.open.value) {
+                floating?.open();
+                return;
+              }
+              floating?.open();
+              void nextTick().then(() => {
+                void floating?.close().then(() => {
+                  if (!picker.open.value) picker.setMounted(false);
+                });
+              });
+            });
+          },
+        });
+        if (picker.open.value) floating.open();
+      };
+
+      watch(
+        () => picker.mounted.value,
+        (mounted) => {
+          cleanup();
+          if (mounted) void nextTick().then(create);
+        },
+        { immediate: true },
+      );
+      watch(
+        () => picker.open.value,
+        (isOpen) => {
+          if (isOpen) {
+            mountedWatch();
+            floating?.open();
+            syncPlacement();
+            return;
+          }
+          if (floating?.isOpen) {
+            const content = picker.content.value;
+            if (content) {
+              content.dataset["state"] = "closed";
+              delete content.dataset["open"];
+              content.dataset["closed"] = "";
+            }
+            void floating.close().then(() => {
+              if (!picker.open.value) picker.setMounted(false);
+            });
+          }
+        },
+        { flush: "post" },
+      );
+      const mountedWatch = (): void => {
+        if (!floating) create();
+      };
+      const syncPlacement = (): void => {
+        const content = picker.content.value;
+        if (!content) return;
+        const sideValue = content.dataset["side"] ?? options().side;
+        const alignValue = content.dataset["align"] ?? options().align;
+        content.dataset["placement"] =
+          alignValue === undefined || alignValue === "center"
+            ? sideValue
+            : `${sideValue}-${alignValue}`;
+      };
+      onBeforeUnmount(cleanup);
+      // A changed prop re-renders the panel; rebuild the positioning if it no longer matches.
+      onUpdated(() => {
+        const content = picker.content.value;
+        if (!built || !content) return;
+        if (built.element === content && built.key === keyOf()) return;
+        cleanup();
+        create();
+        syncPlacement();
+      });
+
+      return () => {
+        if (!picker.mounted.value) return null;
+        const {
+          side: _s,
+          align: _a,
+          sideOffset: _so,
+          alignOffset: _ao,
+          portal: _p,
+          style,
+          ...rest
+        } = attrs;
+        void _s;
+        void _a;
+        void _so;
+        void _ao;
+        const { portal } = options();
+        const target =
+          portal === false || portal === null
+            ? null
+            : portal instanceof Element
+              ? portal
+              : typeof document === "undefined" || picker.trigger.value === null
+                ? null
+                : resolvePortalTarget(picker.trigger.value);
+        const panel = h(
+          "div",
+          mergeProps(rest, {
+            role: "dialog",
+            "aria-label": config.label,
+            id: picker.contentId,
+            "data-state": picker.open.value ? "open" : "closed",
+            "data-open": picker.open.value ? "" : undefined,
+            "data-closed": picker.open.value ? undefined : "",
+            style: { position: "absolute", ...(style as Record<string, string> | undefined) },
             ref: (instance: unknown) => {
               picker.content.value = elementOf(instance);
             },
-            onKeydown: (event: KeyboardEvent) => {
-              // The panel consumes Escape while a range preview is active (P13).
-              if (
-                event.key === "Escape" &&
-                !event.isComposing &&
-                event.keyCode !== 229 &&
-                !event.defaultPrevented
-              ) {
-                event.preventDefault();
-                picker.setOpen(false, "escape");
-              }
+            onKeydown: () => {
+              // Escape and outside press are the engine layer's job (X36 rule).
             },
           }),
-          {
-            // Overlay keeps the popup mounted while closed; the panel mounts on open so
-            // `autoFocus` runs each time it opens.
-            default: () => (picker.open.value ? (slots.default?.() ?? h(Panel)) : null),
-          },
+          slots.default?.(),
         );
+        // Always a Teleport, disabled for in place: switching never recreates the panel.
+        return h(Teleport, { to: target ?? "body", disabled: target === null }, [panel]);
+      };
     },
   });
 

@@ -1,7 +1,7 @@
 {
   "name": "@zealakit/chrono-picker-react",
   "version": "1.0.0-beta.1",
-  "description": "Ready-made date, time and date-time pickers for React: Chrono inputs and panels in an Overlay popover.",
+  "description": "Ready-made date, time and date-time pickers for React: Chrono inputs and panels positioned by the Zealakit engine.",
   "keywords": [
     "chrono",
     "datepicker",
@@ -57,14 +57,14 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@zealakit/chrono-react": "workspace:^",
-    "@zealakit/overlay-react": "link:../../../overlay/packages/react",
+    "@zealakit/ui-engine": "link:../../../ui-engine",
     "happy-dom": "^21.0.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "peerDependencies": {
     "@zealakit/chrono-react": "workspace:^",
-    "@zealakit/overlay-react": "^1.0.0",
+    "@zealakit/ui-engine": "^1.0.0-beta.1",
     "react": "^18.0.0 || ^19.0.0",
     "react-dom": "^18.0.0 || ^19.0.0"
   },

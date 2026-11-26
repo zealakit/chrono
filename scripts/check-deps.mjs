@@ -35,9 +35,9 @@ const INTERNAL_PEER = "1.0.0-beta.1";
 const BUNDLES_ENGINE = ["vanilla", "react", "vue", "svelte"];
 const TEST_TOOLING = ["happy-dom"];
 
-/** Picker packages (plan 14 §4): no dependencies; the Chrono adapter and Overlay are peers. */
+/** Picker packages (08-4): no dependencies; the Chrono adapter and the engine are peers. */
 function picker(framework, peers, devTooling) {
-  const pair = [`@zealakit/chrono-${framework}`, `@zealakit/overlay-${framework}`];
+  const pair = [`@zealakit/chrono-${framework}`, ENGINE];
   return {
     dependencies: [],
     peerDependencies: [...pair, ...peers],
@@ -104,19 +104,9 @@ const ALLOW = {
 
 const DENY = [
   {
-    test: (name, id, field) =>
-      name.startsWith("@zealakit/overlay") &&
-      !(id.startsWith("picker-") && (field === "peerDependencies" || field === "devDependencies")),
-    reason:
-      "core and the four adapters never depend on Overlay; a picker may list it only as a peer or devDependency (plan 14 P5)",
-  },
-  {
-    test: (name, id) =>
-      name.startsWith("@zealakit/") &&
-      name !== ENGINE &&
-      !name.startsWith("@zealakit/chrono-") &&
-      !(id.startsWith("picker-") && name === `@zealakit/overlay-${id.slice(7)}`),
-    reason: "no other Zealakit package may be a dependency",
+    test: (name) =>
+      name.startsWith("@zealakit/") && name !== ENGINE && !name.startsWith("@zealakit/chrono-"),
+    reason: "no other component package may be a dependency (X36)",
   },
   { test: (name) => name.startsWith("@radix-ui/"), reason: "UI library" },
   { test: (name) => name.startsWith("@base-ui"), reason: "UI library" },
@@ -228,9 +218,9 @@ export function checkDeps(root) {
         `${where} peerDependencies.${ENGINE}: "${peer}" is not "${expectedPeer}" (X23${importsInternal ? ", imports /internal through bundled Core" : ""})`,
       );
     }
-    if (id.startsWith("picker-") && peer !== undefined) {
+    if (id.startsWith("picker-") && peer === undefined) {
       errors.push(
-        `${where} peerDependencies.${ENGINE}: a picker does not import the engine; only overlay declares it`,
+        `${where} peerDependencies.${ENGINE}: a picker imports the engine, so it declares the peer (08-4)`,
       );
     }
   }
@@ -245,20 +235,8 @@ export function checkDeps(root) {
         if (!match) continue;
         // The unpublished engine is linked during development (engine D23).
         if (name === ENGINE && field === "devDependencies") continue;
-        // X3: an example app or the matching picker package may link the local
-        // Overlay pilot instead of npm overlay-*.
-        const overlayPilot = /^@zealakit\/overlay-(\w+)$/.exec(name);
-        const pickerId = /^packages\/(picker-(\w+))\/package\.json$/.exec(where);
-        const isPickerFor = pickerId !== null && pickerId[2] === overlayPilot?.[1];
-        if (
-          overlayPilot &&
-          field === "devDependencies" &&
-          (where.startsWith("examples") || isPickerFor) &&
-          resolve(dirname(path), match[2]) ===
-            resolve(root, "..", "overlay", "packages", overlayPilot[1])
-        ) {
-          continue;
-        }
+        // X36: no component repo link, including an example app.
+
         const target = resolve(dirname(path), match[2]);
         if (target !== root && !target.startsWith(root + sep)) {
           errors.push(

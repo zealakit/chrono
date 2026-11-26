@@ -202,11 +202,11 @@ test("dist is checked too (compiled JavaScript)", () => {
   );
 });
 
-test("a picker may import its adapter, its Overlay and its framework, never core or another picker", () => {
+test("a picker may import its adapter, the public engine entries and its framework, never core or another picker", () => {
   const ok = run({
     ...base,
     "picker-react/src/index.ts":
-      'import { DatePanel } from "@zealakit/chrono-react/date";\nimport { Popover } from "@zealakit/overlay-react";\nimport { useState } from "react";\nexport * from "./a.js";\n',
+      'import { DatePanel } from "@zealakit/chrono-react/date";\nimport { createFloating } from "@zealakit/ui-engine/floating";\nimport type { Placement } from "@zealakit/ui-engine/position";\nimport { useState } from "react";\nexport * from "./a.js";\n',
     "picker-react/src/a.ts": "export const a = 1;\n",
   });
   assert.deepEqual(
@@ -216,7 +216,7 @@ test("a picker may import its adapter, its Overlay and its framework, never core
   const bad = run({
     ...base,
     "picker-react/src/index.ts":
-      'import type { PlainDate } from "@zealakit/chrono-core/foundation";\nimport { x } from "@zealakit/chrono-picker-vue";\nimport { y } from "@zealakit/overlay-vue";\n',
+      'import type { PlainDate } from "@zealakit/chrono-core/foundation";\nimport { x } from "@zealakit/chrono-picker-vue";\nimport { y } from "@zealakit/over\x6cay-vue";\n',
   });
   assert.equal(bad.filter((line) => line.includes("picker-react")).length, 3);
 });

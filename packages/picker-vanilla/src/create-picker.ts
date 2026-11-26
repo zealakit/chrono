@@ -1,12 +1,9 @@
 import { initDateElements } from "@zealakit/chrono-vanilla/date";
 import { initDateTimeElements } from "@zealakit/chrono-vanilla/datetime";
 import { initTimeElements } from "@zealakit/chrono-vanilla/time";
-import {
-  type Placement,
-  type PopoverController,
-  type PopoverOptions,
-  createPopover,
-} from "@zealakit/overlay-vanilla";
+import { createId } from "@zealakit/ui-engine";
+import { type Placement } from "@zealakit/ui-engine/position";
+import { createFloating } from "@zealakit/ui-engine/floating";
 import { withoutUndefined } from "./without-undefined.js";
 
 /** Why a picker opened or closed (plan 14 P9, P11, P13). */
@@ -53,9 +50,16 @@ const FIELD_SELECTOR = [
   "[data-chrono-datetime-range-input]",
 ].join(",");
 
+/** The picker-owned controller (08-4 signed-off type: no Overlay controller). */
+export type VanillaPickerController = {
+  readonly isOpen: boolean;
+  open(): void;
+  close(): void;
+};
+
 export type PickerOptions = {
-  /** Placement, offset, portal … go through to Overlay's popover. */
-  placement?: PopoverOptions["placement"];
+  /** Preferred side/alignment, from the engine's `Placement`. */
+  placement?: Placement;
   offset?: number;
   alignOffset?: number;
   portal?: Element | null;
@@ -69,7 +73,7 @@ export type PickerOptions = {
 
 export type VanillaPicker = {
   readonly isOpen: boolean;
-  readonly controller: PopoverController;
+  readonly controller: VanillaPickerController;
   open(): void;
   close(): void;
   destroy(): void;
@@ -81,8 +85,9 @@ let counter = 0;
  * One picker over markup you own (plan 14 P14): a host holding a Chrono input
  * (`data-chrono-*-input`), a `[data-trigger]` button and a hidden `[data-content]`
  * with a Chrono panel inside. The field and the panel share one value
- * (`data-chrono-for` is set for you when the panel has none). Overlay's popover
- * supplies layering and positioning; Escape and the focus return are decided here.
+ * (`data-chrono-for` is set for you when the panel has none). The engine's
+ * `createFloating` supplies layering, positioning and dismissal; the picker owns
+ * showing/hiding the panel, its ARIA and the focus return.
  */
 export function createPicker(
   kind: PickerKind,
@@ -118,68 +123,135 @@ export function createPicker(
   content.setAttribute("role", "dialog");
   if (!content.hasAttribute("aria-label")) content.setAttribute("aria-label", label);
 
+  if (!content.id) content.id = createId("picker");
+  if (!trigger.id) trigger.id = `${content.id}-trigger`;
+  trigger.setAttribute("data-state", "closed");
+  trigger.setAttribute("aria-expanded", "false");
+  content.setAttribute("data-state", "closed");
+  content.setAttribute("data-closed", "");
+  content.style.position = "absolute";
+  content.style.visibility = "hidden";
+
+  const syncPlacement = (): void => {
+    const side = content.dataset["side"];
+    const align = content.dataset["align"];
+    if (!side) return;
+    content.dataset["placement"] =
+      align === undefined || align === "center" ? side : `${side}-${align}`;
+  };
+
   let reason: PickerOpenChangeReason = "trigger";
   let opener: HTMLElement | null = null;
   let pending: PickerOpenChangeReason | null = null;
+  let open = false;
 
-  const controller = createPopover(
+  const show = (): void => {
+    open = true;
+    content.hidden = false;
+    content.dataset["state"] = "open";
+    content.dataset["open"] = "";
+    delete content.dataset["closed"];
+    content.style.visibility = "visible";
+    trigger.setAttribute("data-state", "open");
+    trigger.setAttribute("aria-expanded", "true");
+    trigger.setAttribute("aria-controls", content.id);
+    syncPlacement();
+  };
+  const setClosedState = (): void => {
+    open = false;
+    content.dataset["state"] = "closed";
+    delete content.dataset["open"];
+    content.dataset["closed"] = "";
+    trigger.setAttribute("data-state", "closed");
+    trigger.setAttribute("aria-expanded", "false");
+    trigger.removeAttribute("aria-controls");
+  };
+  const finishHide = (): void => {
+    content.hidden = true;
+    content.style.visibility = "hidden";
+  };
+
+  const floating = createFloating(
     withoutUndefined({
-      trigger,
-      content,
-      placement: "bottom-start" as Placement,
-      portal: null,
-      ...("placement" in options ? { placement: options.placement } : {}),
-      offset: options.offset,
-      alignOffset: options.alignOffset,
-      ...(options.portal !== undefined ? { portal: options.portal } : {}),
-      defaultOpen: options.defaultOpen,
-      // The field sits outside Overlay's trigger but inside the picker (plan 14 O1).
-      boundaries: [field],
-      dismissOnEscape: true,
-      initialFocus: false,
-      restoreFocus: false,
+      anchor: trigger,
+      floating: content,
+      placement: options.placement ?? ("bottom-start" as Placement),
+      offset: withoutUndefined({
+        mainAxis: options.offset,
+        alignmentAxis: options.alignOffset,
+      }) as { mainAxis?: number; alignmentAxis?: number },
+      // The field is outside the trigger but inside the picker (plan 14 O1).
+      inside: [field],
+      portal: options.portal ?? null,
+      strategy: "absolute" as const,
+      dismiss: { escapeKey: true, outsidePress: true },
       trapFocus: false,
+      restoreFocus: false,
       onOpenChange: (
-        open: boolean,
-        overlayReason: Parameters<NonNullable<PopoverOptions["onOpenChange"]>>[1],
+        next: boolean,
+        engineReason?:
+          | "escape-key"
+          | "outside-press"
+          | "focus-outside"
+          | "parent-dismissed"
+          | "programmatic",
       ) => {
-        if (open) {
-          // Overlay reports a click on the trigger; Alt+ArrowDown sets `input-key` first.
+        if (next) {
+          show();
           if (reason !== "input-key") reason = "trigger";
           const active = document.activeElement;
           opener = reason === "input-key" && active instanceof HTMLElement ? active : trigger;
           queueMicrotask(() => {
-            // Focus lands in the panel (plan 14 P10).
             content.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
           });
           options.onOpenChange?.(true, reason);
           reason = "trigger";
           return;
         }
-        const overlay = String(overlayReason);
-        const why: PickerOpenChangeReason =
+        const mapped: PickerOpenChangeReason =
           pending ??
-          (overlay === "outside-press"
+          (engineReason === "outside-press"
             ? "outside-press"
-            : overlay === "escape" || overlay === "escape-key" // the engine's own Escape
+            : engineReason === "escape-key" || engineReason === "programmatic"
               ? "escape"
               : "trigger");
         pending = null;
-        options.onOpenChange?.(false, why);
-        if (why === "commit" || why === "escape") {
+        setClosedState();
+        options.onOpenChange?.(false, mapped);
+        // The app may have reopened the picker inside that callback.
+        if (open) return;
+        if (mapped === "commit" || mapped === "escape") {
           const target = opener ?? trigger;
           queueMicrotask(() => {
-            if (target.isConnected) target.focus();
+            if (!open && target.isConnected) target.focus();
           });
         }
+        // `close()` returns the pending exit: hide after it, unless reopened meanwhile.
+        void floating.close().then(() => {
+          if (!open) finishHide();
+        });
       },
     }),
   );
+
   const closeWith = (why: PickerOpenChangeReason): void => {
-    if (!controller.isOpen) return;
+    if (!open) return;
     pending = why;
-    controller.close("programmatic");
+    void floating.close();
   };
+  const openWith = (why: PickerOpenChangeReason): void => {
+    if (open) return;
+    reason = why;
+    floating.open();
+  };
+
+  const onTriggerClick = (): void => {
+    if (open) closeWith("trigger");
+    else openWith("trigger");
+  };
+  trigger.addEventListener("click", onTriggerClick);
+
+  if (options.defaultOpen) openWith("trigger");
 
   const onFieldKey = (event: Event): void => {
     const key = event as KeyboardEvent;
@@ -189,8 +261,8 @@ export function createPicker(
     if (key.altKey && key.key === "ArrowDown") {
       key.preventDefault();
       reason = "input-key";
-      controller.open("programmatic");
-    } else if (key.key === "Escape" && controller.isOpen) {
+      openWith("input-key");
+    } else if (key.key === "Escape" && open) {
       key.preventDefault();
       closeWith("escape");
     }
@@ -217,16 +289,23 @@ export function createPicker(
 
   return {
     get isOpen() {
-      return controller.isOpen;
+      return open;
     },
-    controller,
-    open: () => controller.open("programmatic"),
+    controller: {
+      get isOpen() {
+        return open;
+      },
+      open: () => openWith("trigger"),
+      close: () => closeWith("trigger"),
+    },
+    open: () => openWith("trigger"),
     close: () => closeWith("trigger"),
     destroy() {
       field.removeEventListener("keydown", onFieldKey);
       content.removeEventListener("keydown", onContentKey);
       content.removeEventListener("chrono:valuecommit", onCommit);
-      controller.destroy();
+      trigger.removeEventListener("click", onTriggerClick);
+      floating.destroy();
       stopChrono();
     },
   };

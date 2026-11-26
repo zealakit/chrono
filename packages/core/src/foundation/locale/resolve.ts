@@ -1,8 +1,14 @@
 /** Internal: locale resolution and a lazy `Intl.DateTimeFormat` cache (plan 03 §3.2). */
 const formatters = new Map<string, Intl.DateTimeFormat>();
 
+// Both caches are filled on first use, never at import. A drag asks on every frame, once per
+// cell label, and building an `Intl` object each time was most of the cost of a frame.
+let runtime: string | undefined;
+const canonical = new Map<string, string>();
+
 function runtimeLocale(): string {
-  return new Intl.DateTimeFormat().resolvedOptions().locale;
+  runtime ??= new Intl.DateTimeFormat().resolvedOptions().locale;
+  return runtime;
 }
 
 /**
@@ -13,7 +19,12 @@ export function resolveLocale(locale?: string): string {
   if (locale === undefined || locale === "") {
     return runtimeLocale();
   }
-  return Intl.getCanonicalLocales(locale)[0] ?? runtimeLocale();
+  let resolved = canonical.get(locale);
+  if (resolved === undefined) {
+    resolved = Intl.getCanonicalLocales(locale)[0] ?? runtimeLocale();
+    canonical.set(locale, resolved);
+  }
+  return resolved;
 }
 
 /** Cached formatter. Always Gregorian: Chrono has no other calendars in v1. */

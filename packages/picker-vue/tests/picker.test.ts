@@ -6,7 +6,7 @@ import { DatePicker, DateRangePicker, DateTimePicker, TimePicker } from "../dist
 import { resetDom } from "./support/dom.ts";
 
 const NOW = Date.UTC(2026, 10, 17, 12);
-const base = { locale: "en-US", timeZone: "UTC", now: NOW, portal: false };
+const base = { locale: "en-US", timeZone: "UTC", now: NOW };
 const wait = async (ms = 30) => {
   await new Promise((r) => setTimeout(r, ms));
   await nextTick();
@@ -45,6 +45,8 @@ const press = (el: Element, type: string) =>
     new (window as never as { PointerEvent: typeof PointerEvent }).PointerEvent(type, {
       bubbles: true,
       button: 0,
+      isPrimary: true,
+      pointerType: "mouse",
     }),
   );
 

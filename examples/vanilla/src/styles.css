@@ -465,17 +465,3 @@ td {
   user-select: none;
   -webkit-user-select: none;
 }
-
-.overlay-demo {
-  margin-top: 2rem;
-}
-
-#overlay-content {
-  position: absolute;
-  z-index: 20;
-  padding: 0.75rem;
-  border: 1px solid var(--line, #d4d4d8);
-  border-radius: 0.75rem;
-  background: var(--panel, #fff);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
-}

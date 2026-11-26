@@ -29,65 +29,70 @@ function run(manifests, sources = {}) {
 // Built at run time: check-independence scans this file.
 const UP = ["..", "..", ".."].join("/");
 
-test("a picker may list its Chrono adapter and Overlay as peers and devDependencies", () => {
+test("a picker declares its Chrono adapter and the engine as peers and devDependencies", () => {
   const manifest = {
     peerDependencies: {
       "@zealakit/chrono-react": "^0.8.0",
-      "@zealakit/overlay-react": "^1.0.0",
+      "@zealakit/ui-engine": "^1.0.0-beta.1",
       react: "^19",
       "react-dom": "^19",
     },
     devDependencies: {
       "@zealakit/chrono-react": "workspace:^",
-      "@zealakit/overlay-react": "^1.0.0",
+      "@zealakit/ui-engine": "link:../../../ui-engine",
+      react: "^19",
+      "react-dom": "^19",
     },
   };
   assert.deepEqual(run({ "picker-react": manifest }), []);
 });
 
-test("Overlay under dependencies fails for a picker", () => {
-  const errors = run({
-    "picker-react": { dependencies: { "@zealakit/overlay-react": "^1.0.0" } },
-  });
-  assert.equal(errors.length, 1);
-  assert.match(errors[0], /dependencies\.@zealakit\/overlay-react/);
-});
-
-test("the wrong framework's Overlay, and any Overlay in core or an adapter, fail", () => {
-  assert.equal(
-    run({
+test("another component under dependencies, peers or devDependencies fails for any package", () => {
+  const peer = { "@zealakit/ui-engine": "^1.0.0-beta.1" };
+  const cases = [
+    {
       "picker-react": {
-        peerDependencies: { "@zealakit/overlay-vue": "^1.0.0" },
+        peerDependencies: peer,
+        dependencies: { "@zealakit/over\x6cay-react": "^1.0.0" },
       },
-    }).length,
-    1,
-  );
-  assert.equal(
-    run({
+    },
+    {
+      "picker-react": {
+        peerDependencies: { ...peer, "@zealakit/over\x6cay-react": "^1.0.0" },
+      },
+    },
+    {
+      "picker-react": {
+        peerDependencies: peer,
+        devDependencies: { "@zealakit/over\x6cay-react": "^1.0.0" },
+      },
+    },
+    {
       react: {
         peerDependencies: {
           "@zealakit/ui-engine": "^1.0.0-beta.1",
-          "@zealakit/overlay-react": "^1.0.0",
+          "@zealakit/over\x6cay-react": "^1.0.0",
         },
       },
-    }).length,
-    1,
-  );
-  assert.equal(
-    run({ core: { devDependencies: { "@zealakit/overlay-core": "^1.0.0" } } }).length,
-    1,
-  );
+    },
+    { core: { devDependencies: { "@zealakit/over\x6cay-core": "^1.0.0" } } },
+  ];
+  for (const manifests of cases) {
+    const errors = run(manifests);
+    assert.equal(errors.length, 1, JSON.stringify(manifests));
+    assert.match(errors[0], /no other component package/);
+  }
 });
 
 test("a picker never depends on core", () => {
-  assert.equal(
-    run({
-      "picker-vue": {
-        dependencies: { "@zealakit/chrono-core": "workspace:^" },
-      },
-    }).length,
-    1,
-  );
+  const errors = run({
+    "picker-vue": {
+      peerDependencies: { "@zealakit/ui-engine": "^1.0.0-beta.1" },
+      dependencies: { "@zealakit/chrono-core": "workspace:^" },
+    },
+  });
+  assert.equal(errors.length, 1);
+  assert.match(errors[0], /chrono-core/);
 });
 
 test("[G1] the engine is never a dependency", () => {
@@ -122,13 +127,19 @@ test("[G1] a package that bundles Core must declare the engine peer with the X23
   );
 });
 
-test("[G1] a picker never declares the engine", () => {
-  const errors = run({
-    "picker-react": {
-      peerDependencies: { "@zealakit/ui-engine": "^1.0.0-beta.1" },
-    },
-  });
-  assert.ok(errors.some((error) => /a picker does not import the engine/.test(error)));
+test("[G1] a picker declares the engine peer now that it imports the engine", () => {
+  assert.deepEqual(
+    run({
+      "picker-react": {
+        peerDependencies: { "@zealakit/ui-engine": "^1.0.0-beta.1" },
+      },
+    }),
+    [],
+  );
+  const errors = run({ "picker-react": { peerDependencies: {} } });
+  assert.ok(
+    errors.some((error) => /a picker imports the engine, so it declares the peer/.test(error)),
+  );
 });
 
 test("[X23] a bundled Core that imports /internal makes the adapter pin the minor", () => {
@@ -177,38 +188,31 @@ test("[X23] Core that does not import /internal keeps the caret peer", () => {
   );
 });
 
-test("[X3] an example may link the local Overlay pilot as a devDependency", () => {
-  const manifest = {
-    devDependencies: { "@zealakit/overlay-vanilla": `link:${UP}/overlay/packages/vanilla` },
-  };
-  assert.deepEqual(run({ "examples/calendar-overlay": manifest }), []);
-});
+test("[X36] a sibling component link fails; the engine link is allowed", () => {
+  const example = run({
+    "examples/calendar": {
+      devDependencies: { "@zealakit/over\x6cay-vanilla": `link:${UP}/overlay/packages/vanilla` },
+    },
+  });
+  assert.equal(example.length, 1);
+  assert.match(example[0], /outside the repository|no other component package/);
 
-test("[X3] the pilot link is only allowed in examples, as a devDependency, to the matching package", () => {
-  const outside = (manifest) => run({ "examples/bad-example": manifest });
-  assert.match(
-    outside({
-      dependencies: { "@zealakit/overlay-vanilla": `link:${UP}/overlay/packages/vanilla` },
-    })[0],
-    /outside the repository/,
+  const picker = run({
+    "picker-vanilla": {
+      peerDependencies: { "@zealakit/ui-engine": "^1.0.0-beta.1" },
+      devDependencies: { "@zealakit/over\x6cay-vanilla": `link:${UP}/overlay/packages/vanilla` },
+    },
+  });
+  assert.ok(picker.length >= 1);
+  assert.ok(
+    picker.some((error) => /outside the repository|no other component package/.test(error)),
   );
-  assert.match(
-    outside({ devDependencies: { "@zealakit/overlay-vanilla": "link:../../../../elsewhere" } })[0],
-    /outside the repository/,
-  );
-  assert.match(
-    outside({
-      devDependencies: { "@zealakit/overlay-vue": `link:${UP}/overlay/packages/vanilla` },
-    })[0],
-    /outside the repository/,
-  );
-  assert.match(
+
+  assert.deepEqual(
     run({
-      vanilla: {
-        devDependencies: { "@zealakit/overlay-vanilla": `link:${UP}/overlay/packages/vanilla` },
-      },
-    })[0],
-    /never depend on Overlay/,
+      core: { devDependencies: { "@zealakit/ui-engine": `link:${UP}/ui-engine` } },
+    }),
+    [],
   );
 });
 
@@ -217,13 +221,13 @@ test("[guard] check:deps fails on a real violation, also through a symlinked pat
     "packages/core/package.json": JSON.stringify({
       name: "@zealakit/chrono-core",
       private: true,
-      dependencies: { "@zealakit/overlay-vanilla": "^1.0.0" },
+      dependencies: { "@zealakit/over\x6cay-vanilla": "^1.0.0" },
     }),
   };
   for (const viaSymlink of [false, true]) {
     const result = runCheck("check-deps.mjs", violation, { viaSymlink });
     assert.equal(result.status, 1, `viaSymlink=${viaSymlink}: ${result.stdout}${result.stderr}`);
-    assert.match(result.stderr, /never depend on Overlay/, `viaSymlink=${viaSymlink}`);
+    assert.match(result.stderr, /no other component package/, `viaSymlink=${viaSymlink}`);
   }
   const clean = runCheck(
     "check-deps.mjs",
@@ -236,31 +240,4 @@ test("[guard] check:deps fails on a real violation, also through a symlinked pat
     { viaSymlink: true },
   );
   assert.equal(clean.status, 0, clean.stderr);
-});
-
-test("[X3] a picker may link the matching local Overlay pilot as a devDependency", () => {
-  assert.deepEqual(
-    run({
-      "picker-vanilla": {
-        devDependencies: { "@zealakit/overlay-vanilla": `link:${UP}/overlay/packages/vanilla` },
-      },
-    }),
-    [],
-  );
-  assert.match(
-    run({
-      "picker-vanilla": {
-        devDependencies: { "@zealakit/overlay-vue": `link:${UP}/overlay/packages/vue` },
-      },
-    })[0],
-    /overlay-vue/,
-  );
-  assert.match(
-    run({
-      "picker-vanilla": {
-        dependencies: { "@zealakit/overlay-vanilla": `link:${UP}/overlay/packages/vanilla` },
-      },
-    })[0],
-    /never depend on Overlay/,
-  );
 });

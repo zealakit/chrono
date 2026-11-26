@@ -26,6 +26,10 @@ export type PickerContext = {
   readonly open: boolean;
   setOpen(open: boolean, reason: PickerOpenChangeReason): void;
   readonly shared: Record<string, unknown>;
+  readonly contentId: string;
+  readonly triggerId: string;
+  readonly mounted: boolean;
+  setMounted(mounted: boolean): void;
 };
 
 export const PICKER_KEY = Symbol("chrono-picker");

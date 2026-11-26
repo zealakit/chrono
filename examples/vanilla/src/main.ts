@@ -9,7 +9,6 @@ import {
   recurrence,
   toPlainDate,
 } from "@zealakit/chrono-vanilla";
-import { createPopover } from "@zealakit/overlay-vanilla";
 import { renderCalendar, renderMini } from "./render";
 import "./styles.css";
 
@@ -305,36 +304,3 @@ renderCalendar(calendarRoot, calendar);
 renderMini(miniRoot, mini);
 syncMini();
 renderDialogs();
-
-/** Plan 08-2 NQ14: a second, editable calendar inside an Overlay pilot popover. */
-const overlayTrigger = document.getElementById("overlay-trigger");
-const overlayContent = document.getElementById("overlay-content");
-const overlayCalendarRoot = document.getElementById("overlay-calendar");
-if (overlayTrigger && overlayContent && overlayCalendarRoot) {
-  const popoverCalendar = createCalendar(overlayCalendarRoot, {
-    defaultDate: toPlainDate(new Date(), Intl.DateTimeFormat().resolvedOptions().timeZone),
-    views,
-    events,
-    editable: true,
-    selectable: true,
-    onEventChange: (proposal) => {
-      if (proposal.recurrence) return false;
-      events = events.map((event) =>
-        event.id === proposal.event.id
-          ? {
-              ...event,
-              start: isoValue(proposal.to.start as never),
-              end: isoValue(proposal.to.end as never),
-              allDay: proposal.to.allDay,
-            }
-          : event,
-      );
-      popoverCalendar.setOptions({ events });
-      calendar?.setOptions({ events });
-      return true;
-    },
-  });
-  popoverCalendar.subscribe(() => renderCalendar(overlayCalendarRoot, popoverCalendar));
-  renderCalendar(overlayCalendarRoot, popoverCalendar);
-  createPopover({ trigger: overlayTrigger, content: overlayContent });
-}

@@ -174,3 +174,111 @@ test("Escape pressed on the page closes the popup and reports escape", async () 
   assert.equal(isOpen(), false);
   assert.deepEqual(reasons, ["trigger", "escape"]);
 });
+
+test("[CH-PICK-1] mount: trigger and panel ids/ARIA/state, absolute panel, hidden visibility", () => {
+  date();
+  const triggerElement = trigger();
+  const contentElement = content();
+  assert.ok(triggerElement.id, "the trigger has an id");
+  assert.ok(contentElement.id, "the panel has an id");
+  assert.equal(triggerElement.getAttribute("aria-haspopup"), "dialog");
+  assert.equal(triggerElement.getAttribute("aria-expanded"), "false");
+  assert.equal(triggerElement.getAttribute("aria-controls"), null, "no controls while closed");
+  assert.equal(triggerElement.getAttribute("data-state"), "closed");
+  assert.equal(contentElement.getAttribute("data-state"), "closed");
+  assert.equal(contentElement.hasAttribute("data-closed"), true);
+  assert.equal(contentElement.hasAttribute("data-open"), false);
+  assert.equal(contentElement.style.position, "absolute");
+  assert.equal(contentElement.style.visibility, "hidden");
+});
+
+test("[CH-PICK-1] open: controls, data-open, placement and visible panel", async () => {
+  date();
+  click(trigger());
+  await wait();
+  const triggerElement = trigger();
+  const contentElement = content();
+  assert.equal(triggerElement.getAttribute("aria-expanded"), "true");
+  assert.equal(triggerElement.getAttribute("aria-controls"), contentElement.id);
+  assert.equal(triggerElement.getAttribute("data-state"), "open");
+  assert.equal(contentElement.getAttribute("data-state"), "open");
+  assert.equal(contentElement.hasAttribute("data-open"), true);
+  assert.equal(contentElement.hasAttribute("data-closed"), false);
+  assert.equal(contentElement.style.visibility, "visible");
+  assert.equal(contentElement.getAttribute("data-placement"), "bottom-start");
+});
+
+test("[CH-PICK-1] close by API, Escape and outside press: state closed before hidden", async () => {
+  const picker = date();
+  click(trigger());
+  await wait();
+  picker.close();
+  assert.equal(content().getAttribute("data-state"), "closed");
+  assert.equal(content().hasAttribute("data-closed"), true);
+  assert.equal(trigger().getAttribute("aria-expanded"), "false");
+  assert.equal(trigger().getAttribute("aria-controls"), null);
+  assert.equal(content().hasAttribute("hidden"), false, "hidden only after the exit");
+  await wait(80);
+  assert.equal(content().hasAttribute("hidden"), true, "hidden after the exit");
+  assert.equal(content().style.visibility, "hidden");
+
+  click(trigger());
+  await wait();
+  key(content(), { key: "Escape" });
+  await wait(80);
+  assert.equal(content().hasAttribute("hidden"), true);
+
+  click(trigger());
+  await wait();
+  pointer(document.body);
+  await wait(80);
+  assert.equal(content().hasAttribute("hidden"), true);
+  assert.equal(trigger().getAttribute("aria-expanded"), "false");
+});
+
+test("[CH-PICK-1] defaultOpen is open synchronously; reopen keeps one panel and restored state", async () => {
+  date({ defaultOpen: true });
+  assert.equal(isOpen(), true, "defaultOpen is open before a microtask");
+  const contentElement = content();
+  assert.equal(contentElement.style.visibility, "visible");
+  const picker = live[0];
+  picker.close();
+  await wait(80);
+  assert.equal(contentElement.hasAttribute("hidden"), true);
+  click(trigger());
+  await wait();
+  assert.equal(isOpen(), true);
+  assert.equal(contentElement.style.visibility, "visible");
+});
+
+test("[CH-PICK-1] portal moves the panel; offset/align positioning is still applied", async () => {
+  mountHost(markup("date", "data-chrono-date-input", "data-chrono-date-panel"));
+  const target = document.createElement("div");
+  target.id = "portal-target";
+  document.body.append(target);
+  const picker = createDatePicker(document.getElementById("host") as HTMLElement, {
+    portal: target,
+    offset: 10,
+    alignOffset: 5,
+  });
+  live.push(picker);
+  click(trigger());
+  await wait();
+  assert.equal(content().parentElement, target, "the panel portals into the chosen element");
+  assert.equal(content().style.position, "absolute");
+  assert.ok(content().style.left, "left is positioned");
+  assert.ok(content().style.top, "top is positioned");
+  assert.equal(content().getAttribute("data-side"), "bottom");
+  assert.equal(content().getAttribute("data-placement"), "bottom-start");
+});
+
+test("[CH-PICK-1] destroy removes listeners and leaves the panel closed", async () => {
+  const picker = date();
+  picker.destroy();
+  live.splice(live.indexOf(picker), 1);
+  assert.equal(trigger().getAttribute("aria-expanded"), "false");
+  assert.equal(content().hasAttribute("hidden"), true);
+  click(trigger());
+  await wait();
+  assert.equal(isOpen(), false, "a destroyed picker does not open");
+});

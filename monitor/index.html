@@ -1071,7 +1071,7 @@ If proposing a different target than the "Proposed target" column, say why.`;
 ## Context
 - Repository: zealakit-chrono — pnpm monorepo of headless calendar and date/time components (framework-agnostic core plus vanilla, React, Vue, and Svelte adapters).
 - Published packages: ${publishedPackageList()}.
-- Architecture: \`@zealakit/chrono-core\` is framework-independent; adapters depend on it with \`workspace:^\`. Core has zero runtime dependencies and must never gain a framework dependency; adapters depend only on core plus their framework peer and never on each other. No package may depend on a UI library (\`@zealakit/overlay-*\`, Radix, Base UI, ...); \`pnpm check:deps\` enforces the allowlist.
+- Architecture: \`@zealakit/chrono-core\` is framework-independent; adapters depend on it with \`workspace:^\`. Core has zero runtime dependencies and must never gain a framework dependency; adapters depend only on core plus their framework peer and never on each other. No package may depend on a UI library (\`another component package\`, Radix, Base UI, ...); \`pnpm check:deps\` enforces the allowlist.
 - Tooling stack to consider: TypeScript (tsc builds, ESM only, declaration output), oxlint/oxfmt, React/Vue/Svelte peers, a Next.js example workspace, Vite-based examples, and a Vanilla DOM controller with no framework runtime.
 - Scan time: ${generatedAt}
 - Monitor summary (unique deps): total ${summary.total ?? "—"}, outdated ${summary.outdated ?? "—"}, up to date ${summary.upToDate ?? "—"}, registry errors ${summary.errors ?? "—"}.
