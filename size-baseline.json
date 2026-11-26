@@ -1,6 +1,10 @@
 {
   "note": "gzip and raw bytes of each published entry (X31). Regenerate with --write.",
   "packages": {
+    "@zealakit/chrono-core": {
+      "gzip": 115501,
+      "raw": 520926
+    },
     "@zealakit/chrono-picker-react": {
       "gzip": 3164,
       "raw": 12461

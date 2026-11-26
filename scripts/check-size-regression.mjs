@@ -2,7 +2,8 @@
 /**
  * Size baseline and regression check (00-foundation-3 §5, X31, P6).
  *
- * Records the gzip and raw size of every published package's built output in
+ * Records the gzip and raw size of every published package's built output, and
+ * of Core (bundled into the adapters at pack time), in
  * `size-baseline.json`, and fails when an entry grows past **1 KB or 10 %** of
  * its gzip baseline, whichever is larger. Growth is reported, never blocked, at
  * publish time: `pnpm check` is where it fails, so a regression cannot land.
@@ -60,7 +61,9 @@ for (const name of readdirSync(packagesDir)) {
     continue;
   }
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-  if (manifest.private === true) {
+  // Core is private, but `pack:packages` bundles it into every adapter tarball,
+  // so its size ships even though no adapter's own `dist` contains it.
+  if (manifest.private === true && name !== "core") {
     continue;
   }
   const entry = path.join(packageDir, "dist", "index.js");
