@@ -45,7 +45,7 @@
     "lint:fix": "oxlint --fix",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "check": "pnpm build && pnpm typecheck && pnpm test && pnpm lint && pnpm format:check && pnpm check:deps && pnpm check:independence && pnpm check:domains && pnpm check:engine-usage && pnpm check:size",
+    "check": "pnpm build && pnpm typecheck && pnpm test && pnpm lint && pnpm format:check && pnpm check:deps && pnpm check:independence && pnpm check:domains && pnpm check:engine-usage && pnpm check:html-sinks && pnpm check:internal-leak && pnpm check:file-names && pnpm check:size",
     "clean": "pnpm -r exec rm -rf dist .next && rm -rf artifacts",
     "dev:vanilla": "pnpm --filter @zealakit/chrono-vanilla-example run dev",
     "dev:react": "pnpm --filter @zealakit/chrono-react-example run dev",
@@ -80,7 +80,11 @@
     "dev:vue-overlay": "pnpm --filter @zealakit/chrono-vue-overlay-example run dev",
     "dev:svelte-overlay": "pnpm --filter @zealakit/chrono-svelte-overlay-example run dev",
     "dev:vanilla-overlay": "pnpm --filter @zealakit/chrono-vanilla-overlay-example run dev",
-    "check:engine-usage": "node scripts/check-engine-usage.mjs"
+    "check:engine-usage": "node scripts/check-engine-usage.mjs",
+    "check:html-sinks": "node scripts/check-html-sinks.mjs",
+    "check:internal-leak": "node scripts/check-internal-leak.mjs",
+    "check:file-names": "node scripts/check-file-names.mjs",
+    "check:engine-peer": "node scripts/check-engine-usage.mjs"
   },
   "devDependencies": {
     "@types/node": "^24.19.0",
