@@ -22,6 +22,7 @@ import {
   watch,
 } from "vue";
 import { modifiersOf, toVueProps } from "../shared/to-vue-props.js";
+import { definedOptions } from "../shared/defined-options.js";
 
 type Props = Record<string, unknown>;
 
@@ -139,10 +140,10 @@ export function useTimeInput(
   options: MaybeRefOrGetter<TimeInputOptions> = {},
 ): TimeFieldComposable {
   const initial = toValue(options);
-  const controller = createTimeInputController({
+  const controller = createTimeInputController(definedOptions({
     ...initial,
     id: idOf(initial),
-  });
+  }));
   const state = shallowRef(controller.getState());
   const stop = controller.subscribe((next) => {
     state.value = next;
@@ -166,10 +167,10 @@ export function useTimeInput(
 /** Headless date range input: two fields in one group. */
 export function useTimeRangeInput(options: MaybeRefOrGetter<TimeRangeInputOptions> = {}) {
   const initial = toValue(options);
-  const controller = createTimeRangeInputController({
+  const controller = createTimeRangeInputController(definedOptions({
     ...initial,
     id: idOf(initial),
-  });
+  }));
   const state = shallowRef(controller.getState());
   const startState = shallowRef(state.value.start);
   const endState = shallowRef(state.value.end);

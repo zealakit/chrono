@@ -16,6 +16,7 @@ import {
 import { bindPanel as bindDatePanel } from "../date/bind-panel.js";
 import { bindPanel as bindTimePanel } from "../time/bind-panel.js";
 import { toVueProps } from "../shared/to-vue-props.js";
+import { definedOptions } from "../shared/defined-options.js";
 
 type Props = Record<string, unknown>;
 const idOf = (options: { id?: string }): string | undefined =>
@@ -24,10 +25,10 @@ const idOf = (options: { id?: string }): string | undefined =>
 /** Headless date-time panel for Vue: one controller composing a Date and a Time panel. */
 export function useDateTimePanel(options: MaybeRefOrGetter<DateTimePanelOptions> = {}) {
   const initial = toValue(options);
-  const controller = createDateTimePanelController({
+  const controller = createDateTimePanelController(definedOptions({
     ...initial,
     id: idOf(initial),
-  });
+  }));
   const state = shallowRef(controller.getState());
   const stop = controller.subscribe((next) => {
     state.value = next;
@@ -61,10 +62,10 @@ export type DateTimePanelComposable = ReturnType<typeof useDateTimePanel>;
 /** Headless date-time range panel: a date range panel and two time panels. */
 export function useDateTimeRangePanel(options: MaybeRefOrGetter<DateTimeRangePanelOptions> = {}) {
   const initial = toValue(options);
-  const controller = createDateTimeRangePanelController({
+  const controller = createDateTimeRangePanelController(definedOptions({
     ...initial,
     id: idOf(initial),
-  });
+  }));
   const state = shallowRef(controller.getState());
   const stop = controller.subscribe((next) => {
     state.value = next;

@@ -16,6 +16,7 @@ import {
   watch,
 } from "vue";
 import { modifiersOf, toVueProps } from "../shared/to-vue-props.js";
+import { definedOptions } from "../shared/defined-options.js";
 
 type Props = Record<string, unknown>;
 
@@ -23,7 +24,7 @@ type Props = Record<string, unknown>;
 export function useMiniCalendar(options: MaybeRefOrGetter<MiniCalendarOptions> = {}) {
   const initial = toValue(options);
   const id = initial.id ?? (getCurrentInstance() ? useId() : undefined);
-  const controller = createMiniCalendarController({ ...initial, id });
+  const controller = createMiniCalendarController(definedOptions({ ...initial, id }));
   const state = shallowRef(controller.getState());
   const rootRef = ref<HTMLElement | null>(null);
   /** Reading `state` inside a getter makes the part that calls it re-render when the state changes. */
