@@ -53,34 +53,40 @@ function mountIt(component: object, props: Record<string, unknown> = {}) {
 }
 
 test("[eOPT] Calendar and MiniCalendar render with explicit undefined options", () => {
-  const calendar = mount(ReferenceCalendar as never, {
-    props: {
-      options: {
-        ...base,
-        ...undefinedKeys,
-        defaultView: undefined,
-        onViewChange: undefined,
-        onDateChange: undefined,
+  const calendar = mount(
+    ReferenceCalendar as never,
+    {
+      props: {
+        options: {
+          ...base,
+          ...undefinedKeys,
+          defaultView: undefined,
+          onViewChange: undefined,
+          onDateChange: undefined,
+        },
       },
-    },
-    attachTo: document.body,
-  }) as VueWrapper;
+      attachTo: document.body,
+    } as never,
+  ) as VueWrapper;
   mounted.push(calendar);
   const calendarRoot = calendar.element as Element;
   assert.ok(calendarRoot.hasAttribute("data-chrono-calendar"), "calendar root rendered");
   assert.equal(calendarRoot.querySelectorAll('[data-chrono-key][tabindex="0"]').length > 0, true);
 
-  const mini = mount(ReferenceMini as never, {
-    props: {
-      options: {
-        ...base,
-        ...undefinedKeys,
-        defaultMonth: undefined,
-        onMonthChange: undefined,
+  const mini = mount(
+    ReferenceMini as never,
+    {
+      props: {
+        options: {
+          ...base,
+          ...undefinedKeys,
+          defaultMonth: undefined,
+          onMonthChange: undefined,
+        },
       },
-    },
-    attachTo: document.body,
-  }) as VueWrapper;
+      attachTo: document.body,
+    } as never,
+  ) as VueWrapper;
   mounted.push(mini);
   assert.ok((mini.element as Element).querySelector("[data-chrono-key]"), "mini rendered");
 });
