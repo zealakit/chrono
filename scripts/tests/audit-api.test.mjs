@@ -46,3 +46,16 @@ test("finds any in declaration files but not in comments", () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("[NQ4] audit:api reports a new name, also when run through a symlink", async () => {
+  const { runCheck } = await import("./support/run-check.mjs");
+  const files = {
+    "packages/core/src/a.ts": 'export const name = "data-not-recorded";\n',
+    "scripts/data/vocabulary.json": "[]\n",
+  };
+  for (const viaSymlink of [false, true]) {
+    const result = runCheck("audit-api.mjs", files, { viaSymlink });
+    assert.equal(result.status, 1, `viaSymlink=${viaSymlink}: ${result.stdout}`);
+    assert.match(result.stderr, /new name "data-not-recorded"/);
+  }
+});
