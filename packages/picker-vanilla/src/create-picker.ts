@@ -211,18 +211,8 @@ export function createPicker(
     options.onValueCommit?.(event as CustomEvent<{ value: unknown }>);
     closeWith("commit");
   };
-  /** E1/E2: Escape on the trigger closes the picker itself (the layer is escapeKey:false). */
-  const onTriggerKey = (event: Event): void => {
-    const key = event as KeyboardEvent;
-    if (key.defaultPrevented || key.isComposing || key.keyCode === 229) return;
-    if (key.key === "Escape" && controller.isOpen) {
-      key.preventDefault();
-      closeWith("escape");
-    }
-  };
   field.addEventListener("keydown", onFieldKey);
   content.addEventListener("keydown", onContentKey);
-  trigger.addEventListener("keydown", onTriggerKey);
   content.addEventListener("chrono:valuecommit", onCommit);
 
   return {
@@ -235,7 +225,6 @@ export function createPicker(
     destroy() {
       field.removeEventListener("keydown", onFieldKey);
       content.removeEventListener("keydown", onContentKey);
-      trigger.removeEventListener("keydown", onTriggerKey);
       content.removeEventListener("chrono:valuecommit", onCommit);
       controller.destroy();
       stopChrono();

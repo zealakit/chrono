@@ -243,13 +243,6 @@ export function createPicker(config: PickerConfig) {
             ref: (instance: unknown) => {
               picker.trigger.value = elementOf(instance);
             },
-            onKeydown: (event: KeyboardEvent) => {
-              if (event.isComposing || event.keyCode === 229) return;
-              if (event.key === "Escape" && picker.open.value) {
-                event.preventDefault();
-                picker.setOpen(false, "escape");
-              }
-            },
           }),
           slots,
         );
