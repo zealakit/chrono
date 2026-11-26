@@ -2,10 +2,12 @@ import { initDateElements } from "@zealakit/chrono-vanilla/date";
 import { initDateTimeElements } from "@zealakit/chrono-vanilla/datetime";
 import { initTimeElements } from "@zealakit/chrono-vanilla/time";
 import {
+  type Placement,
   type PopoverController,
   type PopoverOptions,
   createPopover,
 } from "@zealakit/overlay-vanilla";
+import { withoutUndefined } from "./without-undefined.js";
 
 /** Why a picker opened or closed (plan 14 P9, P11, P13). */
 export type PickerOpenChangeReason =
@@ -120,48 +122,53 @@ export function createPicker(
   let opener: HTMLElement | null = null;
   let pending: PickerOpenChangeReason | null = null;
 
-  const controller = createPopover({
-    trigger,
-    content,
-    placement: "bottom-start",
-    portal: null,
-    ...("placement" in options ? { placement: options.placement } : {}),
-    offset: options.offset,
-    alignOffset: options.alignOffset,
-    ...(options.portal !== undefined ? { portal: options.portal } : {}),
-    defaultOpen: options.defaultOpen,
-    // The field sits outside Overlay's trigger but inside the picker (plan 14 O1).
-    boundaries: [field],
-    dismissOnEscape: false,
-    initialFocus: false,
-    restoreFocus: false,
-    trapFocus: false,
-    onOpenChange: (open, overlayReason) => {
-      if (open) {
-        // Overlay reports a click on the trigger; Alt+ArrowDown sets `input-key` first.
-        if (reason !== "input-key") reason = "trigger";
-        const active = document.activeElement;
-        opener = reason === "input-key" && active instanceof HTMLElement ? active : trigger;
-        queueMicrotask(() => {
-          // Focus lands in the panel (plan 14 P10).
-          content.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
-        });
-        options.onOpenChange?.(true, reason);
-        reason = "trigger";
-        return;
-      }
-      const why: PickerOpenChangeReason =
-        pending ?? (String(overlayReason) === "outside-press" ? "outside-press" : "trigger");
-      pending = null;
-      options.onOpenChange?.(false, why);
-      if (why === "commit" || why === "escape") {
-        const target = opener ?? trigger;
-        queueMicrotask(() => {
-          if (target.isConnected) target.focus();
-        });
-      }
-    },
-  });
+  const controller = createPopover(
+    withoutUndefined({
+      trigger,
+      content,
+      placement: "bottom-start" as Placement,
+      portal: null,
+      ...("placement" in options ? { placement: options.placement } : {}),
+      offset: options.offset,
+      alignOffset: options.alignOffset,
+      ...(options.portal !== undefined ? { portal: options.portal } : {}),
+      defaultOpen: options.defaultOpen,
+      // The field sits outside Overlay's trigger but inside the picker (plan 14 O1).
+      boundaries: [field],
+      dismissOnEscape: false,
+      initialFocus: false,
+      restoreFocus: false,
+      trapFocus: false,
+      onOpenChange: (
+        open: boolean,
+        overlayReason: Parameters<NonNullable<PopoverOptions["onOpenChange"]>>[1],
+      ) => {
+        if (open) {
+          // Overlay reports a click on the trigger; Alt+ArrowDown sets `input-key` first.
+          if (reason !== "input-key") reason = "trigger";
+          const active = document.activeElement;
+          opener = reason === "input-key" && active instanceof HTMLElement ? active : trigger;
+          queueMicrotask(() => {
+            // Focus lands in the panel (plan 14 P10).
+            content.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
+          });
+          options.onOpenChange?.(true, reason);
+          reason = "trigger";
+          return;
+        }
+        const why: PickerOpenChangeReason =
+          pending ?? (String(overlayReason) === "outside-press" ? "outside-press" : "trigger");
+        pending = null;
+        options.onOpenChange?.(false, why);
+        if (why === "commit" || why === "escape") {
+          const target = opener ?? trigger;
+          queueMicrotask(() => {
+            if (target.isConnected) target.focus();
+          });
+        }
+      },
+    }),
+  );
   const closeWith = (why: PickerOpenChangeReason): void => {
     if (!controller.isOpen) return;
     pending = why;
@@ -247,13 +254,19 @@ export function initPickers(root: ParentNode = document): () => void {
       return value === null || value === "" ? undefined : Number(value);
     };
     pickers.push(
-      createPicker(kind as PickerKind, host, {
-        placement: (host.getAttribute("data-placement") ?? undefined) as PickerOptions["placement"],
-        offset: number("data-offset"),
-        alignOffset: number("data-align-offset"),
-        portal: portal === null || portal === "inline" ? undefined : document.querySelector(portal),
-        defaultOpen: host.hasAttribute("data-default-open"),
-      }),
+      createPicker(
+        kind as PickerKind,
+        host,
+        withoutUndefined({
+          placement: (host.getAttribute("data-placement") ??
+            undefined) as PickerOptions["placement"],
+          offset: number("data-offset"),
+          alignOffset: number("data-align-offset"),
+          portal:
+            portal === null || portal === "inline" ? undefined : document.querySelector(portal),
+          defaultOpen: host.hasAttribute("data-default-open"),
+        }),
+      ),
     );
   }
   return () => {
