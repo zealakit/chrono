@@ -131,9 +131,8 @@ export function createPicker(config: PickerConfig) {
         emit("openChange", next, reason);
         if (!next && (reason === "commit" || reason === "escape")) {
           const target = opener ?? trigger.value;
-          void nextTick(() => {
-            if (target?.isConnected) target.focus();
-          });
+          // After the panel's nextTick focus and Vue's flush.
+          setTimeout(() => target?.isConnected && target.focus(), 0);
         }
       };
       const commit = (next: unknown): void => {

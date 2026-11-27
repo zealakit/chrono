@@ -30,6 +30,8 @@ export type PickerContext = {
   readonly triggerId: string;
   readonly mounted: boolean;
   setMounted(mounted: boolean): void;
+  /** Restore focus to the opener after the panel unmounts (commit or Escape). */
+  restoreFocusAfterClose(): void;
 };
 
 export const PICKER_KEY = Symbol("chrono-picker");

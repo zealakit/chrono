@@ -51,6 +51,16 @@ let mounted = $state(isOpen);
 const controlled = untrack(() => open !== undefined);
 const canBind = onOpenChange === undefined;
 let opener: HTMLElement | null = null;
+// Focus restore must run after the panel's own post-commit focus update and
+// after the panel unmounts: restoring inside the close tick lets the panel's
+// cell focus win, and unmounting later drops focus to body.
+let restoreTarget: HTMLElement | null = null;
+
+function restoreFocusAfterClose(): void {
+  const target = restoreTarget;
+  restoreTarget = null;
+  if (target?.isConnected) target.focus();
+}
 
 $effect.pre(() => {
   if (value !== undefined) currentValue = value;
@@ -80,10 +90,9 @@ function setOpen(next: boolean, reason: PickerOpenChangeReason): void {
   }
   onOpenChange?.(next, reason);
   if (!next && (reason === "commit" || reason === "escape")) {
-    const target = opener;
-    void tick().then(() => {
-      if (target?.isConnected) target.focus();
-    });
+    restoreTarget = opener;
+    // No content mounted (closed before it rendered): restore directly.
+    if (!mounted) void tick().then(restoreFocusAfterClose);
   }
 }
 
@@ -128,6 +137,7 @@ const context: PickerContext = {
   setMounted(next: boolean) {
     mounted = next;
   },
+  restoreFocusAfterClose,
 };
 setContext(PICKER_KEY, context);
 </script>

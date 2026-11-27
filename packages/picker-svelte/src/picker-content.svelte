@@ -59,6 +59,10 @@ $effect(() => {
 function movePanel(): void {
   const node = contentElement;
   if (!node) return;
+  // Re-parenting a focused node blurs it; the panel may have focused its date
+  // cell on mount, so remember it and restore it after the move.
+  const active = document.activeElement;
+  const focusedInside = active instanceof HTMLElement && node.contains(active);
   if (originalParent === null && node.parentNode) {
     originalParent = node.parentNode;
     originalNext = node.nextSibling;
@@ -68,6 +72,9 @@ function movePanel(): void {
     if (node.parentNode !== target) target.appendChild(node);
   } else if (originalParent && node.parentNode !== originalParent) {
     originalParent.insertBefore(node, originalNext);
+  }
+  if (focusedInside && active.isConnected && document.activeElement !== active) {
+    active.focus({ preventScroll: true });
   }
 }
 
@@ -130,7 +137,10 @@ $effect(() => {
         instance.open();
         void tick().then(() => {
           void instance.close().then(() => {
-            if (!picker.open) picker.setMounted(false);
+            if (!picker.open) {
+              picker.setMounted(false);
+              void tick().then(() => picker.restoreFocusAfterClose());
+            }
           });
         });
       });
@@ -158,7 +168,10 @@ $effect(() => {
   contentElement.dataset["closed"] = "";
   void tick().then(() => {
     void floating?.close().then(() => {
-      if (!picker.open) picker.setMounted(false);
+      if (!picker.open) {
+        picker.setMounted(false);
+        void tick().then(() => picker.restoreFocusAfterClose());
+      }
     });
   });
 });
