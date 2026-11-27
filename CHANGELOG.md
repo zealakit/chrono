@@ -26,6 +26,9 @@ file records what changed while the branch runs against the local `@zealakit/ui-
 
 - Calendar dragging no longer produces long animation frames (the drag preview is reused instead of
   rebuilt on every frame).
+- The Vue and Svelte pickers return focus correctly: the Vue picker restores focus after the
+  panel's own post-commit focus update, and the Svelte picker keeps focus when its content moves to
+  the portal and restores it after the panel unmounts.
 
 ### Internal
 
