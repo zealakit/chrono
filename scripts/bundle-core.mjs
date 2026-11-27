@@ -147,8 +147,45 @@ function rewriteManifest(packageRoot, coreManifest) {
   } else {
     delete manifest.dependencies;
   }
+  // A published tarball must not carry workspace-only dev links (the engine link,
+  // the private core); consumers never install devDependencies.
+  delete manifest.devDependencies;
   writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
   return manifest;
+}
+
+/**
+ * Remove `devDependencies` from an already packed tarball. The pickers do not
+ * bundle Core, so they never reach `bundleCoreIntoTarball`, but they must still
+ * ship without the workspace-only dev links.
+ */
+export function stripDevDependencies(tarball) {
+  const outDir = dirname(tarball);
+  const staging = mkdtempSync(join(outDir, ".strip-dev-"));
+  try {
+    run("tar", ["-xzf", tarball, "-C", staging], ROOT);
+    const packageRoot = join(staging, "package");
+    const manifestPath = join(packageRoot, "package.json");
+    const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+    delete manifest.devDependencies;
+    writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+    rmSync(tarball);
+    const packedName = run(
+      "npm",
+      ["pack", packageRoot, "--ignore-scripts", "--pack-destination", outDir],
+      ROOT,
+    )
+      .split("\n")
+      .pop();
+    if (packedName !== basename(tarball)) {
+      throw new Error(
+        `Repacked tarball name changed: expected ${basename(tarball)}, got ${packedName}.`,
+      );
+    }
+    return tarball;
+  } finally {
+    rmSync(staging, { recursive: true, force: true });
+  }
 }
 
 /**

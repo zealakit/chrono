@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { mkdir, readdir, rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { bundleCoreIntoTarball } from "./bundle-core.mjs";
+import { bundleCoreIntoTarball, stripDevDependencies } from "./bundle-core.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const output = join(root, "artifacts");
@@ -35,7 +35,11 @@ for (const name of packages) {
 const tarballs = (await readdir(output)).filter((file) => file.endsWith(".tgz"));
 
 for (const file of tarballs) {
-  if (file.startsWith("zealakit-chrono-picker-")) continue;
+  if (file.startsWith("zealakit-chrono-picker-")) {
+    stripDevDependencies(join(output, file));
+    console.log(`stripped devDependencies from ${file}`);
+    continue;
+  }
   bundleCoreIntoTarball(join(output, file));
   console.log(`bundled Core into ${file}`);
 }
