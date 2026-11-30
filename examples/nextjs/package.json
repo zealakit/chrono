@@ -20,7 +20,7 @@
     "@types/node": "^24.19.0",
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.2",
-    "@zealakit/ui-engine": "link:../../../ui-engine",
+    "@zealakit/ui-engine": "^1.0.0-beta.1",
     "typescript": "^6.0.3"
   }
 }
