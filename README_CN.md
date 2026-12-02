@@ -7,7 +7,7 @@
 无样式（headless）的日历与日期/时间组件，用于在 Vanilla TypeScript、React、Vue 和 Svelte 中构建完全可定制的排程与日期选择体验。
 
 - **独立的领域** — Calendar、Date、Time 和 DateTime，每个都可单独使用。
-- **Core** — 内部共享的日期/时间逻辑内核，打包在每个适配器中，从不单独发布。
+- **Core (`@zealakit/chrono`)** — 与框架无关的共享日期/时间逻辑内核，发布在 npm 上，也可单独以无头（headless）方式使用。
 - **适配器** — 每个框架一个包，每个包都有根入口和每个领域的子路径。
 
 Chrono 是 UI 基础设施。它只提出变更，例如选中的范围或移动后的事件；它从不持久化、请求数据或应用业务规则，也不附带样式或主题。
@@ -21,7 +21,7 @@ Chrono 是 UI 基础设施。它只提出变更，例如选中的范围或移动
 
 | Package | Framework/Runtime | Documentation |
 | --- | --- | --- |
-| `@zealakit/chrono-core` | 内部内核（已打包，不在 npm 上） | [README](https://github.com/zealakit/chrono/blob/main/packages/core/README_CN.md) |
+| `@zealakit/chrono` | 与框架无关 — 1.0.0-beta.2 — Headless 日期/时间内核 | [README](https://github.com/zealakit/chrono/blob/main/packages/core/README_CN.md) |
 | `@zealakit/chrono-vanilla` | Vanilla JS / TS — 1.0.0-beta.2 — 日历视图与事件 | [README](https://github.com/zealakit/chrono/blob/main/packages/vanilla/README_CN.md) |
 | `@zealakit/chrono-react` | React 18 / 19 — 1.0.0-beta.2 — 日历视图与事件 | [README](https://github.com/zealakit/chrono/blob/main/packages/react/README_CN.md) |
 | `@zealakit/chrono-vue` | Vue 3.5+ — 1.0.0-beta.2 — 日历视图与事件 | [README](https://github.com/zealakit/chrono/blob/main/packages/vue/README_CN.md) |
@@ -31,21 +31,21 @@ Chrono 是 UI 基础设施。它只提出变更，例如选中的范围或移动
 | `@zealakit/chrono-picker-vue` | Vue 3.5+ — 1.0.0-beta.2 — 日期、时间和日期时间选择器 (可选，需要 @zealakit/ui-engine) | [README](https://github.com/zealakit/chrono/blob/main/packages/picker-vue/README_CN.md) |
 | `@zealakit/chrono-picker-svelte` | Svelte 5.20+ — 1.0.0-beta.2 — 日期、时间和日期时间选择器 (可选，需要 @zealakit/ui-engine) | [README](https://github.com/zealakit/chrono/blob/main/packages/picker-svelte/README_CN.md) |
 
-为所用框架安装一个适配器，并从根入口或 `/calendar` 这样的领域子路径导入。每个适配器都打包了 `@zealakit/chrono-core`；你从不需要直接安装 core。在 1.0 之前，API 可能在次版本之间变化。
+安装 `@zealakit/chrono`、所用框架的适配器以及 `@zealakit/ui-engine`（或仅安装 `@zealakit/chrono` 和 `@zealakit/ui-engine` 以无头方式使用）。在 1.0 之前，API 可能在次版本之间变化。
 
 ## Installation
 
 ```bash
-npm i @zealakit/chrono-vanilla
-npm i @zealakit/ui-engine   # peer
-npm i @zealakit/chrono-react
-npm i @zealakit/ui-engine   # peer
-npm i @zealakit/chrono-vue
-npm i @zealakit/ui-engine   # peer
-npm i @zealakit/chrono-svelte
-npm i @zealakit/ui-engine   # peer
+# Headless core only
+pnpm add @zealakit/chrono @zealakit/ui-engine
 
-# or yarn, pnpm, ...
+# With a framework adapter
+pnpm add @zealakit/chrono @zealakit/chrono-vanilla @zealakit/ui-engine
+pnpm add @zealakit/chrono @zealakit/chrono-react @zealakit/ui-engine
+pnpm add @zealakit/chrono @zealakit/chrono-vue @zealakit/ui-engine
+pnpm add @zealakit/chrono @zealakit/chrono-svelte @zealakit/ui-engine
+
+# or npm, yarn, ...
 ```
 
 所有适配器都将 `@zealakit/ui-engine` 作为 peer 依赖。可选的 picker 包还需要 Overlay（同样以该 engine 为 peer）；engine 只需安装一次。

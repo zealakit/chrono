@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { parseIsoDate } from "@zealakit/chrono-core/foundation";
+import { parseIsoDate } from "@zealakit/chrono/foundation";
 import { settle } from "./reference.ts";
 
 export const FIXTURE = fileURLToPath(

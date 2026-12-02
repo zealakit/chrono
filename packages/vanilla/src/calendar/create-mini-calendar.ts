@@ -3,8 +3,8 @@ import {
   type MiniCalendarOptions,
   type MiniCalendarState,
   createMiniCalendarController,
-} from "@zealakit/chrono-core/calendar";
-import { focusDateCell, syncRovingTabIndex } from "@zealakit/chrono-core/foundation";
+} from "@zealakit/chrono/calendar";
+import { focusDateCell, syncRovingTabIndex } from "@zealakit/chrono/foundation";
 import { actionOf, dateOf } from "./delegate.js";
 
 export type VanillaMiniCalendar = {

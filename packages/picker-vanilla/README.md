@@ -18,7 +18,7 @@ Pre-1.0: the API may change between minor versions.
 ## Install
 
 ```bash
-npm install @zealakit/chrono-vanilla @zealakit/chrono-picker-vanilla @zealakit/ui-engine
+pnpm add @zealakit/chrono @zealakit/chrono-vanilla @zealakit/chrono-picker-vanilla @zealakit/ui-engine
 ```
 
 Peer dependencies: `@zealakit/chrono-vanilla` and `@zealakit/ui-engine`. Both are required; the app chooses their versions.

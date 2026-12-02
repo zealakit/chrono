@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, test } from "node:test";
 import { cleanup, fireEvent, render } from "@testing-library/react";
-import { plainDate, plainDateTime, plainTime } from "@zealakit/chrono-core/foundation";
+import { plainDate, plainDateTime, plainTime } from "@zealakit/chrono/foundation";
 import { createElement as h } from "react";
 import { DatePanel, DatePanelGrid } from "../dist/date/index.js";
 import {

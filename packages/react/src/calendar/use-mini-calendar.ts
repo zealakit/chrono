@@ -4,8 +4,8 @@ import {
   type CalendarDay,
   type MiniCalendarOptions,
   createMiniCalendarController,
-} from "@zealakit/chrono-core/calendar";
-import { type WeekdayHeader, focusDateCell } from "@zealakit/chrono-core/foundation";
+} from "@zealakit/chrono/calendar";
+import { type WeekdayHeader, focusDateCell } from "@zealakit/chrono/foundation";
 import {
   type KeyboardEvent,
   type RefObject,

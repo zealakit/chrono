@@ -63,7 +63,7 @@ const options = $derived({
   timeZone,
   now,
   messages,
-  onValueChange: (next: import("@zealakit/chrono-core/time").TimeValue) => {
+  onValueChange: (next: import("@zealakit/chrono/time").TimeValue) => {
     value = next;
     onValueChange?.(next);
   },

@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { fireEvent } from "@testing-library/react";
-import { parseIsoDateTime } from "@zealakit/chrono-core/foundation";
+import { parseIsoDateTime } from "@zealakit/chrono/foundation";
 
 export const DATETIME_FIXTURE = fileURLToPath(
   new URL("../../../../tests/fixtures/datetime-parity.json", import.meta.url),

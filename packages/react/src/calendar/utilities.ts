@@ -11,7 +11,7 @@ export {
   normalizeEvents,
   applyEventLimit,
   getNowIndicator,
-} from "@zealakit/chrono-core/calendar";
+} from "@zealakit/chrono/calendar";
 export type {
   AgendaItem,
   AllDayRowSegment,
@@ -39,19 +39,19 @@ export type {
   TimeGridSegment,
   ViewDefinition,
   CalendarOptions,
-} from "@zealakit/chrono-core/calendar";
+} from "@zealakit/chrono/calendar";
 export {
   fromInclusiveEndDate,
   isSameDay,
   toIsoString,
   toPlainDate,
-} from "@zealakit/chrono-core/foundation";
+} from "@zealakit/chrono/foundation";
 export type {
   DateInput as DateInputValue,
   DateRange,
   DayOfWeek,
   PlainDate,
-} from "@zealakit/chrono-core/foundation";
+} from "@zealakit/chrono/foundation";
 
 // Resource views (plan 10). `resourceViews` is plain data; import it to opt in.
 export {
@@ -59,7 +59,7 @@ export {
   resourceCellKey,
   resourceViews,
   zoomTarget,
-} from "@zealakit/chrono-core/calendar";
+} from "@zealakit/chrono/calendar";
 export type {
   ResourceAllDayPiece,
   ResourceColumn,
@@ -77,7 +77,7 @@ export type {
   TimelineRow,
   TimelineSlot,
   WindowRange,
-} from "@zealakit/chrono-core/calendar";
+} from "@zealakit/chrono/calendar";
 
 // Recurring events (plan 12). `recurrence` is plain data; import it to opt in.
 export {
@@ -87,7 +87,7 @@ export {
   parseRRule,
   recurrence,
   stringifyRRule,
-} from "@zealakit/chrono-core/calendar";
+} from "@zealakit/chrono/calendar";
 export type {
   RecurrenceChangeResult,
   RecurrenceDeleteResult,
@@ -99,7 +99,7 @@ export type {
   RRuleByDay,
   RRuleError,
   RRuleUntil,
-} from "@zealakit/chrono-core/calendar";
+} from "@zealakit/chrono/calendar";
 
 // Move and resize proposals (plan 09): the types `onEventChange` and `validateEventChange` receive.
 export type {
@@ -108,4 +108,4 @@ export type {
   EditKind,
   EventChangeProposal,
   PendingChange,
-} from "@zealakit/chrono-core/calendar";
+} from "@zealakit/chrono/calendar";

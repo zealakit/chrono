@@ -1,10 +1,10 @@
-# @zealakit/chrono-core
+# @zealakit/chrono
 
 [English](https://github.com/zealakit/chrono/blob/main/packages/core/README.md) | [Tiếng Việt](https://github.com/zealakit/chrono/blob/main/packages/core/README_VI.md) | [中文](https://github.com/zealakit/chrono/blob/main/packages/core/README_CN.md)
 
 ![Zealakit Chrono cover](https://github.com/zealakit/chrono/blob/main/assets/images/chrono-cover.jpg?raw=true)
 
-Internal calendar and date/time kernel for every Zealakit Chrono adapter. Core is private and never published to npm: every adapter bundles its own copy, so application code uses the adapter for its framework. This reference is for contributors working inside the monorepo.
+Framework-independent headless calendar and date/time kernel for Zealakit Chrono. Install it on its own for headless use, or alongside a framework adapter (`@zealakit/chrono-react`, `@zealakit/chrono-vue`, `@zealakit/chrono-svelte`, `@zealakit/chrono-vanilla`).
 
 Core renders nothing, ships no CSS, and has no runtime dependencies.
 
@@ -16,10 +16,10 @@ Core renders nothing, ships no CSS, and has no runtime dependencies.
 ## Install
 
 ```bash
-pnpm --filter @zealakit/chrono-core run build
+pnpm add @zealakit/chrono @zealakit/ui-engine
 ```
 
-Core is not on npm, so it cannot be installed. It is built inside the workspace and, at release time, copied into each adapter tarball under `dist/vendor/core`.
+Core peer-depends on `@zealakit/ui-engine` (`1.0.0-beta.1`).
 
 ## Public API
 

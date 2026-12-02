@@ -163,23 +163,17 @@ for (const file of sourceFiles()) {
   }
 }
 
-// X23: a package whose *built* output imports the engine /internal subpath (its
-// own source, or the Core it vendors into its tarball) pins the minor.
-const CORE = "@zealakit/chrono-core";
+// X23: a package whose *own* source imports the engine /internal subpath (e.g.
+// core) pins the exact beta. Adapters re-export/depend on Core as a peer and
+// pass through `^1.0.0-beta.1` (Decision 4 Option A).
 for (const name of readdirSync(path.join(rootDir, "packages"))) {
   const manifestPath = path.join(rootDir, "packages", name, "package.json");
   if (!existsSync(manifestPath)) continue;
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-  const sourceText = (dir) =>
-    walk(dir)
-      .map((file) => readFileSync(file, "utf8"))
-      .join("\n");
-  const bundled =
-    manifest.dependencies?.[CORE] !== undefined
-      ? sourceText(path.join(rootDir, "packages", "core", "src"))
-      : "";
-  const combined = `${sourceText(path.join(rootDir, "packages", name, "src"))}\n${bundled}`;
-  const importsInternal = combined.includes(`${ENGINE}/internal`);
+  const ownSources = walk(path.join(rootDir, "packages", name, "src"))
+    .map((file) => readFileSync(file, "utf8"))
+    .join("\n");
+  const importsInternal = ownSources.includes(`${ENGINE}/internal`);
   if (
     manifest.private !== true &&
     importsInternal &&
@@ -187,7 +181,7 @@ for (const name of readdirSync(path.join(rootDir, "packages"))) {
   ) {
     fail(
       "NS1",
-      `packages/${name}/package.json: imports /internal (possibly through bundled Core) but does not pin "${INTERNAL_PEER_RANGE}" (X23)`,
+      `packages/${name}/package.json: imports /internal but does not pin "${INTERNAL_PEER_RANGE}" (X23)`,
     );
   }
 }

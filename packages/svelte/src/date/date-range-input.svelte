@@ -69,7 +69,7 @@ const options = $derived({
   allowUnavailableInside,
   allowDisabledInside,
   onValueChange: (
-    next: import("@zealakit/chrono-core/date").DateRangeValue,
+    next: import("@zealakit/chrono/date").DateRangeValue,
   ) => {
     value = next;
     onValueChange?.(next);

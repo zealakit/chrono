@@ -7,8 +7,8 @@ import {
   type DateRangeInputState,
   createDateInputController,
   createDateRangeInputController,
-} from "@zealakit/chrono-core/date";
-import { focusPart } from "@zealakit/chrono-core/foundation";
+} from "@zealakit/chrono/date";
+import { focusPart } from "@zealakit/chrono/foundation";
 
 type Resolve = (target: EventTarget | null) => {
   controller: DateInputController;

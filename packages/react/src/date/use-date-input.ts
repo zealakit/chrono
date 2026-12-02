@@ -8,8 +8,8 @@ import {
   type SegmentView,
   createDateInputController,
   createDateRangeInputController,
-} from "@zealakit/chrono-core/date";
-import { focusPart } from "@zealakit/chrono-core/foundation";
+} from "@zealakit/chrono/date";
+import { focusPart } from "@zealakit/chrono/foundation";
 import {
   type ClipboardEvent,
   type FocusEvent,

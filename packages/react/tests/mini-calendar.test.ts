@@ -12,7 +12,7 @@ import {
   MiniCalendarGrid,
   MiniCalendarTitle,
 } from "../dist/calendar/index.js";
-import { parseIsoDate } from "@zealakit/chrono-core/foundation";
+import { parseIsoDate } from "@zealakit/chrono/foundation";
 import { resetDom } from "./support/dom.ts";
 import { referenceMini } from "./support/reference.ts";
 

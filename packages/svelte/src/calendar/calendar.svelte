@@ -1,5 +1,5 @@
 <script lang="ts">
-import type { CalendarEventInput } from "@zealakit/chrono-core/calendar";
+import type { CalendarEventInput } from "@zealakit/chrono/calendar";
 import { untrack } from "svelte";
 import { mergeProps } from "../shared/props.js";
 import { setCalendarContext } from "./context.js";
@@ -146,7 +146,7 @@ const options = $derived({
     onViewChange?.(next);
   },
   onDateChange: (
-    next: import("@zealakit/chrono-core/foundation").PlainDate,
+    next: import("@zealakit/chrono/foundation").PlainDate,
   ) => {
     date = next;
     onDateChange?.(next);

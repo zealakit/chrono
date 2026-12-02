@@ -1,10 +1,10 @@
-# @zealakit/chrono-core
+# @zealakit/chrono
 
 [English](https://github.com/zealakit/chrono/blob/main/packages/core/README.md) | [Tiếng Việt](https://github.com/zealakit/chrono/blob/main/packages/core/README_VI.md) | [中文](https://github.com/zealakit/chrono/blob/main/packages/core/README_CN.md)
 
 ![Zealakit Chrono cover](https://github.com/zealakit/chrono/blob/main/assets/images/chrono-cover.jpg?raw=true)
 
-Zealakit Chrono 所有适配器共用的内部日历与日期/时间内核。Core 是私有包，从不发布到 npm：每个适配器都打包了自己的副本，因此应用代码使用对应框架的适配器。本文档面向在 monorepo 内工作的贡献者。
+与框架无关的无样式（headless）日历与日期/时间内核。可单独安装以无头方式使用，也可配合对应框架的适配器（`@zealakit/chrono-react`、`@zealakit/chrono-vue`、`@zealakit/chrono-svelte`、`@zealakit/chrono-vanilla`）一起使用。
 
 Core 不渲染任何内容，不附带 CSS，也没有运行时依赖。
 
@@ -16,10 +16,10 @@ Core 不渲染任何内容，不附带 CSS，也没有运行时依赖。
 ## Install
 
 ```bash
-pnpm --filter @zealakit/chrono-core run build
+pnpm add @zealakit/chrono @zealakit/ui-engine
 ```
 
-Core 不在 npm 上，因此无法安装。它在工作区内构建，并在发布时复制到每个适配器 tarball 的 `dist/vendor/core` 下。
+Core 将 `@zealakit/ui-engine`（`1.0.0-beta.1`）作为 peer 依赖。
 
 ## Public API
 

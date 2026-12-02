@@ -3,7 +3,7 @@ import type {
   DateInputState,
   PanelController,
   PanelState,
-} from "@zealakit/chrono-core/date";
+} from "@zealakit/chrono/date";
 import { applyAttributes } from "../shared/apply-attributes.js";
 
 type Child = Node | string | null;

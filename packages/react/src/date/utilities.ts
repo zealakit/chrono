@@ -1,6 +1,6 @@
 // Pure utilities and value helpers re-exported from core. No "use client":
 // they stay ordinary functions in Server Components and server actions.
-export { getPresetRange, matchPreset, parseDate } from "@zealakit/chrono-core/date";
+export { getPresetRange, matchPreset, parseDate } from "@zealakit/chrono/date";
 export {
   checkDateRange,
   compare,
@@ -18,7 +18,7 @@ export {
   toIsoString,
   toPlainDate,
   toPlainYearMonth,
-} from "@zealakit/chrono-core/foundation";
+} from "@zealakit/chrono/foundation";
 export type {
   DateInputOptions,
   DatePanelOptions,
@@ -39,5 +39,5 @@ export type {
   SegmentView,
   DateInputState,
   DateRangeInputState,
-} from "@zealakit/chrono-core/date";
-export type { PlainYearMonth } from "@zealakit/chrono-core/foundation";
+} from "@zealakit/chrono/date";
+export type { PlainYearMonth } from "@zealakit/chrono/foundation";

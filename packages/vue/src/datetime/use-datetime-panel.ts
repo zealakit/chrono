@@ -3,7 +3,7 @@ import {
   type DateTimeRangePanelOptions,
   createDateTimePanelController,
   createDateTimeRangePanelController,
-} from "@zealakit/chrono-core/datetime";
+} from "@zealakit/chrono/datetime";
 import {
   type MaybeRefOrGetter,
   getCurrentInstance,

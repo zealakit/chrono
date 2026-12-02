@@ -3,8 +3,8 @@ import type {
   CalendarOptions,
   CalendarTitle,
   MiniCalendarOptions,
-} from "@zealakit/chrono-core/calendar";
-import type { DateInput, TimeSlot, WeekdayHeader } from "@zealakit/chrono-core/foundation";
+} from "@zealakit/chrono/calendar";
+import type { DateInput, TimeSlot, WeekdayHeader } from "@zealakit/chrono/foundation";
 import type { Snippet } from "svelte";
 import type {
   HTMLAttributes,
@@ -105,7 +105,7 @@ export type CalendarAllDayRowProps = Without<HTMLAttributes<HTMLDivElement>, obj
     [
       {
         days: CalendarDay[];
-        segments: import("@zealakit/chrono-core/calendar").AllDayRowSegment[];
+        segments: import("@zealakit/chrono/calendar").AllDayRowSegment[];
       },
     ]
   >;
@@ -137,49 +137,49 @@ export type CalendarEventDragPreviewProps = Without<HTMLAttributes<HTMLDivElemen
 type ResourceDiv = Without<HTMLAttributes<HTMLDivElement>, object>;
 
 export type CalendarResourceHeaderProps = ResourceDiv & {
-  column: import("@zealakit/chrono-core/calendar").ResourceColumn;
+  column: import("@zealakit/chrono/calendar").ResourceColumn;
   children?: Snippet;
 };
 export type CalendarResourceGroupHeaderProps = ResourceDiv & {
-  group: import("@zealakit/chrono-core/calendar").ResourceGroupHeader;
+  group: import("@zealakit/chrono/calendar").ResourceGroupHeader;
   children?: Snippet;
 };
 export type CalendarResourceGridProps = ResourceDiv & {
-  children?: Snippet<[import("@zealakit/chrono-core/calendar").ResourceTimeGridLayout]>;
+  children?: Snippet<[import("@zealakit/chrono/calendar").ResourceTimeGridLayout]>;
 };
 export type CalendarTimelineProps = ResourceDiv & {
-  children?: Snippet<[import("@zealakit/chrono-core/calendar").TimelineLayout]>;
+  children?: Snippet<[import("@zealakit/chrono/calendar").TimelineLayout]>;
 };
 export type CalendarTimelineHeaderCellProps = ResourceDiv & {
-  cell: import("@zealakit/chrono-core/calendar").TimelineHeaderCell;
+  cell: import("@zealakit/chrono/calendar").TimelineHeaderCell;
   children?: Snippet;
 };
 export type CalendarTimelineRowProps = ResourceDiv & {
-  row: import("@zealakit/chrono-core/calendar").TimelineRow;
+  row: import("@zealakit/chrono/calendar").TimelineRow;
   children?: Snippet;
 };
 export type CalendarTimelineCellProps = ResourceDiv & {
-  row: import("@zealakit/chrono-core/calendar").TimelineRow;
-  slot: import("@zealakit/chrono-core/calendar").TimelineSlot;
+  row: import("@zealakit/chrono/calendar").TimelineRow;
+  slot: import("@zealakit/chrono/calendar").TimelineSlot;
   children?: Snippet;
 };
 export type CalendarResourceEventProps = ResourceDiv & {
-  piece: import("@zealakit/chrono-core/calendar").ResourcePieceLike<
-    import("@zealakit/chrono-core/calendar").CalendarEventInput
+  piece: import("@zealakit/chrono/calendar").ResourcePieceLike<
+    import("@zealakit/chrono/calendar").CalendarEventInput
   >;
   children?: Snippet;
 };
 
 export type BackgroundProps = Without<HTMLAttributes<HTMLDivElement>, object> & {
   piece:
-    | import("@zealakit/chrono-core/calendar").BackgroundPiece
-    | import("@zealakit/chrono-core/calendar").TimelineBackgroundPiece;
+    | import("@zealakit/chrono/calendar").BackgroundPiece
+    | import("@zealakit/chrono/calendar").TimelineBackgroundPiece;
   children?: Snippet<
     [
       {
         piece:
-          | import("@zealakit/chrono-core/calendar").BackgroundPiece
-          | import("@zealakit/chrono-core/calendar").TimelineBackgroundPiece;
+          | import("@zealakit/chrono/calendar").BackgroundPiece
+          | import("@zealakit/chrono/calendar").TimelineBackgroundPiece;
       },
     ]
   >;

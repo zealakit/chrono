@@ -5,8 +5,8 @@ import type {
   TimePanelOptionState,
   TimePanelSetState,
   TimePanelState,
-} from "@zealakit/chrono-core/time";
-import { focusDateCell, scrollOptionIntoView } from "@zealakit/chrono-core/foundation";
+} from "@zealakit/chrono/time";
+import { focusDateCell, scrollOptionIntoView } from "@zealakit/chrono/foundation";
 import { tick } from "svelte";
 import { type Props, modifiersOf, toProps } from "../shared/props.js";
 import type { Readable } from "../shared/readable.js";

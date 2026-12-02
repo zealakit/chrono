@@ -3,7 +3,7 @@ import {
   type TimeRangePanelOptions,
   createTimePanelController,
   createTimeRangePanelController,
-} from "@zealakit/chrono-core/time";
+} from "@zealakit/chrono/time";
 import { type MaybeRefOrGetter, getCurrentInstance, toValue, useId } from "vue";
 
 import { bindPanel } from "./bind-panel.js";

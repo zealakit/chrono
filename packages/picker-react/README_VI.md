@@ -18,7 +18,7 @@ Trước 1.0: API có thể thay đổi giữa các bản minor.
 ## Install
 
 ```bash
-npm install @zealakit/chrono-react @zealakit/chrono-picker-react @zealakit/ui-engine
+pnpm add @zealakit/chrono @zealakit/chrono-react @zealakit/chrono-picker-react @zealakit/ui-engine
 ```
 
 Peer dependencies: `@zealakit/chrono-react`, `@zealakit/ui-engine`, `react` and `react-dom`. Các peer là bắt buộc; ứng dụng chọn phiên bản. Id sinh ra dùng định dạng `createId` của engine (`zealakit-picker-N`).

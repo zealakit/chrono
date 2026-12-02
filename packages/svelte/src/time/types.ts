@@ -11,7 +11,7 @@ import type {
   TimeRangeValue,
   TimeSegmentView,
   TimeValue,
-} from "@zealakit/chrono-core/time";
+} from "@zealakit/chrono/time";
 import type { Snippet } from "svelte";
 import type { HTMLAttributes, HTMLButtonAttributes, HTMLInputAttributes } from "svelte/elements";
 

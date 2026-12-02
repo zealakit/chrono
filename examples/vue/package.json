@@ -11,8 +11,10 @@
     "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
+    "@zealakit/chrono": "workspace:^",
     "@zealakit/chrono-picker-vue": "workspace:*",
     "@zealakit/chrono-vue": "workspace:*",
+    "@zealakit/ui-engine": "^1.0.0-beta.1",
     "vue": "^3.5.22"
   },
   "devDependencies": {

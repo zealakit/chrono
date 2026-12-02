@@ -7,7 +7,7 @@
 Headless calendar and date/time components for building fully customizable scheduling and date selection experiences in Vanilla TypeScript, React, Vue, and Svelte.
 
 - **Independent domains** — Calendar, Date, Time and DateTime, each usable on its own.
-- **Core** — an internal shared kernel for date/time logic, bundled inside every adapter and never published on its own.
+- **Core (`@zealakit/chrono`)** — a framework-independent shared kernel for date/time logic, published on npm and usable headless on its own.
 - **Adapters** — one package per framework, each with a root entry and one subpath per domain.
 
 Chrono is UI infrastructure. It proposes changes such as a selected range or a moved event; it never persists, fetches, or applies business rules, and it ships no styles or themes.
@@ -21,7 +21,7 @@ Chrono is UI infrastructure. It proposes changes such as a selected range or a m
 
 | Package | Framework/Runtime | Documentation |
 | --- | --- | --- |
-| `@zealakit/chrono-core` | Internal kernel (bundled, not on npm) | [README](https://github.com/zealakit/chrono/blob/main/packages/core/README.md) |
+| `@zealakit/chrono` | Framework-independent — 1.0.0-beta.2 — Headless date/time kernel | [README](https://github.com/zealakit/chrono/blob/main/packages/core/README.md) |
 | `@zealakit/chrono-vanilla` | Vanilla JS / TS — 1.0.0-beta.2 — Calendar views and events | [README](https://github.com/zealakit/chrono/blob/main/packages/vanilla/README.md) |
 | `@zealakit/chrono-react` | React 18 / 19 — 1.0.0-beta.2 — Calendar views and events | [README](https://github.com/zealakit/chrono/blob/main/packages/react/README.md) |
 | `@zealakit/chrono-vue` | Vue 3.5+ — 1.0.0-beta.2 — Calendar views and events | [README](https://github.com/zealakit/chrono/blob/main/packages/vue/README.md) |
@@ -31,21 +31,21 @@ Chrono is UI infrastructure. It proposes changes such as a selected range or a m
 | `@zealakit/chrono-picker-vue` | Vue 3.5+ — 1.0.0-beta.2 — Date, time and date-time pickers (optional, needs @zealakit/ui-engine) | [README](https://github.com/zealakit/chrono/blob/main/packages/picker-vue/README.md) |
 | `@zealakit/chrono-picker-svelte` | Svelte 5.20+ — 1.0.0-beta.2 — Date, time and date-time pickers (optional, needs @zealakit/ui-engine) | [README](https://github.com/zealakit/chrono/blob/main/packages/picker-svelte/README.md) |
 
-Install one adapter for your framework and import from its root entry or from a domain subpath such as `/calendar`. Each adapter bundles `@zealakit/chrono-core`; you never install core directly. The API may change between minor versions until 1.0.
+Install `@zealakit/chrono`, the adapter for your framework, and `@zealakit/ui-engine` (or `@zealakit/chrono` and `@zealakit/ui-engine` alone for headless use). The API may change between minor versions until 1.0.
 
 ## Installation
 
 ```bash
-npm i @zealakit/chrono-vanilla
-npm i @zealakit/ui-engine   # peer
-npm i @zealakit/chrono-react
-npm i @zealakit/ui-engine   # peer
-npm i @zealakit/chrono-vue
-npm i @zealakit/ui-engine   # peer
-npm i @zealakit/chrono-svelte
-npm i @zealakit/ui-engine   # peer
+# Headless core only
+pnpm add @zealakit/chrono @zealakit/ui-engine
 
-# or yarn, pnpm, ...
+# With a framework adapter
+pnpm add @zealakit/chrono @zealakit/chrono-vanilla @zealakit/ui-engine
+pnpm add @zealakit/chrono @zealakit/chrono-react @zealakit/ui-engine
+pnpm add @zealakit/chrono @zealakit/chrono-vue @zealakit/ui-engine
+pnpm add @zealakit/chrono @zealakit/chrono-svelte @zealakit/ui-engine
+
+# or npm, yarn, ...
 ```
 
 Every adapter peer-depends on `@zealakit/ui-engine`. The optional picker packages also need Overlay, which peers the same engine; install the engine once.

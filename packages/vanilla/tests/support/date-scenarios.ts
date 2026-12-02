@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { click, press } from "./scenarios.ts";
-import { parseIsoDate } from "@zealakit/chrono-core/foundation";
+import { parseIsoDate } from "@zealakit/chrono/foundation";
 
 export const DATE_FIXTURE = fileURLToPath(
   new URL("../../../../tests/fixtures/date-parity.json", import.meta.url),

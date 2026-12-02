@@ -81,18 +81,18 @@
     "clean": "rm -rf dist",
     "prepack": "pnpm run build"
   },
-  "dependencies": {
-    "@zealakit/chrono-core": "workspace:^"
-  },
+  "dependencies": {},
   "devDependencies": {
     "@sveltejs/package": "^3.0.2",
-    "@zealakit/ui-engine": "1.0.0-beta.1",
+    "@zealakit/chrono": "workspace:^",
+    "@zealakit/ui-engine": "^1.0.0-beta.1",
     "happy-dom": "^21.0.4",
     "svelte": "^5.57.3",
     "svelte-check": "^4.7.8"
   },
   "peerDependencies": {
-    "@zealakit/ui-engine": "1.0.0-beta.1",
+    "@zealakit/chrono": "workspace:^",
+    "@zealakit/ui-engine": "^1.0.0-beta.1",
     "svelte": "^5.20.0"
   },
   "engines": {

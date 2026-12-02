@@ -1,8 +1,8 @@
 {
-  "name": "@zealakit/chrono-core",
+  "name": "@zealakit/chrono",
   "version": "1.0.0-beta.2",
-  "private": true,
-  "description": "Internal framework-independent calendar and date/time kernel. Private: bundled into each adapter package, never published to npm.",
+  "private": false,
+  "description": "Headless, framework-independent calendar and date/time kernel.",
   "keywords": [
     "calendar",
     "chrono",
@@ -67,6 +67,9 @@
     },
     "./package.json": "./package.json"
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.json",
     "dev": "tsc -p tsconfig.json --watch",
@@ -76,9 +79,13 @@
     "clean": "rm -rf dist",
     "prepack": "pnpm run build"
   },
+  "dependencies": {},
   "devDependencies": {
-    "@zealakit/ui-engine": "^1.0.0-beta.1",
+    "@zealakit/ui-engine": "1.0.0-beta.1",
     "happy-dom": "^21.0.4"
+  },
+  "peerDependencies": {
+    "@zealakit/ui-engine": "1.0.0-beta.1"
   },
   "engines": {
     "node": ">=20"

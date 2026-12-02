@@ -12,8 +12,8 @@ import type {
   PanelDay,
   PanelLevel,
   SegmentView,
-} from "@zealakit/chrono-core/date";
-import type { WeekdayHeader } from "@zealakit/chrono-core/foundation";
+} from "@zealakit/chrono/date";
+import type { WeekdayHeader } from "@zealakit/chrono/foundation";
 import type { Snippet } from "svelte";
 import type {
   HTMLAttributes,

@@ -5,7 +5,7 @@ import {
   type DateTimeRangePanelState,
   createDateTimePanelController,
   createDateTimeRangePanelController,
-} from "@zealakit/chrono-core/datetime";
+} from "@zealakit/chrono/datetime";
 import { bindPanel as bindDatePanel } from "../date/bind-panel.js";
 import { type Props, toProps } from "../shared/props.js";
 import type { Readable } from "../shared/readable.js";

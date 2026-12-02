@@ -18,7 +18,7 @@ Pre-1.0: the API may change between minor versions.
 ## Install
 
 ```bash
-npm install @zealakit/chrono-svelte @zealakit/chrono-picker-svelte @zealakit/ui-engine
+pnpm add @zealakit/chrono @zealakit/chrono-svelte @zealakit/chrono-picker-svelte @zealakit/ui-engine
 ```
 
 Peer dependencies: `@zealakit/chrono-svelte`, `@zealakit/ui-engine`, `svelte`. The peers are required; the app chooses their versions. Generated ids use the engine `createId` format (`zealakit-picker-N`).

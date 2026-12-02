@@ -10,16 +10,15 @@ Use `@zealakit/chrono-vanilla` for headless Calendar views and a Mini Calendar. 
 logic, navigation, keyboard support and ARIA wiring. You own all CSS and visual markup. Release 0.3.0
 adds events. Date and Time inputs and panels exist (see below); DateTime components exist too (see below); do not invent others.
 
-`@zealakit/chrono-core` is an internal kernel bundled inside the adapter and not published to npm.
-Never install it or import from it in application code.
+`@zealakit/chrono` (headless core) and `@zealakit/ui-engine` are required peer dependencies installed alongside `@zealakit/chrono-vanilla`.
 
 ## Install
 
 ```bash
-npm install @zealakit/chrono-vanilla
+npm install @zealakit/chrono @zealakit/chrono-vanilla @zealakit/ui-engine
 ```
 
-No peer dependencies. Never install `@zealakit/chrono-core`; it is bundled.
+Peer dependencies: `@zealakit/chrono` and `@zealakit/ui-engine`.
 
 ## Compose
 

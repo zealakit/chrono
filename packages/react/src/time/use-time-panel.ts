@@ -6,7 +6,7 @@ import {
   type TimeRangePanelOptions,
   createTimePanelController,
   createTimeRangePanelController,
-} from "@zealakit/chrono-core/time";
+} from "@zealakit/chrono/time";
 import { useId, useState } from "react";
 
 import { useBoundPanel } from "./bind-panel.js";

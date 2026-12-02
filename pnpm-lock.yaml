@@ -184,9 +184,15 @@ importers:
 
   examples/nextjs:
     dependencies:
+      '@zealakit/chrono':
+        specifier: workspace:^
+        version: link:../../packages/core
       '@zealakit/chrono-react':
         specifier: workspace:*
         version: link:../../packages/react
+      '@zealakit/ui-engine':
+        specifier: ^1.0.0-beta.1
+        version: 1.0.0-beta.1
       next:
         specifier: ^16.4.6
         version: 16.4.6(@babel/core@7.29.13)(@types/node@24.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -206,21 +212,24 @@ importers:
       '@types/react-dom':
         specifier: ^19.2.2
         version: 19.3.0(@types/react@19.3.0)
-      '@zealakit/ui-engine':
-        specifier: link:../../../ui-engine
-        version: link:../../../ui-engine
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
 
   examples/react:
     dependencies:
+      '@zealakit/chrono':
+        specifier: workspace:^
+        version: link:../../packages/core
       '@zealakit/chrono-picker-react':
         specifier: workspace:*
         version: link:../../packages/picker-react
       '@zealakit/chrono-react':
         specifier: workspace:*
         version: link:../../packages/react
+      '@zealakit/ui-engine':
+        specifier: ^1.0.0-beta.1
+        version: 1.0.0-beta.1
       react:
         specifier: ^19.2.0
         version: 19.3.1
@@ -246,12 +255,18 @@ importers:
 
   examples/svelte:
     dependencies:
+      '@zealakit/chrono':
+        specifier: workspace:^
+        version: link:../../packages/core
       '@zealakit/chrono-picker-svelte':
         specifier: workspace:*
         version: link:../../packages/picker-svelte
       '@zealakit/chrono-svelte':
         specifier: workspace:*
         version: link:../../packages/svelte
+      '@zealakit/ui-engine':
+        specifier: ^1.0.0-beta.1
+        version: 1.0.0-beta.1
       svelte:
         specifier: ^5.41.0
         version: 5.57.3
@@ -271,12 +286,18 @@ importers:
 
   examples/vanilla:
     dependencies:
+      '@zealakit/chrono':
+        specifier: workspace:^
+        version: link:../../packages/core
       '@zealakit/chrono-picker-vanilla':
         specifier: workspace:*
         version: link:../../packages/picker-vanilla
       '@zealakit/chrono-vanilla':
         specifier: workspace:*
         version: link:../../packages/vanilla
+      '@zealakit/ui-engine':
+        specifier: ^1.0.0-beta.1
+        version: 1.0.0-beta.1
     devDependencies:
       typescript:
         specifier: ^6.0.3
@@ -287,12 +308,18 @@ importers:
 
   examples/vue:
     dependencies:
+      '@zealakit/chrono':
+        specifier: workspace:^
+        version: link:../../packages/core
       '@zealakit/chrono-picker-vue':
         specifier: workspace:*
         version: link:../../packages/picker-vue
       '@zealakit/chrono-vue':
         specifier: workspace:*
         version: link:../../packages/vue
+      '@zealakit/ui-engine':
+        specifier: ^1.0.0-beta.1
+        version: 1.0.0-beta.1
       vue:
         specifier: ^3.5.22
         version: 3.5.45(typescript@6.0.3)
@@ -313,8 +340,8 @@ importers:
   packages/core:
     devDependencies:
       '@zealakit/ui-engine':
-        specifier: link:../../../ui-engine
-        version: link:../../../ui-engine
+        specifier: 1.0.0-beta.1
+        version: 1.0.0-beta.1
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
@@ -334,8 +361,8 @@ importers:
         specifier: workspace:^
         version: link:../react
       '@zealakit/ui-engine':
-        specifier: link:../../../ui-engine
-        version: link:../../../ui-engine
+        specifier: ^1.0.0-beta.1
+        version: 1.0.0-beta.1
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
@@ -355,8 +382,8 @@ importers:
         specifier: workspace:^
         version: link:../svelte
       '@zealakit/ui-engine':
-        specifier: link:../../../ui-engine
-        version: link:../../../ui-engine
+        specifier: ^1.0.0-beta.1
+        version: 1.0.0-beta.1
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
@@ -373,8 +400,8 @@ importers:
         specifier: workspace:^
         version: link:../vanilla
       '@zealakit/ui-engine':
-        specifier: link:../../../ui-engine
-        version: link:../../../ui-engine
+        specifier: ^1.0.0-beta.1
+        version: 1.0.0-beta.1
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
@@ -388,8 +415,8 @@ importers:
         specifier: workspace:^
         version: link:../vue
       '@zealakit/ui-engine':
-        specifier: link:../../../ui-engine
-        version: link:../../../ui-engine
+        specifier: ^1.0.0-beta.1
+        version: 1.0.0-beta.1
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
@@ -398,10 +425,6 @@ importers:
         version: 3.5.45(typescript@6.0.3)
 
   packages/react:
-    dependencies:
-      '@zealakit/chrono-core':
-        specifier: workspace:^
-        version: link:../core
     devDependencies:
       '@testing-library/react':
         specifier: ^16.3.3
@@ -412,9 +435,12 @@ importers:
       '@types/react-dom':
         specifier: ^19.3.0
         version: 19.3.0(@types/react@19.3.0)
+      '@zealakit/chrono':
+        specifier: workspace:^
+        version: link:../core
       '@zealakit/ui-engine':
-        specifier: link:../../../ui-engine
-        version: link:../../../ui-engine
+        specifier: ^1.0.0-beta.1
+        version: 1.0.0-beta.1
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
@@ -426,17 +452,16 @@ importers:
         version: 19.3.1(react@19.3.1)
 
   packages/svelte:
-    dependencies:
-      '@zealakit/chrono-core':
-        specifier: workspace:^
-        version: link:../core
     devDependencies:
       '@sveltejs/package':
         specifier: ^3.0.2
         version: 3.0.2(svelte@5.57.3)(typescript@6.0.3)
+      '@zealakit/chrono':
+        specifier: workspace:^
+        version: link:../core
       '@zealakit/ui-engine':
-        specifier: link:../../../ui-engine
-        version: link:../../../ui-engine
+        specifier: ^1.0.0-beta.1
+        version: 1.0.0-beta.1
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
@@ -448,30 +473,28 @@ importers:
         version: 4.7.8(picomatch@4.0.7)(svelte@5.57.3)(typescript@6.0.3)
 
   packages/vanilla:
-    dependencies:
-      '@zealakit/chrono-core':
+    devDependencies:
+      '@zealakit/chrono':
         specifier: workspace:^
         version: link:../core
-    devDependencies:
       '@zealakit/ui-engine':
-        specifier: link:../../../ui-engine
-        version: link:../../../ui-engine
+        specifier: ^1.0.0-beta.1
+        version: 1.0.0-beta.1
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
 
   packages/vue:
-    dependencies:
-      '@zealakit/chrono-core':
-        specifier: workspace:^
-        version: link:../core
     devDependencies:
       '@vue/test-utils':
         specifier: ^2.6.0
         version: 2.6.0(@vue/compiler-dom@3.5.45)(@vue/server-renderer@3.5.45)(vue@3.5.45(typescript@6.0.3))
+      '@zealakit/chrono':
+        specifier: workspace:^
+        version: link:../core
       '@zealakit/ui-engine':
-        specifier: link:../../../ui-engine
-        version: link:../../../ui-engine
+        specifier: ^1.0.0-beta.1
+        version: 1.0.0-beta.1
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
@@ -1525,6 +1548,10 @@ packages:
     peerDependenciesMeta:
       '@vue/server-renderer':
         optional: true
+
+  '@zealakit/ui-engine@1.0.0-beta.1':
+    resolution: {integrity: sha512-kKLZBNOkpk6ikjDwsSP9eBTmINU/AjDZopuz0C66jlKdjWisCcVcRfL1UCrWQWK9dJ/Jup2/FiD5MUufB4f3ag==}
+    engines: {node: '>=20'}
 
   abbrev@5.0.0:
     resolution: {integrity: sha512-/XrFJgzQQQHpti1raDJC6m4ws6aNktmjBlhk8Fdlk7LwCEuDoieEJJY9OFHjfiFJFFRM2tK+Ky/IsfbbmlMu1w==}
@@ -2850,6 +2877,8 @@ snapshots:
       vue-component-type-helpers: 3.3.14
     optionalDependencies:
       '@vue/server-renderer': 3.5.45
+
+  '@zealakit/ui-engine@1.0.0-beta.1': {}
 
   abbrev@5.0.0: {}
 

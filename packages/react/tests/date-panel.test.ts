@@ -14,7 +14,7 @@ import {
   DateRangePanel,
   MultiDatePanel,
 } from "../dist/date/index.js";
-import { plainDate } from "@zealakit/chrono-core/foundation";
+import { plainDate } from "@zealakit/chrono/foundation";
 import { resetDom } from "./support/dom.ts";
 
 const base = {

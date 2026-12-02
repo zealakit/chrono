@@ -75,7 +75,7 @@ const options = $derived({
   minDuration,
   maxDuration,
   onValueChange: (
-    next: import("@zealakit/chrono-core/datetime").DateTimeRangeValue,
+    next: import("@zealakit/chrono/datetime").DateTimeRangeValue,
   ) => {
     value = next;
     onValueChange?.(next);

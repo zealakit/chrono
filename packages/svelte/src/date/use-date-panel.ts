@@ -5,7 +5,7 @@ import {
   createDatePanelController,
   createDateRangePanelController,
   createMultiDatePanelController,
-} from "@zealakit/chrono-core/date";
+} from "@zealakit/chrono/date";
 
 import { bindPanel } from "./bind-panel.js";
 

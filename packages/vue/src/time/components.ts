@@ -5,8 +5,8 @@ import type {
   TimePanelOptionState,
   TimePanelSetState,
   TimeSegmentView,
-} from "@zealakit/chrono-core/time";
-import type { PlainTime, TimeInput as TimeInputValue } from "@zealakit/chrono-core/foundation";
+} from "@zealakit/chrono/time";
+import type { PlainTime, TimeInput as TimeInputValue } from "@zealakit/chrono/foundation";
 import { type PropType, type VNodeChild, defineComponent, h, mergeProps, provide } from "vue";
 import {
   TimeFieldKey,

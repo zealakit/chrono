@@ -1,10 +1,10 @@
-import type { PanelCell, PanelDay, SegmentView } from "@zealakit/chrono-core/date";
+import type { PanelCell, PanelDay, SegmentView } from "@zealakit/chrono/date";
 import type {
   DateInput as DateInputValue,
   DayOfWeek,
   PlainDate,
   WeekdayHeader,
-} from "@zealakit/chrono-core/foundation";
+} from "@zealakit/chrono/foundation";
 import { type PropType, type VNodeChild, defineComponent, h, mergeProps, provide } from "vue";
 import {
   DateFieldKey,

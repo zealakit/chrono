@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { after, afterEach, test } from "node:test";
-import { parseIsoDate } from "@zealakit/chrono-core/foundation";
+import { parseIsoDate } from "@zealakit/chrono/foundation";
 import {
   cleanupFixtures,
   entryUrl,

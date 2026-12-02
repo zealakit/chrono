@@ -19,7 +19,7 @@ import type {
   TimeGridOptions,
   RecurrencePack,
   RRuleError,
-} from "@zealakit/chrono-core/calendar";
+} from "@zealakit/chrono/calendar";
 import type {
   AvailabilityRule,
   AvailabilitySpec,
@@ -28,7 +28,7 @@ import type {
   PlainDate,
   TimeSlot,
   WeekdayHeader,
-} from "@zealakit/chrono-core/foundation";
+} from "@zealakit/chrono/foundation";
 import {
   type PropType,
   defineComponent,
@@ -714,7 +714,7 @@ export const CalendarBackground = defineComponent({
         mergeProps(
           attrs,
           calendar.getBackgroundProps(
-            props.piece as import("@zealakit/chrono-core/calendar").BackgroundPiece,
+            props.piece as import("@zealakit/chrono/calendar").BackgroundPiece,
           ),
         ),
         slots.default?.({ piece: props.piece }),

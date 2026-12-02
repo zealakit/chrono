@@ -1,4 +1,4 @@
-import type { TimeInputController, TimePanelController } from "@zealakit/chrono-core/time";
+import type { TimeInputController, TimePanelController } from "@zealakit/chrono/time";
 import { applyAttributes } from "../shared/apply-attributes.js";
 
 type Child = Node | string | null;

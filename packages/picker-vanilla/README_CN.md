@@ -18,7 +18,7 @@
 ## Install
 
 ```bash
-npm install @zealakit/chrono-vanilla @zealakit/chrono-picker-vanilla @zealakit/ui-engine
+pnpm add @zealakit/chrono @zealakit/chrono-vanilla @zealakit/chrono-picker-vanilla @zealakit/ui-engine
 ```
 
 Peer dependencies: `@zealakit/chrono-vanilla` 与 `@zealakit/ui-engine`。两者都是必需的；版本由应用选择。

@@ -1,4 +1,4 @@
-import { splitProperties, type Attributes } from "@zealakit/chrono-core/foundation";
+import { splitProperties, type Attributes } from "@zealakit/chrono/foundation";
 
 /**
  * The one place that turns Chrono layout numbers into inline styles

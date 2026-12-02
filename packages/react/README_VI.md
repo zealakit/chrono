@@ -18,8 +18,7 @@ Trước 1.0: API có thể thay đổi giữa các bản minor.
 ## Install
 
 ```bash
-npm install @zealakit/chrono-react
-npm install @zealakit/ui-engine   # peer
+pnpm add @zealakit/chrono @zealakit/chrono-react @zealakit/ui-engine
 ```
 
 Peer dependency: `react` `^18.0.0 || ^19.0.0`, `react-dom` `^18.0.0 || ^19.0.0`.

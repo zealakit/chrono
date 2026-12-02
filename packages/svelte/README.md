@@ -18,8 +18,7 @@ Pre-1.0: the API may change between minor versions.
 ## Install
 
 ```bash
-npm install @zealakit/chrono-svelte
-npm install @zealakit/ui-engine   # peer
+pnpm add @zealakit/chrono @zealakit/chrono-svelte @zealakit/ui-engine
 ```
 
 Peer dependencies: `svelte` `^5.20.0`.

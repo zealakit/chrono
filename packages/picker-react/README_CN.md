@@ -18,7 +18,7 @@
 ## Install
 
 ```bash
-npm install @zealakit/chrono-react @zealakit/chrono-picker-react @zealakit/ui-engine
+pnpm add @zealakit/chrono @zealakit/chrono-react @zealakit/chrono-picker-react @zealakit/ui-engine
 ```
 
 Peer dependencies: `@zealakit/chrono-react`, `@zealakit/ui-engine`, `react` and `react-dom`. peer 是必需的；版本由应用选择。生成的 id 使用 engine `createId` 格式（`zealakit-picker-N`）。

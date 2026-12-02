@@ -31,6 +31,8 @@ const PEERS = [
   "vue",
   "svelte",
   "svelte/*",
+  "@zealakit/chrono",
+  "@zealakit/chrono/*",
   "@zealakit/ui-engine",
   "@zealakit/ui-engine/*",
 ];
@@ -60,6 +62,9 @@ function sveltePlugin(rootDir) {
 export function discoverEntries(rootDir = root) {
   const entries = [];
   const core = join(rootDir, "packages", "core", "dist");
+  if (existsSync(join(core, "index.js"))) {
+    entries.push({ name: "core/root", file: join(core, "index.js") });
+  }
   for (const domain of DOMAINS) {
     const file = join(core, domain, "index.js");
     if (existsSync(file)) entries.push({ name: `core/${domain}`, file, own: domain });

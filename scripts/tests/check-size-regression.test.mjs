@@ -40,7 +40,7 @@ test("[NP6] check:size-regression fails without a baseline", () => {
   assert.match(result.stderr, /size-baseline\.json is missing/);
 });
 
-const core = JSON.stringify({ name: "@zealakit/chrono-core", private: true });
+const core = JSON.stringify({ name: "@zealakit/chrono", private: false });
 
 test("[NP6] Core growth fails: private, but bundled into every published adapter", () => {
   const result = runCheck("check-size-regression.mjs", {
@@ -49,11 +49,11 @@ test("[NP6] Core growth fails: private, but bundled into every published adapter
     "packages/core/dist/calendar/big.js": bulky,
     "size-baseline.json": JSON.stringify({
       note: "test",
-      packages: { "@zealakit/chrono-core": { gzip: 0, raw: 10 } },
+      packages: { "@zealakit/chrono": { gzip: 0, raw: 10 } },
     }),
   });
   assert.equal(result.status, 1, result.stdout);
-  assert.match(result.stderr, /@zealakit\/chrono-core: \d+ B gzip, baseline 0 B/);
+  assert.match(result.stderr, /@zealakit\/chrono: \d+ B gzip, baseline 0 B/);
 });
 
 test("[NP6] an entry inside the tolerance passes, and other private packages are skipped", () => {

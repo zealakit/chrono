@@ -52,6 +52,7 @@
     "clean": "rm -rf dist",
     "prepack": "pnpm run build"
   },
+  "dependencies": {},
   "devDependencies": {
     "@zealakit/chrono-vanilla": "workspace:^",
     "@zealakit/ui-engine": "^1.0.0-beta.1",

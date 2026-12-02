@@ -11,8 +11,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@zealakit/chrono": "workspace:^",
     "@zealakit/chrono-picker-vanilla": "workspace:*",
-    "@zealakit/chrono-vanilla": "workspace:*"
+    "@zealakit/chrono-vanilla": "workspace:*",
+    "@zealakit/ui-engine": "^1.0.0-beta.1"
   },
   "devDependencies": {
     "typescript": "^6.0.3",

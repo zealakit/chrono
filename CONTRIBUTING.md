@@ -86,7 +86,7 @@ agent; steps 6–8 are the maintainer's.
 3. `pnpm release:check`.
 4. `pnpm examples:build`; `pnpm examples:integrations` (report only).
 5. `pnpm npm:publish:check` and inspect `artifacts/` (no `.css`, vendored core, no
-   `@zealakit/chrono-core` dependency).
+   `@zealakit/chrono` dependency).
 6. **Maintainer:** `pnpm npm:publish:all` (npm asks for the one-time password). Prereleases go to
    the `next` tag, releases to `latest`.
 7. **Maintainer:** `git tag v<version>`, push the tag, write the GitHub release notes.

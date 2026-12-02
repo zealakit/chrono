@@ -1,8 +1,4 @@
-import {
-  type Attributes,
-  normalizeAttributes,
-  splitProperties,
-} from "@zealakit/chrono-core/foundation";
+import { type Attributes, normalizeAttributes, splitProperties } from "@zealakit/chrono/foundation";
 import { toStyleProperties } from "./style-properties.js";
 
 const stamped = new WeakMap<Element, Set<string>>();

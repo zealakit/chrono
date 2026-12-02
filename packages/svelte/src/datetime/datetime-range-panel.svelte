@@ -66,7 +66,7 @@ const options = $derived({
   autoFocus,
   messages,
   onValueChange: (
-    next: import("@zealakit/chrono-core/datetime").DateTimeRangeValue,
+    next: import("@zealakit/chrono/datetime").DateTimeRangeValue,
     info?: { adjusted: boolean },
   ) => {
     value = next;

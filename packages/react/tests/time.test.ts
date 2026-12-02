@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, test } from "node:test";
 import { cleanup, fireEvent, render } from "@testing-library/react";
-import { plainTime } from "@zealakit/chrono-core/foundation";
+import { plainTime } from "@zealakit/chrono/foundation";
 import { createElement as h, useState } from "react";
 import {
   TimeInput,

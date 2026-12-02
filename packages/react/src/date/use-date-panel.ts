@@ -8,7 +8,7 @@ import {
   createDatePanelController,
   createDateRangePanelController,
   createMultiDatePanelController,
-} from "@zealakit/chrono-core/date";
+} from "@zealakit/chrono/date";
 import { useId, useState } from "react";
 
 import { useBoundPanel } from "./bind-panel.js";

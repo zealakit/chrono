@@ -6,8 +6,8 @@ import {
   type TimeSegmentView,
   createTimeInputController,
   createTimeRangeInputController,
-} from "@zealakit/chrono-core/time";
-import { focusPart } from "@zealakit/chrono-core/foundation";
+} from "@zealakit/chrono/time";
+import { focusPart } from "@zealakit/chrono/foundation";
 import {
   type MaybeRefOrGetter,
   type ShallowRef,

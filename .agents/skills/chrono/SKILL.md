@@ -17,7 +17,7 @@ and documented in the package READMEs.
 ```text
 vanilla ─┐
 react ───┤
-vue ─────┼──> @zealakit/chrono-core   (private, bundled into each adapter at pack time)
+vue ─────┼──> @zealakit/chrono   (private, bundled into each adapter at pack time)
 svelte ──┘
 
 examples/* -> adapters
@@ -50,7 +50,7 @@ src/
 - An entry and its `package.json` `exports` key are added by the stage that ships the
   domain's first component. Never add an empty entry.
 - Core additionally has `./foundation`. Adapter domain folders import the matching Core
-  subpath (`react/src/time/*` imports `@zealakit/chrono-core/time` and `/foundation`).
+  subpath (`react/src/time/*` imports `@zealakit/chrono/time` and `/foundation`).
 
 ## Domain graph
 

@@ -5,7 +5,7 @@ export {
   getDayInstants,
   parseDateTime,
   resolveWall,
-} from "@zealakit/chrono-core/datetime";
+} from "@zealakit/chrono/datetime";
 export {
   formatDateTime,
   fromInstant,
@@ -13,7 +13,7 @@ export {
   toInstant,
   toZoned,
   withTimeZone,
-} from "@zealakit/chrono-core/foundation";
+} from "@zealakit/chrono/foundation";
 export type {
   DateTimeInputState,
   DateTimePanelState,
@@ -26,5 +26,5 @@ export type {
   DateTimeValue,
   DateTimeValueOf,
   DayInstant,
-} from "@zealakit/chrono-core/datetime";
-export type { DateTimeInput as DateTimeInputValue } from "@zealakit/chrono-core/foundation";
+} from "@zealakit/chrono/datetime";
+export type { DateTimeInput as DateTimeInputValue } from "@zealakit/chrono/foundation";

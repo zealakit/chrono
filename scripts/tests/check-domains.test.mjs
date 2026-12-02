@@ -146,20 +146,19 @@ test("adapter domain folders use matching core subpaths", () => {
     "core/src/date/index.ts": "export const d = 1;\n",
     "core/src/time/index.ts": "export const t = 1;\n",
     "react/src/index.ts": 'export * from "./time/index.js";\n',
-    "react/src/shared/slot.ts":
-      'import "@zealakit/chrono-core/foundation";\nexport const slot = 1;\n',
+    "react/src/shared/slot.ts": 'import "@zealakit/chrono/foundation";\nexport const slot = 1;\n',
   };
   assert.deepEqual(
     run({
       ...files,
       "react/src/time/index.ts":
-        'import "@zealakit/chrono-core/time";\nimport { slot } from "../shared/slot.js";\nexport const x = slot;\n',
+        'import "@zealakit/chrono/time";\nimport { slot } from "../shared/slot.js";\nexport const x = slot;\n',
     }),
     [],
   );
   const bad = run({
     ...files,
-    "react/src/time/index.ts": 'import "@zealakit/chrono-core/date";\nexport const x = 1;\n',
+    "react/src/time/index.ts": 'import "@zealakit/chrono/date";\nexport const x = 1;\n',
   });
   assert.ok(
     bad.some((line) => line.includes("time/ may not import date/")),
@@ -167,7 +166,7 @@ test("adapter domain folders use matching core subpaths", () => {
   );
   const root = run({
     ...files,
-    "react/src/time/index.ts": 'import "@zealakit/chrono-core";\nexport const x = 1;\n',
+    "react/src/time/index.ts": 'import "@zealakit/chrono";\nexport const x = 1;\n',
   });
   assert.ok(
     root.some((line) => line.includes("must import a core subpath")),
@@ -216,7 +215,7 @@ test("a picker may import its adapter, the public engine entries and its framewo
   const bad = run({
     ...base,
     "picker-react/src/index.ts":
-      'import type { PlainDate } from "@zealakit/chrono-core/foundation";\nimport { x } from "@zealakit/chrono-picker-vue";\nimport { y } from "@zealakit/over\x6cay-vue";\n',
+      'import type { PlainDate } from "@zealakit/chrono/foundation";\nimport { x } from "@zealakit/chrono-picker-vue";\nimport { y } from "@zealakit/over\x6cay-vue";\n',
   });
   assert.equal(bad.filter((line) => line.includes("picker-react")).length, 3);
 });
@@ -262,7 +261,7 @@ test("[CH-DOM] src/dom/ is not a core subpath", () => {
     "core/src/foundation/index.ts": 'export { a } from "./a.js";\n',
     "core/src/foundation/a.ts": "export const a = 1;\n",
     "react/src/calendar/use-calendar.ts":
-      'import { session } from "@zealakit/chrono-core/dom";\nexport const u = session;\n',
+      'import { session } from "@zealakit/chrono/dom";\nexport const u = session;\n',
   });
   assert.ok(
     errors.some((error) => error.includes("unknown core subpath")),
@@ -273,8 +272,8 @@ test("[CH-DOM] src/dom/ is not a core subpath", () => {
 test("[guard] check:domains fails on a real violation, also through a symlinked path", () => {
   const violation = {
     "packages/core/package.json": JSON.stringify({
-      name: "@zealakit/chrono-core",
-      private: true,
+      name: "@zealakit/chrono",
+      private: false,
     }),
     "packages/core/src/foundation/bad.ts": 'import "../calendar/index.js";\n',
     "packages/core/src/calendar/index.ts": "export const x = 1;\n",
@@ -292,8 +291,8 @@ test("[guard] check:domains fails on a real violation, also through a symlinked 
     "check-domains.mjs",
     {
       "packages/core/package.json": JSON.stringify({
-        name: "@zealakit/chrono-core",
-        private: true,
+        name: "@zealakit/chrono",
+        private: false,
       }),
       "packages/core/src/foundation/ok.ts": "export const x = 1;\n",
     },

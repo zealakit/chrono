@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, test } from "node:test";
 import { mount, type VueWrapper } from "@vue/test-utils";
-import { plainDate, plainDateTime, plainTime } from "@zealakit/chrono-core/foundation";
+import { plainDate, plainDateTime, plainTime } from "@zealakit/chrono/foundation";
 import { h, nextTick } from "vue";
 import { DatePanel, DatePanelGrid } from "../dist/date/index.js";
 import {

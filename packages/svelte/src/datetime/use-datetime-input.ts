@@ -7,8 +7,8 @@ import {
   type DateTimeSegmentView,
   createDateTimeInputController,
   createDateTimeRangeInputController,
-} from "@zealakit/chrono-core/datetime";
-import { focusPart } from "@zealakit/chrono-core/foundation";
+} from "@zealakit/chrono/datetime";
+import { focusPart } from "@zealakit/chrono/foundation";
 import { tick } from "svelte";
 import { type Props, modifiersOf, toProps } from "../shared/props.js";
 import type { Readable } from "../shared/readable.js";

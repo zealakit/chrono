@@ -7,9 +7,9 @@ import {
   type TimeRangeInputState,
   createTimeInputController,
   createTimeRangeInputController,
-} from "@zealakit/chrono-core/time";
-import { focusPart } from "@zealakit/chrono-core/foundation";
-import type { TimePartName } from "@zealakit/chrono-core/time";
+} from "@zealakit/chrono/time";
+import { focusPart } from "@zealakit/chrono/foundation";
+import type { TimePartName } from "@zealakit/chrono/time";
 
 type Resolve = (target: EventTarget | null) => {
   controller: TimeInputController;

@@ -1,5 +1,5 @@
-import type { DateTimeRangeValue, DateTimeValue } from "@zealakit/chrono-core/datetime";
-import { parseIsoDateTime, toIsoString, toZoned } from "@zealakit/chrono-core/foundation";
+import type { DateTimeRangeValue, DateTimeValue } from "@zealakit/chrono/datetime";
+import { parseIsoDateTime, toIsoString, toZoned } from "@zealakit/chrono/foundation";
 import { createDateTimeInput, createDateTimeRangeInput } from "./create-datetime-input.js";
 import { createDateTimePanel, createDateTimeRangePanel } from "./create-datetime-panel.js";
 import {

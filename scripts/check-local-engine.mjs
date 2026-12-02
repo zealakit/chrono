@@ -44,6 +44,20 @@ export function checkLocalEngine(rootDir) {
       }
     }
   }
+  const lockfilePath = path.join(rootDir, "pnpm-lock.yaml");
+  if (existsSync(lockfilePath)) {
+    const lines = readFileSync(lockfilePath, "utf8").split("\n");
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = lines[i];
+      if (/['"]?@zealakit\/ui-engine['"]?\s*:/.test(line)) {
+        const block = lines.slice(i + 1, i + 4).join("\n");
+        const match = block.match(/(?:specifier|version):\s*([^\s]+)/);
+        if (match && LOCAL.test(match[1])) {
+          failures.push(`pnpm-lock.yaml:${i + 1}: ${ENGINE} has local link "${match[1]}"`);
+        }
+      }
+    }
+  }
   return failures;
 }
 

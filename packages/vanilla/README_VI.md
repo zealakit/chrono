@@ -18,8 +18,7 @@ Trước 1.0: API có thể thay đổi giữa các bản minor.
 ## Install
 
 ```bash
-npm install @zealakit/chrono-vanilla
-npm install @zealakit/ui-engine   # peer
+pnpm add @zealakit/chrono @zealakit/chrono-vanilla @zealakit/ui-engine
 ```
 
 Không có peer dependency.

@@ -5,7 +5,7 @@ import {
   type DateTimeRangePanelOptions,
   createDateTimePanelController,
   createDateTimeRangePanelController,
-} from "@zealakit/chrono-core/datetime";
+} from "@zealakit/chrono/datetime";
 import { useEffect, useId, useLayoutEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useBoundPanel as useBoundDatePanel } from "../date/bind-panel.js";
 import { useBoundPanel as useBoundTimePanel } from "../time/bind-panel.js";

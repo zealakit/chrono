@@ -56,8 +56,8 @@ test("/time reaches only dist/time and dist/shared, and no Date or Calendar code
       `${relative(dist, file)} is outside time/ and shared/`,
     );
   }
-  assert.ok(!external.has("@zealakit/chrono-core/date"));
-  assert.ok(!external.has("@zealakit/chrono-core/calendar"));
+  assert.ok(!external.has("@zealakit/chrono/date"));
+  assert.ok(!external.has("@zealakit/chrono/calendar"));
 });
 
 test("/datetime reaches date, time, shared and foundation but never calendar", () => {
@@ -84,7 +84,7 @@ test("/datetime reaches date, time, shared and foundation but never calendar", (
       `${relative(dist, file)} is outside datetime/, date/, time/ and shared/`,
     );
   }
-  assert.ok(!external.has("@zealakit/chrono-core/calendar"));
+  assert.ok(!external.has("@zealakit/chrono/calendar"));
 });
 
 test("/date reaches only dist/date, dist/calendar/apply-attributes, dist/shared and core foundation + date", () => {
@@ -104,7 +104,7 @@ test("/date reaches only dist/date, dist/calendar/apply-attributes, dist/shared 
       }
     }
   }
-  assert.ok(!external.has("@zealakit/chrono-core/calendar"));
+  assert.ok(!external.has("@zealakit/chrono/calendar"));
   for (const file of seen) {
     assert.match(
       relative(dist, file),
@@ -133,8 +133,8 @@ test("/calendar reaches only dist/calendar, dist/shared and core foundation + ca
   }
   for (const file of seen) assert.match(relative(dist, file), /^(calendar|shared)\//);
   assert.deepEqual([...external].sort(), [
-    "@zealakit/chrono-core/calendar",
-    "@zealakit/chrono-core/foundation",
+    "@zealakit/chrono/calendar",
+    "@zealakit/chrono/foundation",
   ]);
 });
 

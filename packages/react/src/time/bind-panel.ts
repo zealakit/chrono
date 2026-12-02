@@ -6,8 +6,8 @@ import type {
   TimePanelGroupState,
   TimePanelOptionState,
   TimePanelSetState,
-} from "@zealakit/chrono-core/time";
-import { focusDateCell, scrollOptionIntoView } from "@zealakit/chrono-core/foundation";
+} from "@zealakit/chrono/time";
+import { focusDateCell, scrollOptionIntoView } from "@zealakit/chrono/foundation";
 import {
   type KeyboardEvent,
   type RefObject,

@@ -7,7 +7,7 @@ import type {
   DateTimeRangeValue,
   DateTimeSegmentView,
   DateTimeValue,
-} from "@zealakit/chrono-core/datetime";
+} from "@zealakit/chrono/datetime";
 import type { Snippet } from "svelte";
 import type { HTMLAttributes, HTMLButtonAttributes, HTMLInputAttributes } from "svelte/elements";
 

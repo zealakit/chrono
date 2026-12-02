@@ -2,7 +2,7 @@ import type {
   DateTimeInputController,
   DateTimePanelController,
   DateTimeRangePanelController,
-} from "@zealakit/chrono-core/datetime";
+} from "@zealakit/chrono/datetime";
 import { renderPanel } from "../date/render.js";
 import { applyAttributes } from "../shared/apply-attributes.js";
 import { renderTimePanel } from "../time/render.js";

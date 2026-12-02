@@ -1,10 +1,10 @@
-# @zealakit/chrono-core
+# @zealakit/chrono
 
 [English](https://github.com/zealakit/chrono/blob/main/packages/core/README.md) | [Tiếng Việt](https://github.com/zealakit/chrono/blob/main/packages/core/README_VI.md) | [中文](https://github.com/zealakit/chrono/blob/main/packages/core/README_CN.md)
 
 ![Zealakit Chrono cover](https://github.com/zealakit/chrono/blob/main/assets/images/chrono-cover.jpg?raw=true)
 
-Kernel calendar và date/time nội bộ cho mọi adapter của Zealakit Chrono. Core là private và không bao giờ được publish lên npm: mỗi adapter đóng gói sẵn bản sao riêng, nên code ứng dụng dùng adapter cho framework của mình. Tài liệu này dành cho người đóng góp làm việc trong monorepo.
+Kernel calendar và date/time headless độc lập framework cho Zealakit Chrono. Có thể cài riêng để dùng headless, hoặc dùng cùng adapter cho framework của bạn (`@zealakit/chrono-react`, `@zealakit/chrono-vue`, `@zealakit/chrono-svelte`, `@zealakit/chrono-vanilla`).
 
 Core không render gì, không kèm CSS và không có runtime dependency.
 
@@ -16,10 +16,10 @@ Core không render gì, không kèm CSS và không có runtime dependency.
 ## Install
 
 ```bash
-pnpm --filter @zealakit/chrono-core run build
+pnpm add @zealakit/chrono @zealakit/ui-engine
 ```
 
-Core không có trên npm nên không thể cài đặt. Nó được build trong workspace và, khi phát hành, được sao chép vào tarball của mỗi adapter tại `dist/vendor/core`.
+Core peer-depend vào `@zealakit/ui-engine` (`1.0.0-beta.1`).
 
 ## Public API
 

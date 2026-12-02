@@ -3,8 +3,8 @@ import {
   type MiniCalendarOptions,
   type MiniCalendarState,
   createMiniCalendarController,
-} from "@zealakit/chrono-core/calendar";
-import { type WeekdayHeader, focusDateCell } from "@zealakit/chrono-core/foundation";
+} from "@zealakit/chrono/calendar";
+import { type WeekdayHeader, focusDateCell } from "@zealakit/chrono/foundation";
 import { tick } from "svelte";
 import { type Props, modifiersOf, toProps } from "../shared/props.js";
 import type { Readable } from "./use-calendar.js";

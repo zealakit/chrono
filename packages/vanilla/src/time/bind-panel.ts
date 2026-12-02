@@ -1,9 +1,9 @@
-import type { TimePanelController, TimePanelState } from "@zealakit/chrono-core/time";
+import type { TimePanelController, TimePanelState } from "@zealakit/chrono/time";
 import {
   focusDateCell,
   scrollOptionIntoView,
   syncRovingTabIndex,
-} from "@zealakit/chrono-core/foundation";
+} from "@zealakit/chrono/foundation";
 
 export type VanillaTimePanel<O> = {
   readonly controller: TimePanelController<unknown, O>;

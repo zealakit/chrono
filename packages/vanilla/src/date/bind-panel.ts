@@ -1,11 +1,11 @@
-import type { PanelController, PanelState } from "@zealakit/chrono-core/date";
+import type { PanelController, PanelState } from "@zealakit/chrono/date";
 import {
   type PlainDate,
   focusDateCell,
   plainDate,
   syncRovingTabIndex,
   toIsoString,
-} from "@zealakit/chrono-core/foundation";
+} from "@zealakit/chrono/foundation";
 
 export type VanillaPanel<S, O> = {
   readonly controller: PanelController<unknown, O>;

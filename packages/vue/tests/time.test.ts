@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, test } from "node:test";
 import { mount, type VueWrapper } from "@vue/test-utils";
-import { plainTime } from "@zealakit/chrono-core/foundation";
+import { plainTime } from "@zealakit/chrono/foundation";
 import { defineComponent, h, nextTick, ref } from "vue";
 import {
   TimeInput,

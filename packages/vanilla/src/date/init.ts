@@ -1,10 +1,10 @@
-import type { DateRangeValue, DateValue, MultiDateValue } from "@zealakit/chrono-core/date";
+import type { DateRangeValue, DateValue, MultiDateValue } from "@zealakit/chrono/date";
 import {
   type PlainDate,
   focusDateCell,
   parseIsoDate,
   toIsoString,
-} from "@zealakit/chrono-core/foundation";
+} from "@zealakit/chrono/foundation";
 import { createDateInput, createDateRangeInput } from "./create-date-input.js";
 import {
   createDatePanel,

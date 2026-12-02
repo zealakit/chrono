@@ -57,8 +57,8 @@ test("/time reaches only dist/time, dist/shared and core foundation + time (neve
     );
   }
   assert.deepEqual([...external].sort(), [
-    "@zealakit/chrono-core/foundation",
-    "@zealakit/chrono-core/time",
+    "@zealakit/chrono/foundation",
+    "@zealakit/chrono/time",
     "react",
     "react/jsx-runtime",
   ]);
@@ -88,8 +88,8 @@ test("/datetime reaches date, time, shared and foundation but never calendar", (
       `${relative(dist, file)} is outside datetime/, date/, time/ and shared/`,
     );
   }
-  assert.ok(!external.has("@zealakit/chrono-core/calendar"));
-  assert.ok(external.has("@zealakit/chrono-core/datetime"));
+  assert.ok(!external.has("@zealakit/chrono/calendar"));
+  assert.ok(external.has("@zealakit/chrono/datetime"));
 });
 
 test("/date reaches only dist/date, dist/shared and core foundation + date", () => {
@@ -117,8 +117,8 @@ test("/date reaches only dist/date, dist/shared and core foundation + date", () 
     );
   }
   assert.deepEqual([...external].sort(), [
-    "@zealakit/chrono-core/date",
-    "@zealakit/chrono-core/foundation",
+    "@zealakit/chrono/date",
+    "@zealakit/chrono/foundation",
     "react",
     "react/jsx-runtime",
   ]);
@@ -147,8 +147,8 @@ test("/calendar reaches only dist/calendar, dist/shared and core foundation + ca
     assert.equal(dirname(path).startsWith(".."), false);
   }
   assert.deepEqual([...external].sort(), [
-    "@zealakit/chrono-core/calendar",
-    "@zealakit/chrono-core/foundation",
+    "@zealakit/chrono/calendar",
+    "@zealakit/chrono/foundation",
     "react",
     "react/jsx-runtime",
   ]);

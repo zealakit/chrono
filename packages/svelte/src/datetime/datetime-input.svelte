@@ -66,7 +66,7 @@ const options = $derived({
   now,
   messages,
   onValueChange: (
-    next: import("@zealakit/chrono-core/datetime").DateTimeValue,
+    next: import("@zealakit/chrono/datetime").DateTimeValue,
     info: { adjusted: boolean },
   ) => {
     value = next;

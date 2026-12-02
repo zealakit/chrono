@@ -13,13 +13,13 @@ import {
   type TimelineRow,
   type TimelineSlot,
   createCalendarController,
-} from "@zealakit/chrono-core/calendar";
+} from "@zealakit/chrono/calendar";
 import {
   type PlainDate,
   type TimeSlot,
   type WeekdayHeader,
   focusDateCell,
-} from "@zealakit/chrono-core/foundation";
+} from "@zealakit/chrono/foundation";
 import {
   type KeyboardEvent,
   type MouseEvent,

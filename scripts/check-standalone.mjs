@@ -55,7 +55,57 @@ function entrySpecifiers(name, tarball) {
     .map((key) => (key === "." ? name : `${name}/${key.slice(2)}`));
 }
 
-function checkFramework(id, peers, tarball, engineTarball, workDir) {
+function checkCore(coreTarball, engineTarball, workDir) {
+  const name = "@zealakit/chrono";
+  const project = join(workDir, "core");
+  mkdirSync(join(project, "src"), { recursive: true });
+  writeFileSync(
+    join(project, "package.json"),
+    `${JSON.stringify(
+      {
+        name: "chrono-standalone-core",
+        private: true,
+        type: "module",
+        dependencies: {
+          [name]: `file:${coreTarball}`,
+          "@zealakit/ui-engine": `file:${engineTarball}`,
+        },
+        devDependencies: {
+          vite: VITE,
+        },
+      },
+      null,
+      2,
+    )}\n`,
+  );
+  run("npm", ["install", "--no-audit", "--no-fund"], project);
+
+  const specifiers = entrySpecifiers(name, coreTarball);
+  const imports = specifiers
+    .map((specifier, index) => `import * as entry${index} from "${specifier}";`)
+    .join("\n");
+  const list = specifiers.map((_, index) => `entry${index}`).join(", ");
+
+  writeFileSync(
+    join(project, "node-check.mjs"),
+    `${imports}\nfor (const entry of [${list}]) {\n  if (typeof entry !== "object") throw new Error("entry did not load");\n}\nconsole.log("node import ok");\n`,
+  );
+  run("node", ["node-check.mjs"], project);
+
+  writeFileSync(
+    join(project, "index.html"),
+    '<!doctype html>\n<html lang="en">\n  <body>\n    <script type="module" src="/src/main.js"></script>\n  </body>\n</html>\n',
+  );
+  writeFileSync(
+    join(project, "src", "main.js"),
+    `${imports}\nconsole.log([${list}].map((entry) => Object.keys(entry)));\n`,
+  );
+  run("npx", ["--no-install", "vite", "build", "--logLevel", "error"], project);
+
+  console.log(`${name}: ${specifiers.join(", ")} import and build standalone`);
+}
+
+function checkFramework(id, peers, coreTarball, tarball, engineTarball, workDir) {
   const name = `@zealakit/chrono-${id}`;
   const project = join(workDir, id);
   mkdirSync(join(project, "src"), { recursive: true });
@@ -67,6 +117,7 @@ function checkFramework(id, peers, tarball, engineTarball, workDir) {
         private: true,
         type: "module",
         dependencies: {
+          "@zealakit/chrono": `file:${coreTarball}`,
           [name]: `file:${tarball}`,
           "@zealakit/ui-engine": `file:${engineTarball}`,
           ...peers,
@@ -120,7 +171,15 @@ function checkFramework(id, peers, tarball, engineTarball, workDir) {
  * A picker (plan 08-4): an empty project with the framework, the matching adapter tarball, the
  * picker tarball and the engine; every entry imports and builds. No other component is installed.
  */
-function checkPicker(id, peers, adapterTarball, pickerTarball, engineTarball, workDir) {
+function checkPicker(
+  id,
+  peers,
+  coreTarball,
+  adapterTarball,
+  pickerTarball,
+  engineTarball,
+  workDir,
+) {
   const name = `@zealakit/chrono-picker-${id}`;
   const project = join(workDir, `picker-${id}`);
   mkdirSync(join(project, "src"), { recursive: true });
@@ -132,6 +191,7 @@ function checkPicker(id, peers, adapterTarball, pickerTarball, engineTarball, wo
         private: true,
         type: "module",
         dependencies: {
+          "@zealakit/chrono": `file:${coreTarball}`,
           [`@zealakit/chrono-${id}`]: `file:${adapterTarball}`,
           [name]: `file:${pickerTarball}`,
           "@zealakit/ui-engine": `file:${engineTarball}`,
@@ -198,40 +258,54 @@ function packEngine(destination) {
 }
 try {
   const engineTarball = packEngine(workDir);
-  for (const [id, peers] of Object.entries(FRAMEWORKS)) {
-    const file = tarballs.find((name) => name.startsWith(`zealakit-chrono-${id}-`));
-    if (!file) {
-      console.error(`missing tarball for @zealakit/chrono-${id} in artifacts/`);
-      failed = true;
-      continue;
-    }
+  const coreFile = tarballs.find((name) => /^zealakit-chrono-\d/.test(name));
+  if (!coreFile) {
+    console.error("missing tarball for @zealakit/chrono in artifacts/");
+    failed = true;
+  } else {
+    const coreTarball = join(artifacts, coreFile);
     try {
-      checkFramework(id, peers, join(artifacts, file), engineTarball, workDir);
+      checkCore(coreTarball, engineTarball, workDir);
     } catch (error) {
       console.error(error instanceof Error ? error.message : String(error));
       failed = true;
     }
-  }
-  for (const [id, peers] of Object.entries(FRAMEWORKS)) {
-    const adapter = tarballs.find((name) => name.startsWith(`zealakit-chrono-${id}-`));
-    const picker = tarballs.find((name) => name.startsWith(`zealakit-chrono-picker-${id}-`));
-    if (!adapter || !picker) {
-      console.error(`missing picker tarball for @zealakit/chrono-picker-${id} in artifacts/`);
-      failed = true;
-      continue;
+    for (const [id, peers] of Object.entries(FRAMEWORKS)) {
+      const file = tarballs.find((name) => name.startsWith(`zealakit-chrono-${id}-`));
+      if (!file) {
+        console.error(`missing tarball for @zealakit/chrono-${id} in artifacts/`);
+        failed = true;
+        continue;
+      }
+      try {
+        checkFramework(id, peers, coreTarball, join(artifacts, file), engineTarball, workDir);
+      } catch (error) {
+        console.error(error instanceof Error ? error.message : String(error));
+        failed = true;
+      }
     }
-    try {
-      checkPicker(
-        id,
-        peers,
-        join(artifacts, adapter),
-        join(artifacts, picker),
-        engineTarball,
-        workDir,
-      );
-    } catch (error) {
-      console.error(error instanceof Error ? error.message : String(error));
-      failed = true;
+    for (const [id, peers] of Object.entries(FRAMEWORKS)) {
+      const adapter = tarballs.find((name) => name.startsWith(`zealakit-chrono-${id}-`));
+      const picker = tarballs.find((name) => name.startsWith(`zealakit-chrono-picker-${id}-`));
+      if (!adapter || !picker) {
+        console.error(`missing picker tarball for @zealakit/chrono-picker-${id} in artifacts/`);
+        failed = true;
+        continue;
+      }
+      try {
+        checkPicker(
+          id,
+          peers,
+          coreTarball,
+          join(artifacts, adapter),
+          join(artifacts, picker),
+          engineTarball,
+          workDir,
+        );
+      } catch (error) {
+        console.error(error instanceof Error ? error.message : String(error));
+        failed = true;
+      }
     }
   }
 } finally {

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { after, afterEach, test } from "node:test";
-import { plainDate, plainDateTime, plainTime } from "@zealakit/chrono-core/foundation";
+import { plainDate, plainDateTime, plainTime } from "@zealakit/chrono/foundation";
 import { resetDom } from "./support/dom.ts";
 import {
   cleanupFixtures,

@@ -1,5 +1,5 @@
-import type { TimeRangeValue, TimeValue } from "@zealakit/chrono-core/time";
-import { type PlainTime, focusDateCell, parseIsoTime } from "@zealakit/chrono-core/foundation";
+import type { TimeRangeValue, TimeValue } from "@zealakit/chrono/time";
+import { type PlainTime, focusDateCell, parseIsoTime } from "@zealakit/chrono/foundation";
 import { createTimeInput, createTimeRangeInput } from "./create-time-input.js";
 import { createTimePanel, createTimeRangePanel } from "./create-time-panel.js";
 import { renderTimeInput, renderTimePanel, renderTimeRangeInput } from "./render.js";

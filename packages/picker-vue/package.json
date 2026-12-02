@@ -52,6 +52,7 @@
     "clean": "rm -rf dist",
     "prepack": "pnpm run build"
   },
+  "dependencies": {},
   "devDependencies": {
     "@vue/test-utils": "^2.6.0",
     "@zealakit/chrono-vue": "workspace:^",

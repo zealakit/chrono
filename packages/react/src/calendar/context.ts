@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext } from "react";
-import type { CalendarState } from "@zealakit/chrono-core/calendar";
+import type { CalendarState } from "@zealakit/chrono/calendar";
 import type { useCalendar } from "./use-calendar.js";
 import type { useMiniCalendar } from "./use-mini-calendar.js";
 

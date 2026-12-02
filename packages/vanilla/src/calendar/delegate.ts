@@ -1,4 +1,4 @@
-import { parseCellKey, type PlainDate } from "@zealakit/chrono-core/foundation";
+import { parseCellKey, type PlainDate } from "@zealakit/chrono/foundation";
 
 /** The date a delegated event happened on, from the nearest `data-chrono-key`. */
 export function dateOf(

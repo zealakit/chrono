@@ -12,7 +12,7 @@ import type {
   TimeRangeInputOptions,
   TimeRangePanelOptions,
   TimeSegmentView,
-} from "@zealakit/chrono-core/time";
+} from "@zealakit/chrono/time";
 import { type ComponentPropsWithoutRef, type ReactNode, forwardRef } from "react";
 import { mergeProps } from "../shared/merge-props.js";
 import { Part } from "../shared/part.js";

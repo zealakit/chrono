@@ -3,7 +3,7 @@ import type {
   TimePanelOptions,
   TimeRangeInputOptions,
   TimeRangePanelOptions,
-} from "@zealakit/chrono-core/time";
+} from "@zealakit/chrono/time";
 
 const BASE_PANEL_KEYS = [
   "layout",

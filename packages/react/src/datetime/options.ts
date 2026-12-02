@@ -3,7 +3,7 @@ import type {
   DateTimePanelOptions,
   DateTimeRangeInputOptions,
   DateTimeRangePanelOptions,
-} from "@zealakit/chrono-core/datetime";
+} from "@zealakit/chrono/datetime";
 
 const PANEL_KEYS = [
   "value",

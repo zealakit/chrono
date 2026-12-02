@@ -4,7 +4,7 @@ import { runCheck } from "./support/run-check.mjs";
 
 test("[guard] check:size fails on a real violation, also through a symlinked path", () => {
   const violation = {
-    "packages/core/package.json": JSON.stringify({ name: "@zealakit/chrono-core" }),
+    "packages/core/package.json": JSON.stringify({ name: "@zealakit/chrono" }),
     "packages/core/dist/foundation/index.js": "export const value = 1;\n",
     "size-budgets.json": JSON.stringify({ "core/foundation": 0 }),
   };
@@ -16,7 +16,7 @@ test("[guard] check:size fails on a real violation, also through a symlinked pat
   const clean = runCheck(
     "check-size.mjs",
     {
-      "packages/core/package.json": JSON.stringify({ name: "@zealakit/chrono-core" }),
+      "packages/core/package.json": JSON.stringify({ name: "@zealakit/chrono" }),
       "packages/core/dist/foundation/index.js": "export const value = 1;\n",
       "size-budgets.json": JSON.stringify({ "core/foundation": 100 }),
     },

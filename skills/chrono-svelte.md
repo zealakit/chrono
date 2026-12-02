@@ -10,16 +10,15 @@ Use `@zealakit/chrono-svelte` for headless Calendar views and a Mini Calendar. T
 logic, navigation, keyboard support and ARIA wiring. You own all CSS and visual markup. Release 0.3.0
 adds events. Date and Time inputs and panels exist (see below); DateTime components exist too (see below); do not invent others.
 
-`@zealakit/chrono-core` is an internal kernel bundled inside the adapter and not published to npm.
-Never install it or import from it in application code.
+`@zealakit/chrono` (headless core) and `@zealakit/ui-engine` are required peer dependencies installed alongside `@zealakit/chrono-svelte`.
 
 ## Install
 
 ```bash
-npm install @zealakit/chrono-svelte
+npm install @zealakit/chrono @zealakit/chrono-svelte @zealakit/ui-engine
 ```
 
-Peer dependency: `svelte` (^5.20). Never install `@zealakit/chrono-core`; it is bundled.
+Peer dependency: `svelte` (^5.20). `@zealakit/chrono` and `@zealakit/ui-engine` are required peer dependencies.
 
 ## Compose
 

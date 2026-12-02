@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, test } from "node:test";
-import { parseIsoDate } from "@zealakit/chrono-core/foundation";
+import { parseIsoDate } from "@zealakit/chrono/foundation";
 import type { MiniCalendarOptions } from "../dist/calendar/index.js";
 import { resetDom } from "./support/dom.ts";
 import { type MountedMini, mountMini } from "./support/reference.ts";

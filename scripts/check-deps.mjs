@@ -25,14 +25,14 @@ const FIELDS = [
   "devDependencies",
 ];
 
-const CORE = "@zealakit/chrono-core";
+const CORE = "@zealakit/chrono";
 /** Peer/dev only while the engine is unpublished (engine D23). */
 const ENGINE = "@zealakit/ui-engine";
 const ENGINE_PEER = "^1.0.0-beta.1";
 /** X23: a package whose built output imports `/internal` pins the exact beta. */
 const INTERNAL_PEER = "1.0.0-beta.1";
-/** Published packages that bundle Core, which imports the engine (G1, spec §2.2). */
-const BUNDLES_ENGINE = ["vanilla", "react", "vue", "svelte"];
+/** Adapter packages that re-export/depend on Core and pass through the engine peer (Decision 4 Option A). */
+const ADAPTERS = ["vanilla", "react", "vue", "svelte"];
 const TEST_TOOLING = ["happy-dom"];
 
 /** Picker packages (08-4): no dependencies; the Chrono adapter and the engine are peers. */
@@ -51,21 +51,21 @@ function picker(framework, peers, devTooling) {
 const ALLOW = {
   core: {
     dependencies: [],
-    peerDependencies: [],
-    optionalDependencies: [],
-    peerDependenciesMeta: [],
-    devDependencies: [...TEST_TOOLING, ENGINE],
-  },
-  vanilla: {
-    dependencies: [CORE],
     peerDependencies: [ENGINE],
     optionalDependencies: [],
     peerDependenciesMeta: [],
     devDependencies: [...TEST_TOOLING, ENGINE],
   },
+  vanilla: {
+    dependencies: [],
+    peerDependencies: [CORE, ENGINE],
+    optionalDependencies: [],
+    peerDependenciesMeta: [],
+    devDependencies: [...TEST_TOOLING, CORE, ENGINE],
+  },
   react: {
-    dependencies: [CORE],
-    peerDependencies: ["react", "react-dom", ENGINE],
+    dependencies: [],
+    peerDependencies: ["react", "react-dom", CORE, ENGINE],
     optionalDependencies: [],
     peerDependenciesMeta: [],
     devDependencies: [
@@ -75,15 +75,16 @@ const ALLOW = {
       "@types/react-dom",
       "react",
       "react-dom",
+      CORE,
       ENGINE,
     ],
   },
   vue: {
-    dependencies: [CORE],
-    peerDependencies: ["vue", ENGINE],
+    dependencies: [],
+    peerDependencies: ["vue", CORE, ENGINE],
     optionalDependencies: [],
     peerDependenciesMeta: [],
-    devDependencies: [...TEST_TOOLING, "@vue/test-utils", "vue", ENGINE],
+    devDependencies: [...TEST_TOOLING, "@vue/test-utils", "vue", CORE, ENGINE],
   },
   "picker-vanilla": picker("vanilla", [], []),
   "picker-react": picker(
@@ -94,18 +95,21 @@ const ALLOW = {
   "picker-vue": picker("vue", ["vue"], ["@vue/test-utils", "vue"]),
   "picker-svelte": picker("svelte", ["svelte"], ["@sveltejs/package", "svelte", "svelte-check"]),
   svelte: {
-    dependencies: [CORE],
-    peerDependencies: ["svelte", ENGINE],
+    dependencies: [],
+    peerDependencies: ["svelte", CORE, ENGINE],
     optionalDependencies: [],
     peerDependenciesMeta: [],
-    devDependencies: [...TEST_TOOLING, "@sveltejs/package", "svelte", "svelte-check", ENGINE],
+    devDependencies: [...TEST_TOOLING, "@sveltejs/package", "svelte", "svelte-check", CORE, ENGINE],
   },
 };
 
 const DENY = [
   {
     test: (name) =>
-      name.startsWith("@zealakit/") && name !== ENGINE && !name.startsWith("@zealakit/chrono-"),
+      name.startsWith("@zealakit/") &&
+      name !== ENGINE &&
+      name !== CORE &&
+      !name.startsWith("@zealakit/chrono-"),
     reason: "no other component package may be a dependency (X36)",
   },
   { test: (name) => name.startsWith("@radix-ui/"), reason: "UI library" },
@@ -196,27 +200,24 @@ export function checkDeps(root) {
       }
     }
     const peer = manifest.peerDependencies?.[ENGINE];
-    // A published adapter vendors Core into its tarball, so it imports whatever
-    // Core imports, including `/internal` (follow bundled imports, not only the
-    // package's own src). X23 then requires the pinned minor.
+    // Core imports `/internal` directly and must pin the exact beta (X23).
+    // Adapters declare Core and the engine as peers (pass-through `^1.0.0-beta.1`,
+    // Decision 4 Option A) unless their own src imports `/internal`.
     const ownSources = sourceText(join(root, "packages", id, "src"));
-    const bundledSources =
-      manifest.dependencies?.[CORE] !== undefined
-        ? sourceText(join(root, "packages", "core", "src"))
-        : "";
-    const importsInternal = `${ownSources}\n${bundledSources}`.includes(`${ENGINE}/internal`);
-    const bundlesEngine =
-      manifest.private !== true && (BUNDLES_ENGINE.includes(id) || importsInternal);
+    const importsInternal = ownSources.includes(`${ENGINE}/internal`);
+    const needsEnginePeer =
+      manifest.private !== true && (id === "core" || ADAPTERS.includes(id) || importsInternal);
     const expectedPeer = importsInternal ? INTERNAL_PEER : ENGINE_PEER;
-    if (bundlesEngine && peer === undefined) {
+    if (needsEnginePeer && peer === undefined) {
+      errors.push(`${where} peerDependencies.${ENGINE}: must declare the engine peer`);
+    }
+    if (needsEnginePeer && peer !== undefined && peer !== expectedPeer) {
       errors.push(
-        `${where} peerDependencies.${ENGINE}: a package that bundles Core must declare the engine peer`,
+        `${where} peerDependencies.${ENGINE}: "${peer}" is not "${expectedPeer}" (${importsInternal ? "X23, imports /internal" : "Decision 4 Option A pass-through"})`,
       );
     }
-    if (bundlesEngine && peer !== undefined && peer !== expectedPeer) {
-      errors.push(
-        `${where} peerDependencies.${ENGINE}: "${peer}" is not "${expectedPeer}" (X23${importsInternal ? ", imports /internal through bundled Core" : ""})`,
-      );
+    if (ADAPTERS.includes(id) && manifest.peerDependencies?.[CORE] === undefined) {
+      errors.push(`${where} peerDependencies.${CORE}: an adapter must declare ${CORE} as a peer`);
     }
     if (id.startsWith("picker-") && peer === undefined) {
       errors.push(

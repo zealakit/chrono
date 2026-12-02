@@ -18,7 +18,7 @@ Trước 1.0: API có thể thay đổi giữa các bản minor.
 ## Install
 
 ```bash
-npm install @zealakit/chrono-vanilla @zealakit/chrono-picker-vanilla @zealakit/ui-engine
+pnpm add @zealakit/chrono @zealakit/chrono-vanilla @zealakit/chrono-picker-vanilla @zealakit/ui-engine
 ```
 
 Peer dependencies: `@zealakit/chrono-vanilla` và `@zealakit/ui-engine`. Cả hai đều bắt buộc; ứng dụng chọn phiên bản.

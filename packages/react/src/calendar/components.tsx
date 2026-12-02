@@ -13,8 +13,8 @@ import type {
   CalendarDay,
   CalendarOptions,
   CalendarState,
-} from "@zealakit/chrono-core/calendar";
-import type { TimeSlot, WeekdayHeader } from "@zealakit/chrono-core/foundation";
+} from "@zealakit/chrono/calendar";
+import type { TimeSlot, WeekdayHeader } from "@zealakit/chrono/foundation";
 import {
   type ComponentPropsWithoutRef,
   type ReactNode,
@@ -772,8 +772,8 @@ export const CalendarSelectionPreview = forwardRef<HTMLElement, CalendarSelectio
 );
 
 export type CalendarBackgroundPiece =
-  | import("@zealakit/chrono-core/calendar").BackgroundPiece
-  | import("@zealakit/chrono-core/calendar").TimelineBackgroundPiece;
+  | import("@zealakit/chrono/calendar").BackgroundPiece
+  | import("@zealakit/chrono/calendar").TimelineBackgroundPiece;
 
 export type CalendarBackgroundProps = PartProps<"div"> & {
   /** One entry from `state.backgrounds`. */

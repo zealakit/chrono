@@ -1,9 +1,9 @@
-import type { DateTimeSegmentView } from "@zealakit/chrono-core/datetime";
+import type { DateTimeSegmentView } from "@zealakit/chrono/datetime";
 import type {
   DateTimeInput as DateTimeInputValue,
   PlainDate,
   PlainTime,
-} from "@zealakit/chrono-core/foundation";
+} from "@zealakit/chrono/foundation";
 import { type PropType, defineComponent, h, mergeProps, provide } from "vue";
 import {
   DatePanelGrid,

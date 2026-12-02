@@ -18,7 +18,7 @@
 ## Install
 
 ```bash
-npm install @zealakit/chrono-vue @zealakit/chrono-picker-vue @zealakit/ui-engine
+pnpm add @zealakit/chrono @zealakit/chrono-vue @zealakit/chrono-picker-vue @zealakit/ui-engine
 ```
 
 Peer dependencies: `@zealakit/chrono-vue`, `@zealakit/ui-engine`, `vue`. peer 是必需的；版本由应用选择。生成的 id 使用 engine `createId` 格式（`zealakit-picker-N`）。

@@ -70,12 +70,18 @@ test("another component under dependencies, peers or devDependencies fails for a
     {
       react: {
         peerDependencies: {
+          "@zealakit/chrono": "workspace:^",
           "@zealakit/ui-engine": "^1.0.0-beta.1",
           "@zealakit/over\x6cay-react": "^1.0.0",
         },
       },
     },
-    { core: { devDependencies: { "@zealakit/over\x6cay-core": "^1.0.0" } } },
+    {
+      core: {
+        peerDependencies: { "@zealakit/ui-engine": "^1.0.0-beta.1" },
+        devDependencies: { "@zealakit/over\x6cay-core": "^1.0.0" },
+      },
+    },
   ];
   for (const manifests of cases) {
     const errors = run(manifests);
@@ -88,11 +94,11 @@ test("a picker never depends on core", () => {
   const errors = run({
     "picker-vue": {
       peerDependencies: { "@zealakit/ui-engine": "^1.0.0-beta.1" },
-      dependencies: { "@zealakit/chrono-core": "workspace:^" },
+      dependencies: { "@zealakit/chrono": "workspace:^" },
     },
   });
   assert.equal(errors.length, 1);
-  assert.match(errors[0], /chrono-core/);
+  assert.match(errors[0], /@zealakit\/chrono/);
 });
 
 test("[G1] the engine is never a dependency", () => {
@@ -102,25 +108,26 @@ test("[G1] the engine is never a dependency", () => {
   assert.ok(errors.some((error) => /dependencies\.@zealakit\/ui-engine/.test(error)));
 });
 
-test("[G1] a package that bundles Core must declare the engine peer with the X23 range", () => {
+test("[G1] an adapter declares Core and the engine peer (Decision 4 Option A)", () => {
   assert.ok(
-    run({ react: { dependencies: { "@zealakit/chrono-core": "workspace:^" } } }).some((error) =>
+    run({ react: { peerDependencies: { "@zealakit/chrono": "workspace:^" } } }).some((error) =>
       /must declare the engine peer/.test(error),
     ),
   );
   assert.ok(
     run({
       react: {
-        dependencies: { "@zealakit/chrono-core": "workspace:^" },
-        peerDependencies: { "@zealakit/ui-engine": "^1.0.0" },
+        peerDependencies: { "@zealakit/chrono": "workspace:^", "@zealakit/ui-engine": "^1.0.0" },
       },
     }).some((error) => /is not "\^1\.0\.0-beta\.1"/.test(error)),
   );
   assert.deepEqual(
     run({
       react: {
-        dependencies: { "@zealakit/chrono-core": "workspace:^" },
-        peerDependencies: { "@zealakit/ui-engine": "^1.0.0-beta.1" },
+        peerDependencies: {
+          "@zealakit/chrono": "workspace:^",
+          "@zealakit/ui-engine": "^1.0.0-beta.1",
+        },
       },
     }),
     [],
@@ -142,42 +149,46 @@ test("[G1] a picker declares the engine peer now that it imports the engine", ()
   );
 });
 
-test("[X23] a bundled Core that imports /internal makes the adapter pin the minor", () => {
-  const core = {
-    private: true,
+test("[X23] Core importing /internal pins the exact beta while adapters pass through", () => {
+  const core = (peer) => ({
+    private: false,
+    peerDependencies: { "@zealakit/ui-engine": peer },
     devDependencies: { "@zealakit/ui-engine": "link:../../../ui-engine" },
-  };
+  });
   const sources = {
     "packages/core/src/region/controller.ts":
       'import { createRegion } from "@zealakit/ui-engine/internal";\nexport const x = createRegion;\n',
   };
-  const adapter = (peer) => ({
-    dependencies: { "@zealakit/chrono-core": "workspace:^" },
-    peerDependencies: { "@zealakit/ui-engine": peer },
-  });
-  const manifests = { core, react: adapter("^1.0.0-beta.1") };
-  const errors = run(manifests, sources);
+  const adapter = {
+    peerDependencies: {
+      "@zealakit/chrono": "workspace:^",
+      "@zealakit/ui-engine": "^1.0.0-beta.1",
+    },
+  };
+  const errors = run({ core: core("^1.0.0-beta.1"), react: adapter }, sources);
   assert.ok(
     errors.some((error) => /is not "1\.0\.0-beta\.1"/.test(error)),
-    `expected the caret peer to fail, got: ${errors.join("; ")}`,
+    `expected the caret peer on core to fail, got: ${errors.join("; ")}`,
   );
   assert.ok(
-    run({ core, react: adapter("~1.0.0-beta.1") }, sources).length > 0,
+    run({ core: core("~1.0.0-beta.1"), react: adapter }, sources).length > 0,
     "a tilde range still accepts later betas, so it fails",
   );
   assert.deepEqual(
-    run({ core, react: adapter("1.0.0-beta.1") }, sources),
+    run({ core: core("1.0.0-beta.1"), react: adapter }, sources),
     [],
-    "the exact beta passes",
+    "the exact beta on core and pass-through on adapter pass",
   );
 });
 
 test("[X23] Core that does not import /internal keeps the caret peer", () => {
   const manifests = {
-    core: { private: true },
+    core: { private: false, peerDependencies: { "@zealakit/ui-engine": "^1.0.0-beta.1" } },
     react: {
-      dependencies: { "@zealakit/chrono-core": "workspace:^" },
-      peerDependencies: { "@zealakit/ui-engine": "^1.0.0-beta.1" },
+      peerDependencies: {
+        "@zealakit/chrono": "workspace:^",
+        "@zealakit/ui-engine": "^1.0.0-beta.1",
+      },
     },
   };
   assert.deepEqual(
@@ -210,7 +221,10 @@ test("[X36] a sibling component link fails; the engine link is allowed", () => {
 
   assert.deepEqual(
     run({
-      core: { devDependencies: { "@zealakit/ui-engine": `link:${UP}/ui-engine` } },
+      core: {
+        peerDependencies: { "@zealakit/ui-engine": "^1.0.0-beta.1" },
+        devDependencies: { "@zealakit/ui-engine": `link:${UP}/ui-engine` },
+      },
     }),
     [],
   );
@@ -219,8 +233,8 @@ test("[X36] a sibling component link fails; the engine link is allowed", () => {
 test("[guard] check:deps fails on a real violation, also through a symlinked path", () => {
   const violation = {
     "packages/core/package.json": JSON.stringify({
-      name: "@zealakit/chrono-core",
-      private: true,
+      name: "@zealakit/chrono",
+      private: false,
       dependencies: { "@zealakit/over\x6cay-vanilla": "^1.0.0" },
     }),
   };
@@ -233,8 +247,9 @@ test("[guard] check:deps fails on a real violation, also through a symlinked pat
     "check-deps.mjs",
     {
       "packages/core/package.json": JSON.stringify({
-        name: "@zealakit/chrono-core",
-        private: true,
+        name: "@zealakit/chrono",
+        private: false,
+        peerDependencies: { "@zealakit/ui-engine": "^1.0.0-beta.1" },
       }),
     },
     { viaSymlink: true },

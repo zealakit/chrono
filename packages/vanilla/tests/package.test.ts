@@ -4,10 +4,10 @@ import { resetDom } from "./support/dom.ts";
 
 beforeEach(resetDom);
 
-test("resolves @zealakit/chrono-core from the workspace build", async () => {
-  const resolved = import.meta.resolve("@zealakit/chrono-core");
+test("resolves @zealakit/chrono from the workspace build", async () => {
+  const resolved = import.meta.resolve("@zealakit/chrono");
   assert.match(resolved, /\/packages\/core\/dist\/index\.js$/);
-  await import("@zealakit/chrono-core");
+  await import("@zealakit/chrono");
 });
 
 test("the public surface is the documented set", async () => {

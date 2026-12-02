@@ -3,8 +3,8 @@ import {
   type CalendarOptions,
   type CalendarState,
   createCalendarController,
-} from "@zealakit/chrono-core/calendar";
-import { focusDateCell, syncRovingTabIndex } from "@zealakit/chrono-core/foundation";
+} from "@zealakit/chrono/calendar";
+import { focusDateCell, syncRovingTabIndex } from "@zealakit/chrono/foundation";
 import { actionOf, dateOf, eventKeyOf, moreOf } from "./delegate.js";
 
 export type VanillaCalendar = {

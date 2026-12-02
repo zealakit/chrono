@@ -1,7 +1,7 @@
 "use client";
 
-import type { CalendarDay, MiniCalendarOptions } from "@zealakit/chrono-core/calendar";
-import type { WeekdayHeader } from "@zealakit/chrono-core/foundation";
+import type { CalendarDay, MiniCalendarOptions } from "@zealakit/chrono/calendar";
+import type { WeekdayHeader } from "@zealakit/chrono/foundation";
 import { type ComponentPropsWithoutRef, type ReactNode, forwardRef } from "react";
 import { mergeProps } from "../shared/merge-props.js";
 import { Part } from "../shared/part.js";

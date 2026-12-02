@@ -1,23 +1,62 @@
 import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { mkdir, readdir, rm } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { bundleCoreIntoTarball, stripDevDependencies } from "./bundle-core.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const output = join(root, "artifacts");
-// Core is private: it is never packed on its own, only bundled into each adapter.
 const packages = [
+  "@zealakit/chrono",
   "@zealakit/chrono-vanilla",
   "@zealakit/chrono-react",
   "@zealakit/chrono-vue",
   "@zealakit/chrono-svelte",
-  // Picker packages (plan 14): not bundled with core; their peers are the adapter and Overlay.
   "@zealakit/chrono-picker-vanilla",
   "@zealakit/chrono-picker-react",
   "@zealakit/chrono-picker-vue",
   "@zealakit/chrono-picker-svelte",
 ];
+
+function run(command, args, cwd) {
+  const result = spawnSync(command, args, { cwd, encoding: "utf8" });
+  if (result.error) throw result.error;
+  if (result.status !== 0) {
+    throw new Error(
+      `${command} ${args.join(" ")} failed (${result.status}): ${(result.stderr || result.stdout || "").trim()}`,
+    );
+  }
+  return result.stdout.trim();
+}
+
+function stripDevDependencies(tarball) {
+  const outDir = dirname(tarball);
+  const staging = mkdtempSync(join(outDir, ".strip-dev-"));
+  try {
+    run("tar", ["-xzf", tarball, "-C", staging], root);
+    const packageRoot = join(staging, "package");
+    const manifestPath = join(packageRoot, "package.json");
+    const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+    delete manifest.devDependencies;
+    writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+    rmSync(tarball);
+    const packedName = run(
+      "npm",
+      ["pack", packageRoot, "--ignore-scripts", "--pack-destination", outDir],
+      root,
+    )
+      .split("\n")
+      .pop();
+    if (packedName !== basename(tarball)) {
+      throw new Error(
+        `Repacked tarball name changed: expected ${basename(tarball)}, got ${packedName}.`,
+      );
+    }
+    return tarball;
+  } finally {
+    rmSync(staging, { recursive: true, force: true });
+  }
+}
 
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
@@ -35,21 +74,18 @@ for (const name of packages) {
 const tarballs = (await readdir(output)).filter((file) => file.endsWith(".tgz"));
 
 for (const file of tarballs) {
-  if (file.startsWith("zealakit-chrono-picker-")) {
-    stripDevDependencies(join(output, file));
-    console.log(`stripped devDependencies from ${file}`);
-    continue;
-  }
-  bundleCoreIntoTarball(join(output, file));
-  console.log(`bundled Core into ${file}`);
+  stripDevDependencies(join(output, file));
+  console.log(`stripped devDependencies from ${file}`);
 }
 
-// Chrono ships no CSS (plan 02 §2.8): fail if any tarball contains a stylesheet.
 const withCss = [];
+const withVendorCore = [];
+const withUnresolvedDeps = [];
+const UNRESOLVED_PROTOCOLS = /^(?:workspace:|link:|file:)/;
+
 for (const file of tarballs) {
-  const listing = spawnSync("tar", ["-tzf", join(output, file)], {
-    encoding: "utf8",
-  });
+  const tarball = join(output, file);
+  const listing = spawnSync("tar", ["-tzf", tarball], { encoding: "utf8" });
   if (listing.status !== 0) {
     console.error(`could not list ${file}: ${listing.stderr}`);
     process.exit(1);
@@ -58,9 +94,31 @@ for (const file of tarballs) {
     if (entry.endsWith(".css")) {
       withCss.push(`${file}: ${entry}`);
     }
+    if (entry.includes("dist/vendor/core")) {
+      withVendorCore.push(`${file}: ${entry}`);
+    }
+  }
+  const manifest = JSON.parse(run("tar", ["-xOzf", tarball, "package/package.json"], root));
+  for (const field of ["dependencies", "peerDependencies", "optionalDependencies"]) {
+    for (const [dep, spec] of Object.entries(manifest[field] ?? {})) {
+      if (typeof spec === "string" && UNRESOLVED_PROTOCOLS.test(spec)) {
+        withUnresolvedDeps.push(`${file}: ${field}.${dep} = "${spec}"`);
+      }
+    }
   }
 }
+
 if (withCss.length > 0) {
   console.error(`Tarballs must not contain CSS:\n${withCss.join("\n")}`);
+  process.exit(1);
+}
+if (withVendorCore.length > 0) {
+  console.error(`Tarballs must not contain dist/vendor/core:\n${withVendorCore.join("\n")}`);
+  process.exit(1);
+}
+if (withUnresolvedDeps.length > 0) {
+  console.error(
+    `Tarballs must not contain workspace:/link:/file: specifiers:\n${withUnresolvedDeps.join("\n")}`,
+  );
   process.exit(1);
 }

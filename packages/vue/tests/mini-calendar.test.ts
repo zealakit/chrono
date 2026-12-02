@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, test } from "node:test";
 import { mount, type VueWrapper } from "@vue/test-utils";
-import { parseIsoDate } from "@zealakit/chrono-core/foundation";
+import { parseIsoDate } from "@zealakit/chrono/foundation";
 import { h, nextTick } from "vue";
 import { MiniCalendarGrid, MiniCalendarTitle } from "../dist/calendar/index.js";
 import { resetDom } from "./support/dom.ts";

@@ -1,12 +1,12 @@
 "use client";
 
-import type { PanelCell, PanelController, PanelDay, PanelState } from "@zealakit/chrono-core/date";
+import type { PanelCell, PanelController, PanelDay, PanelState } from "@zealakit/chrono/date";
 import {
   type WeekdayHeader,
   focusDateCell,
   plainDate,
   toIsoString,
-} from "@zealakit/chrono-core/foundation";
+} from "@zealakit/chrono/foundation";
 import {
   type KeyboardEvent,
   type MouseEvent,

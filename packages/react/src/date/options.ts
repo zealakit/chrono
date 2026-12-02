@@ -4,7 +4,7 @@ import type {
   DateRangeInputOptions,
   DateRangePanelOptions,
   MultiDatePanelOptions,
-} from "@zealakit/chrono-core/date";
+} from "@zealakit/chrono/date";
 
 const BASE_PANEL_KEYS = [
   "visibleMonth",

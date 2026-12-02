@@ -16,7 +16,7 @@ test("[G5] check:html-sinks fails on a real HTML sink", () => {
 
 test("[G5] check:html-sinks scans Core too (its dist ships in every adapter)", () => {
   const result = runCheck("check-html-sinks.mjs", {
-    "packages/core/package.json": JSON.stringify({ name: "@zealakit/chrono-core", private: true }),
+    "packages/core/package.json": JSON.stringify({ name: "@zealakit/chrono", private: false }),
     "packages/core/src/bad.ts": "export const html = { dangerouslySetInnerHTML: {} };\n",
   });
   assert.equal(result.status, 1, result.stdout);

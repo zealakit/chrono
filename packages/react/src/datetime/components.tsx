@@ -7,7 +7,7 @@ import type {
   DateTimeRangeInputOptions,
   DateTimeRangePanelOptions,
   DateTimeSegmentView,
-} from "@zealakit/chrono-core/datetime";
+} from "@zealakit/chrono/datetime";
 import {
   type ComponentPropsWithoutRef,
   type ReactNode,

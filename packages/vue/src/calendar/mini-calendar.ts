@@ -1,11 +1,11 @@
-import type { CalendarDay, CalendarMessages } from "@zealakit/chrono-core/calendar";
+import type { CalendarDay, CalendarMessages } from "@zealakit/chrono/calendar";
 import type {
   DateInput,
   DateRange,
   DayOfWeek,
   PlainDate,
   WeekdayHeader,
-} from "@zealakit/chrono-core/foundation";
+} from "@zealakit/chrono/foundation";
 import { type PropType, defineComponent, h, mergeProps, provide } from "vue";
 import { MiniCalendarKey, useMiniCalendarContext } from "./context.js";
 import { useMiniCalendar } from "./use-mini-calendar.js";

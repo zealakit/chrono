@@ -10,8 +10,8 @@ import type {
   PanelCell,
   PanelDay,
   SegmentView,
-} from "@zealakit/chrono-core/date";
-import type { WeekdayHeader } from "@zealakit/chrono-core/foundation";
+} from "@zealakit/chrono/date";
+import type { WeekdayHeader } from "@zealakit/chrono/foundation";
 import { type ComponentPropsWithoutRef, type ReactNode, forwardRef } from "react";
 import { mergeProps } from "../shared/merge-props.js";
 import { Part } from "../shared/part.js";

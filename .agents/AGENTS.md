@@ -3,7 +3,7 @@
 Zealakit Chrono is a **pnpm monorepo** for a headless calendar and date/time interaction
 library. It provides independent, composable **Calendar, Date, Time and DateTime** capabilities
 for Vanilla TypeScript, React, Vue, and Svelte. There is one shared, private runtime kernel
-(`@zealakit/chrono-core`); adapters are thin and idiomatic to their framework.
+(`@zealakit/chrono`); adapters are thin and idiomatic to their framework.
 
 **Scope: Calendar views and events (stage 3, `0.8.0`) with move and resize (plan 09), resource views (plan 10), one availability model (plan 11) and recurring events as the opt-in `recurrence` pack (plan 12), the Date (`/date`, plan 06), Time (`/time`, plan 07) and DateTime (`/datetime`, plan 08) domains, all unreleased, are shipped on top of the foundation; month/year panels (06 A25), display formats (06 A22, 07 T21, 08 X14) and the DST time list in the panel (08 X4) are not implemented yet; see `plans/`.** Plans are
 numbered (`01-…`, `02-…`) and tracked in git. `plans/02-implement-business-flow.md` owns every
@@ -27,7 +27,7 @@ Load the chrono skill before code, test, docs, or release work.
 
 | Area | Path | Package |
 | --- | --- | --- |
-| Internal framework-agnostic kernel | `packages/core/` | `@zealakit/chrono-core` (private) |
+| Internal framework-agnostic kernel | `packages/core/` | `@zealakit/chrono` (private) |
 | Vanilla DOM adapter | `packages/vanilla/` | `@zealakit/chrono-vanilla` |
 | Overlay pickers (optional) | `packages/picker-{vanilla,react,vue,svelte}/` | `@zealakit/chrono-picker-<fw>` |
 | React adapter | `packages/react/` | `@zealakit/chrono-react` |
@@ -93,7 +93,7 @@ pnpm monitor            # dependency dashboard at http://127.0.0.1:4177
 - **Domains:** four domains — Calendar, Date, Time, DateTime — over a shared `foundation`.
   `scripts/check-domains.mjs` enforces this on `src` and `dist` of core and every adapter. A
   folder may import only the folders on its row; adapter domain folders reach core through the
-  matching `@zealakit/chrono-core/<domain>` subpath and may also use the adapter's `shared/`:
+  matching `@zealakit/chrono/<domain>` subpath and may also use the adapter's `shared/`:
 
   | From | May import |
   | --- | --- |
@@ -123,7 +123,7 @@ pnpm monitor            # dependency dashboard at http://127.0.0.1:4177
   another component package, not even an optional peer, and no external UI library (Overlay, Radix,
   Base UI, …) in any dependency field, direct or indirect. The picker packages list the engine as a peer (and the matching dev dependency), never another
   component; they import only public Chrono adapter and engine entries,
-  never `@zealakit/chrono-core`. No `link:`/`file:`/`portal:` specifier and no path to a
+  never `@zealakit/chrono`. No `link:`/`file:`/`portal:` specifier and no path to a
   sibling repository in any committed file. Integrations live only in example apps that install
   the library themselves from npm. Code reused from Overlay is copied, never imported.
   `pnpm check:deps` and `pnpm check:independence` enforce this.
@@ -146,8 +146,8 @@ pnpm monitor            # dependency dashboard at http://127.0.0.1:4177
   components, no fake implementations, no empty entry points.
 - **Public packaging:** only the four adapters are published to npm. Core is `"private": true`
   and never published: `scripts/bundle-core.mjs` copies the built Core into each adapter
-  tarball (`dist/vendor/core/`), rewrites `@zealakit/chrono-core` and
-  `@zealakit/chrono-core/<sub>` imports to relative paths, and drops the Core dependency.
+  tarball (`dist/vendor/core/`), rewrites `@zealakit/chrono` and
+  `@zealakit/chrono/<sub>` imports to relative paths, and drops the Core dependency.
   Never document Core as an install or configuration entry point.
 - **Size budgets:** `size-budgets.json` holds a gzip budget (KB) per entry (`core/foundation`,
   `core/calendar`, and `root` plus `calendar` of each adapter). `pnpm check:size` fails the build

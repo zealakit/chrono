@@ -7,7 +7,7 @@
  *
  *   1. Folder rules: a domain folder may import only the folders on its row of
  *      the table below. Adapter domain folders also reach core through the
- *      matching `@zealakit/chrono-core/<domain>` subpath.
+ *      matching `@zealakit/chrono/<domain>` subpath.
  *   2. The root `index` is a pure re-export of the domain entries, and nothing
  *      imports the package's own root `index`.
  *   3. Reachability: walking from each entry (`index.js`, later
@@ -42,7 +42,7 @@ export const ALLOW = {
   [PRIVATE_DOM]: [PRIVATE_DOM],
 };
 
-const CORE_NAME = "@zealakit/chrono-core";
+const CORE_NAME = "@zealakit/chrono";
 const ADAPTER_PREFIX = "@zealakit/chrono-";
 const SOURCE_EXT = /\.(?:d\.ts|ts|tsx|mts|js|mjs|svelte|vue)$/;
 
@@ -119,7 +119,7 @@ export function discoverPackages(root) {
         id,
         kind: id === "core" ? "core" : "adapter",
         dir: join(packagesDir, id),
-        name: `${ADAPTER_PREFIX}${id}`,
+        name: id === "core" ? CORE_NAME : `${ADAPTER_PREFIX}${id}`,
       }))
   );
 }
@@ -307,7 +307,7 @@ const PICKER_FRAMEWORKS = {
 /**
  * Picker packages (plan 14 §4) may import only their Chrono adapter (root or a
  * subpath), the matching Overlay package, their framework and their own files.
- * Never `@zealakit/chrono-core`, another adapter or another picker.
+ * Never `@zealakit/chrono`, another adapter or another picker.
  */
 export function checkPickers(root, report) {
   const packagesDir = join(root, "packages");

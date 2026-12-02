@@ -1,13 +1,13 @@
 // Pure utilities and value helpers re-exported from core. No "use client":
 // they stay ordinary functions in Server Components and server actions.
-export { checkTimeRangeValue, getBookingSlots, parseTime } from "@zealakit/chrono-core/time";
+export { checkTimeRangeValue, getBookingSlots, parseTime } from "@zealakit/chrono/time";
 export {
   getHourCycle,
   getTimeStatus,
   isSameTime,
   snapTime,
   toPlainTime,
-} from "@zealakit/chrono-core/foundation";
+} from "@zealakit/chrono/foundation";
 export type {
   BookingSlot,
   BookingSlotInput,
@@ -29,5 +29,5 @@ export type {
   TimeSegmentView,
   TimeValidity,
   TimeValue,
-} from "@zealakit/chrono-core/time";
-export type { TimeInput as TimeInputValue } from "@zealakit/chrono-core/foundation";
+} from "@zealakit/chrono/time";
+export type { TimeInput as TimeInputValue } from "@zealakit/chrono/foundation";

@@ -53,6 +53,7 @@
     "clean": "rm -rf dist",
     "prepack": "pnpm run build"
   },
+  "dependencies": {},
   "devDependencies": {
     "@sveltejs/package": "^3.0.2",
     "@zealakit/chrono-svelte": "workspace:^",

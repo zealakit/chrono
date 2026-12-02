@@ -11,8 +11,10 @@
     "typecheck": "svelte-check --tsconfig ./tsconfig.json"
   },
   "dependencies": {
+    "@zealakit/chrono": "workspace:^",
     "@zealakit/chrono-picker-svelte": "workspace:*",
     "@zealakit/chrono-svelte": "workspace:*",
+    "@zealakit/ui-engine": "^1.0.0-beta.1",
     "svelte": "^5.41.0"
   },
   "devDependencies": {
