@@ -1,6 +1,6 @@
 {
   "name": "@zealakit/chrono-svelte",
-  "version": "1.0.0-beta.2",
+  "version": "1.0.0-beta.3",
   "description": "Headless Calendar, Date, Time and DateTime components for Svelte.",
   "keywords": [
     "calendar",

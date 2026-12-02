@@ -13,7 +13,7 @@ Các component calendar và date/time headless để xây trải nghiệm lập 
 Chrono là hạ tầng UI. Nó đề xuất thay đổi như một khoảng ngày được chọn hay một sự kiện được di chuyển; nó không bao giờ lưu trữ, fetch dữ liệu hay áp dụng business rule, và không kèm style hay theme.
 
 > **Note**
-> Chrono là bộ Calendar view headless tập trung và các component Date, Time và DateTime. Nó không kèm CSS và không render markup có kiểu dáng, nên mọi quyết định visual đều thuộc về bạn. Bản 1.0.0-beta.2 thêm sự kiện lặp dưới dạng pack tùy chọn (rule RFC 5545, ngoại lệ, override và helper áp dụng this/following/all), resource view và chỉnh sửa bằng kéo thả. Một mô hình availability (giờ mở cửa, nghỉ trưa, ngày lễ, lead time) tô nền calendar và chặn đúng những thời điểm đó trong mọi picker. Entry `/date` mới thêm input và panel ngày; entry `/time` thêm input và panel giờ; entry `/datetime` kết hợp chúng.
+> Chrono là bộ Calendar view headless tập trung và các component Date, Time và DateTime. Nó không kèm CSS và không render markup có kiểu dáng, nên mọi quyết định visual đều thuộc về bạn. Bản 1.0.0-beta.3 thêm sự kiện lặp dưới dạng pack tùy chọn (rule RFC 5545, ngoại lệ, override và helper áp dụng this/following/all), resource view và chỉnh sửa bằng kéo thả. Một mô hình availability (giờ mở cửa, nghỉ trưa, ngày lễ, lead time) tô nền calendar và chặn đúng những thời điểm đó trong mọi picker. Entry `/date` mới thêm input và panel ngày; entry `/time` thêm input và panel giờ; entry `/datetime` kết hợp chúng.
 >
 > Chrono không phải là một UI library hay design system đầy đủ, và không kèm code popup, overlay hay định vị. Khi cần, hãy đặt panel của Chrono bên trong popup của riêng bạn.
 
@@ -21,15 +21,15 @@ Chrono là hạ tầng UI. Nó đề xuất thay đổi như một khoảng ngà
 
 | Package | Framework/Runtime | Documentation |
 | --- | --- | --- |
-| `@zealakit/chrono` | Độc lập framework — 1.0.0-beta.2 — Kernel date/time headless | [README](https://github.com/zealakit/chrono/blob/main/packages/core/README_VI.md) |
-| `@zealakit/chrono-vanilla` | Vanilla JS / TS — 1.0.0-beta.2 — Calendar view và event | [README](https://github.com/zealakit/chrono/blob/main/packages/vanilla/README_VI.md) |
-| `@zealakit/chrono-react` | React 18 / 19 — 1.0.0-beta.2 — Calendar view và event | [README](https://github.com/zealakit/chrono/blob/main/packages/react/README_VI.md) |
-| `@zealakit/chrono-vue` | Vue 3.5+ — 1.0.0-beta.2 — Calendar view và event | [README](https://github.com/zealakit/chrono/blob/main/packages/vue/README_VI.md) |
-| `@zealakit/chrono-svelte` | Svelte 5.20+ — 1.0.0-beta.2 — Calendar view và event | [README](https://github.com/zealakit/chrono/blob/main/packages/svelte/README_VI.md) |
-| `@zealakit/chrono-picker-vanilla` | Vanilla JS / TS — 1.0.0-beta.2 — Picker ngày, giờ và ngày-giờ (tùy chọn, cần @zealakit/ui-engine) | [README](https://github.com/zealakit/chrono/blob/main/packages/picker-vanilla/README_VI.md) |
-| `@zealakit/chrono-picker-react` | React 18 / 19 — 1.0.0-beta.2 — Picker ngày, giờ và ngày-giờ (tùy chọn, cần @zealakit/ui-engine) | [README](https://github.com/zealakit/chrono/blob/main/packages/picker-react/README_VI.md) |
-| `@zealakit/chrono-picker-vue` | Vue 3.5+ — 1.0.0-beta.2 — Picker ngày, giờ và ngày-giờ (tùy chọn, cần @zealakit/ui-engine) | [README](https://github.com/zealakit/chrono/blob/main/packages/picker-vue/README_VI.md) |
-| `@zealakit/chrono-picker-svelte` | Svelte 5.20+ — 1.0.0-beta.2 — Picker ngày, giờ và ngày-giờ (tùy chọn, cần @zealakit/ui-engine) | [README](https://github.com/zealakit/chrono/blob/main/packages/picker-svelte/README_VI.md) |
+| `@zealakit/chrono` | Độc lập framework — 1.0.0-beta.3 — Kernel date/time headless | [README](https://github.com/zealakit/chrono/blob/main/packages/core/README_VI.md) |
+| `@zealakit/chrono-vanilla` | Vanilla JS / TS — 1.0.0-beta.3 — Calendar view và event | [README](https://github.com/zealakit/chrono/blob/main/packages/vanilla/README_VI.md) |
+| `@zealakit/chrono-react` | React 18 / 19 — 1.0.0-beta.3 — Calendar view và event | [README](https://github.com/zealakit/chrono/blob/main/packages/react/README_VI.md) |
+| `@zealakit/chrono-vue` | Vue 3.5+ — 1.0.0-beta.3 — Calendar view và event | [README](https://github.com/zealakit/chrono/blob/main/packages/vue/README_VI.md) |
+| `@zealakit/chrono-svelte` | Svelte 5.20+ — 1.0.0-beta.3 — Calendar view và event | [README](https://github.com/zealakit/chrono/blob/main/packages/svelte/README_VI.md) |
+| `@zealakit/chrono-picker-vanilla` | Vanilla JS / TS — 1.0.0-beta.3 — Picker ngày, giờ và ngày-giờ (tùy chọn, cần @zealakit/ui-engine) | [README](https://github.com/zealakit/chrono/blob/main/packages/picker-vanilla/README_VI.md) |
+| `@zealakit/chrono-picker-react` | React 18 / 19 — 1.0.0-beta.3 — Picker ngày, giờ và ngày-giờ (tùy chọn, cần @zealakit/ui-engine) | [README](https://github.com/zealakit/chrono/blob/main/packages/picker-react/README_VI.md) |
+| `@zealakit/chrono-picker-vue` | Vue 3.5+ — 1.0.0-beta.3 — Picker ngày, giờ và ngày-giờ (tùy chọn, cần @zealakit/ui-engine) | [README](https://github.com/zealakit/chrono/blob/main/packages/picker-vue/README_VI.md) |
+| `@zealakit/chrono-picker-svelte` | Svelte 5.20+ — 1.0.0-beta.3 — Picker ngày, giờ và ngày-giờ (tùy chọn, cần @zealakit/ui-engine) | [README](https://github.com/zealakit/chrono/blob/main/packages/picker-svelte/README_VI.md) |
 
 Cài `@zealakit/chrono`, adapter cho framework của bạn, và `@zealakit/ui-engine` (hoặc chỉ `@zealakit/chrono` và `@zealakit/ui-engine` để dùng headless). API có thể thay đổi giữa các bản minor cho đến 1.0.
 
