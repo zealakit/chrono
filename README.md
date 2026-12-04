@@ -15,7 +15,7 @@ Chrono is UI infrastructure. It proposes changes such as a selected range or a m
 > **Note**
 > Chrono is a focused, headless set of Calendar views and Date, Time and DateTime components. It ships no CSS and renders no styled markup, so you keep full control of the visuals. Release 1.0.0-beta.3 adds recurring events as an opt-in pack (RFC 5545 rules, exceptions, overrides and this/following/all apply helpers), resource views and drag-to-edit. One availability model (opening hours, lunch breaks, holidays, lead time) shades the calendar and blocks the same times in every picker. The new `/date` entry adds date inputs and panels; the `/time` entry adds time inputs and panels; the `/datetime` entry composes them.
 >
-> Chrono is not a full UI library or design system, and it ships no popup, overlay, or positioning code. Put its panels inside your own popup when you need one.
+> Chrono is not a full UI library or design system: `@zealakit/chrono` and the framework adapters ship no popup, overlay, or positioning code. Put their panels inside your own popup when you need one, or use the optional `@zealakit/chrono-picker-*` packages built on `@zealakit/ui-engine`.
 
 ## Packages
 
@@ -48,7 +48,7 @@ pnpm add @zealakit/chrono @zealakit/chrono-svelte @zealakit/ui-engine
 # or npm, yarn, ...
 ```
 
-Every adapter peer-depends on `@zealakit/ui-engine`. The optional picker packages also need Overlay, which peers the same engine; install the engine once.
+Every adapter peer-depends on `@zealakit/ui-engine`. The optional picker packages also peer-depend directly on `@zealakit/ui-engine` (no `@zealakit/overlay` required); install the engine once.
 
 ## Available now
 
@@ -67,7 +67,7 @@ Not yet: recurrence editing UI, natural-language recurrence descriptions, moving
 
 ## Examples
 
-The [`examples/`](https://github.com/zealakit/chrono/blob/main/examples) folder holds integration projects for Vanilla, React, Vue, Svelte, and Next.js: an Outlook-like shell with plain CSS. They import the compiled workspace packages, so build first. Each example also shows the date and date-range pickers from `@zealakit/chrono-picker-<fw>`.
+The [`examples/`](https://github.com/zealakit/chrono/blob/main/examples) folder holds integration projects for Vanilla, React, Vue, Svelte, and Next.js: an Outlook-like shell with plain CSS. They import the compiled workspace packages, so build first. The Vanilla, React, Vue, and Svelte examples also show the date and date-range pickers from `@zealakit/chrono-picker-<fw>`.
 
 ```bash
 pnpm install

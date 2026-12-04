@@ -107,6 +107,7 @@ function useField(
             onBlurOutside();
           },
           onKeyDown: (event: KeyboardEvent) => {
+            if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
             if (controller.handleTextKeyDown(event.key)) {
               event.preventDefault();
               event.stopPropagation();

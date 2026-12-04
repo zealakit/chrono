@@ -258,3 +258,39 @@ test("readOnly and disabled", () => {
   const off = createDatePanelController({ ...base, disabled: true });
   assert.equal(off.handleKeyDown("ArrowRight", keys), false);
 });
+
+test("panel bounds: 0001-01 prev and 9999-12 / 9995 next clamp without RangeError", () => {
+  const minPanel = createDatePanelController({
+    ...base,
+    defaultVisibleMonth: { year: 1, month: 1 },
+  });
+  assert.equal(minPanel.getState().canGoPrev, false);
+  assert.doesNotThrow(() => minPanel.prev());
+  assert.deepEqual(minPanel.getState().visibleMonth, { year: 1, month: 1 });
+
+  const maxPanel = createDatePanelController({
+    ...base,
+    defaultVisibleMonth: { year: 9999, month: 12 },
+  });
+  assert.equal(maxPanel.getState().canGoNext, false);
+  assert.doesNotThrow(() => maxPanel.next());
+  assert.deepEqual(maxPanel.getState().visibleMonth, { year: 9999, month: 12 });
+
+  const yearPanel = createDatePanelController({
+    ...base,
+    defaultVisibleMonth: { year: 9995, month: 6 },
+    defaultLevel: "year",
+  });
+  assert.equal(yearPanel.getState().canGoNext, false);
+  assert.doesNotThrow(() => yearPanel.next());
+  assert.deepEqual(yearPanel.getState().visibleMonth, { year: 9995, month: 6 });
+
+  const multiMin = createDatePanelController({
+    ...base,
+    months: 3,
+    pageBy: "visible",
+    defaultVisibleMonth: { year: 1, month: 2 },
+  });
+  assert.doesNotThrow(() => multiMin.prev());
+  assert.deepEqual(multiMin.getState().visibleMonth, { year: 1, month: 1 });
+});

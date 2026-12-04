@@ -286,3 +286,13 @@ test("range input: validity, overnight, durations, names", () => {
   r.setOptions({ allowOvernight: true, minDuration: 240 });
   assert.equal(r.getState().validity, "too-short");
 });
+
+test("segmented Backspace on '05' in 24h hour preserves 0 instead of null", () => {
+  const c = createTimeInputController({ ...base, hourCycle: "h23" });
+  type(c, "05");
+  c.focusPart("hour");
+  assert.equal(seg(c, "hour")?.value, 5);
+  c.handleKeyDown("hour", "Backspace", keys);
+  assert.equal(seg(c, "hour")?.value, 0);
+  assert.equal(seg(c, "hour")?.text, "0");
+});

@@ -67,10 +67,12 @@ export function stepSegment(
 }
 
 /** Backspace: drop the last typed digit, or clear a part that has no buffer. */
-export function backspace(segment: SegmentValue): SegmentValue {
+export function backspace(segment: SegmentValue, def?: SegmentDef): SegmentValue {
   if (segment.buffer.length > 1) {
     const buffer = segment.buffer.slice(0, -1);
-    return { value: Number(buffer) || null, buffer };
+    const n = Number(buffer);
+    const min = def?.min ?? 0;
+    return { value: n >= min ? n : null, buffer };
   }
   return emptySegment;
 }

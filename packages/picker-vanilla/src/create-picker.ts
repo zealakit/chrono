@@ -79,8 +79,6 @@ export type VanillaPicker = {
   destroy(): void;
 };
 
-let counter = 0;
-
 /**
  * One picker over markup you own (plan 14 P14): a host holding a Chrono input
  * (`data-chrono-*-input`), a `[data-trigger]` button and a hidden `[data-content]`
@@ -104,8 +102,7 @@ export function createPicker(
   }
   const label = options.label ?? LABELS[kind];
   if (!field.id) {
-    counter += 1;
-    field.id = `chrono-picker-${counter}`;
+    field.id = createId("chrono-picker");
   }
   for (const panel of content.querySelectorAll<HTMLElement>(
     "[data-chrono-date-panel], [data-chrono-date-range-panel], [data-chrono-time-panel], [data-chrono-time-range-panel], [data-chrono-datetime-panel], [data-chrono-datetime-range-panel]",
@@ -342,6 +339,14 @@ export function initPickers(root: ParentNode = document): () => void {
       const value = host.getAttribute(name);
       return value === null || value === "" ? undefined : Number(value);
     };
+    let portalTarget: Element | null | undefined;
+    if (portal !== null && portal !== "inline") {
+      try {
+        portalTarget = document.querySelector(portal);
+      } catch {
+        portalTarget = null;
+      }
+    }
     pickers.push(
       createPicker(
         kind as PickerKind,
@@ -351,8 +356,7 @@ export function initPickers(root: ParentNode = document): () => void {
             undefined) as PickerOptions["placement"],
           offset: number("data-offset"),
           alignOffset: number("data-align-offset"),
-          portal:
-            portal === null || portal === "inline" ? undefined : document.querySelector(portal),
+          portal: portalTarget,
           defaultOpen: host.hasAttribute("data-default-open"),
         }),
       ),

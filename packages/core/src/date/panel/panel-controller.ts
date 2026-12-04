@@ -549,7 +549,8 @@ function createPanel<V, O>(kind: PanelKind, initial: O): PanelController<V, O> {
         };
       }).filter((cell) => cell.year >= 1 && cell.year <= 9999);
 
-    const lastMonth = addMonths(first, count - 1);
+    const remainingMonths = (9999 - month.year) * 12 + (12 - month.month);
+    const lastMonth = addMonths(first, Math.min(count - 1, remainingMonths));
     const title =
       level === "day"
         ? count === 1
@@ -563,18 +564,20 @@ function createPanel<V, O>(kind: PanelKind, initial: O): PanelController<V, O> {
           : `${Math.max(decade, 1)} – ${Math.min(decade + 9, 9999)}`;
 
     const step = options.pageBy === "visible" ? count : 1;
+    const minBound = plainDate(1, 1, 1);
+    const maxBound = plainDate(9999, 12, 31);
     const canGoPrev =
       level === "day"
-        ? minDate === undefined || compare(first, minDate) > 0
+        ? compare(first, minDate ?? minBound) > 0
         : level === "month"
-          ? minDate === undefined || minDate.year < month.year
-          : minDate === undefined || minDate.year < decade;
+          ? month.year > (minDate?.year ?? 1)
+          : decade > (minDate?.year ?? 1);
     const canGoNext =
       level === "day"
-        ? maxDate === undefined || compare(endOfMonth(lastMonth), maxDate) < 0
+        ? compare(endOfMonth(lastMonth), maxDate ?? maxBound) < 0
         : level === "month"
-          ? maxDate === undefined || maxDate.year > month.year
-          : maxDate === undefined || maxDate.year > decade + 9;
+          ? month.year < (maxDate?.year ?? 9999)
+          : decade + 9 < (maxDate?.year ?? 9999);
     void step;
     const [minIndex, maxIndex] = levelBounds();
     const countValue =
@@ -973,12 +976,21 @@ function createPanel<V, O>(kind: PanelKind, initial: O): PanelController<V, O> {
     const first = plainDate(month.year, month.month, 1);
     if (level === "day") {
       const by = (options.pageBy === "visible" ? monthCount() : 1) * step;
-      monthControl.set(monthOf(addMonths(first, by)));
-      focusedDate = addMonths(focusedDate, by);
+      const totalMonths = (month.year - 1) * 12 + (month.month - 1);
+      const maxTotalMonths = (9999 - 1) * 12 + 11;
+      const clamped = Math.max(0, Math.min(maxTotalMonths, totalMonths + by));
+      const delta = clamped - totalMonths;
+      monthControl.set(monthOf(addMonths(first, delta)));
+      const focusedMonths = (focusedDate.year - 1) * 12 + (focusedDate.month - 1);
+      const focusedDelta =
+        Math.max(0, Math.min(maxTotalMonths, focusedMonths + delta)) - focusedMonths;
+      focusedDate = addMonths(focusedDate, focusedDelta);
     } else {
       const by = (level === "year" ? 10 : 1) * step;
-      monthControl.set({ year: month.year + by, month: month.month });
-      focusedDate = addYears(focusedDate, by);
+      const targetYear = Math.max(1, Math.min(9999, month.year + by));
+      monthControl.set({ year: targetYear, month: month.month });
+      const focusedDelta = Math.max(1, Math.min(9999, focusedDate.year + by)) - focusedDate.year;
+      focusedDate = addYears(focusedDate, focusedDelta);
     }
     refresh();
   }

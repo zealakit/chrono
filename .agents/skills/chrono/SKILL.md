@@ -17,7 +17,7 @@ and documented in the package READMEs.
 ```text
 vanilla ─┐
 react ───┤
-vue ─────┼──> @zealakit/chrono   (private, bundled into each adapter at pack time)
+vue ─────┼──> @zealakit/chrono   (published on npm; shared core kernel)
 svelte ──┘
 
 examples/* -> adapters
@@ -157,7 +157,7 @@ Editing (plan 09): Chrono never changes `events`. A drop calls `onEventChange(pr
 | Framework state binding, refs, effects, rendering | The adapter's domain folder |
 | Framework helpers shared by an adapter's domains | The adapter's `src/shared/` |
 | Popups, persistence, fetching, business rules | The consuming app (never core or the adapters) |
-| Ready-made Overlay pickers (Input + Trigger + Popover + Panel) | `packages/picker-<fw>/` (plan 14; Overlay and the Chrono adapter are peers, public APIs only; `pnpm check:domains` and `check:deps` enforce it) |
+| Ready-made pickers (Input + Trigger + Popover + Panel) | `packages/picker-<fw>/` (plan 14; `@zealakit/ui-engine` and the Chrono adapter are peers, public APIs only; `pnpm check:domains` and `check:deps` enforce it) |
 | Other third-party integrations (Radix, Base UI, `<dialog>`) | Example apps only |
 
 ## Change workflow
@@ -198,11 +198,9 @@ pnpm check
 
 ## Release
 
-- All five packages share one version. Only the four adapters are on npm. Core stays
-  `workspace:^` in the repository; `scripts/bundle-core.mjs` (used by `pnpm pack:packages` and
-  `scripts/npm-publish.ts`) vendors it into each tarball under `dist/vendor/core/`.
+- All nine packages (`@zealakit/chrono`, four adapters, and four pickers) share one version and are published on npm. Within the workspace, adapters reference `@zealakit/chrono` via `workspace:^`, which `pnpm pack:packages` and `scripts/npm-publish.ts` rewrite to the published version range.
 - `pnpm pack:packages` fails if a tarball contains a `.css` file.
-- 0.2.0 is the first release to publish. The maintainer runs `pnpm npm:publish:all` by hand; agents never publish.
+- The maintainer runs `pnpm npm:publish:all` by hand; agents never publish.
 - `pnpm check:standalone` installs each tarball into an empty project with only the framework
   peer and Vite, imports every entry point from Node, and builds with Vite.
 - Peer ranges: React `^18.0.0 || ^19.0.0`, Vue `^3.5.0`, Svelte `^5.0.0`.

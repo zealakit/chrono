@@ -261,3 +261,31 @@ for (const how of ["a trigger click", "Escape on the content", "Escape on the pa
     assert.deepEqual(reasons, [how === "a trigger click" ? "trigger" : "escape"]);
   });
 }
+
+test("Alt+ArrowDown during IME composition does not open the picker", async () => {
+  open();
+  await wait(20);
+  const input = q("input") as HTMLElement;
+  input.dispatchEvent(
+    new window.KeyboardEvent("keydown", {
+      key: "ArrowDown",
+      altKey: true,
+      isComposing: true,
+      bubbles: true,
+      cancelable: true,
+    }),
+  );
+  await wait();
+  assert.equal(isOpen(), false);
+  input.dispatchEvent(
+    new window.KeyboardEvent("keydown", {
+      key: "ArrowDown",
+      altKey: true,
+      keyCode: 229,
+      bubbles: true,
+      cancelable: true,
+    }),
+  );
+  await wait();
+  assert.equal(isOpen(), false);
+});

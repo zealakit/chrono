@@ -1,10 +1,21 @@
 /** Internal: locale resolution and a lazy `Intl.DateTimeFormat` cache (plan 03 §3.2). */
+const MAX_CACHE = 64;
 const formatters = new Map<string, Intl.DateTimeFormat>();
 
 // Both caches are filled on first use, never at import. A drag asks on every frame, once per
 // cell label, and building an `Intl` object each time was most of the cost of a frame.
 let runtime: string | undefined;
 const canonical = new Map<string, string>();
+
+function setBounded<K, V>(map: Map<K, V>, key: K, value: V): void {
+  if (map.size >= MAX_CACHE) {
+    const oldest = map.keys().next().value;
+    if (oldest !== undefined) {
+      map.delete(oldest);
+    }
+  }
+  map.set(key, value);
+}
 
 function runtimeLocale(): string {
   runtime ??= new Intl.DateTimeFormat().resolvedOptions().locale;
@@ -22,7 +33,7 @@ export function resolveLocale(locale?: string): string {
   let resolved = canonical.get(locale);
   if (resolved === undefined) {
     resolved = Intl.getCanonicalLocales(locale)[0] ?? runtimeLocale();
-    canonical.set(locale, resolved);
+    setBounded(canonical, locale, resolved);
   }
   return resolved;
 }
@@ -40,7 +51,7 @@ export function getFormatter(
       ...options,
       calendar: "gregory",
     });
-    formatters.set(key, formatter);
+    setBounded(formatters, key, formatter);
   }
   return formatter;
 }

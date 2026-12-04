@@ -55,7 +55,12 @@ function attach(
       } else {
         move = false;
       }
-    } else if (text && found.controller.handleTextKeyDown(key.key)) {
+    } else if (
+      text &&
+      !key.isComposing &&
+      key.keyCode !== 229 &&
+      found.controller.handleTextKeyDown(key.key)
+    ) {
       key.preventDefault();
       key.stopPropagation();
     }

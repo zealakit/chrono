@@ -138,13 +138,20 @@ const sameNullable = (a: TimeValue, b: TimeValue): boolean =>
 
 type Layout = { type: TimePartName | "literal"; text: string }[];
 
+const MAX_LAYOUT_CACHE = 64;
+const layoutCache = new Map<string, Layout>();
+
 /** Part order and separators from `Intl`, e.g. `hour : minute " " dayPeriod`. */
 function layoutOf(
   locale: string | undefined,
   hourCycle: HourCycle,
   granularity: TimeGranularity,
 ): Layout {
-  const formatter = new Intl.DateTimeFormat(locale, {
+  const safeLocale = locale || undefined;
+  const key = `${safeLocale ?? ""}|${hourCycle}|${granularity}`;
+  const cached = layoutCache.get(key);
+  if (cached) return cached;
+  const formatter = new Intl.DateTimeFormat(safeLocale, {
     hour: "numeric",
     minute: granularity === "hour" ? undefined : "2-digit",
     second: granularity === "second" ? "2-digit" : undefined,
@@ -167,6 +174,11 @@ function layoutOf(
   if (hourCycle === "h12" && !result.some((item) => item.type === "dayPeriod")) {
     result.push({ type: "literal", text: " " }, { type: "dayPeriod", text: "" });
   }
+  if (layoutCache.size >= MAX_LAYOUT_CACHE) {
+    const oldest = layoutCache.keys().next().value;
+    if (oldest !== undefined) layoutCache.delete(oldest);
+  }
+  layoutCache.set(key, result);
   return result;
 }
 
@@ -555,7 +567,9 @@ export function createTimeInputController(initial: TimeInputOptions = {}): TimeI
       if (key === "Backspace" || key === "Delete") {
         setSegment(
           part,
-          key === "Backspace" && part !== "dayPeriod" ? backspace(parts[part]) : emptySegment,
+          key === "Backspace" && part !== "dayPeriod"
+            ? backspace(parts[part], bounds)
+            : emptySegment,
         );
         afterEdit();
         return true;

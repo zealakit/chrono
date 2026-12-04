@@ -282,3 +282,17 @@ test("[CH-PICK-1] destroy removes listeners and leaves the panel closed", async 
   await wait();
   assert.equal(isOpen(), false, "a destroyed picker does not open");
 });
+
+test("initPickers ignores invalid data-portal selectors without throwing", () => {
+  document.body.innerHTML = markup(
+    "date",
+    "data-chrono-date-input",
+    "data-chrono-date-panel",
+    'data-portal="123"',
+  );
+  let stop: (() => void) | undefined;
+  assert.doesNotThrow(() => {
+    stop = initPickers();
+  });
+  stop?.();
+});
