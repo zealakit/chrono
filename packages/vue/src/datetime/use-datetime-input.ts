@@ -71,6 +71,7 @@ function bindField(
         onBlurOutside();
       },
       onKeydown: (event: KeyboardEvent) => {
+        if (event.isComposing || event.keyCode === 229) return;
         if (sub.handleTextKeyDown(event.key)) {
           event.preventDefault();
           event.stopPropagation();

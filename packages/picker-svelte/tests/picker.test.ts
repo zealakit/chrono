@@ -172,3 +172,18 @@ test("Escape pressed on the page closes the popup and reports escape", async () 
   assert.equal(isOpen(), false);
   assert.deepEqual(reasons, ["trigger", "escape"]);
 });
+
+test("one-way controlled open and value reject mutations when parent does not update", async () => {
+  const openRequests: boolean[] = [];
+  const valueRequests: unknown[] = [];
+  await open("DatePicker", {
+    open: false,
+    onOpenChange: (next: boolean) => openRequests.push(next),
+    value: null,
+    onValueChange: (next: unknown) => valueRequests.push(next),
+  });
+  click(q("trigger") as HTMLElement);
+  await settle();
+  assert.deepEqual(openRequests, [true]);
+  assert.equal(isOpen(), false, "open stays false when parent rejects");
+});

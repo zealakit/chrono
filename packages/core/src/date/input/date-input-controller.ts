@@ -452,7 +452,7 @@ export function createDateInputController(initial: DateInputOptions = {}): DateI
         return true;
       }
       if (key === "Backspace" || key === "Delete") {
-        setSegment(part, key === "Backspace" ? backspace(parts[part]) : emptySegment);
+        setSegment(part, key === "Backspace" ? backspace(parts[part], bounds) : emptySegment);
         afterEdit();
         return true;
       }

@@ -1679,6 +1679,7 @@ export function createCalendarController<TEvent extends CalendarEventInput = Cal
       }
     },
     unmount() {
+      engine.cancel();
       ticker?.stop();
       ticker = undefined;
       pointer?.destroy();

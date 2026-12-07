@@ -59,7 +59,12 @@ function attach(
       queueMicrotask(() => {
         move = false;
       });
-    } else if (text && subOf(found, text).handleTextKeyDown(key.key)) {
+    } else if (
+      text &&
+      !key.isComposing &&
+      key.keyCode !== 229 &&
+      subOf(found, text).handleTextKeyDown(key.key)
+    ) {
       key.preventDefault();
       key.stopPropagation();
     }

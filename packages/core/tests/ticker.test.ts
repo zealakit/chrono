@@ -36,3 +36,19 @@ test("start is idempotent", (t) => {
   assert.equal(calls, 1);
   ticker.stop();
 });
+
+test("stop() inside callback prevents rescheduling the timer", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  let calls = 0;
+  const ticker = createTicker(() => {
+    calls += 1;
+    ticker.stop();
+  });
+  ticker.start(30_000);
+  t.mock.timers.tick(30_000);
+  assert.equal(calls, 1);
+  assert.equal(ticker.running(), false);
+
+  t.mock.timers.tick(120_000);
+  assert.equal(calls, 1);
+});

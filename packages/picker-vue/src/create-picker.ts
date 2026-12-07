@@ -111,6 +111,13 @@ export function createPicker(config: PickerConfig) {
         if (isOpen) mounted.value = true;
       });
       let opener: HTMLElement | null = null;
+      let focusTimer: ReturnType<typeof setTimeout> | undefined;
+      onBeforeUnmount(() => {
+        if (focusTimer !== undefined) {
+          clearTimeout(focusTimer);
+          focusTimer = undefined;
+        }
+      });
 
       const setValue = (next: unknown): void => {
         if (props.value === undefined) innerValue.value = next;
@@ -131,8 +138,12 @@ export function createPicker(config: PickerConfig) {
         emit("openChange", next, reason);
         if (!next && (reason === "commit" || reason === "escape")) {
           const target = opener ?? trigger.value;
+          if (focusTimer !== undefined) clearTimeout(focusTimer);
           // After the panel's nextTick focus and Vue's flush.
-          setTimeout(() => target?.isConnected && target.focus(), 0);
+          focusTimer = setTimeout(() => {
+            focusTimer = undefined;
+            if (!open.value && target?.isConnected) target.focus();
+          }, 0);
         }
       };
       const commit = (next: unknown): void => {
@@ -179,7 +190,7 @@ export function createPicker(config: PickerConfig) {
               picker.anchor.value = elementOf(instance);
             },
             onKeydown: (event: KeyboardEvent) => {
-              if (event.defaultPrevented) return;
+              if (event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
               if (event.altKey && event.key === "ArrowDown") {
                 event.preventDefault();
                 picker.setOpen(true, "input-key");

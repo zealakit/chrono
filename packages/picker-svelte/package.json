@@ -1,6 +1,6 @@
 {
   "name": "@zealakit/chrono-picker-svelte",
-  "version": "1.0.0-beta.3",
+  "version": "1.0.0-beta.4",
   "description": "Ready-made date, time and date-time pickers for Svelte: Chrono inputs and panels positioned by the Zealakit engine.",
   "keywords": [
     "chrono",
@@ -29,7 +29,9 @@
     "LICENSE"
   ],
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "**/*.svelte"
+  ],
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",

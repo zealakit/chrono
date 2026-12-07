@@ -201,3 +201,21 @@ test("commit fires on blur out of the group", () => {
   (container.querySelector("#next") as HTMLElement).focus();
   assert.deepEqual(commits, [17]);
 });
+
+test("text-mode DateInput ignores Enter and Escape during IME composition", () => {
+  const commits: unknown[] = [];
+  const { container } = render(
+    h(DateInput, {
+      ...base,
+      mode: "text",
+      defaultValue: plainDate(2026, 11, 17),
+      onValueCommit: (v: unknown) => commits.push(v),
+    } as never),
+  );
+  const input = container.querySelector("input[type=text]") as HTMLInputElement;
+  fireEvent.change(input, { target: { value: "2026-12-01" } });
+  fireEvent.keyDown(input, { key: "Enter", isComposing: true });
+  assert.equal(commits.length, 0);
+  fireEvent.keyDown(input, { key: "Escape", keyCode: 229 });
+  assert.equal(input.value, "2026-12-01");
+});

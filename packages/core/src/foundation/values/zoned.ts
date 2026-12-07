@@ -6,6 +6,7 @@ import type { Disambiguation, PlainDateTime, ZonedDateTime } from "./types.js";
 
 const DAY_SECONDS = 86400;
 const OFFSET_ID = /^([+-])(\d{2}):?(\d{2})$/;
+const MAX_FORMATTERS = 64;
 const formatters = new Map<string, Intl.DateTimeFormat>();
 
 /** Minutes east of UTC for a fixed-offset id such as `+05:30`, else `null`. */
@@ -36,6 +37,12 @@ function getFormatter(timeZone: string): Intl.DateTimeFormat {
       minute: "numeric",
       second: "numeric",
     });
+    if (formatters.size >= MAX_FORMATTERS) {
+      const oldest = formatters.keys().next().value;
+      if (oldest !== undefined) {
+        formatters.delete(oldest);
+      }
+    }
     formatters.set(timeZone, formatter);
   }
   return formatter;

@@ -13,7 +13,7 @@
 Chrono 是 UI 基础设施。它只提出变更，例如选中的范围或移动后的事件；它从不持久化、请求数据或应用业务规则，也不附带样式或主题。
 
 > **Note**
-> Chrono 是一组专注的 headless 日历视图，也包含 Date、Time 和 DateTime 组件。它不附带任何 CSS，也不渲染带样式的标记，视觉完全由你掌控。1.0.0-beta.3 版本加入可选包形式的重复事件（RFC 5545 规则、例外、覆盖，以及 this/following/all 应用辅助函数）、资源视图和拖拽编辑。统一可用性模型（营业时间、午休、节假日、提前期）会为日历着色，并在所有选择器中屏蔽相同时间。新的 `/date` 入口加入了日期输入框与面板；`/time` 入口加入了时间输入框与面板；`/datetime` 入口把它们组合起来。
+> Chrono 是一组专注的 headless 日历视图，也包含 Date、Time 和 DateTime 组件。它不附带任何 CSS，也不渲染带样式的标记，视觉完全由你掌控。1.0.0-beta.4 版本加入可选包形式的重复事件（RFC 5545 规则、例外、覆盖，以及 this/following/all 应用辅助函数）、资源视图和拖拽编辑。统一可用性模型（营业时间、午休、节假日、提前期）会为日历着色，并在所有选择器中屏蔽相同时间。新的 `/date` 入口加入了日期输入框与面板；`/time` 入口加入了时间输入框与面板；`/datetime` 入口把它们组合起来。
 >
 > Chrono 不是完整的 UI 库或设计系统，也不包含弹出层、overlay 或定位代码。需要弹出层时，请把 Chrono 的面板放进你自己的弹出层中。
 
@@ -21,15 +21,15 @@ Chrono 是 UI 基础设施。它只提出变更，例如选中的范围或移动
 
 | Package | Framework/Runtime | Documentation |
 | --- | --- | --- |
-| `@zealakit/chrono` | 与框架无关 — 1.0.0-beta.3 — Headless 日期/时间内核 | [README](https://github.com/zealakit/chrono/blob/main/packages/core/README_CN.md) |
-| `@zealakit/chrono-vanilla` | Vanilla JS / TS — 1.0.0-beta.3 — 日历视图与事件 | [README](https://github.com/zealakit/chrono/blob/main/packages/vanilla/README_CN.md) |
-| `@zealakit/chrono-react` | React 18 / 19 — 1.0.0-beta.3 — 日历视图与事件 | [README](https://github.com/zealakit/chrono/blob/main/packages/react/README_CN.md) |
-| `@zealakit/chrono-vue` | Vue 3.5+ — 1.0.0-beta.3 — 日历视图与事件 | [README](https://github.com/zealakit/chrono/blob/main/packages/vue/README_CN.md) |
-| `@zealakit/chrono-svelte` | Svelte 5.20+ — 1.0.0-beta.3 — 日历视图与事件 | [README](https://github.com/zealakit/chrono/blob/main/packages/svelte/README_CN.md) |
-| `@zealakit/chrono-picker-vanilla` | Vanilla JS / TS — 1.0.0-beta.3 — 日期、时间和日期时间选择器 (可选，需要 @zealakit/ui-engine) | [README](https://github.com/zealakit/chrono/blob/main/packages/picker-vanilla/README_CN.md) |
-| `@zealakit/chrono-picker-react` | React 18 / 19 — 1.0.0-beta.3 — 日期、时间和日期时间选择器 (可选，需要 @zealakit/ui-engine) | [README](https://github.com/zealakit/chrono/blob/main/packages/picker-react/README_CN.md) |
-| `@zealakit/chrono-picker-vue` | Vue 3.5+ — 1.0.0-beta.3 — 日期、时间和日期时间选择器 (可选，需要 @zealakit/ui-engine) | [README](https://github.com/zealakit/chrono/blob/main/packages/picker-vue/README_CN.md) |
-| `@zealakit/chrono-picker-svelte` | Svelte 5.20+ — 1.0.0-beta.3 — 日期、时间和日期时间选择器 (可选，需要 @zealakit/ui-engine) | [README](https://github.com/zealakit/chrono/blob/main/packages/picker-svelte/README_CN.md) |
+| `@zealakit/chrono` | 与框架无关 — 1.0.0-beta.4 — Headless 日期/时间内核 | [README](https://github.com/zealakit/chrono/blob/main/packages/core/README_CN.md) |
+| `@zealakit/chrono-vanilla` | Vanilla JS / TS — 1.0.0-beta.4 — 日历视图与事件 | [README](https://github.com/zealakit/chrono/blob/main/packages/vanilla/README_CN.md) |
+| `@zealakit/chrono-react` | React 18 / 19 — 1.0.0-beta.4 — 日历视图与事件 | [README](https://github.com/zealakit/chrono/blob/main/packages/react/README_CN.md) |
+| `@zealakit/chrono-vue` | Vue 3.5+ — 1.0.0-beta.4 — 日历视图与事件 | [README](https://github.com/zealakit/chrono/blob/main/packages/vue/README_CN.md) |
+| `@zealakit/chrono-svelte` | Svelte 5.20+ — 1.0.0-beta.4 — 日历视图与事件 | [README](https://github.com/zealakit/chrono/blob/main/packages/svelte/README_CN.md) |
+| `@zealakit/chrono-picker-vanilla` | Vanilla JS / TS — 1.0.0-beta.4 — 日期、时间和日期时间选择器 (可选，需要 @zealakit/ui-engine) | [README](https://github.com/zealakit/chrono/blob/main/packages/picker-vanilla/README_CN.md) |
+| `@zealakit/chrono-picker-react` | React 18 / 19 — 1.0.0-beta.4 — 日期、时间和日期时间选择器 (可选，需要 @zealakit/ui-engine) | [README](https://github.com/zealakit/chrono/blob/main/packages/picker-react/README_CN.md) |
+| `@zealakit/chrono-picker-vue` | Vue 3.5+ — 1.0.0-beta.4 — 日期、时间和日期时间选择器 (可选，需要 @zealakit/ui-engine) | [README](https://github.com/zealakit/chrono/blob/main/packages/picker-vue/README_CN.md) |
+| `@zealakit/chrono-picker-svelte` | Svelte 5.20+ — 1.0.0-beta.4 — 日期、时间和日期时间选择器 (可选，需要 @zealakit/ui-engine) | [README](https://github.com/zealakit/chrono/blob/main/packages/picker-svelte/README_CN.md) |
 
 安装 `@zealakit/chrono`、所用框架的适配器以及 `@zealakit/ui-engine`（或仅安装 `@zealakit/chrono` 和 `@zealakit/ui-engine` 以无头方式使用）。在 1.0 之前，API 可能在次版本之间变化。
 

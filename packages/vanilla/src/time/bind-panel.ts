@@ -20,6 +20,16 @@ const keyOf = (target: EventTarget | null, root: Element): string | null => {
   return element && root.contains(element) ? element.getAttribute("data-chrono-key") : null;
 };
 
+const escapeAttribute = (key: string): string =>
+  typeof CSS !== "undefined" && typeof CSS.escape === "function"
+    ? CSS.escape(key)
+    : // oxlint-disable-next-line eslint/no-control-regex -- escape ASCII control characters in CSS attribute selectors
+      key.replace(/["\\\0\x01-\x1f\x7f]/g, (ch) => {
+        if (ch === "\0") return "\uFFFD";
+        const code = ch.charCodeAt(0);
+        return code < 0x20 || code === 0x7f ? `\\${code.toString(16)} ` : `\\${ch}`;
+      });
+
 export function bindPanel<O>(
   root: HTMLElement,
   // oxlint-disable-next-line typescript/no-explicit-any -- the panels share one binding
@@ -28,7 +38,7 @@ export function bindPanel<O>(
 ): VanillaTimePanel<O> {
   let keyboardMove = false;
   const optionElement = (key: string): Element | null =>
-    root.querySelector(`[data-chrono-key="${key.replace(/["\\]/g, "\\$&")}"]`);
+    root.querySelector(`[data-chrono-key="${escapeAttribute(key)}"]`);
 
   const onClick = (event: Event): void => {
     const key = keyOf(event.target, root);

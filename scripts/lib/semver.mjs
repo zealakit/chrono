@@ -62,5 +62,40 @@ export function compareVersions(a, b) {
 
 export const isPrerelease = (version) => (parseVersion(version)?.prerelease.length ?? 0) > 0;
 
-/** The single dist-tag rule (plan 06 R8, 13 R5): prereleases go to `next`, releases to `latest`. */
+/** True when `versions` contains at least one valid stable (non-prerelease) version. */
+export const hasOfficialRelease = (versions) =>
+  versions.some((version) => {
+    const parsed = parseVersion(version);
+    return parsed !== null && parsed.prerelease.length === 0;
+  });
+
+/**
+ * True when publishing a prerelease `version` should also update the `latest` dist-tag:
+ * only when the package has no official stable release yet and `version` is not older
+ * than any already-published version on npm.
+ */
+export function shouldPromotePrereleaseToLatest(version, publishedVersions = []) {
+  if (!isPrerelease(version) || hasOfficialRelease(publishedVersions)) {
+    return false;
+  }
+  for (const existing of publishedVersions) {
+    if (parseVersion(existing) && compareVersions(version, existing) < 0) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/** The primary dist-tag rule (plan 06 R8, 13 R5): prereleases go to `next`, releases to `latest`. */
 export const publishTagFor = (version) => (isPrerelease(version) ? "next" : "latest");
+
+/**
+ * Ordered dist-tags to apply when publishing `version`.
+ * Prereleases publish to `next` first and also promote `latest` while no official release exists.
+ */
+export function publishTagsFor(version, publishedVersions = []) {
+  const primary = publishTagFor(version);
+  return shouldPromotePrereleaseToLatest(version, publishedVersions)
+    ? [primary, "latest"]
+    : [primary];
+}

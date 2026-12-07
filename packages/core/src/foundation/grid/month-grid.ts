@@ -47,11 +47,14 @@ export function getMonthGrid(year: number, month: number, options: MonthGridOpti
     minimalDays: options.weekInfo?.minimalDays ?? 1,
   };
 
+  const minEpoch = toEpochDay(plainDate(1, 1, 1));
+  const maxEpoch = toEpochDay(plainDate(9999, 12, 31));
   const weeks: GridWeek[] = [];
   for (let row = 0; row < rows; row += 1) {
     const days: GridDay[] = [];
     for (let column = 0; column < 7; column += 1) {
       const epoch = startEpoch + row * 7 + column;
+      if (epoch < minEpoch || epoch > maxEpoch) continue;
       const date = fromEpochDay(epoch);
       const weekday = dayOfWeekFromEpochDay(epoch);
       days.push({
@@ -62,11 +65,12 @@ export function getMonthGrid(year: number, month: number, options: MonthGridOpti
         today: options.today ? compare(date, options.today) === 0 : false,
       });
     }
+    if (days.length === 0) continue;
     // ISO weeks are named by their Thursday; locale weeks by the row's first day.
     const reference =
       options.weekNumbers === "locale"
         ? (days[0] as GridDay)
-        : (days.find((day) => day.dayOfWeek === 4) as GridDay);
+        : (days.find((day) => day.dayOfWeek === 4) ?? (days[0] as GridDay));
     const weekNumber =
       options.weekNumbers === "locale"
         ? getLocaleWeek(reference.date, localeRules).week
@@ -86,6 +90,7 @@ export function getMonths(
   for (let index = 0; index < count; index += 1) {
     const total = start.year * 12 + (start.month - 1) + index;
     const year = Math.floor(total / 12);
+    if (year < 1 || year > 9999) break;
     grids.push(getMonthGrid(year, total - year * 12 + 1, options));
   }
   return grids;

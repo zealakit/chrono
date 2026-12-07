@@ -7,8 +7,8 @@ description: >-
 # Chrono for React
 
 Use `@zealakit/chrono-react` for headless Calendar views and a Mini Calendar. The package owns date
-logic, navigation, keyboard support and ARIA wiring. You own all CSS and visual markup. Release 0.3.0
-adds events. Date and Time inputs and panels exist (see below); DateTime components exist too (see below); do not invent others.
+logic, navigation, keyboard support and ARIA wiring. You own all CSS and visual markup. Release 1.0.0-beta.4
+adds events, resource views, recurring events, and availability. Date and Time inputs and panels exist (see below); DateTime components exist too (see below); do not invent others.
 
 `@zealakit/chrono` (headless core) and `@zealakit/ui-engine` are required peer dependencies installed alongside `@zealakit/chrono-react`.
 
@@ -172,7 +172,7 @@ One `open`/`blocked` spec drives the calendar and every picker.
 
 ## Ready-made picker (optional)
 
-`@zealakit/chrono-picker-react` joins a Chrono input and a Chrono panel in a popup built on `@zealakit/ui-engine`. Install `@zealakit/chrono-react`, `@zealakit/ui-engine` and `@zealakit/chrono-picker-react`.
+`@zealakit/chrono-picker-react` joins a Chrono input and a Chrono panel in a popup built on `@zealakit/ui-engine`. Install `@zealakit/chrono`, `@zealakit/chrono-react`, `@zealakit/ui-engine` and `@zealakit/chrono-picker-react`.
 
 1. Compose `DatePicker.Root`, `.Input`, `.Trigger`, `.Content` (its `Panel` is the default child), for example `<DatePicker.Root value={value} onValueChange={setValue}>`. The root shares the value and open state; `Alt+ArrowDown` on the field opens the popup, a pick commits and closes it, and focus returns to what opened it.
 2. Pickers exist for date, time and date-time, each with a range variant (`DateRangePicker`, `TimePicker`, ...).

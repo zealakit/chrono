@@ -48,8 +48,10 @@ let currentValue = $state<unknown>(
 );
 let isOpen = $state(untrack(() => (open !== undefined ? open : defaultOpen)));
 let mounted = $state(isOpen);
+const valueControlled = untrack(() => value !== undefined);
+const canBindValue = untrack(() => onValueChange === undefined);
 const controlled = untrack(() => open !== undefined);
-const canBind = onOpenChange === undefined;
+const canBind = untrack(() => onOpenChange === undefined);
 let opener: HTMLElement | null = null;
 // Focus restore must run after the panel's own post-commit focus update and
 // after the panel unmounts: restoring inside the close tick lets the panel's
@@ -82,9 +84,9 @@ function setOpen(next: boolean, reason: PickerOpenChangeReason): void {
         : (document.querySelector<HTMLElement>(
             `[data-chrono-picker="${uid}"][data-chrono-picker-part="trigger"]`,
           ) ?? null);
-    mounted = true;
   }
   if (!controlled || canBind) {
+    if (next) mounted = true;
     isOpen = next;
     open = next;
   }
@@ -105,8 +107,10 @@ const context: PickerContext = {
     return currentValue;
   },
   setValue(next) {
-    currentValue = next;
-    value = next;
+    if (!valueControlled || canBindValue) {
+      currentValue = next;
+      value = next;
+    }
     (onValueChange as ((v: unknown) => void) | undefined)?.(next);
   },
   commit(next) {
