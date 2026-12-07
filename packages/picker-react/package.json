@@ -1,6 +1,6 @@
 {
   "name": "@zealakit/chrono-picker-react",
-  "version": "1.0.0-beta.3",
+  "version": "1.0.0-beta.4",
   "description": "Ready-made date, time and date-time pickers for React: Chrono inputs and panels positioned by the Zealakit engine.",
   "keywords": [
     "chrono",

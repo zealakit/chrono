@@ -14,7 +14,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { publishTagFor } from "./lib/semver.mjs";
+import { publishTagsFor } from "./lib/semver.mjs";
 
 const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ARTIFACT_DIR = path.join(PROJECT_ROOT, "artifacts", "npm-publish");
@@ -730,13 +730,59 @@ function preflight(
   return tarballs;
 }
 
-/** Prereleases go to `next`, releases to `latest` (plan 13 R5); never a prerelease on `latest`. */
-function publishPackage(tarball: string, version: string): void {
+function getPublishedVersions(name: string): string[] {
+  const result = runCaptured("npm", ["view", name, "versions", "--json"], PROJECT_ROOT);
+
+  if (result.status !== 0) {
+    if (isNpmNotFound(result.stderr, result.stdout)) {
+      return [];
+    }
+    const detail = result.stderr || result.stdout || `exit ${result.status}`;
+    fail(`Could not inspect published versions for ${name} on npm.\nDetails: ${detail}`);
+  }
+
+  if (!result.stdout) {
+    return [];
+  }
+
+  try {
+    const parsed: unknown = JSON.parse(result.stdout);
+    if (typeof parsed === "string") {
+      return [parsed];
+    }
+    if (Array.isArray(parsed)) {
+      return parsed.filter((entry): entry is string => typeof entry === "string");
+    }
+    return [];
+  } catch (error) {
+    fail(
+      `Could not parse published versions for ${name}: ${
+        error instanceof Error ? error.message : String(error)
+      }`,
+    );
+  }
+}
+
+/**
+ * Releases publish directly to `latest`. Prereleases publish to `next` and also
+ * promote `latest` while the package still has no official (stable) release on npm.
+ */
+function publishPackage(tarball: string, name: string, version: string): void {
+  const publishedVersions = getPublishedVersions(name);
+  const [primaryTag, ...extraTags] = publishTagsFor(version, publishedVersions);
+
   runInherited(
     "npm",
-    ["publish", tarball, "--access", "public", "--tag", publishTagFor(version)],
+    ["publish", tarball, "--access", "public", "--tag", primaryTag],
     PROJECT_ROOT,
   );
+
+  for (const tag of extraTags) {
+    console.log(
+      `  promoting ${name}@${version} to dist-tag "${tag}" (no official release on npm yet)`,
+    );
+    runInherited("npm", ["dist-tag", "add", `${name}@${version}`, tag], PROJECT_ROOT);
+  }
 }
 
 function printSummary(published: string[], failed: PackageConfig | null): void {
@@ -768,7 +814,7 @@ function publishTargets(targets: PackageConfig[], tarballs: Map<PackageId, strin
     console.log(`\n=== Publishing ${pkg.label}: ${pkg.manifest.name}@${pkg.manifest.version} ===`);
 
     try {
-      publishPackage(tarball, String(pkg.manifest.version));
+      publishPackage(tarball, String(pkg.manifest.name), String(pkg.manifest.version));
       published.push(`${pkg.manifest.name}@${pkg.manifest.version}`);
     } catch (error) {
       printSummary(published, pkg);

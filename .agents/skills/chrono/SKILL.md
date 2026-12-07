@@ -216,8 +216,9 @@ pnpm check
 - Document implemented behavior only. Integrations are documented as recipes, never as a
   Chrono feature.
 - Release tooling (plan 13): `pnpm set-version <v>` keeps the five versions equal (refuses a
-  lower one); `scripts/lib/semver.mjs` holds the comparator and `publishTagFor` (prerelease →
-  `next`, release → `latest`), which `npm-publish.ts` passes as `--tag`. `pnpm release:check` =
+  lower one); `scripts/lib/semver.mjs` holds the comparator, `publishTagFor` (prerelease →
+  `next`, release → `latest`), and `publishTagsFor` (which also promotes the latest prerelease to
+  `latest` via `npm dist-tag add` while the package still has no official stable release on npm). `pnpm release:check` =
   `check` + `readme:check` + `audit:prod` + `check:standalone`. The checklist lives in
   `CONTRIBUTING.md`; steps 6–8 (publish, tag, GitHub release, fresh-install smoke test) are the
   maintainer's. `pnpm audit:prod` and `pnpm metrics` need the network: report them as "not run"

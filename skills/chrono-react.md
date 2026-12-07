@@ -7,7 +7,7 @@ description: >-
 # Chrono for React
 
 Use `@zealakit/chrono-react` for headless Calendar views and a Mini Calendar. The package owns date
-logic, navigation, keyboard support and ARIA wiring. You own all CSS and visual markup. Release 1.0.0-beta.3
+logic, navigation, keyboard support and ARIA wiring. You own all CSS and visual markup. Release 1.0.0-beta.4
 adds events, resource views, recurring events, and availability. Date and Time inputs and panels exist (see below); DateTime components exist too (see below); do not invent others.
 
 `@zealakit/chrono` (headless core) and `@zealakit/ui-engine` are required peer dependencies installed alongside `@zealakit/chrono-react`.
