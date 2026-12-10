@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, test } from "node:test";
-import { claimGesture, getActiveGesture, type GestureClaim } from "@zealakit/ui-engine/internal";
+import { claimGesture, getActiveGesture, type GestureClaim } from "@zealakit/ui-engine/drag";
 import { createDragPointer } from "../dist/calendar/interaction/drag-pointer.js";
 
 /**

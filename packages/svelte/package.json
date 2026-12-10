@@ -85,14 +85,14 @@
   "devDependencies": {
     "@sveltejs/package": "^3.0.2",
     "@zealakit/chrono": "workspace:^",
-    "@zealakit/ui-engine": "^1.0.0-beta.1",
+    "@zealakit/ui-engine": "^1.0.0-beta.2",
     "happy-dom": "^21.0.4",
     "svelte": "^5.57.3",
     "svelte-check": "^4.7.8"
   },
   "peerDependencies": {
     "@zealakit/chrono": "workspace:^",
-    "@zealakit/ui-engine": "^1.0.0-beta.1",
+    "@zealakit/ui-engine": "^1.0.0-beta.2",
     "svelte": "^5.20.0"
   },
   "engines": {

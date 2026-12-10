@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../..");
-const plansRoot = path.resolve(here, "../../../_plans");
+const plansRoot = path.resolve(here, "../../_plans");
 
 const MATRICES = ["apg-matrix.json", "nesting-matrix.json", "hydration-matrix.json"];
 const STATUSES = new Set(["covered", "todo"]);

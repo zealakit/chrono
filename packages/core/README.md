@@ -19,7 +19,7 @@ Core renders nothing, ships no CSS, and has no runtime dependencies.
 pnpm add @zealakit/chrono @zealakit/ui-engine
 ```
 
-Core peer-depends on `@zealakit/ui-engine` (`1.0.0-beta.1`).
+Core peer-depends on `@zealakit/ui-engine` (`^1.0.0-beta.2`).
 
 ## Public API
 

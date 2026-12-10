@@ -2,7 +2,7 @@
 
 Zealakit Chrono is a **pnpm monorepo** for a headless calendar and date/time interaction
 library. It provides independent, composable **Calendar, Date, Time and DateTime** capabilities
-for Vanilla TypeScript, React, Vue, and Svelte. There is one shared, private runtime kernel
+for Vanilla TypeScript, React, Vue, and Svelte. There is one shared, public runtime kernel
 (`@zealakit/chrono`); adapters are thin and idiomatic to their framework.
 
 **Scope: Calendar views and events (stage 3, `0.8.0`) with move and resize (plan 09), resource views (plan 10), one availability model (plan 11) and recurring events as the opt-in `recurrence` pack (plan 12), the Date (`/date`, plan 06), Time (`/time`, plan 07) and DateTime (`/datetime`, plan 08) domains, all unreleased, are shipped on top of the foundation; month/year panels (06 A25), display formats (06 A22, 07 T21, 08 X14) and the DST time list in the panel (08 X4) are not implemented yet; see `plans/`.** Plans are
@@ -27,7 +27,7 @@ Load the chrono skill before code, test, docs, or release work.
 
 | Area | Path | Package |
 | --- | --- | --- |
-| Internal framework-agnostic kernel | `packages/core/` | `@zealakit/chrono` (private) |
+| Framework-agnostic kernel | `packages/core/` | `@zealakit/chrono` (public, `private: false`) |
 | Vanilla DOM adapter | `packages/vanilla/` | `@zealakit/chrono-vanilla` |
 | Overlay pickers (optional) | `packages/picker-{vanilla,react,vue,svelte}/` | `@zealakit/chrono-picker-<fw>` |
 | React adapter | `packages/react/` | `@zealakit/chrono-react` |
@@ -38,7 +38,7 @@ Load the chrono skill before code, test, docs, or release work.
 | User-facing integration skills | `skills/chrono-*.md` | — |
 | Plans (decisions + stages) | `plans/` | — |
 | Dependency monitor | `monitor/` | local dashboard |
-| Release + policy scripts | `scripts/` (`bundle-core`, `pack-packages`, `check-deps`, `check-independence`, `check-domains`, `check-size`, `check-standalone`, `check-readmes`, `npm-publish`) | — |
+| Release + policy scripts | `scripts/` (`pack-packages`, `check-deps`, `check-independence`, `check-domains`, `check-size`, `check-standalone`, `check-readmes`, `npm-publish`) | — |
 | Agent skills | `.agents/skills/{chrono,readme-system}/SKILL.md` | — |
 | README cover image | `assets/images/chrono-cover.jpg` | — |
 
@@ -60,7 +60,7 @@ pnpm check:domains      # domain import graph on src and dist: folder rules, rea
 pnpm check:size         # gzip size of every entry against size-budgets.json (fails when over)
 pnpm check:standalone   # pack, install each tarball into an empty project, import + Vite build
 pnpm clean              # remove package/example build output and local tarballs
-pnpm pack:packages      # pack the four adapter tarballs, Core bundled in, into artifacts/
+pnpm pack:packages      # pack all publishable package tarballs into artifacts/
 pnpm release:check      # check + readme:check + audit:prod + check:standalone (no publish)
 pnpm set-version <v>    # one version in all five packages (refuses a lower one)
 pnpm audit:api          # offline API audit: attribute vocabulary, messages, `any` in public types
@@ -68,7 +68,7 @@ pnpm audit:prod         # pnpm audit --prod per package (network; fails when off
 pnpm examples:build     # core examples (blocking); examples:integrations is report-only
 pnpm demos:build        # every example to artifacts/demos/
 pnpm metrics            # public npm and GitHub numbers (network, by hand)
-pnpm npm:publish:check  # build + test all five, pack/bundle/inspect the four adapters (no publish)
+pnpm npm:publish:check  # build + test all packages, pack/inspect publishable tarballs (no publish)
 pnpm readme:check       # README structure: EN/VI/CN parity, absolute links, H1 = package name
 
 pnpm dev:vanilla
@@ -144,11 +144,7 @@ pnpm monitor            # dependency dashboard at http://127.0.0.1:4177
 - **Naming:** files and folders are `kebab-case`; exported components are `PascalCase`.
 - **Package surface:** do not export speculative or unimplemented APIs. No placeholder
   components, no fake implementations, no empty entry points.
-- **Public packaging:** only the four adapters are published to npm. Core is `"private": true`
-  and never published: `scripts/bundle-core.mjs` copies the built Core into each adapter
-  tarball (`dist/vendor/core/`), rewrites `@zealakit/chrono` and
-  `@zealakit/chrono/<sub>` imports to relative paths, and drops the Core dependency.
-  Never document Core as an install or configuration entry point.
+- **Public packaging:** `@zealakit/chrono`, the four adapters, and the four `picker-*` packages are published to npm (`"private": false`), with `@zealakit/ui-engine` (`^1.0.0-beta.2`) as a peer dependency. Adapters declare `@zealakit/chrono` as a peer dependency rather than bundling it.
 - **Size budgets:** `size-budgets.json` holds a gzip budget (KB) per entry (`core/foundation`,
   `core/calendar`, and `root` plus `calendar` of each adapter). `pnpm check:size` fails the build
   when an entry is over. Ceilings: core foundation 10, core calendar 19, adapter calendar entries

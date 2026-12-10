@@ -1,4 +1,4 @@
-import { claimGesture, type GestureClaim } from "@zealakit/ui-engine/internal";
+import { claimGesture, type GestureClaim } from "@zealakit/ui-engine/drag";
 import { cancelFrame, scheduleFrame } from "../../dom/auto-scroll.js";
 import { hasForeignGestureHandle } from "./gesture-handle.js";
 import { elementHitTest, type HitPoint, type HitTarget } from "./hit-test.js";

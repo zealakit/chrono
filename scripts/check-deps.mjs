@@ -28,9 +28,9 @@ const FIELDS = [
 const CORE = "@zealakit/chrono";
 /** Peer/dev only while the engine is unpublished (engine D23). */
 const ENGINE = "@zealakit/ui-engine";
-const ENGINE_PEER = "^1.0.0-beta.1";
+const ENGINE_PEER = "^1.0.0-beta.2";
 /** X23: a package whose built output imports `/internal` pins the exact beta. */
-const INTERNAL_PEER = "1.0.0-beta.1";
+const INTERNAL_PEER = "1.0.0-beta.2";
 /** Adapter packages that re-export/depend on Core and pass through the engine peer (Decision 4 Option A). */
 const ADAPTERS = ["vanilla", "react", "vue", "svelte"];
 const TEST_TOOLING = ["happy-dom"];
@@ -201,7 +201,7 @@ export function checkDeps(root) {
     }
     const peer = manifest.peerDependencies?.[ENGINE];
     // Core imports `/internal` directly and must pin the exact beta (X23).
-    // Adapters declare Core and the engine as peers (pass-through `^1.0.0-beta.1`,
+    // Adapters declare Core and the engine as peers (pass-through `^1.0.0-beta.2`,
     // Decision 4 Option A) unless their own src imports `/internal`.
     const ownSources = sourceText(join(root, "packages", id, "src"));
     const importsInternal = ownSources.includes(`${ENGINE}/internal`);

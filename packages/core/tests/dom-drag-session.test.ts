@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, test } from "node:test";
-import { claimGesture, getActiveGesture, type GestureClaim } from "@zealakit/ui-engine/internal";
+import { claimGesture, getActiveGesture, type GestureClaim } from "@zealakit/ui-engine/drag";
 import { getTopLayer } from "@zealakit/ui-engine";
 import { autoScrollSpeed, autoScrollStep, scrollParent } from "../dist/dom/auto-scroll.js";
 import { createDragSession } from "../dist/dom/drag-session.js";
