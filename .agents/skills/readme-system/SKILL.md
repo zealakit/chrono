@@ -29,8 +29,8 @@ them when porting. Rules later reference the keys, not the literal values.
 | Absolute base | `https://github.com/zealakit/chrono/blob/main` | Every cross-link |
 | Cover image | `<base>/assets/images/chrono-cover.jpg?raw=true` | Root + unit READMEs |
 | License line | `MIT © Zealakit` | Last section |
-| Languages | EN `README.md`, VI `README_VI.md`, CN `README_CN.md` | Switcher, parity |
-| Units | root + `packages/{core,vanilla,react,vue,svelte}` | File set, checker |
+| Languages | 9 locales (`en-US`, `vi-VN`, `zh-CN`, `ru-RU`, `es-ES`, `ja-JP`, `lo-LA`, `fr-FR`, `de-DE`) | Switcher, parity |
+| Units | root + `packages/{core,vanilla,react,vue,svelte,picker-vanilla,picker-react,picker-vue,picker-svelte}` | File set, checker |
 | Layouts | core → kernel; vanilla → adapter; react/vue/svelte → component | Section 3 |
 | Package READMEs excluded | `examples/`, `monitor/`, `plans/` | File structure |
 | Internal agent skills | `.agents/skills/{chrono,readme-system}/SKILL.md` | Never linked from user-facing READMEs |
@@ -52,8 +52,9 @@ use; the rest of the skill still applies.
 
 ## 1. File structure
 
-- Root README plus one README per published unit (package/workspace/crate), in every configured
-  language: `README.md` (source language) + `README_<LANG>.md`.
+- Root `README.md` is a relative short overview at root `README.md`; full overviews live in `docs/overview/overview.<locale>.md` and `docs/packages/<pkg>/overview.<locale>.md` across all 9 locales.
+- Each published sub-package `packages/<pkg>/README.md` is a real (non-symlink) concise English npm card linking to all 9 `docs/packages/<pkg>/overview.<locale>.md` files. Legacy `README_VI.md` and `README_CN.md` files are not used.
+- Paragraphs must never be hard-wrapped across multiple lines (`.oxfmtrc.json` sets `"proseWrap": "never"`).
 - Private, non-product trees (`examples/`, `tools/`, `monitor/`) do not get READMEs unless the
   host repo treats them as products.
 - Headings stay in the source language in all translations so anchors match. Prose, table
@@ -70,8 +71,7 @@ use; the rest of the skill still applies.
 For a multi-unit repo:
 
 1. `# <Project name>`
-2. Language switcher: one link per configured language, in profile order, for example
-   `[English](<base>/README.md) | [<Language>](<base>/README_<LANG>.md)`.
+2. Language switcher: one link per configured language, in profile order, for example `[English](<base>/docs/overview/overview.en-US.md) | [<Language>](<base>/docs/overview/overview.<locale>.md)`.
 3. Cover image (optional): `![<Project name> cover](<cover>)`.
 4. One tagline sentence (what it is, who it is for), bullets for the top-level units, one
    paragraph on what it does not do.

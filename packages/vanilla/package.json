@@ -1,6 +1,6 @@
 {
   "name": "@zealakit/chrono-vanilla",
-  "version": "1.0.0-beta.4",
+  "version": "1.0.0-beta.5",
   "description": "Headless Calendar, Date, Time and DateTime components for Vanilla JavaScript and TypeScript.",
   "keywords": [
     "calendar",
@@ -79,12 +79,12 @@
   "dependencies": {},
   "devDependencies": {
     "@zealakit/chrono": "workspace:^",
-    "@zealakit/ui-engine": "^1.0.0-beta.1",
+    "@zealakit/ui-engine": "^1.0.0-beta.3",
     "happy-dom": "^21.0.4"
   },
   "peerDependencies": {
     "@zealakit/chrono": "workspace:^",
-    "@zealakit/ui-engine": "^1.0.0-beta.1"
+    "@zealakit/ui-engine": "^1.0.0-beta.3"
   },
   "engines": {
     "node": ">=20"

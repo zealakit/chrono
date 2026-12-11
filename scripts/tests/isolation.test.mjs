@@ -52,7 +52,7 @@ test("[X36] own packages, the engine, docs and lockfiles pass", () => {
         name: "@zealakit/chrono",
         dependencies: {
           "@zealakit/chrono": "workspace:*",
-          "@zealakit/ui-engine": "^1.0.0-beta.1",
+          "@zealakit/ui-engine": "^1.0.0-beta.3",
         },
       }),
     );

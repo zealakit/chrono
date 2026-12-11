@@ -24,7 +24,7 @@ import {
   claimGesture,
   type GestureClaim,
   type InteractionLock,
-} from "@zealakit/ui-engine/internal";
+} from "@zealakit/ui-engine/drag";
 import { applyAutoScroll, cancelFrame, scheduleFrame, scrollParent } from "./auto-scroll.js";
 
 /** A pointer position in client coordinates. */

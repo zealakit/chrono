@@ -56,7 +56,7 @@ export function collectVocabulary(rootDir = root) {
   const names = new Set();
   for (const pkg of SOURCES) {
     for (const file of walk(join(rootDir, "packages", pkg, "src"), (f) =>
-      /\.(ts|tsx|svelte)$/.test(f),
+      /\.(ts|tsx|svelte|vue)$/.test(f),
     )) {
       for (const match of readFileSync(file, "utf8").matchAll(ATTRIBUTE)) names.add(match[1]);
     }
@@ -96,12 +96,17 @@ export async function findUndocumentedMessages(rootDir = root) {
   const entry = join(rootDir, "packages", "core", "dist", "foundation", "index.js");
   if (!existsSync(entry)) return [];
   const { defaultMessages } = await import(pathToFileURL(entry).href);
-  const readmes = ["packages/vanilla", "packages/react", "packages/vue", "packages/svelte"]
-    .map((dir) => readFileSync(join(rootDir, dir, "README.md"), "utf8"))
+  const readmes = ["vanilla", "react", "vue", "svelte"]
+    .map((pkg) => {
+      const overview = join(rootDir, "docs", "packages", pkg, "overview.en-US.md");
+      if (existsSync(overview)) return readFileSync(overview, "utf8");
+      const fallback = join(rootDir, "packages", pkg, "README.md");
+      return existsSync(fallback) ? readFileSync(fallback, "utf8") : "";
+    })
     .join("\n");
   return Object.keys(defaultMessages)
     .filter((key) => !new RegExp(`\\b${key}\\b`).test(readmes))
-    .map((key) => `packages/*/README.md -> message "${key}" is not documented`);
+    .map((key) => `docs/packages/*/overview.en-US.md -> message "${key}" is not documented`);
 }
 
 async function main() {

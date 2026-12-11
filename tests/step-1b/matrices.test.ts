@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../..");
-const plansRoot = path.resolve(here, "../../../_plans");
+const plansRoot = path.resolve(here, "../../_plans");
 
 const MATRICES = ["apg-matrix.json", "nesting-matrix.json", "hydration-matrix.json"];
 const STATUSES = new Set(["covered", "todo"]);
@@ -53,7 +53,10 @@ for (const name of MATRICES) {
         const matches = readdirSync(plansRoot).some((file) => file.startsWith(`${prefix}-`));
         assert.ok(matches, `${name}: owner "${row.owner}" has no file in _plans/`);
       } else {
-        assert.ok(/^\d{2}/.test(String(row.owner)), `${name}: invalid owner "${row.owner}"`);
+        assert.ok(
+          /^\d{2}(?:-\d+)?$/.test(String(row.owner)),
+          `${name}: invalid owner "${row.owner}"`,
+        );
       }
     }
   });

@@ -21,7 +21,7 @@ vue ─────┼──> @zealakit/chrono   (published on npm; shared core 
 svelte ──┘
 
 examples/* -> adapters
-READMEs (EN/VI/CN) -> product documentation
+docs/ (9 locales) + packages/*/README.md -> product documentation
 ```
 
 - **Core** (`packages/core`) owns everything framework-independent: value types, date/time
@@ -168,7 +168,7 @@ Editing (plan 09): Chrono never changes `events`. A drop calls `onEventChange(pr
 4. Keep imports SSR-safe and side-effect-free (`sideEffects: false`).
 5. Export only implemented public APIs and their types.
 6. Add focused tests in the owning package; run `pnpm check`.
-7. Update the READMEs (all three languages) when public behavior changes; load the
+7. Update the overviews (all 9 locales) and package npm cards when public behavior changes; load the
    [readme-system skill](../readme-system/SKILL.md) and run `pnpm readme:check`.
 
 ## Test and build workflow

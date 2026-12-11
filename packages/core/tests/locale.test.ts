@@ -98,7 +98,7 @@ test("date part order", () => {
   assert.deepEqual([...getDatePartOrder("vi-VN").order], ["day", "month", "year"]);
   assert.deepEqual([...getDatePartOrder("zh-CN").order], ["year", "month", "day"]);
   assert.deepEqual([...getDatePartOrder("en-US").separators], ["/", "/"]);
-  assert.equal(getDatePartOrder("ko-KR").suffix.trim(), ".");
+  assert.equal(getDatePartOrder("hu-HU").suffix.trim(), ".");
 });
 
 test("resolveLocale canonicalizes and defaults", () => {

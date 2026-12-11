@@ -1,6 +1,6 @@
 {
   "name": "@zealakit/chrono",
-  "version": "1.0.0-beta.4",
+  "version": "1.0.0-beta.5",
   "private": false,
   "description": "Headless, framework-independent calendar and date/time kernel.",
   "keywords": [
@@ -81,11 +81,11 @@
   },
   "dependencies": {},
   "devDependencies": {
-    "@zealakit/ui-engine": "1.0.0-beta.1",
+    "@zealakit/ui-engine": "^1.0.0-beta.3",
     "happy-dom": "^21.0.4"
   },
   "peerDependencies": {
-    "@zealakit/ui-engine": "1.0.0-beta.1"
+    "@zealakit/ui-engine": "^1.0.0-beta.3"
   },
   "engines": {
     "node": ">=20"
