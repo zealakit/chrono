@@ -188,9 +188,10 @@ async function main() {
     const suggested = roundUpHalf((size / 1024) * 1.15);
     rows.push({
       entry: entry.name,
-      size: `${kb(size)} KB`,
-      budget: budget === undefined ? "-" : `${budget} KB`,
-      suggested: `${suggested} KB`,
+      "size (bytes)": `${size} B (${kb(size)} KB)`,
+      "budget (bytes)":
+        budget === undefined ? "-" : `${Math.round(budget * 1024)} B (${budget} KB)`,
+      "suggested (bytes)": `${Math.round(suggested * 1024)} B (${suggested} KB)`,
     });
     if (!report) {
       if (budget === undefined)

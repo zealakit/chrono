@@ -96,8 +96,13 @@ export async function findUndocumentedMessages(rootDir = root) {
   const entry = join(rootDir, "packages", "core", "dist", "foundation", "index.js");
   if (!existsSync(entry)) return [];
   const { defaultMessages } = await import(pathToFileURL(entry).href);
-  const readmes = ["packages/vanilla", "packages/react", "packages/vue", "packages/svelte"]
-    .map((dir) => readFileSync(join(rootDir, dir, "README.md"), "utf8"))
+  const readmes = ["vanilla", "react", "vue", "svelte"]
+    .map((pkg) => {
+      const overview = join(rootDir, "docs", "packages", pkg, "overview.en-US.md");
+      return existsSync(overview)
+        ? readFileSync(overview, "utf8")
+        : readFileSync(join(rootDir, "packages", pkg, "README.md"), "utf8");
+    })
     .join("\n");
   return Object.keys(defaultMessages)
     .filter((key) => !new RegExp(`\\b${key}\\b`).test(readmes))
