@@ -3,8 +3,10 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { checkDeps } from "../check-deps.mjs";
+import { checkDeps, ENGINE_PEER, INTERNAL_PEER } from "../check-deps.mjs";
 import { runCheck } from "./support/run-check.mjs";
+
+const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 function run(manifests, sources = {}) {
   const root = mkdtempSync(join(tmpdir(), "chrono-deps-"));
@@ -33,7 +35,7 @@ test("a picker declares its Chrono adapter and the engine as peers and devDepend
   const manifest = {
     peerDependencies: {
       "@zealakit/chrono-react": "^0.8.0",
-      "@zealakit/ui-engine": "^1.0.0-beta.2",
+      "@zealakit/ui-engine": ENGINE_PEER,
       react: "^19",
       "react-dom": "^19",
     },
@@ -48,7 +50,7 @@ test("a picker declares its Chrono adapter and the engine as peers and devDepend
 });
 
 test("another component under dependencies, peers or devDependencies fails for any package", () => {
-  const peer = { "@zealakit/ui-engine": "^1.0.0-beta.2" };
+  const peer = { "@zealakit/ui-engine": ENGINE_PEER };
   const cases = [
     {
       "picker-react": {
@@ -71,14 +73,14 @@ test("another component under dependencies, peers or devDependencies fails for a
       react: {
         peerDependencies: {
           "@zealakit/chrono": "workspace:^",
-          "@zealakit/ui-engine": "^1.0.0-beta.2",
+          "@zealakit/ui-engine": ENGINE_PEER,
           "@zealakit/over\x6cay-react": "^1.0.0",
         },
       },
     },
     {
       core: {
-        peerDependencies: { "@zealakit/ui-engine": "^1.0.0-beta.2" },
+        peerDependencies: { "@zealakit/ui-engine": ENGINE_PEER },
         devDependencies: { "@zealakit/over\x6cay-core": "^1.0.0" },
       },
     },
@@ -93,7 +95,7 @@ test("another component under dependencies, peers or devDependencies fails for a
 test("a picker never depends on core", () => {
   const errors = run({
     "picker-vue": {
-      peerDependencies: { "@zealakit/ui-engine": "^1.0.0-beta.2" },
+      peerDependencies: { "@zealakit/ui-engine": ENGINE_PEER },
       dependencies: { "@zealakit/chrono": "workspace:^" },
     },
   });
@@ -103,7 +105,7 @@ test("a picker never depends on core", () => {
 
 test("[G1] the engine is never a dependency", () => {
   const errors = run({
-    vanilla: { dependencies: { "@zealakit/ui-engine": "^1.0.0-beta.2" } },
+    vanilla: { dependencies: { "@zealakit/ui-engine": ENGINE_PEER } },
   });
   assert.ok(errors.some((error) => /dependencies\.@zealakit\/ui-engine/.test(error)));
 });
@@ -119,14 +121,14 @@ test("[G1] an adapter declares Core and the engine peer (Decision 4 Option A)", 
       react: {
         peerDependencies: { "@zealakit/chrono": "workspace:^", "@zealakit/ui-engine": "^1.0.0" },
       },
-    }).some((error) => /is not "\^1\.0\.0-beta\.2"/.test(error)),
+    }).some((error) => new RegExp(`is not "${escapeRegExp(ENGINE_PEER)}"`).test(error)),
   );
   assert.deepEqual(
     run({
       react: {
         peerDependencies: {
           "@zealakit/chrono": "workspace:^",
-          "@zealakit/ui-engine": "^1.0.0-beta.2",
+          "@zealakit/ui-engine": ENGINE_PEER,
         },
       },
     }),
@@ -138,10 +140,17 @@ test("[G1] a picker declares the engine peer now that it imports the engine", ()
   assert.deepEqual(
     run({
       "picker-react": {
-        peerDependencies: { "@zealakit/ui-engine": "^1.0.0-beta.2" },
+        peerDependencies: { "@zealakit/ui-engine": ENGINE_PEER },
       },
     }),
     [],
+  );
+  assert.ok(
+    run({
+      "picker-react": {
+        peerDependencies: { "@zealakit/ui-engine": "^1.0.0" },
+      },
+    }).some((error) => new RegExp(`is not "${escapeRegExp(ENGINE_PEER)}"`).test(error)),
   );
   const errors = run({ "picker-react": { peerDependencies: {} } });
   assert.ok(
@@ -162,20 +171,20 @@ test("[X23] Core importing /internal pins the exact beta while adapters pass thr
   const adapter = {
     peerDependencies: {
       "@zealakit/chrono": "workspace:^",
-      "@zealakit/ui-engine": "^1.0.0-beta.2",
+      "@zealakit/ui-engine": ENGINE_PEER,
     },
   };
-  const errors = run({ core: core("^1.0.0-beta.2"), react: adapter }, sources);
+  const errors = run({ core: core(ENGINE_PEER), react: adapter }, sources);
   assert.ok(
-    errors.some((error) => /is not "1\.0\.0-beta\.2"/.test(error)),
+    errors.some((error) => new RegExp(`is not "${escapeRegExp(INTERNAL_PEER)}"`).test(error)),
     `expected the caret peer on core to fail, got: ${errors.join("; ")}`,
   );
   assert.ok(
-    run({ core: core("~1.0.0-beta.2"), react: adapter }, sources).length > 0,
+    run({ core: core(`~${INTERNAL_PEER}`), react: adapter }, sources).length > 0,
     "a tilde range still accepts later betas, so it fails",
   );
   assert.deepEqual(
-    run({ core: core("1.0.0-beta.2"), react: adapter }, sources),
+    run({ core: core(INTERNAL_PEER), react: adapter }, sources),
     [],
     "the exact beta on core and pass-through on adapter pass",
   );
@@ -183,17 +192,18 @@ test("[X23] Core importing /internal pins the exact beta while adapters pass thr
 
 test("[X23] Core that does not import /internal keeps the caret peer", () => {
   const manifests = {
-    core: { private: false, peerDependencies: { "@zealakit/ui-engine": "^1.0.0-beta.2" } },
+    core: { private: false, peerDependencies: { "@zealakit/ui-engine": ENGINE_PEER } },
     react: {
       peerDependencies: {
         "@zealakit/chrono": "workspace:^",
-        "@zealakit/ui-engine": "^1.0.0-beta.2",
+        "@zealakit/ui-engine": ENGINE_PEER,
       },
     },
   };
   assert.deepEqual(
     run(manifests, {
-      "packages/core/src/store/store.ts": "export const createStore = () => null;\n",
+      "packages/core/src/store/store.ts":
+        "// Previously used @zealakit/ui-engine/internal before migrating to /drag.\nexport const createStore = () => null;\n",
     }),
     [],
   );
@@ -210,7 +220,7 @@ test("[X36] a sibling component link fails; the engine link is allowed", () => {
 
   const picker = run({
     "picker-vanilla": {
-      peerDependencies: { "@zealakit/ui-engine": "^1.0.0-beta.2" },
+      peerDependencies: { "@zealakit/ui-engine": ENGINE_PEER },
       devDependencies: { "@zealakit/over\x6cay-vanilla": `link:${UP}/overlay/packages/vanilla` },
     },
   });
@@ -222,7 +232,7 @@ test("[X36] a sibling component link fails; the engine link is allowed", () => {
   assert.deepEqual(
     run({
       core: {
-        peerDependencies: { "@zealakit/ui-engine": "^1.0.0-beta.2" },
+        peerDependencies: { "@zealakit/ui-engine": ENGINE_PEER },
         devDependencies: { "@zealakit/ui-engine": `link:${UP}/ui-engine` },
       },
     }),
@@ -249,7 +259,7 @@ test("[guard] check:deps fails on a real violation, also through a symlinked pat
       "packages/core/package.json": JSON.stringify({
         name: "@zealakit/chrono",
         private: false,
-        peerDependencies: { "@zealakit/ui-engine": "^1.0.0-beta.2" },
+        peerDependencies: { "@zealakit/ui-engine": ENGINE_PEER },
       }),
     },
     { viaSymlink: true },

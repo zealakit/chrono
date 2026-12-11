@@ -28,9 +28,9 @@ const FIELDS = [
 const CORE = "@zealakit/chrono";
 /** Peer/dev only while the engine is unpublished (engine D23). */
 const ENGINE = "@zealakit/ui-engine";
-const ENGINE_PEER = "^1.0.0-beta.3";
+export const ENGINE_PEER = "^1.0.0-beta.3";
 /** X23: a package whose built output imports `/internal` pins the exact beta. */
-const INTERNAL_PEER = "1.0.0-beta.3";
+export const INTERNAL_PEER = "1.0.0-beta.3";
 /** Adapter packages that re-export/depend on Core and pass through the engine peer (Decision 4 Option A). */
 const ADAPTERS = ["vanilla", "react", "vue", "svelte"];
 const TEST_TOOLING = ["happy-dom"];
@@ -140,6 +140,7 @@ function findManifests(dir) {
 const PATH_PROTOCOL = /^(link|file|portal):(.*)$/;
 
 const SOURCE_EXT = /\.(?:d\.ts|ts|tsx|mts|js|mjs|svelte|vue)$/;
+const INTERNAL_IMPORT = /(?:from\s+|import\s*\()\s*["']@zealakit\/ui-engine\/internal["']/;
 
 /** All source text of a package's `src` tree (empty when it does not exist). */
 function sourceText(dir) {
@@ -200,16 +201,22 @@ export function checkDeps(root) {
       }
     }
     const peer = manifest.peerDependencies?.[ENGINE];
-    // Core imports `/internal` directly and must pin the exact beta (X23).
-    // Adapters declare Core and the engine as peers (pass-through `^1.0.0-beta.3`,
-    // Decision 4 Option A) unless their own src imports `/internal`.
+    // Any package whose own src imports `/internal` directly must pin the exact beta (X23).
+    // Otherwise published packages (core, adapters, pickers) declare the caret engine peer
+    // (`^1.0.0-beta.3`, Decision 4 Option A pass-through).
     const ownSources = sourceText(join(root, "packages", id, "src"));
-    const importsInternal = ownSources.includes(`${ENGINE}/internal`);
+    const importsInternal = INTERNAL_IMPORT.test(ownSources);
+    const isPicker = id.startsWith("picker-");
     const needsEnginePeer =
-      manifest.private !== true && (id === "core" || ADAPTERS.includes(id) || importsInternal);
+      manifest.private !== true &&
+      (id === "core" || ADAPTERS.includes(id) || isPicker || importsInternal);
     const expectedPeer = importsInternal ? INTERNAL_PEER : ENGINE_PEER;
     if (needsEnginePeer && peer === undefined) {
-      errors.push(`${where} peerDependencies.${ENGINE}: must declare the engine peer`);
+      errors.push(
+        isPicker
+          ? `${where} peerDependencies.${ENGINE}: a picker imports the engine, so it declares the peer (08-4)`
+          : `${where} peerDependencies.${ENGINE}: must declare the engine peer`,
+      );
     }
     if (needsEnginePeer && peer !== undefined && peer !== expectedPeer) {
       errors.push(
@@ -218,11 +225,6 @@ export function checkDeps(root) {
     }
     if (ADAPTERS.includes(id) && manifest.peerDependencies?.[CORE] === undefined) {
       errors.push(`${where} peerDependencies.${CORE}: an adapter must declare ${CORE} as a peer`);
-    }
-    if (id.startsWith("picker-") && peer === undefined) {
-      errors.push(
-        `${where} peerDependencies.${ENGINE}: a picker imports the engine, so it declares the peer (08-4)`,
-      );
     }
   }
 

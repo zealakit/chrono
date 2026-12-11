@@ -79,10 +79,13 @@ function walk(dir) {
   });
 }
 
+const SOURCE_EXT = /\.(ts|tsx|mts|js|mjs|svelte|vue)$/;
+const INTERNAL_IMPORT = /(?:from\s+|import\s*\()\s*["']@zealakit\/ui-engine\/internal["']/;
+
 const sourceFiles = () =>
   readdirSync(path.join(rootDir, "packages"))
     .flatMap((name) => walk(path.join(rootDir, "packages", name, "src")))
-    .filter((file) => /\.(ts|tsx|svelte|mjs)$/.test(file));
+    .filter((file) => SOURCE_EXT.test(file));
 
 const rejects = [
   {
@@ -163,17 +166,17 @@ for (const file of sourceFiles()) {
   }
 }
 
-// X23: a package whose *own* source imports the engine /internal subpath (e.g.
-// core) pins the exact beta. Adapters re-export/depend on Core as a peer and
-// pass through `^1.0.0-beta.1` (Decision 4 Option A).
+// X23: a package whose *own* source imports the engine /internal subpath pins
+// the exact beta. Otherwise packages pass through `^1.0.0-beta.3` (Decision 4 Option A).
 for (const name of readdirSync(path.join(rootDir, "packages"))) {
   const manifestPath = path.join(rootDir, "packages", name, "package.json");
   if (!existsSync(manifestPath)) continue;
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
   const ownSources = walk(path.join(rootDir, "packages", name, "src"))
+    .filter((file) => SOURCE_EXT.test(file))
     .map((file) => readFileSync(file, "utf8"))
     .join("\n");
-  const importsInternal = ownSources.includes(`${ENGINE}/internal`);
+  const importsInternal = INTERNAL_IMPORT.test(ownSources);
   if (
     manifest.private !== true &&
     importsInternal &&

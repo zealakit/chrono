@@ -25,12 +25,20 @@ const packages = [
 const errors = [];
 const fail = (message) => errors.push(message);
 
+const lstatSafe = (path) => {
+  try {
+    return lstatSync(path);
+  } catch {
+    return null;
+  }
+};
+
 const strip = (text) => text.replace(/```[\s\S]*?```/g, (block) => block.replace(/[^\n]/g, ""));
 
 const headings = (text) =>
   [...text.matchAll(/^(#{1,6}) (.+)$/gm)].map((match) => `${match[1]} ${match[2]}`);
 
-const codeBlocks = (text) => [...text.matchAll(/```(\w*)\n([\s\S]*?)```/g)].map((m) => m[0]);
+const codeBlocks = (text) => [...text.matchAll(/```([^\n]*)\n([\s\S]*?)```/g)].map((m) => m[0]);
 
 const tableShapes = (text) =>
   strip(text)
@@ -57,7 +65,7 @@ const tableCells = (text) =>
       });
     });
 
-const BLOCK_START = /^(#{1,6}\s|>|\s*[-*+]\s|\s*\d+\.\s|\||---|\*\*\*|___|!\[|<)/;
+const BLOCK_START = /^(#{1,6}\s|>|\s*[-*+]\s|\s*\d+\.\s|\||---|\*\*\*|___|!\[|<|\[[^\]]+\]:\s)/;
 
 function findWrappedParagraphLines(text) {
   const lines = strip(text).split("\n");
@@ -164,7 +172,7 @@ for (const legacy of [
     `packages/${dir}/README_CN.md`,
   ]),
 ]) {
-  if (existsSync(join(root, legacy))) {
+  if (lstatSafe(join(root, legacy))) {
     fail(`${legacy}: legacy README must be removed`);
   }
 }
@@ -175,17 +183,17 @@ const allPackageOverviewFiles = packages.flatMap(({ dir }) =>
   locales.map((locale) => `docs/packages/${dir}/overview.${locale}.md`),
 );
 
+if (lstatSafe(join(root, "docs/README.md"))) {
+  fail("docs/README.md must not exist (keep README.md at root only)");
+}
+
 const rootReadme = join(root, "README.md");
-if (!existsSync(rootReadme)) {
+const rootStat = lstatSafe(rootReadme);
+if (!rootStat) {
   fail("README.md is missing");
+} else if (rootStat.isSymbolicLink() || !rootStat.isFile()) {
+  fail("README.md must be a regular file at root (not a symlink)");
 } else {
-  const stat = lstatSync(rootReadme);
-  if (existsSync(join(root, "docs/README.md"))) {
-    fail("docs/README.md must not exist (keep README.md at root only)");
-  }
-  if (stat.isSymbolicLink() || !stat.isFile()) {
-    fail("README.md must be a regular file at root (not a symlink)");
-  }
   const readmeText = readFileSync(rootReadme, "utf8");
   checkCommon("README.md", readmeText, "Zealakit Chrono", { requireNote: true });
   for (const file of [...rootOverviewFiles, ...allPackageOverviewFiles]) {
@@ -205,12 +213,12 @@ for (const { dir, name } of packages) {
 
   const cardRel = `packages/${dir}/README.md`;
   const cardAbs = join(root, cardRel);
-  if (!existsSync(cardAbs)) {
+  const cardStat = lstatSafe(cardAbs);
+  if (!cardStat) {
     fail(`${cardRel} is missing`);
+  } else if (cardStat.isSymbolicLink() || !cardStat.isFile()) {
+    fail(`${cardRel}: must be a real file, not a symlink`);
   } else {
-    if (lstatSync(cardAbs).isSymbolicLink()) {
-      fail(`${cardRel}: must be a real file, not a symlink`);
-    }
     const cardText = readFileSync(cardAbs, "utf8");
     checkCommon(cardRel, cardText, name, { requireNote: true });
     for (const file of pkgOverviewFiles) {

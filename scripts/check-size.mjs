@@ -6,7 +6,7 @@
  *
  * Entries: `core/<domain>` measures a core domain on its own (other core
  * domains are external); `<adapter>/root` and `<adapter>/<domain>` measure the
- * adapter code plus the vendored core it actually reaches.
+ * adapter entry with peer dependencies externalized.
  *
  *   node scripts/check-size.mjs           check against the budgets (exit 1 when over)
  *   node scripts/check-size.mjs --report  print sizes and suggested budgets
@@ -186,17 +186,21 @@ async function main() {
     const size = await measure(entry);
     const budget = budgets[entry.name];
     const suggested = roundUpHalf((size / 1024) * 1.15);
+    const validBudget = typeof budget === "number" && Number.isFinite(budget) && budget >= 0;
     rows.push({
       entry: entry.name,
       "size (bytes)": `${size} B (${kb(size)} KB)`,
-      "budget (bytes)":
-        budget === undefined ? "-" : `${Math.round(budget * 1024)} B (${budget} KB)`,
+      "budget (bytes)": validBudget ? `${Math.round(budget * 1024)} B (${budget} KB)` : "-",
       "suggested (bytes)": `${Math.round(suggested * 1024)} B (${suggested} KB)`,
     });
     if (!report) {
       if (budget === undefined)
         failures.push(
           `${entry.name}: no budget in size-budgets.json (measured ${kb(size)} KB, suggested ${suggested} KB)`,
+        );
+      else if (!validBudget)
+        failures.push(
+          `${entry.name}: invalid budget ${JSON.stringify(budget)} in size-budgets.json (must be a finite number >= 0)`,
         );
       else if (size / 1024 > budget)
         failures.push(`${entry.name}: ${kb(size)} KB gzip is over the ${budget} KB budget`);
