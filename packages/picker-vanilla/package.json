@@ -55,12 +55,12 @@
   "dependencies": {},
   "devDependencies": {
     "@zealakit/chrono-vanilla": "workspace:^",
-    "@zealakit/ui-engine": "^1.0.0-beta.2",
+    "@zealakit/ui-engine": "^1.0.0-beta.3",
     "happy-dom": "^21.0.4"
   },
   "peerDependencies": {
     "@zealakit/chrono-vanilla": "workspace:^",
-    "@zealakit/ui-engine": "^1.0.0-beta.2"
+    "@zealakit/ui-engine": "^1.0.0-beta.3"
   },
   "engines": {
     "node": ">=20"

@@ -144,7 +144,7 @@ pnpm monitor            # dependency dashboard at http://127.0.0.1:4177
 - **Naming:** files and folders are `kebab-case`; exported components are `PascalCase`.
 - **Package surface:** do not export speculative or unimplemented APIs. No placeholder
   components, no fake implementations, no empty entry points.
-- **Public packaging:** `@zealakit/chrono`, the four adapters, and the four `picker-*` packages are published to npm (`"private": false`), with `@zealakit/ui-engine` (`^1.0.0-beta.2`) as a peer dependency. Adapters declare `@zealakit/chrono` as a peer dependency rather than bundling it.
+- **Public packaging:** `@zealakit/chrono`, the four adapters, and the four `picker-*` packages are published to npm (`"private": false`), with `@zealakit/ui-engine` (`^1.0.0-beta.3`) as a peer dependency. Adapters declare `@zealakit/chrono` as a peer dependency rather than bundling it.
 - **Size budgets:** `size-budgets.json` holds a gzip budget (KB) per entry (`core/foundation`,
   `core/calendar`, and `root` plus `calendar` of each adapter). `pnpm check:size` fails the build
   when an entry is over. Ceilings: core foundation 10, core calendar 19, adapter calendar entries

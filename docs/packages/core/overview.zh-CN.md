@@ -19,7 +19,7 @@ Core 不渲染任何内容，不附带 CSS，也没有运行时依赖。
 pnpm add @zealakit/chrono @zealakit/ui-engine
 ```
 
-Core 将 `@zealakit/ui-engine`（`^1.0.0-beta.2`）作为 peer 依赖。
+Core 将 `@zealakit/ui-engine`（`^1.0.0-beta.3`）作为 peer 依赖。
 
 ## Public API
 

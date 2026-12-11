@@ -19,7 +19,7 @@ Coreは何も描画せず、CSSも含まず、ランタイム依存もありま�
 pnpm add @zealakit/chrono @zealakit/ui-engine
 ```
 
-Coreは`@zealakit/ui-engine`（`^1.0.0-beta.2`）にpeer依存しています。
+Coreは`@zealakit/ui-engine`（`^1.0.0-beta.3`）にpeer依存しています。
 
 ## Public API
 

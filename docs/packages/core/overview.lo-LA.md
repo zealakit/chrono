@@ -19,7 +19,7 @@ Core ບໍ່ render ຫຍັງ, ບໍ່ມີ CSS ແລະ ບໍ່ມ�
 pnpm add @zealakit/chrono @zealakit/ui-engine
 ```
 
-Core ມີ peer dependency ກັບ `@zealakit/ui-engine` (`^1.0.0-beta.2`).
+Core ມີ peer dependency ກັບ `@zealakit/ui-engine` (`^1.0.0-beta.3`).
 
 ## Public API
 

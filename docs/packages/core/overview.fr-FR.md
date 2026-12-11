@@ -19,7 +19,7 @@ Core ne rend rien, n'inclut aucun CSS et n'a aucune dépendance d'exécution.
 pnpm add @zealakit/chrono @zealakit/ui-engine
 ```
 
-Core déclare `@zealakit/ui-engine` (`^1.0.0-beta.2`) en dépendance peer.
+Core déclare `@zealakit/ui-engine` (`^1.0.0-beta.3`) en dépendance peer.
 
 ## Public API
 

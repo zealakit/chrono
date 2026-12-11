@@ -19,7 +19,7 @@ Core ничего не рендерит, не поставляет CSS и не �
 pnpm add @zealakit/chrono @zealakit/ui-engine
 ```
 
-Core имеет peer-зависимость от `@zealakit/ui-engine` (`^1.0.0-beta.2`).
+Core имеет peer-зависимость от `@zealakit/ui-engine` (`^1.0.0-beta.3`).
 
 ## Public API
 

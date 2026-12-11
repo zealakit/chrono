@@ -56,13 +56,13 @@
   "devDependencies": {
     "@vue/test-utils": "^2.6.0",
     "@zealakit/chrono-vue": "workspace:^",
-    "@zealakit/ui-engine": "^1.0.0-beta.2",
+    "@zealakit/ui-engine": "^1.0.0-beta.3",
     "happy-dom": "^21.0.4",
     "vue": "^3.5.45"
   },
   "peerDependencies": {
     "@zealakit/chrono-vue": "workspace:^",
-    "@zealakit/ui-engine": "^1.0.0-beta.2",
+    "@zealakit/ui-engine": "^1.0.0-beta.3",
     "vue": "^3.5.0"
   },
   "engines": {
