@@ -41,7 +41,7 @@ export function planVersionChange(manifests, version, { force = false } = {}) {
   }
   const from = [...current][0];
   const order = compareVersions(version, from);
-  if (order === 0) {
+  if (current.size === 1 && order === 0) {
     return {
       from,
       to: version,
@@ -52,11 +52,15 @@ export function planVersionChange(manifests, version, { force = false } = {}) {
   if (order < 0 && !force) {
     throw new Error(`${version} is lower than the current ${from}; pass --force to go back.`);
   }
+  const changes =
+    current.size > 1
+      ? Object.keys(manifests).filter((dir) => manifests[dir].version !== version)
+      : Object.keys(manifests);
   return {
-    from,
+    from: current.size > 1 ? [...current].join(", ") : from,
     to: version,
-    changes: Object.keys(manifests),
-    note: `${from} -> ${version}`,
+    changes,
+    note: `${current.size > 1 ? [...current].join(", ") : from} -> ${version}`,
   };
 }
 

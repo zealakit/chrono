@@ -49,21 +49,6 @@ const ALLOW_LIST = [
     reason:
       "08-1 records the decision: this is scoped status text on the title, not a page announcement (inventory K)",
   },
-  {
-    file: "packages/picker-react/src/create-picker.tsx",
-    rule: "document-pointerdown",
-    reason: "08-3 replaces the picker's outside-press listener with an overlay layer",
-  },
-  {
-    file: "packages/picker-svelte/src/picker-root.svelte",
-    rule: "document-pointerdown",
-    reason: "08-3 replaces the picker's outside-press listener with an overlay layer",
-  },
-  {
-    file: "packages/picker-vue/src/create-picker.ts",
-    rule: "document-pointerdown",
-    reason: "08-3 replaces the picker's outside-press listener with an overlay layer",
-  },
 ];
 
 const failures = [];

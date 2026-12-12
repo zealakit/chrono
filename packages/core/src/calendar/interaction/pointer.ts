@@ -32,6 +32,9 @@ export function createSelectionPointer(
   const hitTest = handlers.hitTest ?? elementHitTest;
   let selecting = false;
   let claim: GestureClaim | null = null;
+  let activePointerId: number | null = null;
+  let capturedElement: Element | null = null;
+  let pendingPointerId: number | null = null;
   let longPressTimer: ReturnType<typeof setTimeout> | undefined;
   let frame = 0;
   let startX = 0;
@@ -43,6 +46,15 @@ export function createSelectionPointer(
       clearTimeout(longPressTimer);
       longPressTimer = undefined;
     }
+    pendingPointerId = null;
+  };
+
+  const clearFrame = (): void => {
+    if (frame !== 0) {
+      cancelFrame(frame);
+      frame = 0;
+    }
+    lastMove = undefined;
   };
 
   /**
@@ -76,6 +88,8 @@ export function createSelectionPointer(
       return false;
     }
     claim = held;
+    activePointerId = pointerId;
+    capturedElement = element;
     try {
       element?.setPointerCapture?.(pointerId);
     } catch {
@@ -87,6 +101,16 @@ export function createSelectionPointer(
   };
 
   const endSelection = (): void => {
+    clearFrame();
+    if (capturedElement && activePointerId !== null) {
+      try {
+        capturedElement.releasePointerCapture?.(activePointerId);
+      } catch {
+        // The pointer may already be gone.
+      }
+    }
+    capturedElement = null;
+    activePointerId = null;
     claim?.release();
     claim = null;
   };
@@ -94,6 +118,9 @@ export function createSelectionPointer(
   const onPointerDown = (event: PointerEvent): void => {
     if (event.button !== 0 || handlers.ignore?.(event)) {
       return; // primary button only: a context-menu click never selects
+    }
+    if (selecting || longPressTimer !== undefined) {
+      return;
     }
     // E25: another owner's marked handle on the way to our root wins.
     if (hasForeignGestureHandle(event, root, "chrono")) {
@@ -107,8 +134,10 @@ export function createSelectionPointer(
       startX = event.clientX;
       startY = event.clientY;
       clearLongPress();
+      pendingPointerId = event.pointerId;
       longPressTimer = setTimeout(() => {
         longPressTimer = undefined;
+        pendingPointerId = null;
         beginSelection(target, event.pointerId, event.target as Element | null);
       }, LONG_PRESS_MS);
       return;
@@ -118,6 +147,9 @@ export function createSelectionPointer(
 
   const onPointerMove = (event: PointerEvent): void => {
     if (longPressTimer !== undefined) {
+      if (pendingPointerId !== null && event.pointerId !== pendingPointerId) {
+        return;
+      }
       if (
         Math.abs(event.clientX - startX) > TOUCH_SLOP ||
         Math.abs(event.clientY - startY) > TOUCH_SLOP
@@ -126,7 +158,7 @@ export function createSelectionPointer(
       }
       return;
     }
-    if (!selecting) {
+    if (!selecting || (activePointerId !== null && event.pointerId !== activePointerId)) {
       return;
     }
     lastMove = event;
@@ -135,6 +167,10 @@ export function createSelectionPointer(
     }
     frame = scheduleFrame(() => {
       frame = 0;
+      if (!selecting) {
+        lastMove = undefined;
+        return;
+      }
       const move = lastMove;
       lastMove = undefined;
       if (!move) {
@@ -147,12 +183,18 @@ export function createSelectionPointer(
     });
   };
 
-  const onPointerUp = (): void => {
+  const onPointerUp = (event?: PointerEvent): void => {
     if (longPressTimer !== undefined) {
+      if (event && pendingPointerId !== null && event.pointerId !== pendingPointerId) {
+        return;
+      }
       clearLongPress();
       return;
     }
     if (!selecting) {
+      return;
+    }
+    if (event && activePointerId !== null && event.pointerId !== activePointerId) {
       return;
     }
     selecting = false;
@@ -160,9 +202,17 @@ export function createSelectionPointer(
     handlers.confirm();
   };
 
-  const onPointerCancel = (): void => {
-    clearLongPress();
+  const onPointerCancel = (event?: PointerEvent): void => {
+    if (longPressTimer !== undefined) {
+      if (event && pendingPointerId !== null && event.pointerId !== pendingPointerId) {
+        return;
+      }
+      clearLongPress();
+    }
     if (!selecting) {
+      return;
+    }
+    if (event && activePointerId !== null && event.pointerId !== activePointerId) {
       return;
     }
     selecting = false;
@@ -191,12 +241,9 @@ export function createSelectionPointer(
       root.removeEventListener("pointermove", onPointerMove);
       root.removeEventListener("pointerup", onPointerUp);
       root.removeEventListener("pointercancel", onPointerCancel);
+      selecting = false;
       clearLongPress();
       endSelection();
-      if (frame !== 0) {
-        cancelFrame(frame);
-        frame = 0;
-      }
     },
   };
 }

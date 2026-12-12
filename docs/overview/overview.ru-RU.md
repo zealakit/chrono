@@ -13,7 +13,7 @@ Headless-компоненты календаря и даты/времени дл
 Chrono — это UI-инфраструктура. Она предлагает изменения, например выбранный диапазон или перемещённое событие; она никогда не сохраняет данные, не выполняет запросы и не применяет бизнес-правила, а также не поставляется со стилями или темами.
 
 > **Note**
-> Chrono — это специализированный headless-набор представлений Calendar и компонентов Date, Time и DateTime. Он не содержит CSS и не рендерит стилизованную разметку, поэтому вы полностью контролируете внешний вид. Выпуск 1.0.0-beta.4 добавляет повторяющиеся события в виде опционального пакета (правила RFC 5545, исключения, переопределения и вспомогательные функции this/following/all), представления ресурсов и редактирование перетаскиванием. Единая модель доступности (часы работы, обеденные перерывы, праздники, время упреждения) затеняет календарь и блокирует те же интервалы в каждом picker. Новая точка входа `/date` добавляет поля ввода и панели даты; `/time` — поля ввода и панели времени; `/datetime` объединяет их.
+> Chrono — это специализированный headless-набор представлений Calendar и компонентов Date, Time и DateTime. Он не содержит CSS и не рендерит стилизованную разметку, поэтому вы полностью контролируете внешний вид. Выпуск 1.0.0-beta.6 добавляет повторяющиеся события в виде опционального пакета (правила RFC 5545, исключения, переопределения и вспомогательные функции this/following/all), представления ресурсов и редактирование перетаскиванием. Единая модель доступности (часы работы, обеденные перерывы, праздники, время упреждения) затеняет календарь и блокирует те же интервалы в каждом picker. Новая точка входа `/date` добавляет поля ввода и панели даты; `/time` — поля ввода и панели времени; `/datetime` объединяет их.
 >
 > Chrono не является полноценной UI-библиотекой или дизайн-системой: `@zealakit/chrono` и адаптеры фреймворков не содержат кода всплывающих окон, overlay или позиционирования. Размещайте их панели внутри собственного всплывающего окна или используйте опциональные пакеты `@zealakit/chrono-picker-*` на базе `@zealakit/ui-engine`.
 
@@ -21,15 +21,15 @@ Chrono — это UI-инфраструктура. Она предлагает �
 
 | Package | Framework/Runtime | Documentation |
 | --- | --- | --- |
-| `@zealakit/chrono` | Независимо от фреймворка — 1.0.0-beta.4 — Headless-ядро даты и времени | [Обзор](https://github.com/zealakit/chrono/blob/main/docs/packages/core/overview.ru-RU.md) |
-| `@zealakit/chrono-vanilla` | Vanilla JS / TS — 1.0.0-beta.4 — Представления календаря и события | [Обзор](https://github.com/zealakit/chrono/blob/main/docs/packages/vanilla/overview.ru-RU.md) |
-| `@zealakit/chrono-react` | React 18 / 19 — 1.0.0-beta.4 — Представления календаря и события | [Обзор](https://github.com/zealakit/chrono/blob/main/docs/packages/react/overview.ru-RU.md) |
-| `@zealakit/chrono-vue` | Vue 3.5+ — 1.0.0-beta.4 — Представления календаря и события | [Обзор](https://github.com/zealakit/chrono/blob/main/docs/packages/vue/overview.ru-RU.md) |
-| `@zealakit/chrono-svelte` | Svelte 5.20+ — 1.0.0-beta.4 — Представления календаря и события | [Обзор](https://github.com/zealakit/chrono/blob/main/docs/packages/svelte/overview.ru-RU.md) |
-| `@zealakit/chrono-picker-vanilla` | Vanilla JS / TS — 1.0.0-beta.4 — Селекторы даты, времени и даты/времени (опционально, нужен @zealakit/ui-engine) | [Обзор](https://github.com/zealakit/chrono/blob/main/docs/packages/picker-vanilla/overview.ru-RU.md) |
-| `@zealakit/chrono-picker-react` | React 18 / 19 — 1.0.0-beta.4 — Селекторы даты, времени и даты/времени (опционально, нужен @zealakit/ui-engine) | [Обзор](https://github.com/zealakit/chrono/blob/main/docs/packages/picker-react/overview.ru-RU.md) |
-| `@zealakit/chrono-picker-vue` | Vue 3.5+ — 1.0.0-beta.4 — Селекторы даты, времени и даты/времени (опционально, нужен @zealakit/ui-engine) | [Обзор](https://github.com/zealakit/chrono/blob/main/docs/packages/picker-vue/overview.ru-RU.md) |
-| `@zealakit/chrono-picker-svelte` | Svelte 5.20+ — 1.0.0-beta.4 — Селекторы даты, времени и даты/времени (опционально, нужен @zealakit/ui-engine) | [Обзор](https://github.com/zealakit/chrono/blob/main/docs/packages/picker-svelte/overview.ru-RU.md) |
+| `@zealakit/chrono` | Независимо от фреймворка — 1.0.0-beta.6 — Headless-ядро даты и времени | [Обзор](https://github.com/zealakit/chrono/blob/main/docs/packages/core/overview.ru-RU.md) |
+| `@zealakit/chrono-vanilla` | Vanilla JS / TS — 1.0.0-beta.6 — Представления календаря и события | [Обзор](https://github.com/zealakit/chrono/blob/main/docs/packages/vanilla/overview.ru-RU.md) |
+| `@zealakit/chrono-react` | React 18 / 19 — 1.0.0-beta.6 — Представления календаря и события | [Обзор](https://github.com/zealakit/chrono/blob/main/docs/packages/react/overview.ru-RU.md) |
+| `@zealakit/chrono-vue` | Vue 3.5+ — 1.0.0-beta.6 — Представления календаря и события | [Обзор](https://github.com/zealakit/chrono/blob/main/docs/packages/vue/overview.ru-RU.md) |
+| `@zealakit/chrono-svelte` | Svelte 5.20+ — 1.0.0-beta.6 — Представления календаря и события | [Обзор](https://github.com/zealakit/chrono/blob/main/docs/packages/svelte/overview.ru-RU.md) |
+| `@zealakit/chrono-picker-vanilla` | Vanilla JS / TS — 1.0.0-beta.6 — Селекторы даты, времени и даты/времени (опционально, нужен @zealakit/ui-engine) | [Обзор](https://github.com/zealakit/chrono/blob/main/docs/packages/picker-vanilla/overview.ru-RU.md) |
+| `@zealakit/chrono-picker-react` | React 18 / 19 — 1.0.0-beta.6 — Селекторы даты, времени и даты/времени (опционально, нужен @zealakit/ui-engine) | [Обзор](https://github.com/zealakit/chrono/blob/main/docs/packages/picker-react/overview.ru-RU.md) |
+| `@zealakit/chrono-picker-vue` | Vue 3.5+ — 1.0.0-beta.6 — Селекторы даты, времени и даты/времени (опционально, нужен @zealakit/ui-engine) | [Обзор](https://github.com/zealakit/chrono/blob/main/docs/packages/picker-vue/overview.ru-RU.md) |
+| `@zealakit/chrono-picker-svelte` | Svelte 5.20+ — 1.0.0-beta.6 — Селекторы даты, времени и даты/времени (опционально, нужен @zealakit/ui-engine) | [Обзор](https://github.com/zealakit/chrono/blob/main/docs/packages/picker-svelte/overview.ru-RU.md) |
 
 Установите `@zealakit/chrono`, адаптер для вашего фреймворка и `@zealakit/ui-engine` (или только `@zealakit/chrono` и `@zealakit/ui-engine` для headless-использования). До версии 1.0 API может меняться между минорными выпусками.
 

@@ -111,16 +111,18 @@ function checkCommon(file, text, expectedH1, { requireNote = true } = {}) {
 }
 
 function checkSingleLineSwitcher(file, text, targets) {
-  const line = text
+  const line = strip(text)
     .split("\n")
     .find((candidate) => targets.every((target) => candidate.includes(`](${base}/${target})`)));
   if (!line) {
     fail(`${file}: language links must be on a single line`);
     return;
   }
-  const expectedSeparatorCount = targets.length - 1;
-  const actualSeparatorCount = (line.match(/ · /g) ?? []).length;
-  if (actualSeparatorCount < expectedSeparatorCount) {
+  const segments = line.split(" · ");
+  if (
+    segments.length !== targets.length ||
+    !targets.every((target) => segments.some((segment) => segment.includes(`](${base}/${target})`)))
+  ) {
     fail(`${file}: language links on switcher line must be separated by " · "`);
   }
 }

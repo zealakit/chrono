@@ -13,7 +13,7 @@ Vanilla TypeScript、React、Vue、Svelte向けに、完全にカスタマイズ
 ChronoはUIインフラストラクチャです。選択された範囲や移動されたイベントなどの変更を提案しますが、永続化、フェッチ、ビジネスルールの適用は行わず、スタイルやテーマも含みません。
 
 > **Note**
-> Chronoは、CalendarビューおよびDate、Time、DateTimeコンポーネントに特化したheadlessセットです。CSSを含まずスタイル付きマークアップも描画しないため、見た目は完全にあなたが制御できます。リリース1.0.0-beta.4では、オプトインパックとしての繰り返しイベント（RFC 5545ルール、例外、オーバーライド、this/following/all適用ヘルパー）、リソースビュー、ドラッグ編集を追加しました。単一の可用性モデル（営業時間、昼休み、祝日、リードタイム）がカレンダーを網掛け表示し、すべてのpickerで同じ時間帯をブロックします。新しい`/date`エントリーは日付入力とパネルを、`/time`エントリーは時刻入力とパネルを、`/datetime`エントリーはそれらを組み合わせて提供します。
+> Chronoは、CalendarビューおよびDate、Time、DateTimeコンポーネントに特化したheadlessセットです。CSSを含まずスタイル付きマークアップも描画しないため、見た目は完全にあなたが制御できます。リリース1.0.0-beta.6では、オプトインパックとしての繰り返しイベント（RFC 5545ルール、例外、オーバーライド、this/following/all適用ヘルパー）、リソースビュー、ドラッグ編集を追加しました。単一の可用性モデル（営業時間、昼休み、祝日、リードタイム）がカレンダーを網掛け表示し、すべてのpickerで同じ時間帯をブロックします。新しい`/date`エントリーは日付入力とパネルを、`/time`エントリーは時刻入力とパネルを、`/datetime`エントリーはそれらを組み合わせて提供します。
 >
 > Chronoは総合的なUIライブラリやデザインシステムではありません。`@zealakit/chrono`と各フレームワークアダプターにはポップアップ、overlay、配置コードは含まれません。必要な場合は独自のポップアップ内にパネルを配置するか、`@zealakit/ui-engine`上に構築されたオプションの`@zealakit/chrono-picker-*`パッケージを使用してください。
 
@@ -21,15 +21,15 @@ ChronoはUIインフラストラクチャです。選択された範囲や移動
 
 | Package | Framework/Runtime | Documentation |
 | --- | --- | --- |
-| `@zealakit/chrono` | フレームワーク非依存 — 1.0.0-beta.4 — Headless日時カーネル | [概要](https://github.com/zealakit/chrono/blob/main/docs/packages/core/overview.ja-JP.md) |
-| `@zealakit/chrono-vanilla` | Vanilla JS / TS — 1.0.0-beta.4 — カレンダービューとイベント | [概要](https://github.com/zealakit/chrono/blob/main/docs/packages/vanilla/overview.ja-JP.md) |
-| `@zealakit/chrono-react` | React 18 / 19 — 1.0.0-beta.4 — カレンダービューとイベント | [概要](https://github.com/zealakit/chrono/blob/main/docs/packages/react/overview.ja-JP.md) |
-| `@zealakit/chrono-vue` | Vue 3.5+ — 1.0.0-beta.4 — カレンダービューとイベント | [概要](https://github.com/zealakit/chrono/blob/main/docs/packages/vue/overview.ja-JP.md) |
-| `@zealakit/chrono-svelte` | Svelte 5.20+ — 1.0.0-beta.4 — カレンダービューとイベント | [概要](https://github.com/zealakit/chrono/blob/main/docs/packages/svelte/overview.ja-JP.md) |
-| `@zealakit/chrono-picker-vanilla` | Vanilla JS / TS — 1.0.0-beta.4 — 日付・時刻・日時picker（任意、@zealakit/ui-engineが必要） | [概要](https://github.com/zealakit/chrono/blob/main/docs/packages/picker-vanilla/overview.ja-JP.md) |
-| `@zealakit/chrono-picker-react` | React 18 / 19 — 1.0.0-beta.4 — 日付・時刻・日時picker（任意、@zealakit/ui-engineが必要） | [概要](https://github.com/zealakit/chrono/blob/main/docs/packages/picker-react/overview.ja-JP.md) |
-| `@zealakit/chrono-picker-vue` | Vue 3.5+ — 1.0.0-beta.4 — 日付・時刻・日時picker（任意、@zealakit/ui-engineが必要） | [概要](https://github.com/zealakit/chrono/blob/main/docs/packages/picker-vue/overview.ja-JP.md) |
-| `@zealakit/chrono-picker-svelte` | Svelte 5.20+ — 1.0.0-beta.4 — 日付・時刻・日時picker（任意、@zealakit/ui-engineが必要） | [概要](https://github.com/zealakit/chrono/blob/main/docs/packages/picker-svelte/overview.ja-JP.md) |
+| `@zealakit/chrono` | フレームワーク非依存 — 1.0.0-beta.6 — Headless日時カーネル | [概要](https://github.com/zealakit/chrono/blob/main/docs/packages/core/overview.ja-JP.md) |
+| `@zealakit/chrono-vanilla` | Vanilla JS / TS — 1.0.0-beta.6 — カレンダービューとイベント | [概要](https://github.com/zealakit/chrono/blob/main/docs/packages/vanilla/overview.ja-JP.md) |
+| `@zealakit/chrono-react` | React 18 / 19 — 1.0.0-beta.6 — カレンダービューとイベント | [概要](https://github.com/zealakit/chrono/blob/main/docs/packages/react/overview.ja-JP.md) |
+| `@zealakit/chrono-vue` | Vue 3.5+ — 1.0.0-beta.6 — カレンダービューとイベント | [概要](https://github.com/zealakit/chrono/blob/main/docs/packages/vue/overview.ja-JP.md) |
+| `@zealakit/chrono-svelte` | Svelte 5.20+ — 1.0.0-beta.6 — カレンダービューとイベント | [概要](https://github.com/zealakit/chrono/blob/main/docs/packages/svelte/overview.ja-JP.md) |
+| `@zealakit/chrono-picker-vanilla` | Vanilla JS / TS — 1.0.0-beta.6 — 日付・時刻・日時picker（任意、@zealakit/ui-engineが必要） | [概要](https://github.com/zealakit/chrono/blob/main/docs/packages/picker-vanilla/overview.ja-JP.md) |
+| `@zealakit/chrono-picker-react` | React 18 / 19 — 1.0.0-beta.6 — 日付・時刻・日時picker（任意、@zealakit/ui-engineが必要） | [概要](https://github.com/zealakit/chrono/blob/main/docs/packages/picker-react/overview.ja-JP.md) |
+| `@zealakit/chrono-picker-vue` | Vue 3.5+ — 1.0.0-beta.6 — 日付・時刻・日時picker（任意、@zealakit/ui-engineが必要） | [概要](https://github.com/zealakit/chrono/blob/main/docs/packages/picker-vue/overview.ja-JP.md) |
+| `@zealakit/chrono-picker-svelte` | Svelte 5.20+ — 1.0.0-beta.6 — 日付・時刻・日時picker（任意、@zealakit/ui-engineが必要） | [概要](https://github.com/zealakit/chrono/blob/main/docs/packages/picker-svelte/overview.ja-JP.md) |
 
 `@zealakit/chrono`、お使いのフレームワーク用アダプター、`@zealakit/ui-engine`をインストールしてください（headless利用のみの場合は`@zealakit/chrono`と`@zealakit/ui-engine`のみ）。1.0まではマイナーバージョン間でAPIが変更される場合があります。
 

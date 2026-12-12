@@ -14,7 +14,7 @@
  * Needs network access to the npm registry for the framework peer and Vite.
  */
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -55,7 +55,7 @@ function entrySpecifiers(name, tarball) {
     .map((key) => (key === "." ? name : `${name}/${key.slice(2)}`));
 }
 
-function checkCore(coreTarball, engineTarball, workDir) {
+function checkCore(coreTarball, engineSpec, workDir) {
   const name = "@zealakit/chrono";
   const project = join(workDir, "core");
   mkdirSync(join(project, "src"), { recursive: true });
@@ -68,7 +68,7 @@ function checkCore(coreTarball, engineTarball, workDir) {
         type: "module",
         dependencies: {
           [name]: `file:${coreTarball}`,
-          "@zealakit/ui-engine": `file:${engineTarball}`,
+          "@zealakit/ui-engine": engineSpec,
         },
         devDependencies: {
           vite: VITE,
@@ -105,7 +105,7 @@ function checkCore(coreTarball, engineTarball, workDir) {
   console.log(`${name}: ${specifiers.join(", ")} import and build standalone`);
 }
 
-function checkFramework(id, peers, coreTarball, tarball, engineTarball, workDir) {
+function checkFramework(id, peers, coreTarball, tarball, engineSpec, workDir) {
   const name = `@zealakit/chrono-${id}`;
   const project = join(workDir, id);
   mkdirSync(join(project, "src"), { recursive: true });
@@ -119,7 +119,7 @@ function checkFramework(id, peers, coreTarball, tarball, engineTarball, workDir)
         dependencies: {
           "@zealakit/chrono": `file:${coreTarball}`,
           [name]: `file:${tarball}`,
-          "@zealakit/ui-engine": `file:${engineTarball}`,
+          "@zealakit/ui-engine": engineSpec,
           ...peers,
         },
         devDependencies: {
@@ -171,15 +171,7 @@ function checkFramework(id, peers, coreTarball, tarball, engineTarball, workDir)
  * A picker (plan 08-4): an empty project with the framework, the matching adapter tarball, the
  * picker tarball and the engine; every entry imports and builds. No other component is installed.
  */
-function checkPicker(
-  id,
-  peers,
-  coreTarball,
-  adapterTarball,
-  pickerTarball,
-  engineTarball,
-  workDir,
-) {
+function checkPicker(id, peers, coreTarball, adapterTarball, pickerTarball, engineSpec, workDir) {
   const name = `@zealakit/chrono-picker-${id}`;
   const project = join(workDir, `picker-${id}`);
   mkdirSync(join(project, "src"), { recursive: true });
@@ -194,7 +186,7 @@ function checkPicker(
           "@zealakit/chrono": `file:${coreTarball}`,
           [`@zealakit/chrono-${id}`]: `file:${adapterTarball}`,
           [name]: `file:${pickerTarball}`,
-          "@zealakit/ui-engine": `file:${engineTarball}`,
+          "@zealakit/ui-engine": engineSpec,
           ...peers,
         },
         devDependencies: {
@@ -249,15 +241,29 @@ const tarballs = readdirSync(artifacts).filter((file) => file.endsWith(".tgz"));
 const workDir = mkdtempSync(join(tmpdir(), "chrono-standalone-"));
 let failed = false;
 
-/** The engine is not published (engine D23), so the empty projects install a packed local build. */
-function packEngine(destination) {
-  run("pnpm", ["pack", "--pack-destination", destination], resolve(root, "..", "ui-engine"));
-  const file = readdirSync(destination).find((name) => name.startsWith("zealakit-ui-engine-"));
-  if (!file) throw new Error("packing @zealakit/ui-engine produced no tarball");
-  return join(destination, file);
+/** Resolve `@zealakit/ui-engine` from the declared npm peer range by default; allow local packing via flag/env. */
+function resolveEngineSpec(destination) {
+  const useLocal =
+    process.env.CHRONO_LOCAL_ENGINE === "1" || process.argv.includes("--local-engine");
+  if (useLocal) {
+    run("pnpm", ["pack", "--pack-destination", destination], resolve(root, "..", "ui-engine"));
+    const file = readdirSync(destination).find((name) => name.startsWith("zealakit-ui-engine-"));
+    if (!file) throw new Error("packing @zealakit/ui-engine produced no tarball");
+    return `file:${join(destination, file)}`;
+  }
+  const coreManifest = JSON.parse(
+    readFileSync(join(root, "packages", "core", "package.json"), "utf8"),
+  );
+  const range = coreManifest.peerDependencies?.["@zealakit/ui-engine"];
+  if (!range) {
+    throw new Error(
+      'packages/core/package.json is missing peerDependencies["@zealakit/ui-engine"]',
+    );
+  }
+  return range;
 }
 try {
-  const engineTarball = packEngine(workDir);
+  const engineTarball = resolveEngineSpec(workDir);
   const coreFile = tarballs.find((name) => /^zealakit-chrono-\d/.test(name));
   if (!coreFile) {
     console.error("missing tarball for @zealakit/chrono in artifacts/");

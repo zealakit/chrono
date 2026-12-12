@@ -73,13 +73,9 @@ for (const name of readdirSync(packagesDir)) {
 }
 
 if (WRITE) {
-  const previous = existsSync(baselinePath)
-    ? (JSON.parse(readFileSync(baselinePath, "utf8")).packages ?? {})
-    : {};
-  const packages = { ...previous, ...measured };
   writeFileSync(
     baselinePath,
-    `${JSON.stringify({ note: "gzip and raw bytes of each published entry (X31). Regenerate with --write.", packages }, null, 2)}\n`,
+    `${JSON.stringify({ note: "gzip and raw bytes of each published entry (X31). Regenerate with --write.", packages: measured }, null, 2)}\n`,
   );
   console.log(`check-size-regression: wrote ${Object.keys(measured).length} baseline entries.`);
   process.exit(0);
@@ -95,6 +91,7 @@ const failures = [];
 for (const [name, { gzip }] of Object.entries(measured)) {
   const reference = baseline[name]?.gzip;
   if (typeof reference !== "number") {
+    failures.push(`${name}: missing from size-baseline.json (run with --write to record it)`);
     continue;
   }
   const budget = sizeBudget(reference);

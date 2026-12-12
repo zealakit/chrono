@@ -88,6 +88,15 @@ export function createDragSession<TPress, THit = TPress>(
   let layer: LayerHandle | null = null;
   let lock: InteractionLock | null = null;
   let swallowClick = false;
+  let swallowClickTimer: ReturnType<typeof setTimeout> | undefined;
+
+  const clearSwallowClick = (): void => {
+    swallowClick = false;
+    if (swallowClickTimer !== undefined) {
+      clearTimeout(swallowClickTimer);
+      swallowClickTimer = undefined;
+    }
+  };
 
   const finish = (): void => {
     clearTimeout(longPress);
@@ -111,6 +120,7 @@ export function createDragSession<TPress, THit = TPress>(
     pressed = null;
     dragging = false;
     lastPoint = undefined;
+    pendingMove = undefined;
   };
 
   const frameTick = (): void => {
@@ -137,8 +147,11 @@ export function createDragSession<TPress, THit = TPress>(
   };
 
   const abort = (): void => {
-    cancel();
+    const wasDragging = dragging;
     finish();
+    if (wasDragging) {
+      cancel();
+    }
   };
 
   const begin = (): boolean => {
@@ -163,8 +176,15 @@ export function createDragSession<TPress, THit = TPress>(
       // setPointerCapture throws for inactive pointers.
     }
     const point = { x: pressed.x, y: pressed.y };
-    const hit = hitTest(point);
-    if (!beginDrag(pressed.target, hit, point)) {
+    let started: boolean;
+    try {
+      const hit = hitTest(point);
+      started = beginDrag(pressed.target, hit, point);
+    } catch (error) {
+      finish();
+      throw error;
+    }
+    if (!started) {
       return false; // every caller then calls `finish()`, which releases the claim
     }
     dragging = true;
@@ -213,6 +233,7 @@ export function createDragSession<TPress, THit = TPress>(
   }
 
   const onDown = (event: PointerEvent): void => {
+    clearSwallowClick();
     if (event.button !== 0 || pressed) {
       return;
     }
@@ -272,27 +293,34 @@ export function createDragSession<TPress, THit = TPress>(
     if (!pressed || event.pointerId !== pressed.id) {
       return;
     }
-    if (dragging) {
+    const wasDragging = dragging;
+    finish();
+    if (wasDragging) {
+      clearSwallowClick();
       swallowClick = true;
+      swallowClickTimer = setTimeout(() => {
+        swallowClick = false;
+        swallowClickTimer = undefined;
+      }, 0);
       drop();
     }
-    finish();
   };
 
   const onCancel = (event: PointerEvent): void => {
     if (!pressed || event.pointerId !== pressed.id) {
       return;
     }
-    if (dragging) {
+    const wasDragging = dragging;
+    finish();
+    if (wasDragging) {
       cancel();
     }
-    finish();
   };
 
   /** The click after a real drag must not select or activate the target. */
   const onClick = (event: Event): void => {
     if (swallowClick) {
-      swallowClick = false;
+      clearSwallowClick();
       event.stopPropagation();
       event.preventDefault();
     }
@@ -306,15 +334,17 @@ export function createDragSession<TPress, THit = TPress>(
 
   return {
     destroy() {
-      if (dragging) {
-        cancel();
-      }
+      const wasDragging = dragging;
+      clearSwallowClick();
       finish();
       root.removeEventListener("pointerdown", onDown);
       root.removeEventListener("pointermove", onMove);
       root.removeEventListener("pointerup", onUp);
       root.removeEventListener("pointercancel", onCancel);
       root.removeEventListener("click", onClick, true);
+      if (wasDragging) {
+        cancel();
+      }
     },
   };
 }

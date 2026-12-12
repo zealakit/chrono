@@ -523,7 +523,10 @@ function stripDevDependencies(tarball: string): void {
   const outDir = path.dirname(tarball);
   const staging = fs.mkdtempSync(path.join(outDir, ".strip-dev-"));
   try {
-    runCaptured("tar", ["-xzf", tarball, "-C", staging], PROJECT_ROOT);
+    const extract = runCaptured("tar", ["-xzf", tarball, "-C", staging], PROJECT_ROOT);
+    if (extract.status !== 0) {
+      fail(`Extracting ${path.basename(tarball)} failed: ${extract.stderr || extract.stdout}`);
+    }
     const packageRoot = path.join(staging, "package");
     const manifestPath = path.join(packageRoot, "package.json");
     const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as PackageJson;

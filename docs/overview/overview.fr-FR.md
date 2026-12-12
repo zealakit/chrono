@@ -13,7 +13,7 @@ Composants headless de calendrier et de date/heure pour créer des expériences 
 Chrono est une infrastructure d'UI. Il propose des modifications telles qu'une plage sélectionnée ou un événement déplacé ; il ne persiste, ne récupère ni n'applique jamais de règles métier, et n'inclut ni styles ni thèmes.
 
 > **Note**
-> Chrono est un ensemble ciblé et headless de vues Calendar et de composants Date, Time et DateTime. Il n'inclut aucun CSS et ne rend aucun balisage stylisé, vous gardez donc un contrôle total sur le rendu visuel. La version 1.0.0-beta.4 ajoute les événements récurrents sous forme de pack optionnel (règles RFC 5545, exceptions, surcharges et assistants d'application this/following/all), les vues de ressources et l'édition par glisser-déposer. Un modèle unique de disponibilité (horaires d'ouverture, pauses déjeuner, jours fériés, délai de prévenance) grise le calendrier et bloque les mêmes créneaux dans chaque sélecteur. La nouvelle entrée `/date` ajoute des champs et panneaux de date ; `/time` ajoute des champs et panneaux d'heure ; `/datetime` les compose.
+> Chrono est un ensemble ciblé et headless de vues Calendar et de composants Date, Time et DateTime. Il n'inclut aucun CSS et ne rend aucun balisage stylisé, vous gardez donc un contrôle total sur le rendu visuel. La version 1.0.0-beta.6 ajoute les événements récurrents sous forme de pack optionnel (règles RFC 5545, exceptions, surcharges et assistants d'application this/following/all), les vues de ressources et l'édition par glisser-déposer. Un modèle unique de disponibilité (horaires d'ouverture, pauses déjeuner, jours fériés, délai de prévenance) grise le calendrier et bloque les mêmes créneaux dans chaque sélecteur. La nouvelle entrée `/date` ajoute des champs et panneaux de date ; `/time` ajoute des champs et panneaux d'heure ; `/datetime` les compose.
 >
 > Chrono n'est pas une bibliothèque d'UI complète ni un design system : `@zealakit/chrono` et les adaptateurs de framework n'incluent aucun code de popup, d'overlay ou de positionnement. Placez leurs panneaux dans votre propre popup si besoin, ou utilisez les paquets optionnels `@zealakit/chrono-picker-*` construits sur `@zealakit/ui-engine`.
 
@@ -21,15 +21,15 @@ Chrono est une infrastructure d'UI. Il propose des modifications telles qu'une p
 
 | Package | Framework/Runtime | Documentation |
 | --- | --- | --- |
-| `@zealakit/chrono` | Indépendant du framework — 1.0.0-beta.4 — Noyau headless date/heure | [Vue d'ensemble](https://github.com/zealakit/chrono/blob/main/docs/packages/core/overview.fr-FR.md) |
-| `@zealakit/chrono-vanilla` | Vanilla JS / TS — 1.0.0-beta.4 — Vues de calendrier et événements | [Vue d'ensemble](https://github.com/zealakit/chrono/blob/main/docs/packages/vanilla/overview.fr-FR.md) |
-| `@zealakit/chrono-react` | React 18 / 19 — 1.0.0-beta.4 — Vues de calendrier et événements | [Vue d'ensemble](https://github.com/zealakit/chrono/blob/main/docs/packages/react/overview.fr-FR.md) |
-| `@zealakit/chrono-vue` | Vue 3.5+ — 1.0.0-beta.4 — Vues de calendrier et événements | [Vue d'ensemble](https://github.com/zealakit/chrono/blob/main/docs/packages/vue/overview.fr-FR.md) |
-| `@zealakit/chrono-svelte` | Svelte 5.20+ — 1.0.0-beta.4 — Vues de calendrier et événements | [Vue d'ensemble](https://github.com/zealakit/chrono/blob/main/docs/packages/svelte/overview.fr-FR.md) |
-| `@zealakit/chrono-picker-vanilla` | Vanilla JS / TS — 1.0.0-beta.4 — Sélecteurs de date, d'heure et de date-heure (optionnel, nécessite @zealakit/ui-engine) | [Vue d'ensemble](https://github.com/zealakit/chrono/blob/main/docs/packages/picker-vanilla/overview.fr-FR.md) |
-| `@zealakit/chrono-picker-react` | React 18 / 19 — 1.0.0-beta.4 — Sélecteurs de date, d'heure et de date-heure (optionnel, nécessite @zealakit/ui-engine) | [Vue d'ensemble](https://github.com/zealakit/chrono/blob/main/docs/packages/picker-react/overview.fr-FR.md) |
-| `@zealakit/chrono-picker-vue` | Vue 3.5+ — 1.0.0-beta.4 — Sélecteurs de date, d'heure et de date-heure (optionnel, nécessite @zealakit/ui-engine) | [Vue d'ensemble](https://github.com/zealakit/chrono/blob/main/docs/packages/picker-vue/overview.fr-FR.md) |
-| `@zealakit/chrono-picker-svelte` | Svelte 5.20+ — 1.0.0-beta.4 — Sélecteurs de date, d'heure et de date-heure (optionnel, nécessite @zealakit/ui-engine) | [Vue d'ensemble](https://github.com/zealakit/chrono/blob/main/docs/packages/picker-svelte/overview.fr-FR.md) |
+| `@zealakit/chrono` | Indépendant du framework — 1.0.0-beta.6 — Noyau headless date/heure | [Vue d'ensemble](https://github.com/zealakit/chrono/blob/main/docs/packages/core/overview.fr-FR.md) |
+| `@zealakit/chrono-vanilla` | Vanilla JS / TS — 1.0.0-beta.6 — Vues de calendrier et événements | [Vue d'ensemble](https://github.com/zealakit/chrono/blob/main/docs/packages/vanilla/overview.fr-FR.md) |
+| `@zealakit/chrono-react` | React 18 / 19 — 1.0.0-beta.6 — Vues de calendrier et événements | [Vue d'ensemble](https://github.com/zealakit/chrono/blob/main/docs/packages/react/overview.fr-FR.md) |
+| `@zealakit/chrono-vue` | Vue 3.5+ — 1.0.0-beta.6 — Vues de calendrier et événements | [Vue d'ensemble](https://github.com/zealakit/chrono/blob/main/docs/packages/vue/overview.fr-FR.md) |
+| `@zealakit/chrono-svelte` | Svelte 5.20+ — 1.0.0-beta.6 — Vues de calendrier et événements | [Vue d'ensemble](https://github.com/zealakit/chrono/blob/main/docs/packages/svelte/overview.fr-FR.md) |
+| `@zealakit/chrono-picker-vanilla` | Vanilla JS / TS — 1.0.0-beta.6 — Sélecteurs de date, d'heure et de date-heure (optionnel, nécessite @zealakit/ui-engine) | [Vue d'ensemble](https://github.com/zealakit/chrono/blob/main/docs/packages/picker-vanilla/overview.fr-FR.md) |
+| `@zealakit/chrono-picker-react` | React 18 / 19 — 1.0.0-beta.6 — Sélecteurs de date, d'heure et de date-heure (optionnel, nécessite @zealakit/ui-engine) | [Vue d'ensemble](https://github.com/zealakit/chrono/blob/main/docs/packages/picker-react/overview.fr-FR.md) |
+| `@zealakit/chrono-picker-vue` | Vue 3.5+ — 1.0.0-beta.6 — Sélecteurs de date, d'heure et de date-heure (optionnel, nécessite @zealakit/ui-engine) | [Vue d'ensemble](https://github.com/zealakit/chrono/blob/main/docs/packages/picker-vue/overview.fr-FR.md) |
+| `@zealakit/chrono-picker-svelte` | Svelte 5.20+ — 1.0.0-beta.6 — Sélecteurs de date, d'heure et de date-heure (optionnel, nécessite @zealakit/ui-engine) | [Vue d'ensemble](https://github.com/zealakit/chrono/blob/main/docs/packages/picker-svelte/overview.fr-FR.md) |
 
 Installez `@zealakit/chrono`, l'adaptateur de votre framework et `@zealakit/ui-engine` (ou uniquement `@zealakit/chrono` et `@zealakit/ui-engine` pour un usage headless). L'API peut évoluer entre versions mineures jusqu'à la 1.0.
 

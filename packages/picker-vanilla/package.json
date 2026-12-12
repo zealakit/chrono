@@ -1,7 +1,7 @@
 {
   "name": "@zealakit/chrono-picker-vanilla",
-  "version": "1.0.0-beta.5",
-  "description": "Ready-made date, time and date-time pickers for plain DOM: Chrono inputs and panels in an Overlay popover.",
+  "version": "1.0.0-beta.6",
+  "description": "Ready-made date, time and date-time pickers for plain DOM: Chrono inputs and panels powered by the Zealakit engine.",
   "keywords": [
     "chrono",
     "datepicker",
