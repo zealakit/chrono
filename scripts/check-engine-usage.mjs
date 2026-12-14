@@ -25,7 +25,7 @@ const PUBLIC_SUBPATHS = new Set([
   `${ENGINE}/drag`,
   `${ENGINE}/package.json`,
 ]);
-const INTERNAL_PEER_RANGE = "1.0.0-beta.3";
+const INTERNAL_PEER_RANGE = "1.0.0-beta.4";
 
 /**
  * @type {ReadonlyArray<{ file: string; rule: string; reason: string }>}
@@ -152,7 +152,7 @@ for (const file of sourceFiles()) {
 }
 
 // X23: a package whose *own* source imports the engine /internal subpath pins
-// the exact beta. Otherwise packages pass through `^1.0.0-beta.3` (Decision 4 Option A).
+// the exact beta. Otherwise packages pass through `^1.0.0-beta.4` (Decision 4 Option A).
 for (const name of readdirSync(path.join(rootDir, "packages"))) {
   const manifestPath = path.join(rootDir, "packages", name, "package.json");
   if (!existsSync(manifestPath)) continue;
