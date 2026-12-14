@@ -40,6 +40,32 @@ export function createSelectionPointer(
   let startX = 0;
   let startY = 0;
   let lastMove: PointerEvent | undefined;
+  let windowListening = false;
+
+  const listenWindow = (on: boolean): void => {
+    if (on === windowListening) {
+      return;
+    }
+    windowListening = on;
+    const method = on ? "addEventListener" : "removeEventListener";
+    window[method]("pointerup", onPointerUp as EventListener);
+    window[method]("pointercancel", onPointerCancel as EventListener);
+    window[method]("blur", onWindowBlur);
+  };
+
+  const onWindowBlur = (): void => {
+    onPointerCancel();
+  };
+
+  const onLostCapture = (event: Event): void => {
+    const pointerId = (event as PointerEvent).pointerId;
+    if (
+      selecting &&
+      (activePointerId === null || pointerId === undefined || pointerId === activePointerId)
+    ) {
+      onPointerCancel();
+    }
+  };
 
   const clearLongPress = (): void => {
     if (longPressTimer !== undefined) {
@@ -90,11 +116,13 @@ export function createSelectionPointer(
     claim = held;
     activePointerId = pointerId;
     capturedElement = element;
+    capturedElement?.addEventListener("lostpointercapture", onLostCapture);
     try {
       element?.setPointerCapture?.(pointerId);
     } catch {
       // setPointerCapture throws for inactive pointers.
     }
+    listenWindow(true);
     selecting = true;
     handlers.start(target);
     return true;
@@ -102,6 +130,10 @@ export function createSelectionPointer(
 
   const endSelection = (): void => {
     clearFrame();
+    listenWindow(false);
+    if (capturedElement) {
+      capturedElement.removeEventListener("lostpointercapture", onLostCapture);
+    }
     if (capturedElement && activePointerId !== null) {
       try {
         capturedElement.releasePointerCapture?.(activePointerId);
@@ -135,10 +167,13 @@ export function createSelectionPointer(
       startY = event.clientY;
       clearLongPress();
       pendingPointerId = event.pointerId;
+      listenWindow(true);
       longPressTimer = setTimeout(() => {
         longPressTimer = undefined;
         pendingPointerId = null;
-        beginSelection(target, event.pointerId, event.target as Element | null);
+        if (!beginSelection(target, event.pointerId, event.target as Element | null)) {
+          listenWindow(false);
+        }
       }, LONG_PRESS_MS);
       return;
     }
@@ -155,6 +190,7 @@ export function createSelectionPointer(
         Math.abs(event.clientY - startY) > TOUCH_SLOP
       ) {
         clearLongPress();
+        listenWindow(false);
       }
       return;
     }
@@ -189,6 +225,7 @@ export function createSelectionPointer(
         return;
       }
       clearLongPress();
+      listenWindow(false);
       return;
     }
     if (!selecting) {
@@ -208,6 +245,9 @@ export function createSelectionPointer(
         return;
       }
       clearLongPress();
+      if (!selecting) {
+        listenWindow(false);
+      }
     }
     if (!selecting) {
       return;

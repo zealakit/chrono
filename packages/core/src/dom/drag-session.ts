@@ -89,6 +89,9 @@ export function createDragSession<TPress, THit = TPress>(
   let lock: InteractionLock | null = null;
   let swallowClick = false;
   let swallowClickTimer: ReturnType<typeof setTimeout> | undefined;
+  let cachedScrollContainer: HTMLElement | null = null;
+  let pressListening = false;
+  let dragListening = false;
 
   const clearSwallowClick = (): void => {
     swallowClick = false;
@@ -103,8 +106,10 @@ export function createDragSession<TPress, THit = TPress>(
     longPress = undefined;
     cancelFrame(pendingFrame);
     pendingFrame = 0;
-    listen(false);
+    listenDrag(false);
+    listenPress(false);
     if (pressed) {
+      pressed.element.removeEventListener("lostpointercapture", onLostCapture);
       try {
         pressed.element.releasePointerCapture?.(pressed.id);
       } catch {
@@ -121,6 +126,7 @@ export function createDragSession<TPress, THit = TPress>(
     dragging = false;
     lastPoint = undefined;
     pendingMove = undefined;
+    cachedScrollContainer = null;
   };
 
   const frameTick = (): void => {
@@ -136,14 +142,13 @@ export function createDragSession<TPress, THit = TPress>(
       }
     }
     // No auto-scroll until the pointer has moved: a long press near an edge waits.
-    if (lastPoint) {
-      const configured = scroll?.();
-      const node = configured === false ? null : (configured ?? scrollParent(root));
-      if (node) {
-        applyAutoScroll(node, lastPoint);
-      }
+    let didScroll = false;
+    if (lastPoint && cachedScrollContainer) {
+      didScroll = applyAutoScroll(cachedScrollContainer, lastPoint);
     }
-    pendingFrame = scheduleFrame(frameTick);
+    if (didScroll || pendingMove !== undefined) {
+      pendingFrame = scheduleFrame(frameTick);
+    }
   };
 
   const abort = (): void => {
@@ -170,6 +175,7 @@ export function createDragSession<TPress, THit = TPress>(
       return false;
     }
     // E23: capture only after the claim is ours.
+    pressed.element.addEventListener("lostpointercapture", onLostCapture);
     try {
       pressed.element.setPointerCapture?.(pressed.id);
     } catch {
@@ -188,6 +194,8 @@ export function createDragSession<TPress, THit = TPress>(
       return false; // every caller then calls `finish()`, which releases the claim
     }
     dragging = true;
+    const configured = scroll?.();
+    cachedScrollContainer = configured === false ? null : (configured ?? scrollParent(root));
     // §4 recipe: a drag is a temporary layer. Escape cancels the drag before
     // any popover under it closes; outside presses never end a drag (E6).
     layer = createLayer({
@@ -195,18 +203,16 @@ export function createDragSession<TPress, THit = TPress>(
       dismiss: { escapeKey: true, outsidePress: false },
       onDismiss: abort,
     });
-    listen(true);
+    listenDrag(true);
     // §13.7: owned by the claim, so cancelling or pruning it unlocks the page.
     lock = acquireInteractionLock({ gestureId: claim.id });
-    // NP9: the single loop drives both the drag updates and auto-scroll.
-    pendingFrame = scheduleFrame(frameTick);
     return true;
   };
 
-  // A root removed without `destroy()` never gets its own `pointerup`.
-  function onLostPointer(event: Event): void {
-    if (!root.isConnected) {
-      onCancel(event as PointerEvent);
+  function onLostCapture(event: Event): void {
+    const pointerId = (event as PointerEvent).pointerId;
+    if (pressed && (pointerId === undefined || pointerId === pressed.id)) {
+      abort();
     }
   }
 
@@ -220,13 +226,34 @@ export function createDragSession<TPress, THit = TPress>(
     abort();
   }
 
-  /** The listeners that exist only while a drag runs. */
-  function listen(on: boolean): void {
+  const onWindowUp = (event: PointerEvent): void => {
+    if (!root.isConnected) {
+      onCancel(event);
+      return;
+    }
+    onUp(event);
+  };
+
+  /** Listeners active from pointerdown through release (covers pre-threshold & external releases). */
+  function listenPress(on: boolean): void {
+    if (on === pressListening) {
+      return;
+    }
+    pressListening = on;
+    const method = on ? "addEventListener" : "removeEventListener";
+    window[method]("pointerup", onWindowUp as EventListener);
+    window[method]("pointercancel", onCancel as EventListener);
+    window[method]("blur", abort);
+  }
+
+  /** Listeners that exist only while a drag runs. */
+  function listenDrag(on: boolean): void {
+    if (on === dragListening) {
+      return;
+    }
+    dragListening = on;
     const method = on ? "addEventListener" : "removeEventListener";
     root[method]("dragstart", onDragStart);
-    window[method]("blur", abort);
-    window[method]("pointerup", onLostPointer);
-    window[method]("pointercancel", onLostPointer);
     if (pressed?.touch) {
       document[method]("touchmove", onTouchMove, { passive: false });
     }
@@ -249,6 +276,7 @@ export function createDragSession<TPress, THit = TPress>(
       touch: event.pointerType === "touch",
       element: event.target as Element,
     };
+    listenPress(true);
     if (pressed.touch) {
       longPress = setTimeout(() => {
         longPress = undefined;

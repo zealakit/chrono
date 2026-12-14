@@ -28,9 +28,9 @@ const FIELDS = [
 const CORE = "@zealakit/chrono";
 /** Peer/dev only while the engine is unpublished (engine D23). */
 const ENGINE = "@zealakit/ui-engine";
-export const ENGINE_PEER = "^1.0.0-beta.3";
+export const ENGINE_PEER = "^1.0.0-beta.4";
 /** X23: a package whose built output imports `/internal` pins the exact beta. */
-export const INTERNAL_PEER = "1.0.0-beta.3";
+export const INTERNAL_PEER = "1.0.0-beta.4";
 /** Adapter packages that re-export/depend on Core and pass through the engine peer (Decision 4 Option A). */
 const ADAPTERS = ["vanilla", "react", "vue", "svelte"];
 const TEST_TOOLING = ["happy-dom"];
@@ -203,7 +203,7 @@ export function checkDeps(root) {
     const peer = manifest.peerDependencies?.[ENGINE];
     // Any package whose own src imports `/internal` directly must pin the exact beta (X23).
     // Otherwise published packages (core, adapters, pickers) declare the caret engine peer
-    // (`^1.0.0-beta.3`, Decision 4 Option A pass-through).
+    // (`^1.0.0-beta.4`, Decision 4 Option A pass-through).
     const ownSources = sourceText(join(root, "packages", id, "src"));
     const importsInternal = INTERNAL_IMPORT.test(ownSources);
     const isPicker = id.startsWith("picker-");

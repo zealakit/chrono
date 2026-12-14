@@ -23,6 +23,10 @@ const COMPONENTS = [
   "datagrid",
   "treeview",
   "quill",
+  "toggle",
+  "progress",
+  "media",
+  "pdf",
 ].filter((name) => name !== SELF);
 const NAMES = COMPONENTS.join("|");
 const PATTERN = new RegExp(`@zealakit/(?:${NAMES})(?![a-zA-Z0-9])`, "g");

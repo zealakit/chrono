@@ -20,7 +20,7 @@ import {
   type WeekdayHeader,
   focusDateCell,
 } from "@zealakit/chrono/foundation";
-import { tick } from "svelte";
+import { onDestroy, onMount, tick } from "svelte";
 import type { Readable } from "../shared/readable.js";
 import { type Props, modifiersOf, toProps } from "../shared/props.js";
 
@@ -44,13 +44,35 @@ export function useCalendar(options: CalendarOptions = {}) {
   };
   let root: HTMLElement | null = null;
   let keyboardMove = false;
+  let mounted = false;
 
-  controller.subscribe(async (next) => {
+  const unsubscribe = controller.subscribe(async (next) => {
     if (!keyboardMove) return;
     await tick();
     if (root) focusDateCell(root, next.focusedDate);
     keyboardMove = false;
   });
+
+  try {
+    onMount(() => {
+      mounted = true;
+      controller.start();
+      if (root) {
+        controller.mount(root);
+      }
+      return () => {
+        mounted = false;
+        controller.unmount();
+      };
+    });
+    onDestroy(() => {
+      unsubscribe();
+      controller.unmount();
+      controller.destroy();
+    });
+  } catch {
+    // Allow calling useCalendar outside a Svelte component (e.g. unit tests).
+  }
 
   const dayProps = (attributes: Props, day: CalendarDay): Props => ({
     ...attributes,
@@ -82,6 +104,9 @@ export function useCalendar(options: CalendarOptions = {}) {
     /** Tell the calendar which element holds the grid, so keyboard moves can move DOM focus. */
     setRoot(element: HTMLElement | null) {
       root = element;
+      if (mounted && element) {
+        controller.mount(element);
+      }
     },
     actions: {
       prev: controller.prev,

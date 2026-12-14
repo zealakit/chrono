@@ -61,11 +61,13 @@ export function autoScrollStep(
   return { x, y };
 }
 
-/** Scroll `container` one step toward `point`; the caller owns the frame loop. */
-export function applyAutoScroll(container: HTMLElement, point: { x: number; y: number }): void {
+/** Scroll `container` one step toward `point`; returns `true` when scrolled. */
+export function applyAutoScroll(container: HTMLElement, point: { x: number; y: number }): boolean {
   const delta = autoScrollStep(container, point);
   if (delta.x !== 0 || delta.y !== 0) {
     container.scrollLeft += delta.x;
     container.scrollTop += delta.y;
+    return true;
   }
+  return false;
 }

@@ -25,6 +25,51 @@ const SECONDS_PER_DAY = 86400;
 const DEFAULT_WKST: DayOfWeek = 1;
 /** Iterations (periods), not produced occurrences (plan 12 §13.5). */
 const ITERATION_CAP = 10_000;
+/** Total candidate evaluations across all periods in one expansion. */
+const CANDIDATE_CAP = 10_000;
+
+type RuleIndex = {
+  byMonthSet: Set<number> | undefined;
+  byDayWeekdays: Set<DayOfWeek> | undefined;
+  weeklyDays: DayOfWeek[] | undefined;
+  positiveMonthDays: Set<number> | undefined;
+  negativeMonthDays: number[] | undefined;
+};
+
+function indexRule(rule: RRule): RuleIndex {
+  const byMonthSet = rule.byMonth ? new Set(rule.byMonth) : undefined;
+  const byDayWeekdays = rule.byDay ? new Set(rule.byDay.map((entry) => entry.day)) : undefined;
+  const weeklyDays = byDayWeekdays ? [...byDayWeekdays] : undefined;
+  let positiveMonthDays: Set<number> | undefined;
+  let negativeMonthDays: number[] | undefined;
+  if (rule.byMonthDay) {
+    positiveMonthDays = new Set<number>();
+    negativeMonthDays = [];
+    for (const entry of rule.byMonthDay) {
+      if (entry > 0) positiveMonthDays.add(entry);
+      else negativeMonthDays.push(entry);
+    }
+  }
+  return { byMonthSet, byDayWeekdays, weeklyDays, positiveMonthDays, negativeMonthDays };
+}
+
+function matchesMonthDay(year: number, month: number, day: number, index: RuleIndex): boolean {
+  if (!index.positiveMonthDays && !index.negativeMonthDays) {
+    return true;
+  }
+  if (index.positiveMonthDays?.has(day)) {
+    return true;
+  }
+  if (index.negativeMonthDays && index.negativeMonthDays.length > 0) {
+    const limit = daysInMonth(year, month);
+    for (const entry of index.negativeMonthDays) {
+      if (limit + 1 + entry === day) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
 
 export type RuleOccurrence = {
   start: PlainDateTime;
@@ -136,58 +181,46 @@ function daysInMonthFor(year: number, month: number, defaultDay: number, rule: R
   return [...result];
 }
 
-function matchesMonthFilters(date: PlainDate, rule: RRule): boolean {
-  if (rule.byMonth !== undefined && !rule.byMonth.includes(date.month)) {
+function matchesMonthFilters(date: PlainDate, ruleIndex: RuleIndex): boolean {
+  if (ruleIndex.byMonthSet !== undefined && !ruleIndex.byMonthSet.has(date.month)) {
     return false;
   }
-  if (rule.byMonthDay !== undefined) {
-    const limit = daysInMonth(date.year, date.month);
-    const days = rule.byMonthDay.map((entry) => (entry > 0 ? entry : limit + 1 + entry));
-    if (!days.includes(date.day)) {
-      return false;
-    }
+  if (!matchesMonthDay(date.year, date.month, date.day, ruleIndex)) {
+    return false;
   }
-  if (rule.byDay !== undefined) {
-    const weekday = dayOfWeek(date);
-    if (!rule.byDay.some((entry) => entry.day === weekday)) {
-      return false;
-    }
+  if (ruleIndex.byDayWeekdays !== undefined && !ruleIndex.byDayWeekdays.has(dayOfWeek(date))) {
+    return false;
   }
   return true;
 }
 
 type Period = { anchor: PlainDate; dates: PlainDate[] };
 
-function periodOf(rule: RRule, startDate: PlainDate, index: number): Period {
+function periodOf(rule: RRule, ruleIndex: RuleIndex, startDate: PlainDate, index: number): Period {
   const interval = rule.interval ?? 1;
   if (rule.freq === "DAILY") {
     const date = addDays(startDate, index * interval);
     return {
       anchor: date,
-      dates: matchesMonthFilters(date, rule) ? [date] : [],
+      dates: matchesMonthFilters(date, ruleIndex) ? [date] : [],
     };
   }
   if (rule.freq === "WEEKLY") {
     const wkst = rule.wkst ?? DEFAULT_WKST;
     const weekStart = startOfWeek(startDate, wkst);
     const anchor = addDays(weekStart, index * interval * 7);
-    const days: DayOfWeek[] =
-      rule.byDay === undefined ? [dayOfWeek(startDate)] : rule.byDay.map((entry) => entry.day);
+    const days: DayOfWeek[] = ruleIndex.weeklyDays ?? [dayOfWeek(startDate)];
     const dates: PlainDate[] = [];
     for (const day of days) {
       const date = addDays(anchor, (day - wkst + 7) % 7);
       if (compare(date, startDate) < 0) {
         continue;
       }
-      if (rule.byMonth !== undefined && !rule.byMonth.includes(date.month)) {
+      if (ruleIndex.byMonthSet !== undefined && !ruleIndex.byMonthSet.has(date.month)) {
         continue;
       }
-      if (rule.byMonthDay !== undefined) {
-        const limit = daysInMonth(date.year, date.month);
-        const wanted = rule.byMonthDay.map((entry) => (entry > 0 ? entry : limit + 1 + entry));
-        if (!wanted.includes(date.day)) {
-          continue;
-        }
+      if (!matchesMonthDay(date.year, date.month, date.day, ruleIndex)) {
+        continue;
       }
       dates.push(date);
     }
@@ -199,7 +232,7 @@ function periodOf(rule: RRule, startDate: PlainDate, index: number): Period {
     const year = Math.floor(index0 / 12);
     const month = index0 - year * 12 + 1;
     const anchor = plainDate(year, month, 1);
-    if (rule.byMonth !== undefined && !rule.byMonth.includes(month)) {
+    if (ruleIndex.byMonthSet !== undefined && !ruleIndex.byMonthSet.has(month)) {
       return { anchor, dates: [] };
     }
     const dates = daysInMonthFor(year, month, startDate.day, rule).map((day) =>
@@ -343,8 +376,10 @@ export function expandRule(rule: RRule, options: ExpandRuleOptions): RuleOccurre
     return [...dates.values()];
   }
 
+  const ruleIndex = indexRule(rule);
   const jumpTo =
     rule.count === undefined ? Math.max(0, firstPeriodIndex(rule, startDate, windowStart) - 1) : 0;
+  let candidates = 0;
 
   for (let step = jumpTo; step <= ITERATION_CAP + jumpTo; step += 1) {
     const iterations = step - jumpTo + 1;
@@ -358,17 +393,28 @@ export function expandRule(rule: RRule, options: ExpandRuleOptions): RuleOccurre
       );
       break;
     }
-    const period = periodOf(rule, startDate, step);
+    const period = periodOf(rule, ruleIndex, startDate, step);
     if (toEpochDay(period.anchor) > rangeEndDay + 1) {
       break;
     }
     for (const date of period.dates) {
+      candidates += 1;
+      if (candidates > CANDIDATE_CAP) {
+        options.onError?.(
+          rruleError(
+            "iteration-cap",
+            `The rule evaluated more than ${CANDIDATE_CAP} candidates; expansion stopped.`,
+            "FREQ",
+          ),
+        );
+        return [...dates.values()].sort((a, b) => compare(a.start, b.start));
+      }
       const candidate = plainDateTime(date, timePart(start));
       if (compare(candidate, start) < 0) {
         continue;
       }
       if (!add(candidate)) {
-        return [...dates.values()];
+        return [...dates.values()].sort((a, b) => compare(a.start, b.start));
       }
     }
     if (rule.count !== undefined && generated >= rule.count) {
