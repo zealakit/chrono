@@ -15,6 +15,7 @@ import {
   type WeekInfo,
   addDays,
   announce,
+  compare,
   createControllable,
   createTicker,
   dayOfWeek,
@@ -468,6 +469,7 @@ export function createCalendarController<TEvent extends CalendarEventInput = Cal
   let ticker: Ticker | undefined;
   let pointer: SelectionPointer | undefined;
   let dragPointer: DragPointer | undefined;
+  let mountedRoot: HTMLElement | null = null;
 
   let eventLimitOverride: number | undefined;
   let focus: FocusState | undefined;
@@ -1486,6 +1488,9 @@ export function createCalendarController<TEvent extends CalendarEventInput = Cal
       if (next.events !== undefined) {
         engine.onEventsChanged(normalizedNow());
       }
+      if (mountedRoot) {
+        syncPointerSessions(mountedRoot);
+      }
       refresh(true);
     },
     start() {
@@ -1647,6 +1652,7 @@ export function createCalendarController<TEvent extends CalendarEventInput = Cal
       };
     },
     mount(root) {
+      mountedRoot = root;
       if (options.now === undefined && root && !ticker) {
         ticker = createTicker((now) => {
           nowMs = now;
@@ -1654,32 +1660,13 @@ export function createCalendarController<TEvent extends CalendarEventInput = Cal
         });
         ticker.start(nowMs);
       }
-      if (options.editable && root && !dragPointer) {
-        dragPointer = createDragPointer(root, {
-          canStart: (kind, key) => engine.canEditSegment(key, kind),
-          begin: (kind, key, target) => engine.start(kind, key, "pointer", target),
-          update: (target) => engine.update(target),
-          drop: () => engine.drop(),
-          cancel: () => engine.cancel(),
-          hitTest: options.hitTest,
-          scroll: () => (options.autoScroll === false ? false : (options.scrollContainer ?? null)),
-        });
-      }
-      if (options.selectable && root && !pointer) {
-        pointer = createSelectionPointer(root, {
-          ignore: (event) =>
-            !!options.editable &&
-            !!(event.target as Element | null)?.closest?.("[data-chrono-event-key]"),
-          start: (target) => startSelectionFromKey(target),
-          extend: (target) => extendSelectionFromKey(target),
-          confirm: confirmSelection,
-          cancel: cancelSelection,
-          hitTest: options.hitTest,
-        });
+      if (root) {
+        syncPointerSessions(root);
       }
     },
     unmount() {
-      engine.cancel();
+      mountedRoot = null;
+      engine.dispose();
       ticker?.stop();
       ticker = undefined;
       pointer?.destroy();
@@ -1853,18 +1840,75 @@ export function createCalendarController<TEvent extends CalendarEventInput = Cal
     },
   };
 
+  const syncPointerSessions = (root: HTMLElement): void => {
+    if (options.editable && !dragPointer) {
+      dragPointer = createDragPointer(root, {
+        canStart: (kind, key) => engine.canEditSegment(key, kind),
+        begin: (kind, key, target) => engine.start(kind, key, "pointer", target),
+        update: (target) => engine.update(target),
+        drop: () => engine.drop(),
+        cancel: () => engine.cancel(),
+        hitTest: options.hitTest,
+        scroll: () => (options.autoScroll === false ? false : (options.scrollContainer ?? null)),
+      });
+    } else if (!options.editable && dragPointer) {
+      dragPointer.destroy();
+      dragPointer = undefined;
+    }
+
+    if (options.selectable && !pointer) {
+      pointer = createSelectionPointer(root, {
+        ignore: (event) =>
+          !!options.editable &&
+          !!(event.target as Element | null)?.closest?.("[data-chrono-event-key]"),
+        start: (target) => startSelectionFromKey(target),
+        extend: (target) => extendSelectionFromKey(target),
+        confirm: confirmSelection,
+        cancel: cancelSelection,
+        hitTest: options.hitTest,
+      });
+    } else if (!options.selectable && pointer) {
+      pointer.destroy();
+      pointer = undefined;
+    }
+  };
+
+  const daySegmentsCache = new WeakMap<object, Map<string, TimeGridSegment<TEvent>[]>>();
+
+  const segmentsForDay = (dayKey: string): TimeGridSegment<TEvent>[] => {
+    let byDay = daySegmentsCache.get(state.events);
+    if (!byDay) {
+      byDay = new Map();
+      for (const segment of state.events as TimeGridSegment<TEvent>[]) {
+        const list = byDay.get(segment.dayKey);
+        if (list) {
+          list.push(segment);
+        } else {
+          byDay.set(segment.dayKey, [segment]);
+        }
+      }
+      daySegmentsCache.set(state.events, byDay);
+    }
+    return byDay.get(dayKey) ?? [];
+  };
+
   const slotHasEvents = (slot: TimeSlot, day: CalendarDay): boolean => {
     if (state.layout.kind !== "time-grid") {
       return false;
     }
-    const start = toSecondOfDay(slot.start);
-    const end = slot.endSecond;
-    return (state.events as TimeGridSegment<TEvent>[]).some(
-      (segment) =>
-        segment.dayKey === day.key &&
-        toSecondOfDay(segment.start) < end &&
-        start < toSecondOfDay(segment.end),
-    );
+    const daySegments = segmentsForDay(day.key);
+    if (daySegments.length === 0) {
+      return false;
+    }
+    const slotStart = toSecondOfDay(slot.start);
+    const slotEnd = slot.endSecond;
+    const dayStart = plainDateTime(day.date, { hour: 0, minute: 0, second: 0 });
+    const dayEnd = plainDateTime(addDays(day.date, 1), { hour: 0, minute: 0, second: 0 });
+    return daySegments.some((segment) => {
+      const startSec = compare(segment.start, dayStart) <= 0 ? 0 : toSecondOfDay(segment.start);
+      const endSec = compare(segment.end, dayEnd) >= 0 ? 86400 : toSecondOfDay(segment.end);
+      return startSec < slotEnd && endSec > slotStart;
+    });
   };
 
   const segmentCovers = (segment: AllDayRowSegment<TEvent>, dayKey: string): boolean => {

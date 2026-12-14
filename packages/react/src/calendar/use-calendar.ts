@@ -57,15 +57,25 @@ export function useCalendar(options: CalendarOptions = {}) {
   );
   const rootRef = useRef<HTMLElement | null>(null);
   const keyboardMove = useRef(false);
+  const aliveRef = useRef(true);
 
   useIsomorphicLayoutEffect(() => {
     const { id: _id, ...next } = options;
     controller.setOptions(next);
   });
   useEffect(() => {
+    aliveRef.current = true;
     controller.start();
     controller.mount(rootRef.current);
-    return () => controller.unmount();
+    return () => {
+      aliveRef.current = false;
+      controller.unmount();
+      queueMicrotask(() => {
+        if (!aliveRef.current) {
+          controller.destroy();
+        }
+      });
+    };
   }, [controller]);
 
   const state = useSyncExternalStore(

@@ -30,6 +30,7 @@ const SOURCES = [
   "picker-svelte",
 ];
 const ADAPTERS = [
+  "core",
   "vanilla",
   "react",
   "vue",

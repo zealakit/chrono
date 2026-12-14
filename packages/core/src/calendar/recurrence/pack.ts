@@ -188,16 +188,38 @@ function expand<T extends CalendarEventInput>(
       timeZone,
       toIsoString(range.start),
       toIsoString(range.end),
-      (shape.exdates ?? []).map(valueKey).join(","),
-      (shape.rdates ?? []).map(valueKey).join(","),
-    ].join("|");
-    let cached = cache.get(key) as RecurrenceOccurrence<CalendarEventInput>[] | undefined;
+      (shape.exdates ?? []).map(valueKey).join("\u0001"),
+      (shape.rdates ?? []).map(valueKey).join("\u0001"),
+    ].join("\u0000");
+    const useCache = typeof document !== "undefined";
+    let cached = useCache
+      ? (cache.get(key) as RecurrenceOccurrence<CalendarEventInput>[] | undefined)
+      : undefined;
     if (!cached) {
       cached = expandRecurrence(value, range, {
         timeZone,
         onError: (error) => report(value, onRecurrenceError, error),
       }) as RecurrenceOccurrence<CalendarEventInput>[];
-      cacheSet(key, cached);
+      if (useCache) {
+        cacheSet(
+          key,
+          cached.map((occurrence) =>
+            occurrence.recurrence
+              ? {
+                  ...occurrence,
+                  event: undefined as unknown as CalendarEventInput,
+                  recurrence: {
+                    ...occurrence.recurrence,
+                    series: undefined as unknown as CalendarEventInput,
+                  },
+                }
+              : {
+                  ...occurrence,
+                  event: undefined as unknown as CalendarEventInput,
+                },
+          ),
+        );
+      }
     }
     const occurrences = cached.map((occurrence) => ({
       ...occurrence,

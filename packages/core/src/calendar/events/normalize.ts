@@ -26,12 +26,23 @@ export type NormalizeOptions = {
 };
 
 const MIDNIGHT = { hour: 0, minute: 0, second: 0 } as const;
+const WARNED_LIMIT = 200;
 const warned = new Set<string>();
 
-/** One development warning per cause per process (plan 13). */
+/** One development warning per cause (bounded to prevent unbounded retention). */
 export function warnOnce(message: string): void {
+  if (typeof document === "undefined") {
+    console.warn(message);
+    return;
+  }
   if (warned.has(message)) {
     return;
+  }
+  if (warned.size >= WARNED_LIMIT) {
+    const first = warned.values().next().value;
+    if (first !== undefined) {
+      warned.delete(first);
+    }
   }
   warned.add(message);
   console.warn(message);

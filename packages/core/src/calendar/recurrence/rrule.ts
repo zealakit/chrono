@@ -178,15 +178,34 @@ function parseString(text: string): RRule {
   }
   const byDay = parts.get("BYDAY");
   if (byDay !== undefined) {
-    rule.byDay = parseByDay(byDay);
+    const uniqueByDay = [...new Set(byDay.split(",").map((s) => s.trim().toUpperCase()))].join(",");
+    rule.byDay = parseByDay(uniqueByDay);
   }
   const byMonthDay = parts.get("BYMONTHDAY");
   if (byMonthDay !== undefined) {
-    rule.byMonthDay = byMonthDay.split(",").map((entry) => parseNumber(entry, "BYMONTHDAY"));
+    const seen = new Set<number>();
+    const list: number[] = [];
+    for (const entry of byMonthDay.split(",")) {
+      const value = parseNumber(entry, "BYMONTHDAY");
+      if (!seen.has(value)) {
+        seen.add(value);
+        list.push(value);
+      }
+    }
+    rule.byMonthDay = list;
   }
   const byMonth = parts.get("BYMONTH");
   if (byMonth !== undefined) {
-    rule.byMonth = byMonth.split(",").map((entry) => parseNumber(entry, "BYMONTH"));
+    const seen = new Set<number>();
+    const list: number[] = [];
+    for (const entry of byMonth.split(",")) {
+      const value = parseNumber(entry, "BYMONTH");
+      if (!seen.has(value)) {
+        seen.add(value);
+        list.push(value);
+      }
+    }
+    rule.byMonth = list;
   }
   const wkst = parts.get("WKST");
   if (wkst !== undefined) {
@@ -286,10 +305,19 @@ function validate(rule: RRule): RRule {
   if (rule.count !== undefined) copy.count = rule.count;
   if (rule.until !== undefined) copy.until = rule.until;
   if (rule.byDay !== undefined) {
-    copy.byDay = rule.byDay.map((entry) => ({ ...entry }));
+    const seenByDay = new Set<string>();
+    const dedupedByDay: RRuleByDay[] = [];
+    for (const entry of rule.byDay) {
+      const key = `${entry.ordinal ?? ""}:${entry.day}`;
+      if (!seenByDay.has(key)) {
+        seenByDay.add(key);
+        dedupedByDay.push({ ...entry });
+      }
+    }
+    copy.byDay = dedupedByDay;
   }
-  if (rule.byMonthDay !== undefined) copy.byMonthDay = [...rule.byMonthDay];
-  if (rule.byMonth !== undefined) copy.byMonth = [...rule.byMonth];
+  if (rule.byMonthDay !== undefined) copy.byMonthDay = [...new Set(rule.byMonthDay)];
+  if (rule.byMonth !== undefined) copy.byMonth = [...new Set(rule.byMonth)];
   if (rule.wkst !== undefined) copy.wkst = rule.wkst;
   return copy;
 }

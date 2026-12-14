@@ -24,6 +24,32 @@ const fail = (error: string): { error: "unparseable" | "invalid" } => ({
   error: error === "invalid" || error === "invalid-date" ? "invalid" : "unparseable",
 });
 
+function isTrailingSep(ch: string | undefined): boolean {
+  return ch !== undefined && (ch === "," || /\s/.test(ch));
+}
+
+/** Linear reverse pass equivalent to `replace(/[\s,]+(at)?[\s,]*$/i, "").trim()`. */
+function stripTrailingAt(input: string): string {
+  let end = input.length;
+  while (end > 0 && isTrailingSep(input[end - 1])) {
+    end -= 1;
+  }
+  const hadTrailingSep = end < input.length;
+  if (
+    end >= 3 &&
+    isTrailingSep(input[end - 3]) &&
+    (input[end - 2] === "a" || input[end - 2] === "A") &&
+    (input[end - 1] === "t" || input[end - 1] === "T")
+  ) {
+    end -= 2;
+    while (end > 0 && isTrailingSep(input[end - 1])) {
+      end -= 1;
+    }
+    return input.slice(0, end).trim();
+  }
+  return (hadTrailingSep ? input.slice(0, end) : input).trim();
+}
+
 const ISO = /^(\d{4}-\d{2}-\d{2})[T ](\d{1,2}:\d{2}(?::\d{2})?(?:\.\d+)?)(Z|[+-]\d{2}:?\d{2})?$/;
 const TIME_TAIL = /(\d{1,2}:\d{2}(?::\d{2})?)(?:\s*([^\d\s:]+\.?))?\s*$/u;
 const HOUR_TAIL = /(\d{1,2})\s*([^\d\s:]+\.?)\s*$/u;
@@ -67,7 +93,7 @@ export function parseDateTime(
     timePart = hourOnly[0];
     datePart = trimmed.slice(0, hourOnly.index);
   }
-  datePart = datePart.replace(/[\s,]+(at)?[\s,]*$/i, "").trim();
+  datePart = stripTrailingAt(datePart);
 
   if (timePart === "") {
     const date = parseDate(datePart, context);

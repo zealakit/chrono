@@ -75,11 +75,25 @@ export function layoutMonthEvents<T extends CalendarEventInput>(
   options: MonthLayoutEventsOptions = {},
 ): MonthSegment<T>[] {
   const host = buildHostMap(layout);
+  if (host.size === 0) {
+    return [];
+  }
+  let minHostDay = Infinity;
+  let maxHostDay = -Infinity;
+  for (const day of host.keys()) {
+    if (day < minHostDay) minHostDay = day;
+    if (day > maxHostDay) maxHostDay = day;
+  }
   const now = options.now;
   const pieces: Piece<T>[] = [];
 
   for (const event of events) {
     const { firstDay, lastDay } = coveredDays(event.start, event.end, event.allDay);
+    const loopStart = Math.max(firstDay, minHostDay);
+    const loopEnd = Math.min(lastDay, maxHostDay);
+    if (loopStart > loopEnd) {
+      continue;
+    }
     const rows = new Map<
       string,
       {
@@ -88,7 +102,7 @@ export function layoutMonthEvents<T extends CalendarEventInput>(
         cells: { column: number; day: number; key: string }[];
       }
     >();
-    for (let day = firstDay; day <= lastDay; day += 1) {
+    for (let day = loopStart; day <= loopEnd; day += 1) {
       const cell = host.get(day);
       if (!cell) {
         continue; // hidden day, or an adjacent-day duplicate

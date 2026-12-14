@@ -29,6 +29,9 @@ const RULES = [
   { name: "innerHTML", pattern: /\.innerHTML\s*[+]?=/ },
   { name: "outerHTML", pattern: /\.outerHTML\s*[+]?=/ },
   { name: "insertAdjacentHTML", pattern: /insertAdjacentHTML/ },
+  { name: "setHTMLUnsafe", pattern: /\.setHTMLUnsafe\s*\(/ },
+  { name: "parseHTMLUnsafe", pattern: /parseHTMLUnsafe\s*\(/ },
+  { name: "bracket-html-sink", pattern: /\[\s*["'](?:innerHTML|outerHTML)["']\s*\]\s*[+]?=/ },
   { name: "document.write", pattern: /document\.write(ln)?\s*\(/ },
   { name: "createContextualFragment", pattern: /createContextualFragment/ },
   { name: "DOMParser", pattern: /new\s+DOMParser\s*\(/ },
@@ -45,7 +48,10 @@ const CODE = /\.(ts|tsx|js|mjs|cjs|svelte|vue)$/;
 const SKIP_DIRS = new Set(["node_modules", "dist", "coverage", ".git"]);
 
 function stripComments(source) {
-  return source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:\\])\/\/[^\n]*/g, "$1");
+  return source.replace(
+    /"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,
+    (match) => (match.startsWith("/") ? "" : match),
+  );
 }
 
 function walk(dir, files = []) {

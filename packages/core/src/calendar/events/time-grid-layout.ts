@@ -2,7 +2,9 @@ import {
   type PlainDate,
   type PlainDateTime,
   type PlainTime,
+  addDays,
   compare,
+  plainDateTime,
   splitIntervalByDay,
   toEpochDay,
   toSecondOfDay,
@@ -121,6 +123,23 @@ export function layoutTimeGridEvents<T extends CalendarEventInput>(
     columnByDay.set(toEpochDay((days[index] as { date: PlainDate }).date), index);
   }
 
+  if (days.length === 0) {
+    return [];
+  }
+  const minVisibleStart = plainDateTime((days[0] as { date: PlainDate }).date, {
+    hour: 0,
+    minute: 0,
+    second: 0,
+  });
+  const maxVisibleEnd = plainDateTime(
+    addDays((days[days.length - 1] as { date: PlainDate }).date, 1),
+    {
+      hour: 0,
+      minute: 0,
+      second: 0,
+    },
+  );
+
   const byDay = new Map<string, Timed<T>[]>();
   for (const event of events) {
     if (event.allDay) {
@@ -131,18 +150,26 @@ export function layoutTimeGridEvents<T extends CalendarEventInput>(
     }
     // `splitIntervalByDay` returns nothing for an empty interval, so a
     // zero-length event (no `end`) becomes one piece by hand.
-    const pieces =
-      compare(event.start, event.end) === 0
-        ? [
-            {
-              date: event.start as PlainDate,
-              start: event.start,
-              end: event.end,
-              continuesBefore: false,
-              continuesAfter: false,
-            },
-          ]
-        : splitIntervalByDay({ start: event.start, end: event.end });
+    let pieces;
+    if (compare(event.start, event.end) === 0) {
+      pieces = [
+        {
+          date: event.start as PlainDate,
+          start: event.start,
+          end: event.end,
+          continuesBefore: false,
+          continuesAfter: false,
+        },
+      ];
+    } else {
+      const clampedStart =
+        compare(event.start, minVisibleStart) < 0 ? minVisibleStart : event.start;
+      const clampedEnd = compare(event.end, maxVisibleEnd) > 0 ? maxVisibleEnd : event.end;
+      if (compare(clampedStart, clampedEnd) >= 0) {
+        continue;
+      }
+      pieces = splitIntervalByDay({ start: clampedStart, end: clampedEnd });
+    }
     for (const piece of pieces) {
       const dayIndex = columnByDay.get(toEpochDay(piece.date));
       if (dayIndex === undefined) {
@@ -168,8 +195,8 @@ export function layoutTimeGridEvents<T extends CalendarEventInput>(
         dayKey,
         top: (clippedStart - axisStart) / axisLength,
         height: Math.max(realHeight, minDuration / axisLength),
-        continuesBefore: piece.continuesBefore,
-        continuesAfter: piece.continuesAfter,
+        continuesBefore: piece.continuesBefore || compare(event.start, piece.start) < 0,
+        continuesAfter: piece.continuesAfter || compare(event.end, piece.end) > 0,
         past: now !== undefined && compare(event.end, now) <= 0,
         recurrence: event.recurrence,
         startSec: clippedStart,
