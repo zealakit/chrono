@@ -196,9 +196,23 @@ function matchesMonthFilters(date: PlainDate, ruleIndex: RuleIndex): boolean {
 
 type Period = { anchor: PlainDate; dates: PlainDate[] };
 
-function periodOf(rule: RRule, ruleIndex: RuleIndex, startDate: PlainDate, index: number): Period {
+const MIN_YEAR = 1;
+const MAX_YEAR = 9999;
+const MAX_EPOCH_DAY = toEpochDay(plainDate(MAX_YEAR, 12, 31));
+const MIN_EPOCH_DAY = toEpochDay(plainDate(MIN_YEAR, 1, 1));
+
+function periodOf(
+  rule: RRule,
+  ruleIndex: RuleIndex,
+  startDate: PlainDate,
+  index: number,
+): Period | null {
   const interval = rule.interval ?? 1;
   if (rule.freq === "DAILY") {
+    const targetDay = toEpochDay(startDate) + index * interval;
+    if (targetDay < MIN_EPOCH_DAY || targetDay > MAX_EPOCH_DAY) {
+      return null;
+    }
     const date = addDays(startDate, index * interval);
     return {
       anchor: date,
@@ -208,11 +222,19 @@ function periodOf(rule: RRule, ruleIndex: RuleIndex, startDate: PlainDate, index
   if (rule.freq === "WEEKLY") {
     const wkst = rule.wkst ?? DEFAULT_WKST;
     const weekStart = startOfWeek(startDate, wkst);
+    const anchorDay = toEpochDay(weekStart) + index * interval * 7;
+    if (anchorDay < MIN_EPOCH_DAY || anchorDay > MAX_EPOCH_DAY) {
+      return null;
+    }
     const anchor = addDays(weekStart, index * interval * 7);
     const days: DayOfWeek[] = ruleIndex.weeklyDays ?? [dayOfWeek(startDate)];
     const dates: PlainDate[] = [];
     for (const day of days) {
-      const date = addDays(anchor, (day - wkst + 7) % 7);
+      const offset = (day - wkst + 7) % 7;
+      if (anchorDay + offset > MAX_EPOCH_DAY) {
+        continue;
+      }
+      const date = addDays(anchor, offset);
       if (compare(date, startDate) < 0) {
         continue;
       }
@@ -230,6 +252,9 @@ function periodOf(rule: RRule, ruleIndex: RuleIndex, startDate: PlainDate, index
   if (rule.freq === "MONTHLY") {
     const index0 = startDate.year * 12 + (startDate.month - 1) + index * interval;
     const year = Math.floor(index0 / 12);
+    if (year < MIN_YEAR || year > MAX_YEAR) {
+      return null;
+    }
     const month = index0 - year * 12 + 1;
     const anchor = plainDate(year, month, 1);
     if (ruleIndex.byMonthSet !== undefined && !ruleIndex.byMonthSet.has(month)) {
@@ -241,6 +266,9 @@ function periodOf(rule: RRule, ruleIndex: RuleIndex, startDate: PlainDate, index
     return { anchor, dates };
   }
   const year = startDate.year + index * interval;
+  if (year < MIN_YEAR || year > MAX_YEAR) {
+    return null;
+  }
   const months = rule.byMonth ?? [startDate.month];
   const dates: PlainDate[] = [];
   for (const month of months) {
@@ -394,7 +422,7 @@ export function expandRule(rule: RRule, options: ExpandRuleOptions): RuleOccurre
       break;
     }
     const period = periodOf(rule, ruleIndex, startDate, step);
-    if (toEpochDay(period.anchor) > rangeEndDay + 1) {
+    if (period === null || toEpochDay(period.anchor) > rangeEndDay + 1) {
       break;
     }
     for (const date of period.dates) {

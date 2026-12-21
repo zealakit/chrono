@@ -13,7 +13,7 @@
 Chrono ແມ່ນພື້ນຖານໂຄງລ່າງ UI. ມັນສະເໜີການປ່ຽນແປງເຊັ່ນຊ່ວງທີ່ເລືອກ ຫຼື ເຫດການທີ່ຍ້າຍ; ມັນບໍ່ເຄີຍບັນທຶກ, ດຶງຂໍ້ມູນ ຫຼື ນຳໃຊ້ກົດລະບຽບທຸລະກິດ, ແລະ ບໍ່ມີ style ຫຼື theme ຕິດມາ.
 
 > **Note**
-> Chrono ແມ່ນຊຸດ headless ທີ່ເນັ້ນໃສ່ມຸມມອງ Calendar ແລະ ອົງປະກອບ Date, Time ແລະ DateTime. ມັນບໍ່ມີ CSS ແລະ ບໍ່ render markup ທີ່ມີ style, ດັ່ງນັ້ນທ່ານຈຶ່ງຄວບຄຸມຮູບລັກສະນະໄດ້ເຕັມທີ່. ເວີຊັນ 1.0.0-beta.6 ເພີ່ມເຫດການຊ້ຳແບບແພັກເກັດທາງເລືອກ (ກົດ RFC 5545, ຂໍ້ຍົກເວັ້ນ, ການແທນທີ່ ແລະ ຕົວຊ່ວຍ this/following/all), ມຸມມອງຊັບພະຍາກອນ ແລະ ການແກ້ໄຂດ້ວຍການລາກວາງ. ໂມເດວຄວາມພ້ອມດຽວ (ໂມງເປີດ, ພັກທ່ຽງ, ວັນພັກ, ເວລາລ່ວງໜ້າ) ຈະລະບາຍສີ calendar ແລະ ບລັອກເວລາດຽວກັນໃນທຸກ picker. ເອັນທຣີ `/date` ໃໝ່ເພີ່ມ input ແລະ panel ວັນທີ; `/time` ເພີ່ມ input ແລະ panel ເວລາ; `/datetime` ລວມທັງສອງເຂົ້າກັນ.
+> Chrono ແມ່ນຊຸດ headless ທີ່ເນັ້ນໃສ່ມຸມມອງ Calendar ແລະ ອົງປະກອບ Date, Time ແລະ DateTime. ມັນບໍ່ມີ CSS ແລະ ບໍ່ render markup ທີ່ມີ style, ດັ່ງນັ້ນທ່ານຈຶ່ງຄວບຄຸມຮູບລັກສະນະໄດ້ເຕັມທີ່. ເວີຊັນ 1.0.0 ເພີ່ມເຫດການຊ້ຳແບບແພັກເກັດທາງເລືອກ (ກົດ RFC 5545, ຂໍ້ຍົກເວັ້ນ, ການແທນທີ່ ແລະ ຕົວຊ່ວຍ this/following/all), ມຸມມອງຊັບພະຍາກອນ ແລະ ການແກ້ໄຂດ້ວຍການລາກວາງ. ໂມເດວຄວາມພ້ອມດຽວ (ໂມງເປີດ, ພັກທ່ຽງ, ວັນພັກ, ເວລາລ່ວງໜ້າ) ຈະລະບາຍສີ calendar ແລະ ບລັອກເວລາດຽວກັນໃນທຸກ picker. ເອັນທຣີ `/date` ໃໝ່ເພີ່ມ input ແລະ panel ວັນທີ; `/time` ເພີ່ມ input ແລະ panel ເວລາ; `/datetime` ລວມທັງສອງເຂົ້າກັນ.
 >
 > Chrono ບໍ່ແມ່ນ UI library ຫຼື design system ຄົບຊຸດ: `@zealakit/chrono` ແລະ ອະແດັບເຕີຂອງ framework ບໍ່ມີໂຄດ popup, overlay ຫຼື ການຈັດຕຳແໜ່ງ. ວາງ panel ຂອງພວກມັນໄວ້ໃນ popup ຂອງທ່ານເອງເມື່ອຕ້ອງການ, ຫຼື ໃຊ້ແພັກເກັດ `@zealakit/chrono-picker-*` ທາງເລືອກທີ່ສ້າງເທິງ `@zealakit/ui-engine`.
 
@@ -21,15 +21,15 @@ Chrono ແມ່ນພື້ນຖານໂຄງລ່າງ UI. ມັນສ�
 
 | Package | Framework/Runtime | Documentation |
 | --- | --- | --- |
-| `@zealakit/chrono` | ບໍ່ຂຶ້ນກັບ framework — 1.0.0-beta.6 — Kernel ວັນທີ/ເວລາແບບ headless | [ພາບລວມ](https://github.com/zealakit/chrono/blob/main/docs/packages/core/overview.lo-LA.md) |
-| `@zealakit/chrono-vanilla` | Vanilla JS / TS — 1.0.0-beta.6 — ມຸມມອງ calendar ແລະ ເຫດການ | [ພາບລວມ](https://github.com/zealakit/chrono/blob/main/docs/packages/vanilla/overview.lo-LA.md) |
-| `@zealakit/chrono-react` | React 18 / 19 — 1.0.0-beta.6 — ມຸມມອງ calendar ແລະ ເຫດການ | [ພາບລວມ](https://github.com/zealakit/chrono/blob/main/docs/packages/react/overview.lo-LA.md) |
-| `@zealakit/chrono-vue` | Vue 3.5+ — 1.0.0-beta.6 — ມຸມມອງ calendar ແລະ ເຫດການ | [ພາບລວມ](https://github.com/zealakit/chrono/blob/main/docs/packages/vue/overview.lo-LA.md) |
-| `@zealakit/chrono-svelte` | Svelte 5.20+ — 1.0.0-beta.6 — ມຸມມອງ calendar ແລະ ເຫດການ | [ພາບລວມ](https://github.com/zealakit/chrono/blob/main/docs/packages/svelte/overview.lo-LA.md) |
-| `@zealakit/chrono-picker-vanilla` | Vanilla JS / TS — 1.0.0-beta.6 — Picker ວັນທີ, ເວລາ ແລະ ວັນທີ-ເວລາ (ທາງເລືອກ, ຕ້ອງການ @zealakit/ui-engine) | [ພາບລວມ](https://github.com/zealakit/chrono/blob/main/docs/packages/picker-vanilla/overview.lo-LA.md) |
-| `@zealakit/chrono-picker-react` | React 18 / 19 — 1.0.0-beta.6 — Picker ວັນທີ, ເວລາ ແລະ ວັນທີ-ເວລາ (ທາງເລືອກ, ຕ້ອງການ @zealakit/ui-engine) | [ພາບລວມ](https://github.com/zealakit/chrono/blob/main/docs/packages/picker-react/overview.lo-LA.md) |
-| `@zealakit/chrono-picker-vue` | Vue 3.5+ — 1.0.0-beta.6 — Picker ວັນທີ, ເວລາ ແລະ ວັນທີ-ເວລາ (ທາງເລືອກ, ຕ້ອງການ @zealakit/ui-engine) | [ພາບລວມ](https://github.com/zealakit/chrono/blob/main/docs/packages/picker-vue/overview.lo-LA.md) |
-| `@zealakit/chrono-picker-svelte` | Svelte 5.20+ — 1.0.0-beta.6 — Picker ວັນທີ, ເວລາ ແລະ ວັນທີ-ເວລາ (ທາງເລືອກ, ຕ້ອງການ @zealakit/ui-engine) | [ພາບລວມ](https://github.com/zealakit/chrono/blob/main/docs/packages/picker-svelte/overview.lo-LA.md) |
+| `@zealakit/chrono` | ບໍ່ຂຶ້ນກັບ framework — 1.0.0 — Kernel ວັນທີ/ເວລາແບບ headless | [ພາບລວມ](https://github.com/zealakit/chrono/blob/main/docs/packages/core/overview.lo-LA.md) |
+| `@zealakit/chrono-vanilla` | Vanilla JS / TS — 1.0.0 — ມຸມມອງ calendar ແລະ ເຫດການ | [ພາບລວມ](https://github.com/zealakit/chrono/blob/main/docs/packages/vanilla/overview.lo-LA.md) |
+| `@zealakit/chrono-react` | React 18 / 19 — 1.0.0 — ມຸມມອງ calendar ແລະ ເຫດການ | [ພາບລວມ](https://github.com/zealakit/chrono/blob/main/docs/packages/react/overview.lo-LA.md) |
+| `@zealakit/chrono-vue` | Vue 3.5+ — 1.0.0 — ມຸມມອງ calendar ແລະ ເຫດການ | [ພາບລວມ](https://github.com/zealakit/chrono/blob/main/docs/packages/vue/overview.lo-LA.md) |
+| `@zealakit/chrono-svelte` | Svelte 5.20+ — 1.0.0 — ມຸມມອງ calendar ແລະ ເຫດການ | [ພາບລວມ](https://github.com/zealakit/chrono/blob/main/docs/packages/svelte/overview.lo-LA.md) |
+| `@zealakit/chrono-picker-vanilla` | Vanilla JS / TS — 1.0.0 — Picker ວັນທີ, ເວລາ ແລະ ວັນທີ-ເວລາ (ທາງເລືອກ, ຕ້ອງການ @zealakit/ui-engine) | [ພາບລວມ](https://github.com/zealakit/chrono/blob/main/docs/packages/picker-vanilla/overview.lo-LA.md) |
+| `@zealakit/chrono-picker-react` | React 18 / 19 — 1.0.0 — Picker ວັນທີ, ເວລາ ແລະ ວັນທີ-ເວລາ (ທາງເລືອກ, ຕ້ອງການ @zealakit/ui-engine) | [ພາບລວມ](https://github.com/zealakit/chrono/blob/main/docs/packages/picker-react/overview.lo-LA.md) |
+| `@zealakit/chrono-picker-vue` | Vue 3.5+ — 1.0.0 — Picker ວັນທີ, ເວລາ ແລະ ວັນທີ-ເວລາ (ທາງເລືອກ, ຕ້ອງການ @zealakit/ui-engine) | [ພາບລວມ](https://github.com/zealakit/chrono/blob/main/docs/packages/picker-vue/overview.lo-LA.md) |
+| `@zealakit/chrono-picker-svelte` | Svelte 5.20+ — 1.0.0 — Picker ວັນທີ, ເວລາ ແລະ ວັນທີ-ເວລາ (ທາງເລືອກ, ຕ້ອງການ @zealakit/ui-engine) | [ພາບລວມ](https://github.com/zealakit/chrono/blob/main/docs/packages/picker-svelte/overview.lo-LA.md) |
 
 ຕິດຕັ້ງ `@zealakit/chrono`, ອະແດັບເຕີສຳລັບ framework ຂອງທ່ານ ແລະ `@zealakit/ui-engine` (ຫຼື ພຽງ `@zealakit/chrono` ແລະ `@zealakit/ui-engine` ສຳລັບການໃຊ້ headless). API ອາດປ່ຽນແປງລະຫວ່າງເວີຊັນ minor ຈົນກວ່າຈະຮອດ 1.0.
 

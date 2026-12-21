@@ -19,7 +19,7 @@ Core no renderiza nada, no incluye CSS y no tiene dependencias en tiempo de ejec
 pnpm add @zealakit/chrono @zealakit/ui-engine
 ```
 
-Core tiene dependencia peer de `@zealakit/ui-engine` (`^1.0.0-beta.3`).
+Core tiene dependencia peer de `@zealakit/ui-engine` (`^1.0.0`).
 
 ## Public API
 
@@ -33,7 +33,7 @@ Core expone la entrada `.` (reexportación de todos los dominios), `./foundation
 | `ranges` | `foundation/ranges/` | Rangos de fecha inclusivos, intervalos semiabiertos, `splitIntervalByDay`. |
 | `grid` | `foundation/grid/` | `getMonthGrid`, `getMonths`, `getYearGrid`, `getDecadeGrid`, `getWeekdayHeaders`, `getTimeAxis`. |
 | `a11y` | `foundation/a11y/` | `nextFocusedDate` pura, etiquetas de fecha y hora, mensajes predeterminados en inglés. |
-| `store` | `foundation/store/` | `createStore`, `createControllable`, `getGlobalState`, `isBrowser`. |
+| `store` | `foundation/store/` | `createStore`, `createControllable`, `isBrowser`. |
 | `calendar` | `calendar/` | Definiciones de vista, funciones de rango, navegación y título, diseños de mes, cuadrícula horaria, lista y Mini Calendar, `createCalendarController`, `createMiniCalendarController`. |
 
 ## Conventions

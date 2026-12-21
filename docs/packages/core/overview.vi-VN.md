@@ -19,7 +19,7 @@ Core không render gì, không kèm CSS và không có runtime dependency.
 pnpm add @zealakit/chrono @zealakit/ui-engine
 ```
 
-Core peer-depend vào `@zealakit/ui-engine` (`^1.0.0-beta.3`).
+Core peer-depend vào `@zealakit/ui-engine` (`^1.0.0`).
 
 ## Public API
 
@@ -33,7 +33,7 @@ Core cung cấp entry `.` (re-export mọi domain), `./foundation` và `./calend
 | `ranges` | `foundation/ranges/` | Khoảng ngày đóng hai đầu, khoảng nửa mở, `splitIntervalByDay`. |
 | `grid` | `foundation/grid/` | `getMonthGrid`, `getMonths`, `getYearGrid`, `getDecadeGrid`, `getWeekdayHeaders`, `getTimeAxis`. |
 | `a11y` | `foundation/a11y/` | `nextFocusedDate` thuần, nhãn ngày và giờ, thông điệp tiếng Anh mặc định. |
-| `store` | `foundation/store/` | `createStore`, `createControllable`, `getGlobalState`, `isBrowser`. |
+| `store` | `foundation/store/` | `createStore`, `createControllable`, `isBrowser`. |
 | `calendar` | `calendar/` | Định nghĩa view, hàm range, điều hướng và tiêu đề, layout tháng, lưới thời gian, danh sách và Mini Calendar, `createCalendarController`, `createMiniCalendarController`. |
 
 ## Conventions

@@ -7,7 +7,7 @@ const formatters = new Map<string, Intl.DateTimeFormat>();
 let runtime: string | undefined;
 const canonical = new Map<string, string>();
 
-function setBounded<K, V>(map: Map<K, V>, key: K, value: V): void {
+export function setBounded<K, V>(map: Map<K, V>, key: K, value: V): void {
   if (map.size >= MAX_CACHE) {
     const oldest = map.keys().next().value;
     if (oldest !== undefined) {

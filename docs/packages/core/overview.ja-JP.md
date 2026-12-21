@@ -19,7 +19,7 @@ Coreは何も描画せず、CSSも含まず、ランタイム依存もありま�
 pnpm add @zealakit/chrono @zealakit/ui-engine
 ```
 
-Coreは`@zealakit/ui-engine`（`^1.0.0-beta.3`）にpeer依存しています。
+Coreは`@zealakit/ui-engine`（`^1.0.0`）にpeer依存しています。
 
 ## Public API
 
@@ -33,7 +33,7 @@ Coreは`.`エントリー（すべてのドメインの再エクスポート）�
 | `ranges` | `foundation/ranges/` | 閉区間の日付範囲、半開区間、`splitIntervalByDay`。 |
 | `grid` | `foundation/grid/` | `getMonthGrid`, `getMonths`, `getYearGrid`, `getDecadeGrid`, `getWeekdayHeaders`, `getTimeAxis`. |
 | `a11y` | `foundation/a11y/` | 純粋関数`nextFocusedDate`、日付と時刻のラベル、デフォルトの英語メッセージ。 |
-| `store` | `foundation/store/` | `createStore`, `createControllable`, `getGlobalState`, `isBrowser`. |
+| `store` | `foundation/store/` | `createStore`, `createControllable`, `isBrowser`. |
 | `calendar` | `calendar/` | ビュー定義、範囲・ナビゲーション・タイトル関数、月・時間グリッド・リスト・Mini Calendarレイアウト、`createCalendarController`、`createMiniCalendarController`。 |
 
 ## Conventions

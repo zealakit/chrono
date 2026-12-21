@@ -19,7 +19,7 @@ Core ничего не рендерит, не поставляет CSS и не �
 pnpm add @zealakit/chrono @zealakit/ui-engine
 ```
 
-Core имеет peer-зависимость от `@zealakit/ui-engine` (`^1.0.0-beta.3`).
+Core имеет peer-зависимость от `@zealakit/ui-engine` (`^1.0.0`).
 
 ## Public API
 
@@ -33,7 +33,7 @@ Core предоставляет точку входа `.` (реэкспорт в
 | `ranges` | `foundation/ranges/` | Включённые диапазоны дат, полуоткрытые интервалы, `splitIntervalByDay`. |
 | `grid` | `foundation/grid/` | `getMonthGrid`, `getMonths`, `getYearGrid`, `getDecadeGrid`, `getWeekdayHeaders`, `getTimeAxis`. |
 | `a11y` | `foundation/a11y/` | Чистая `nextFocusedDate`, метки даты и времени, стандартные сообщения на английском. |
-| `store` | `foundation/store/` | `createStore`, `createControllable`, `getGlobalState`, `isBrowser`. |
+| `store` | `foundation/store/` | `createStore`, `createControllable`, `isBrowser`. |
 | `calendar` | `calendar/` | Определения представлений, функции диапазонов, навигации и заголовков, раскладки месяца, временной сетки, списка и Mini Calendar, `createCalendarController`, `createMiniCalendarController`. |
 
 ## Conventions

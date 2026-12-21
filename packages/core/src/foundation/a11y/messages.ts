@@ -153,6 +153,13 @@ export function mergeMessages(
 ): Messages {
   const merged: Messages = { ...defaults };
   for (const key of Object.keys(overrides ?? {}) as (keyof Messages)[]) {
+    if (
+      (key as string) === "__proto__" ||
+      (key as string) === "constructor" ||
+      (key as string) === "prototype"
+    ) {
+      continue;
+    }
     const value = overrides?.[key];
     if (value !== undefined) {
       merged[key] = value;

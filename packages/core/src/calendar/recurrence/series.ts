@@ -145,16 +145,30 @@ export function expandRecurrence<T extends CalendarEventInput>(
   const exdates = new Set(
     (series.exdates ?? []).map((value) => toIsoString(recurrenceWall(value, allDay, timeZone))),
   );
-  const generated = expandRule(rule, {
-    start: parsed.start,
-    allDay,
-    timeZone,
-    zoned,
-    durationSeconds,
-    durationDays,
-    range,
-    onError: options.onError,
-  });
+  let generated: ReturnType<typeof expandRule>;
+  try {
+    generated = expandRule(rule, {
+      start: parsed.start,
+      allDay,
+      timeZone,
+      zoned,
+      durationSeconds,
+      durationDays,
+      range,
+      onError: options.onError,
+    });
+  } catch (error) {
+    options.onError?.(
+      error instanceof Error && "code" in error
+        ? (error as RRuleError)
+        : Object.assign(new Error(error instanceof Error ? error.message : String(error)), {
+            code: "invalid-value" as const,
+          }),
+    );
+    return overlaps(parsed.start, parsed.end, range)
+      ? singleOccurrence(series, parsed.start, parsed.end, allDay)
+      : [];
+  }
 
   const occurrences = new Map<string, RecurrenceOccurrence<T>>();
   const startKey = (value: PlainDateTime) => toIsoString(value);

@@ -75,7 +75,7 @@ rules, reachability from each entry, import cycles, and no import of the package
 | `ranges/` | inclusive date ranges, half-open intervals, `splitIntervalByDay` |
 | `grid/` | month/year/decade grids, weekday headers, time axis |
 | `a11y/` | pure grid-navigation, labels, default English messages |
-| `store/` | `createStore`, `createControllable`, `getGlobalState`, `isBrowser` |
+| `store/` | `createStore`, `createControllable`, `isBrowser` |
 
 New shared logic goes in the folder that owns its concept. A function needs a named consumer in
 plan 02's flows; otherwise it is not added. Conventions: months 1-based, Monday = 1, date ranges

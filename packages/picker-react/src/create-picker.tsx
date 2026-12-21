@@ -1,5 +1,5 @@
-// `createPicker` runs once at module load (see pickers.ts), never during render, so each part keeps a stable identity.
 "use client";
+// `createPicker` runs once at module load (see pickers.ts), never during render, so each part keeps a stable identity.
 
 /* oxlint-disable react-hooks/exhaustive-deps -- the context refs are stable and the panel effect reads them on purpose. */
 /* oxlint-disable jsx-a11y/prefer-tag-over-role, jsx-a11y/no-noninteractive-element-interactions -- the panel must stay a div with role="dialog" for the picker DOM contract. */
@@ -219,7 +219,11 @@ export function createPicker<V, InputP extends object, PanelP extends object>(
         // Controlled: the prop is the only truth, so a refused change is reported again.
         if (!isControlled) openRef.current = next;
         if (next) {
-          const active = document.activeElement;
+          const rootNode = triggerRef.current?.getRootNode();
+          const active =
+            rootNode && "activeElement" in rootNode
+              ? (rootNode as Document | ShadowRoot).activeElement
+              : document.activeElement;
           openerRef.current =
             reason === "input-key" && active instanceof HTMLElement ? active : triggerRef.current;
         }
@@ -370,6 +374,7 @@ export function createPicker<V, InputP extends object, PanelP extends object>(
       const content = picker.contentRef.current;
       const anchor = picker.triggerRef.current;
       if (!content || !anchor) return;
+      let cancelled = false;
       const floating: FloatingHandle = createFloating({
         anchor,
         floating: content,
@@ -385,7 +390,7 @@ export function createPicker<V, InputP extends object, PanelP extends object>(
         strategy: "absolute",
         onOpenChange: (next, reason) => {
           // A `"programmatic"` close is the effect below following the picker's own state.
-          if (next || reason === "programmatic") return;
+          if (cancelled || next || reason === "programmatic") return;
           const mapped =
             reason === "escape-key"
               ? "escape"
@@ -401,13 +406,14 @@ export function createPicker<V, InputP extends object, PanelP extends object>(
             return;
           }
           void floating.close().then(() => {
-            if (!picker.openRef.current) picker.setMounted(false);
+            if (!cancelled && !picker.openRef.current) picker.setMounted(false);
           });
         },
       });
       floatingRef.current = floating;
       if (picker.openRef.current) floating.open();
       return () => {
+        cancelled = true;
         floating.destroy();
         floatingRef.current = null;
       };

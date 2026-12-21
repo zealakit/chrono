@@ -1,6 +1,6 @@
 {
   "name": "@zealakit/chrono-workspace",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Headless calendar and date/time components for building fully customizable scheduling and date selection experiences.",
   "keywords": [
@@ -97,10 +97,10 @@
     "check:isolation": "node scripts/check-isolation.mjs"
   },
   "devDependencies": {
-    "@types/node": "^24.19.0",
+    "@types/node": "^26.6.12",
     "esbuild": "0.28.2",
-    "oxfmt": "0.79.0",
-    "oxlint": "1.94.0",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
     "typescript": "^6.0.3"
   },
   "packageManager": "pnpm@12.18.0"

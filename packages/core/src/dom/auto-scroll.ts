@@ -33,7 +33,8 @@ export function autoScrollSpeed(distance: number): number {
 export function scrollParent(element: Element | null): HTMLElement | null {
   let node = element?.parentElement ?? null;
   while (node) {
-    const style = getComputedStyle(node);
+    const view = node.ownerDocument?.defaultView;
+    const style = view ? view.getComputedStyle(node) : getComputedStyle(node);
     if (/(auto|scroll)/.test(`${style.overflowY} ${style.overflowX}`)) {
       return node;
     }

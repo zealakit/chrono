@@ -1,13 +1,15 @@
+import { resolveLocale, setBounded } from "./resolve.js";
+
 const cache = new Map<string, readonly string[]>();
 
 /** The ten digit characters a locale writes (`ar-EG` gives Arabic-Indic digits). */
 export function getLocaleDigits(locale?: string): readonly string[] {
-  const key = locale ?? "";
+  const key = resolveLocale(locale);
   let digits = cache.get(key);
   if (!digits) {
-    const format = new Intl.NumberFormat(locale, { useGrouping: false });
+    const format = new Intl.NumberFormat(key, { useGrouping: false });
     digits = Object.freeze(Array.from({ length: 10 }, (_, index) => format.format(index)));
-    cache.set(key, digits);
+    setBounded(cache, key, digits);
   }
   return digits;
 }
@@ -21,7 +23,7 @@ export function toLatinDigits(text: string, locale?: string): string {
   let result = "";
   for (const char of text) {
     const index = local.indexOf(char);
-    if (index > 0) {
+    if (index >= 0) {
       result += String(index);
       continue;
     }

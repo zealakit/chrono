@@ -43,7 +43,20 @@ export function layoutAllDayRow<T extends CalendarEventInput>(
     columnByDay.set(toEpochDay((days[index] as { date: PlainDate }).date), index);
   }
 
+  let minVisibleDay = Number.POSITIVE_INFINITY;
+  let maxVisibleDay = Number.NEGATIVE_INFINITY;
+  for (const dayEpoch of columnByDay.keys()) {
+    if (dayEpoch < minVisibleDay) minVisibleDay = dayEpoch;
+    if (dayEpoch > maxVisibleDay) maxVisibleDay = dayEpoch;
+  }
+
   const pieces: AllDayRowSegment<T>[] = [];
+  if (columnByDay.size === 0) {
+    return {
+      segments: [],
+      more: [],
+    };
+  }
   for (const event of events) {
     const isLong =
       longEvents && wallSecondsOf(event.end) - wallSecondsOf(event.start) >= SECONDS_PER_DAY;
@@ -52,11 +65,16 @@ export function layoutAllDayRow<T extends CalendarEventInput>(
     }
 
     const { firstDay, lastDay } = coveredDays(event.start, event.end, event.allDay);
+    const loopStart = Math.max(firstDay, minVisibleDay);
+    const loopEnd = Math.min(lastDay, maxVisibleDay);
+    if (loopStart > loopEnd) {
+      continue;
+    }
     let startColumn = -1;
     let endColumn = -1;
     let firstVisibleDay = Number.POSITIVE_INFINITY;
     let lastVisibleDay = Number.NEGATIVE_INFINITY;
-    for (let day = firstDay; day <= lastDay; day += 1) {
+    for (let day = loopStart; day <= loopEnd; day += 1) {
       const column = columnByDay.get(day);
       if (column === undefined) {
         continue;

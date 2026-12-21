@@ -347,13 +347,21 @@ export function createAvailability(
     resourceId: string | undefined,
   ): Span[] => {
     const spans: Span[] = [];
-    // One-day margin on both sides so rules that cross midnight are included (V2 / §12.2).
-    const first = Math.max(MIN_DAY, toEpochDay(fromInstant(start, ruleZone)) - 1);
-    const last = Math.min(MAX_DAY, toEpochDay(fromInstant(end, ruleZone)) + 1);
-    for (let dayEpoch = first; dayEpoch <= last; dayEpoch += 1) {
-      for (const span of daySpans(dayEpoch, resourceId)) {
-        if (rules.includes(span.rule as AvailabilityRule)) {
-          spans.push(span);
+    const ruleSet = new Set(rules);
+    const hasDailyRule = rules.some((rule) => rule.type !== "range");
+    if (hasDailyRule) {
+      // One-day margin on both sides so rules that cross midnight are included (V2 / §12.2).
+      const first = Math.max(MIN_DAY, toEpochDay(fromInstant(start, ruleZone)) - 1);
+      const last = Math.min(
+        MAX_DAY,
+        toEpochDay(fromInstant(end, ruleZone)) + 1,
+        first + SEARCH_LIMIT,
+      );
+      for (let dayEpoch = first; dayEpoch <= last; dayEpoch += 1) {
+        for (const span of daySpans(dayEpoch, resourceId)) {
+          if (ruleSet.has(span.rule as AvailabilityRule)) {
+            spans.push(span);
+          }
         }
       }
     }
@@ -585,8 +593,13 @@ export function addBusinessDays(
 
 /** Business days in an inclusive date range (plan 11 V14). */
 export function countBusinessDays(range: DateRange, availability: Availability): number {
+  const startDay = toEpochDay(range.start);
+  const endDay = toEpochDay(range.end);
+  if (endDay - startDay > SEARCH_LIMIT) {
+    throw new RangeError(`countBusinessDays span exceeds limit of ${SEARCH_LIMIT} days.`);
+  }
   let count = 0;
-  for (let epochDay = toEpochDay(range.start); epochDay <= toEpochDay(range.end); epochDay += 1) {
+  for (let epochDay = startDay; epochDay <= endDay; epochDay += 1) {
     if (isBusinessDay(fromEpochDay(epochDay), availability)) count += 1;
   }
   return count;

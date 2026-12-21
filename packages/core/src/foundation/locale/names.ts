@@ -1,6 +1,6 @@
 import { toEpochDay, plainDate } from "../values/plain-date.js";
 import type { DayOfWeek } from "../values/types.js";
-import { getFormatter } from "./resolve.js";
+import { getFormatter, resolveLocale, setBounded } from "./resolve.js";
 import { getWeekInfo } from "./week-info.js";
 
 export type NameWidth = "long" | "short" | "narrow";
@@ -12,15 +12,16 @@ function memo(key: string, create: () => string[]): readonly string[] {
   let names = cache.get(key);
   if (!names) {
     names = Object.freeze(create());
-    cache.set(key, names);
+    setBounded(cache, key, names);
   }
   return names;
 }
 
 /** Twelve month names, January first. */
 export function getMonthNames(locale: string | undefined, width: NameWidth): readonly string[] {
-  return memo(`m|${locale ?? ""}|${width}`, () => {
-    const formatter = getFormatter(locale, { month: width, timeZone: "UTC" });
+  const resolved = resolveLocale(locale);
+  return memo(`m|${resolved}|${width}`, () => {
+    const formatter = getFormatter(resolved, { month: width, timeZone: "UTC" });
     return Array.from({ length: 12 }, (_, index) =>
       formatter.format(toEpochDay(plainDate(2021, index + 1, 15)) * DAY_MS),
     );

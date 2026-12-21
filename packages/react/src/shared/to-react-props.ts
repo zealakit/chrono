@@ -21,7 +21,8 @@ export function toReactProps(attributes: Attributes): ChronoProps {
   const { attributes: attrs } = splitProperties(attributes);
   const props: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(normalizeAttributes(attrs))) {
-    props[REACT_NAMES[key] ?? key] = value;
+    const mapped = Object.hasOwn(REACT_NAMES, key) ? REACT_NAMES[key] : undefined;
+    props[mapped ?? key] = value;
   }
   if ("tabIndex" in props) {
     props.tabIndex = Number(props.tabIndex);

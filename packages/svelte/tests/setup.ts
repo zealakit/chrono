@@ -10,6 +10,7 @@ const window = new Window({ url: "http://localhost/" });
 const values: Record<string, unknown> = {
   window,
   document: window.document,
+  customElements: window.customElements,
   navigator: window.navigator,
   location: window.location,
   Element: window.Element,

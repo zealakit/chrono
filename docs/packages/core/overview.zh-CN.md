@@ -19,7 +19,7 @@ Core 不渲染任何内容，不附带 CSS，也没有运行时依赖。
 pnpm add @zealakit/chrono @zealakit/ui-engine
 ```
 
-Core 将 `@zealakit/ui-engine`（`^1.0.0-beta.3`）作为 peer 依赖。
+Core 将 `@zealakit/ui-engine`（`^1.0.0`）作为 peer 依赖。
 
 ## Public API
 
@@ -33,7 +33,7 @@ Core 提供 `.` 入口（重新导出所有领域）、`./foundation` 和 `./cal
 | `ranges` | `foundation/ranges/` | 闭区间日期范围、半开区间、`splitIntervalByDay`。 |
 | `grid` | `foundation/grid/` | `getMonthGrid`, `getMonths`, `getYearGrid`, `getDecadeGrid`, `getWeekdayHeaders`, `getTimeAxis`. |
 | `a11y` | `foundation/a11y/` | 纯函数 `nextFocusedDate`、日期与时间标签、默认英文文案。 |
-| `store` | `foundation/store/` | `createStore`, `createControllable`, `getGlobalState`, `isBrowser`. |
+| `store` | `foundation/store/` | `createStore`, `createControllable`, `isBrowser`. |
 | `calendar` | `calendar/` | 视图定义、范围、导航和标题函数，月、时间网格、列表和 Mini Calendar 布局，`createCalendarController`、`createMiniCalendarController`。 |
 
 ## Conventions

@@ -1472,6 +1472,7 @@ export function createCalendarController<TEvent extends CalendarEventInput = Cal
     setOptions(next) {
       const previousView = options.view;
       options = { ...options, ...next };
+      dragAvailability = undefined;
       if (next.view !== undefined && next.view !== previousView) {
         custom = undefined;
       }
@@ -1652,6 +1653,16 @@ export function createCalendarController<TEvent extends CalendarEventInput = Cal
       };
     },
     mount(root) {
+      if (mountedRoot !== root) {
+        pointer?.destroy();
+        pointer = undefined;
+        dragPointer?.destroy();
+        dragPointer = undefined;
+        if (!root) {
+          ticker?.stop();
+          ticker = undefined;
+        }
+      }
       mountedRoot = root;
       if (options.now === undefined && root && !ticker) {
         ticker = createTicker((now) => {

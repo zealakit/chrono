@@ -2,36 +2,36 @@
   "note": "gzip and raw bytes of each published entry (X31). Regenerate with --write.",
   "packages": {
     "@zealakit/chrono": {
-      "gzip": 119101,
-      "raw": 538141
+      "gzip": 120306,
+      "raw": 543776
     },
     "@zealakit/chrono-picker-react": {
-      "gzip": 4103,
-      "raw": 16712
+      "gzip": 4173,
+      "raw": 16983
     },
     "@zealakit/chrono-picker-svelte": {
       "gzip": 563,
       "raw": 3717
     },
     "@zealakit/chrono-picker-vanilla": {
-      "gzip": 3229,
-      "raw": 12114
+      "gzip": 3311,
+      "raw": 12545
     },
     "@zealakit/chrono-picker-vue": {
-      "gzip": 4011,
-      "raw": 18956
+      "gzip": 4139,
+      "raw": 19754
     },
     "@zealakit/chrono-react": {
-      "gzip": 19136,
-      "raw": 120858
+      "gzip": 19167,
+      "raw": 120935
     },
     "@zealakit/chrono-svelte": {
       "gzip": 8078,
       "raw": 54494
     },
     "@zealakit/chrono-vanilla": {
-      "gzip": 11951,
-      "raw": 81882
+      "gzip": 12112,
+      "raw": 82570
     },
     "@zealakit/chrono-vue": {
       "gzip": 16546,

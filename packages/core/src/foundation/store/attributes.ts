@@ -5,12 +5,15 @@
  */
 export type Attributes = Record<string, string | number | boolean | undefined>;
 
+const isUnsafeKey = (key: string): boolean =>
+  key === "__proto__" || key === "constructor" || key === "prototype";
+
 /** Later records win. `undefined` values never override. */
 export function mergeAttributes(...records: (Attributes | undefined)[]): Attributes {
   const merged: Attributes = {};
   for (const record of records) {
     for (const [key, value] of Object.entries(record ?? {})) {
-      if (value !== undefined) {
+      if (value !== undefined && !isUnsafeKey(key)) {
         merged[key] = value;
       }
     }
@@ -22,7 +25,7 @@ export function mergeAttributes(...records: (Attributes | undefined)[]): Attribu
 export function normalizeAttributes(record: Attributes): Record<string, string> {
   const normalized: Record<string, string> = {};
   for (const [key, value] of Object.entries(record)) {
-    if (value === undefined || value === false) {
+    if (value === undefined || value === false || isUnsafeKey(key)) {
       continue;
     }
     normalized[key] = value === true ? "" : String(value);
@@ -42,6 +45,9 @@ export function splitProperties(record: Attributes): {
   const attributes: Attributes = {};
   const properties: Record<string, string> = {};
   for (const [key, value] of Object.entries(record)) {
+    if (isUnsafeKey(key)) {
+      continue;
+    }
     if (key.startsWith("--chrono-")) {
       if (value !== undefined && value !== false) {
         properties[key] = value === true ? "" : String(value);

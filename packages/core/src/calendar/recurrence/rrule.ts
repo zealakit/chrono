@@ -90,11 +90,18 @@ function parseUntil(value: string): RRuleUntil {
   return match[7] === "Z" ? toZoned(wall, "UTC") : wall;
 }
 
+const MAX_RRULE_LENGTH = 65_536;
+const MAX_INTERVAL = 10_000;
+
 function parseNumber(value: string, part: string): number {
   if (!/^[+-]?\d+$/.test(value)) {
     throw rruleError("invalid-value", `${part} must be an integer, got "${value}".`, part);
   }
-  return Number(value);
+  const parsed = Number(value);
+  if (!Number.isSafeInteger(parsed)) {
+    throw rruleError("invalid-value", `${part} must be a safe integer, got "${value}".`, part);
+  }
+  return parsed;
 }
 
 function parseByDay(value: string): RRuleByDay[] {
@@ -124,6 +131,13 @@ function parseByDay(value: string): RRuleByDay[] {
 }
 
 function parseString(text: string): RRule {
+  if (text.length > MAX_RRULE_LENGTH) {
+    throw rruleError(
+      "invalid-value",
+      `RRULE exceeds maximum length of ${MAX_RRULE_LENGTH} characters.`,
+      "FREQ",
+    );
+  }
   const value = text.trim().replace(/^RRULE:/i, "");
   if (value === "") {
     throw rruleError("invalid-value", "An RRULE cannot be empty.", "FREQ");
@@ -218,8 +232,15 @@ function validate(rule: RRule): RRule {
   if (!isFreq(rule.freq)) {
     throw rruleError("unsupported-part", `FREQ=${String(rule.freq)} is not supported.`, "FREQ");
   }
-  if (rule.interval !== undefined && (!Number.isInteger(rule.interval) || rule.interval < 1)) {
-    throw rruleError("invalid-value", "INTERVAL must be a positive integer.", "INTERVAL");
+  if (
+    rule.interval !== undefined &&
+    (!Number.isSafeInteger(rule.interval) || rule.interval < 1 || rule.interval > MAX_INTERVAL)
+  ) {
+    throw rruleError(
+      "invalid-value",
+      `INTERVAL must be an integer between 1 and ${MAX_INTERVAL}.`,
+      "INTERVAL",
+    );
   }
   if (rule.count !== undefined) {
     if (!Number.isInteger(rule.count) || rule.count < 1) {

@@ -6,10 +6,10 @@
 
 Headless calendar and date/time components for building fully customizable scheduling and date selection experiences in Vanilla TypeScript, React, Vue, and Svelte.
 
-Status: **`1.0.0-beta.6` — beta release.**
+Status: **`1.0.0` — beta release.**
 
 > **Note**
-> Chrono is a focused, headless set of Calendar views and Date, Time and DateTime components. It ships no CSS and renders no styled markup, so you keep full control of the visuals. Release `1.0.0-beta.6` adds recurring events as an opt-in pack (RFC 5545 rules, exceptions, overrides and this/following/all apply helpers), resource views and drag-to-edit. One availability model (opening hours, lunch breaks, holidays, lead time) shades the calendar and blocks the same times in every picker.
+> Chrono is a focused, headless set of Calendar views and Date, Time and DateTime components. It ships no CSS and renders no styled markup, so you keep full control of the visuals. Release `1.0.0` includes recurring events as an opt-in pack (RFC 5545 rules, exceptions, overrides and this/following/all apply helpers), resource views, drag-to-edit, and `@zealakit/ui-engine@^1.0.0` alignment. One availability model (opening hours, lunch breaks, holidays, lead time) shades the calendar and blocks the same times in every picker.
 >
 > Chrono is not a full UI library or design system: `@zealakit/chrono` and the framework adapters ship no popup, overlay, or positioning code. Put their panels inside your own popup when you need one, or use the optional `@zealakit/chrono-picker-*` packages built on `@zealakit/ui-engine`.
 

@@ -168,6 +168,7 @@ export function createPicker(
     content.style.visibility = "hidden";
   };
 
+  let destroyed = false;
   const floating = createFloating(
     withoutUndefined({
       anchor: trigger,
@@ -194,17 +195,24 @@ export function createPicker(
           | "programmatic",
       ) => {
         if (next) {
+          if (destroyed) return;
           show();
           if (reason !== "input-key") reason = "trigger";
-          const active = document.activeElement;
+          const rootNode = host.getRootNode();
+          const active =
+            rootNode && "activeElement" in rootNode
+              ? (rootNode as Document | ShadowRoot).activeElement
+              : document.activeElement;
           opener = reason === "input-key" && active instanceof HTMLElement ? active : trigger;
           queueMicrotask(() => {
+            if (destroyed || !open) return;
             content.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
           });
           options.onOpenChange?.(true, reason);
           reason = "trigger";
           return;
         }
+        if (destroyed) return;
         const mapped: PickerOpenChangeReason =
           pending ??
           (engineReason === "outside-press"
@@ -220,12 +228,12 @@ export function createPicker(
         if (mapped === "commit" || mapped === "escape") {
           const target = opener ?? trigger;
           queueMicrotask(() => {
-            if (!open && target.isConnected) target.focus();
+            if (!destroyed && !open && target.isConnected) target.focus();
           });
         }
         // `close()` returns the pending exit: hide after it, unless reopened meanwhile.
         void floating.close().then(() => {
-          if (!open) finishHide();
+          if (!destroyed && !open) finishHide();
         });
       },
     }),
@@ -298,6 +306,7 @@ export function createPicker(
     open: () => openWith("trigger"),
     close: () => closeWith("trigger"),
     destroy() {
+      destroyed = true;
       field.removeEventListener("keydown", onFieldKey);
       content.removeEventListener("keydown", onContentKey);
       content.removeEventListener("chrono:valuecommit", onCommit);

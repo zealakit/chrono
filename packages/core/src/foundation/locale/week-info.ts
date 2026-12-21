@@ -1,5 +1,5 @@
 import type { DayOfWeek, WeekInfo } from "../values/types.js";
-import { resolveLocale } from "./resolve.js";
+import { resolveLocale, setBounded } from "./resolve.js";
 
 type RawWeekInfo = {
   firstDay: number;
@@ -67,17 +67,25 @@ export function getFallbackWeekInfo(region: string | undefined): WeekInfo {
   };
 }
 
+const weekInfoCache = new Map<string, WeekInfo>();
+
 /** First day, weekend and minimal days of a locale's week (D12). */
 export function getWeekInfo(locale?: string): WeekInfo {
-  const parsed = new Intl.Locale(resolveLocale(locale)) as WeekLocale;
+  const resolved = resolveLocale(locale);
+  const cached = weekInfoCache.get(resolved);
+  if (cached) {
+    return cached;
+  }
+  const parsed = new Intl.Locale(resolved) as WeekLocale;
   const fallback = getFallbackWeekInfo(regionOf(parsed));
   const native = parsed.getWeekInfo?.() ?? parsed.weekInfo;
-  if (!native) {
-    return fallback;
-  }
-  return {
-    firstDay: native.firstDay as DayOfWeek,
-    weekend: native.weekend as DayOfWeek[],
-    minimalDays: (native.minimalDays ?? fallback.minimalDays) as WeekInfo["minimalDays"],
-  };
+  const info: WeekInfo = !native
+    ? fallback
+    : {
+        firstDay: native.firstDay as DayOfWeek,
+        weekend: native.weekend as DayOfWeek[],
+        minimalDays: (native.minimalDays ?? fallback.minimalDays) as WeekInfo["minimalDays"],
+      };
+  setBounded(weekInfoCache, resolved, info);
+  return info;
 }

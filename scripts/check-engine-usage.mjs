@@ -25,7 +25,7 @@ const PUBLIC_SUBPATHS = new Set([
   `${ENGINE}/drag`,
   `${ENGINE}/package.json`,
 ]);
-const INTERNAL_PEER_RANGE = "1.0.0-beta.4";
+const INTERNAL_PEER_RANGE = "1.0.0";
 
 /**
  * @type {ReadonlyArray<{ file: string; rule: string; reason: string }>}

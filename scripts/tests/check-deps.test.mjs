@@ -119,7 +119,7 @@ test("[G1] an adapter declares Core and the engine peer (Decision 4 Option A)", 
   assert.ok(
     run({
       react: {
-        peerDependencies: { "@zealakit/chrono": "workspace:^", "@zealakit/ui-engine": "^1.0.0" },
+        peerDependencies: { "@zealakit/chrono": "workspace:^", "@zealakit/ui-engine": "^2.0.0" },
       },
     }).some((error) => new RegExp(`is not "${escapeRegExp(ENGINE_PEER)}"`).test(error)),
   );
@@ -148,7 +148,7 @@ test("[G1] a picker declares the engine peer now that it imports the engine", ()
   assert.ok(
     run({
       "picker-react": {
-        peerDependencies: { "@zealakit/ui-engine": "^1.0.0" },
+        peerDependencies: { "@zealakit/ui-engine": "^2.0.0" },
       },
     }).some((error) => new RegExp(`is not "${escapeRegExp(ENGINE_PEER)}"`).test(error)),
   );

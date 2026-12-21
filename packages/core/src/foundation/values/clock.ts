@@ -11,8 +11,11 @@ function resolveNow(now: number | undefined): number {
   return now ?? Date.now();
 }
 
+let cachedHostTimeZone: string | undefined;
+
 function hostTimeZone(): string {
-  return new Intl.DateTimeFormat().resolvedOptions().timeZone;
+  cachedHostTimeZone ??= new Intl.DateTimeFormat().resolvedOptions().timeZone;
+  return cachedHostTimeZone;
 }
 
 /** Today's date in `timeZone` (default: the runtime's zone). */

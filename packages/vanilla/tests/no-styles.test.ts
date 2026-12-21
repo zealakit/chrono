@@ -3,6 +3,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { applyAttributes } from "../dist/index.js";
 import { resetDom } from "./support/dom.ts";
 import { mountCalendar, mountMini } from "./support/reference.ts";
 
@@ -55,4 +56,17 @@ test("dist contains no .css file and no CSS import", () => {
   }
   // The one style-applying helper exists (plan 05 R2).
   assert.ok(files.some((file) => file.endsWith("style-properties.js")));
+});
+
+test("[CSP-STYLE-1] applyAttributes uses CSSOM style.setProperty without clobbering consumer inline styles", () => {
+  const el = document.createElement("div");
+  el.style.color = "red";
+
+  applyAttributes(el, { "data-slot": "cell", "--chrono-top": "10%" });
+  assert.equal(el.style.getPropertyValue("--chrono-top"), "10%");
+  assert.equal(el.style.color, "red");
+
+  applyAttributes(el, { "data-slot": "cell" });
+  assert.equal(el.style.getPropertyValue("--chrono-top"), "");
+  assert.equal(el.style.color, "red");
 });

@@ -126,7 +126,11 @@ export function createPicker(config: PickerConfig) {
       const setOpen = (next: boolean, reason: PickerOpenChangeReason): void => {
         if (next === (props.open ?? innerOpen.value)) return;
         if (next) {
-          const active = document.activeElement;
+          const rootNode = trigger.value?.getRootNode();
+          const active =
+            rootNode && "activeElement" in rootNode
+              ? (rootNode as Document | ShadowRoot).activeElement
+              : document.activeElement;
           opener = reason === "input-key" && active instanceof HTMLElement ? active : trigger.value;
           mounted.value = true;
         }
@@ -331,11 +335,22 @@ export function createPicker(config: PickerConfig) {
         if (picker.open.value) floating.open();
       };
 
+      let unmounted = false;
+      let createEpoch = 0;
+
       watch(
         () => picker.mounted.value,
         (mounted) => {
+          createEpoch += 1;
           cleanup();
-          if (mounted) void nextTick().then(create);
+          if (mounted) {
+            const myEpoch = createEpoch;
+            void nextTick().then(() => {
+              if (!unmounted && myEpoch === createEpoch && picker.mounted.value) {
+                create();
+              }
+            });
+          }
         },
         { immediate: true },
       );
@@ -349,6 +364,7 @@ export function createPicker(config: PickerConfig) {
             return;
           }
           if (floating?.isOpen) {
+            const myEpoch = createEpoch;
             const content = picker.content.value;
             if (content) {
               content.dataset["state"] = "closed";
@@ -356,12 +372,19 @@ export function createPicker(config: PickerConfig) {
               content.dataset["closed"] = "";
             }
             void floating.close().then(() => {
-              if (!picker.open.value) picker.setMounted(false);
+              if (!unmounted && myEpoch === createEpoch && !picker.open.value) {
+                picker.setMounted(false);
+              }
             });
           }
         },
         { flush: "post" },
       );
+      onBeforeUnmount(() => {
+        unmounted = true;
+        createEpoch += 1;
+        cleanup();
+      });
       const mountedWatch = (): void => {
         if (!floating) create();
       };

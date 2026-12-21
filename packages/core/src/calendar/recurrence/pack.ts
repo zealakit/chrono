@@ -74,10 +74,14 @@ function overlaps(start: PlainDateTime, end: PlainDateTime, range: DateRange): b
   return compare(start, last) <= 0 && compare(end, from) > 0;
 }
 
-/** Widen the expansion so overrides can be matched wherever they sit. */
+const MAX_OVERRIDE_WIDEN_DAYS = 366;
+
+/** Widen the expansion so nearby overrides can be matched without unbounded expansion. */
 function bounds(visibleRange: DateRange, overrides: readonly PlainDateTime[]): DateRange {
   let start = visibleRange.start;
   let end = visibleRange.end;
+  const minAllowed = toEpochDay(visibleRange.start) - MAX_OVERRIDE_WIDEN_DAYS;
+  const maxAllowed = toEpochDay(visibleRange.end) + MAX_OVERRIDE_WIDEN_DAYS;
   for (const occurrence of overrides) {
     const date: PlainDate = {
       calendar: "gregory",
@@ -85,10 +89,14 @@ function bounds(visibleRange: DateRange, overrides: readonly PlainDateTime[]): D
       month: occurrence.month,
       day: occurrence.day,
     };
-    if (toEpochDay(date) < toEpochDay(start)) {
+    const epoch = toEpochDay(date);
+    if (epoch < minAllowed || epoch > maxAllowed) {
+      continue;
+    }
+    if (epoch < toEpochDay(start)) {
       start = addDays(date, -1);
     }
-    if (toEpochDay(date) > toEpochDay(end)) {
+    if (epoch > toEpochDay(end)) {
       end = date;
     }
   }

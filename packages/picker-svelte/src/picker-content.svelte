@@ -61,7 +61,11 @@ function movePanel(): void {
   if (!node) return;
   // Re-parenting a focused node blurs it; the panel may have focused its date
   // cell on mount, so remember it and restore it after the move.
-  const active = document.activeElement;
+  const rootNode = node.getRootNode();
+  const active =
+    rootNode && "activeElement" in rootNode
+      ? (rootNode as Document | ShadowRoot).activeElement
+      : document.activeElement;
   const focusedInside = active instanceof HTMLElement && node.contains(active);
   if (originalParent === null && node.parentNode) {
     originalParent = node.parentNode;
@@ -71,9 +75,17 @@ function movePanel(): void {
   if (target) {
     if (node.parentNode !== target) target.appendChild(node);
   } else if (originalParent && node.parentNode !== originalParent) {
-    originalParent.insertBefore(node, originalNext);
+    if (originalNext?.parentNode === originalParent) {
+      originalParent.insertBefore(node, originalNext);
+    } else {
+      originalParent.appendChild(node);
+    }
   }
-  if (focusedInside && active.isConnected && document.activeElement !== active) {
+  const activeAfter =
+    rootNode && "activeElement" in rootNode
+      ? (rootNode as Document | ShadowRoot).activeElement
+      : document.activeElement;
+  if (focusedInside && active.isConnected && activeAfter !== active) {
     active.focus({ preventScroll: true });
   }
 }
@@ -103,6 +115,7 @@ $effect(() => {
   void sideOffset;
   void alignOffset;
   void portal;
+  let cancelled = false;
   movePanel();
   const instance = createFloating({
     anchor: trigger,
@@ -119,7 +132,7 @@ $effect(() => {
     })(),
     strategy: "absolute",
     onOpenChange: (next, reason) => {
-      if (next || reason === "programmatic") return;
+      if (cancelled || next || reason === "programmatic") return;
       const mapped =
         reason === "escape-key"
           ? "escape"
@@ -130,13 +143,16 @@ $effect(() => {
       // Svelte renders after this callback; let the closed state land, restore the
       // layer, then close again so the exit is waited for with the updated DOM.
       void tick().then(() => {
+        if (cancelled) return;
         if (picker.open) {
           instance.open();
           return;
         }
         instance.open();
         void tick().then(() => {
+          if (cancelled) return;
           void instance.close().then(() => {
+            if (cancelled) return;
             if (!picker.open) {
               picker.setMounted(false);
               void tick().then(() => picker.restoreFocusAfterClose());
@@ -149,6 +165,7 @@ $effect(() => {
   floating = instance;
   if (untrack(() => picker.open)) instance.open();
   return () => {
+    cancelled = true;
     instance.destroy();
     floating = null;
   };
@@ -163,17 +180,24 @@ $effect(() => {
     return;
   }
   if (!floating.isOpen) return;
+  const activeFloating = floating;
+  let cancelled = false;
   contentElement.dataset["state"] = "closed";
   delete contentElement.dataset["open"];
   contentElement.dataset["closed"] = "";
   void tick().then(() => {
-    void floating?.close().then(() => {
+    if (cancelled) return;
+    void activeFloating.close().then(() => {
+      if (cancelled) return;
       if (!picker.open) {
         picker.setMounted(false);
         void tick().then(() => picker.restoreFocusAfterClose());
       }
     });
   });
+  return () => {
+    cancelled = true;
+  };
 });
 
 function keydown(event: KeyboardEvent): void {

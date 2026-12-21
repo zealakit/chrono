@@ -13,14 +13,19 @@ export type HitTarget = {
  * above the slots does not hide the cell below it). Works with any CSS,
  * transform, zoom and RTL.
  */
-export function elementHitTest(point: HitPoint): HitTarget | null {
+export function elementHitTest(point: HitPoint, root?: Element | null): HitTarget | null {
   if (typeof document === "undefined") {
     return null;
   }
+  const rootNode = root?.getRootNode();
+  const queryRoot: Pick<Document, "elementsFromPoint" | "elementFromPoint"> =
+    rootNode && "elementsFromPoint" in rootNode
+      ? (rootNode as Document | ShadowRoot)
+      : (root?.ownerDocument ?? document);
   const stack =
-    typeof document.elementsFromPoint === "function"
-      ? document.elementsFromPoint(point.x, point.y)
-      : [document.elementFromPoint(point.x, point.y)];
+    typeof queryRoot.elementsFromPoint === "function"
+      ? queryRoot.elementsFromPoint(point.x, point.y)
+      : [queryRoot.elementFromPoint(point.x, point.y)];
   for (const element of stack) {
     const cell = element?.closest?.("[data-chrono-key]");
     const key = cell?.getAttribute("data-chrono-key");

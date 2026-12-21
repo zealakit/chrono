@@ -5,7 +5,7 @@ library. It provides independent, composable **Calendar, Date, Time and DateTime
 for Vanilla TypeScript, React, Vue, and Svelte. There is one shared, public runtime kernel
 (`@zealakit/chrono`); adapters are thin and idiomatic to their framework.
 
-**Scope: Calendar views and events (stage 3, `0.8.0`) with move and resize (plan 09), resource views (plan 10), one availability model (plan 11) and recurring events as the opt-in `recurrence` pack (plan 12), the Date (`/date`, plan 06), Time (`/time`, plan 07) and DateTime (`/datetime`, plan 08) domains, all unreleased, are shipped on top of the foundation; month/year panels (06 A25), display formats (06 A22, 07 T21, 08 X14) and the DST time list in the panel (08 X4) are not implemented yet; see `plans/`.** Plans are
+**Scope: Calendar views and events (`1.0.0`) with move and resize (plan 09), resource views (plan 10), one availability model (plan 11), recurring events as the opt-in `recurrence` pack (plan 12), the Date (`/date`, plan 06), Time (`/time`, plan 07), and DateTime (`/datetime`, plan 08) domains, plus optional `@zealakit/chrono-picker-*` packages built on `@zealakit/ui-engine`.** Plans are
 numbered (`01-…`, `02-…`) and tracked in git. `plans/02-implement-business-flow.md` owns every
 product decision; the stage plans that follow it own the implementation.
 
@@ -53,7 +53,7 @@ pnpm lint               # oxlint
 pnpm lint:fix           # oxlint --fix
 pnpm format             # oxfmt (write)
 pnpm format:check       # oxfmt --check
-pnpm check              # build + typecheck + test + lint + format:check + check:deps + check:independence + check:domains + check:size
+pnpm check              # build + typecheck + test + test:step-1b + lint + format:check + check:deps + check:independence + check:domains + check:engine-usage + check:html-sinks + check:internal-leak + check:file-names + check:size + check:size-regression + check:local-engine + check:isolation + test:scripts
 pnpm check:deps         # per-package dependency allowlist, no path links outside the repo
 pnpm check:independence # no committed path to a sibling repository
 pnpm check:domains      # domain import graph on src and dist: folder rules, reachability, cycles
@@ -62,7 +62,7 @@ pnpm check:standalone   # pack, install each tarball into an empty project, impo
 pnpm clean              # remove package/example build output and local tarballs
 pnpm pack:packages      # pack all publishable package tarballs into artifacts/
 pnpm release:check      # check + readme:check + audit:prod + check:standalone (no publish)
-pnpm set-version <v>    # one version in all five packages (refuses a lower one)
+pnpm set-version <v>    # one version in all nine packages (refuses a lower one)
 pnpm audit:api          # offline API audit: attribute vocabulary, messages, `any` in public types
 pnpm audit:prod         # pnpm audit --prod per package (network; fails when offline)
 pnpm examples:build     # core examples (blocking); examples:integrations is report-only
@@ -144,7 +144,7 @@ pnpm monitor            # dependency dashboard at http://127.0.0.1:4177
 - **Naming:** files and folders are `kebab-case`; exported components are `PascalCase`.
 - **Package surface:** do not export speculative or unimplemented APIs. No placeholder
   components, no fake implementations, no empty entry points.
-- **Public packaging:** `@zealakit/chrono`, the four adapters, and the four `picker-*` packages are published to npm (`"private": false`), with `@zealakit/ui-engine` (`^1.0.0-beta.3`) as a peer dependency. Adapters declare `@zealakit/chrono` as a peer dependency rather than bundling it.
+- **Public packaging:** `@zealakit/chrono`, the four adapters, and the four `picker-*` packages are published to npm (`"private": false`), with `@zealakit/ui-engine` (`^1.0.0`) as a peer dependency. Adapters declare `@zealakit/chrono` as a peer dependency rather than bundling it.
 - **Size budgets:** `size-budgets.json` holds a gzip budget (KB) per entry (`core/foundation`,
   `core/calendar`, and `root` plus `calendar` of each adapter). `pnpm check:size` fails the build
   when an entry is over. Ceilings: core foundation 10, core calendar 19, adapter calendar entries

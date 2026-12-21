@@ -293,4 +293,42 @@ describe("[HARDENING] chrono P0/P1 verification", () => {
       window.removeEventListener = origRemove;
     }
   });
+
+  test("[SEC-RRULE-1] RRULE rejects excessive INTERVAL / length and handles out-of-range years without throwing", async () => {
+    const { expandRecurrence, parseRRule } = await import("../dist/calendar/index.js");
+    assert.throws(() => parseRRule("FREQ=YEARLY;INTERVAL=999999999"));
+    assert.throws(() => parseRRule(`FREQ=DAILY;${"X".repeat(70_000)}`));
+
+    let errored = false;
+    const out = expandRecurrence(
+      {
+        id: "r1",
+        start: plainDate(9998, 1, 1),
+        end: plainDate(9998, 1, 2),
+        allDay: true,
+        rrule: "FREQ=YEARLY;INTERVAL=5",
+      },
+      { start: plainDate(9998, 1, 1), end: plainDate(9999, 12, 31) },
+      {
+        onError: () => {
+          errored = true;
+        },
+      },
+    );
+    assert.equal(errored, false);
+    assert.equal(out.length, 1);
+  });
+
+  test("[SEC-LOCALE-1] toLatinDigits converts Thai zero and mergeAttributes resists __proto__ pollution", async () => {
+    const { toLatinDigits, mergeAttributes } = await import("../dist/foundation/index.js");
+    assert.equal(toLatinDigits("๒๐๒๖", "th-TH-u-nu-thai"), "2026");
+
+    const parsed = JSON.parse('{"__proto__":{"polluted":true},"data-ok":"1"}') as Record<
+      string,
+      string
+    >;
+    const merged = mergeAttributes(parsed);
+    assert.equal(({} as { polluted?: unknown }).polluted, undefined);
+    assert.equal(merged["data-ok"], "1");
+  });
 });

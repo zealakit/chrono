@@ -19,7 +19,7 @@ Core ບໍ່ render ຫຍັງ, ບໍ່ມີ CSS ແລະ ບໍ່ມ�
 pnpm add @zealakit/chrono @zealakit/ui-engine
 ```
 
-Core ມີ peer dependency ກັບ `@zealakit/ui-engine` (`^1.0.0-beta.3`).
+Core ມີ peer dependency ກັບ `@zealakit/ui-engine` (`^1.0.0`).
 
 ## Public API
 
@@ -33,7 +33,7 @@ Core ເປີດໃຫ້ໃຊ້ entry `.` (re-export ທຸກໂດເມ�
 | `ranges` | `foundation/ranges/` | ຊ່ວງວັນທີປິດສອງດ້ານ, ຊ່ວງເຄິ່ງເປີດ, `splitIntervalByDay`. |
 | `grid` | `foundation/grid/` | `getMonthGrid`, `getMonths`, `getYearGrid`, `getDecadeGrid`, `getWeekdayHeaders`, `getTimeAxis`. |
 | `a11y` | `foundation/a11y/` | `nextFocusedDate` ບໍລິສຸດ, ປ້າຍວັນທີ ແລະ ເວລາ, ຂໍ້ຄວາມພາສາອັງກິດເລີ່ມຕົ້ນ. |
-| `store` | `foundation/store/` | `createStore`, `createControllable`, `getGlobalState`, `isBrowser`. |
+| `store` | `foundation/store/` | `createStore`, `createControllable`, `isBrowser`. |
 | `calendar` | `calendar/` | ນິຍາມມຸມມອງ, ຟັງຊັນຊ່ວງ, ການນຳທາງ ແລະ ຫົວຂໍ້, ການຈັດວາງເດືອນ, ຕາຕະລາງເວລາ, ລາຍການ ແລະ Mini Calendar, `createCalendarController`, `createMiniCalendarController`. |
 
 ## Conventions

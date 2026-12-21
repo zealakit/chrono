@@ -1,6 +1,6 @@
 {
   "name": "@zealakit/chrono-svelte",
-  "version": "1.0.0-beta.7",
+  "version": "1.0.0",
   "description": "Headless Calendar, Date, Time and DateTime components for Svelte.",
   "keywords": [
     "calendar",
@@ -83,16 +83,16 @@
   },
   "dependencies": {},
   "devDependencies": {
-    "@sveltejs/package": "^3.0.2",
+    "@sveltejs/package": "^3.0.3",
     "@zealakit/chrono": "workspace:^",
-    "@zealakit/ui-engine": "^1.0.0-beta.4",
+    "@zealakit/ui-engine": "^1.0.0",
     "happy-dom": "^21.0.4",
-    "svelte": "^5.57.3",
-    "svelte-check": "^4.7.8"
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.1"
   },
   "peerDependencies": {
     "@zealakit/chrono": "workspace:^",
-    "@zealakit/ui-engine": "^1.0.0-beta.4",
+    "@zealakit/ui-engine": "^1.0.0",
     "svelte": "^5.20.0"
   },
   "engines": {

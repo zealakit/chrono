@@ -82,14 +82,17 @@ function assignColumns<T extends CalendarEventInput>(members: Timed<T>[]): void 
     item.column = column;
   }
   const columns = columnEnds.length;
+  const byColumn: Timed<T>[][] = Array.from({ length: columns }, () => []);
+  for (const item of members) {
+    byColumn[item.column]?.push(item);
+  }
   for (const item of members) {
     item.columns = columns;
     let span = 1;
     while (item.column + span < columns) {
-      const column = item.column + span;
-      const overlap = members.some(
-        (other) =>
-          other.column === column && other.startSec < item.endSec && item.startSec < other.endSec,
+      const columnMembers = byColumn[item.column + span] ?? [];
+      const overlap = columnMembers.some(
+        (other) => other.startSec < item.endSec && item.startSec < other.endSec,
       );
       if (overlap) {
         break;
@@ -222,12 +225,12 @@ export function layoutTimeGridEvents<T extends CalendarEventInput>(
     // Cluster transitively overlapping events (sorted order keeps this linear).
     const clusters: { members: Timed<T>[]; end: number }[] = [];
     for (const item of group) {
-      const cluster = clusters.find((c) => c.end > item.startSec);
-      if (!cluster) {
+      const last = clusters[clusters.length - 1];
+      if (!last || last.end <= item.startSec) {
         clusters.push({ members: [item], end: item.endSec });
       } else {
-        cluster.members.push(item);
-        cluster.end = Math.max(cluster.end, item.endSec);
+        last.members.push(item);
+        last.end = Math.max(last.end, item.endSec);
       }
     }
     for (const cluster of clusters) {

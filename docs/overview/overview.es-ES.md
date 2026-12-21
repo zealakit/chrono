@@ -13,7 +13,7 @@ Componentes headless de calendario y fecha/hora para construir experiencias de p
 Chrono es infraestructura de UI. Propone cambios como un rango seleccionado o un evento movido; nunca persiste, obtiene ni aplica reglas de negocio, y no incluye estilos ni temas.
 
 > **Note**
-> Chrono es un conjunto enfocado y headless de vistas Calendar y componentes Date, Time y DateTime. No incluye CSS ni renderiza marcado con estilos, por lo que mantienes el control total de la apariencia. La versión 1.0.0-beta.6 añade eventos recurrentes como paquete opcional (reglas RFC 5545, excepciones, anulaciones y helpers de aplicación this/following/all), vistas de recursos y edición mediante arrastrar y soltar. Un único modelo de disponibilidad (horarios de apertura, pausas de almuerzo, festivos, tiempo de antelación) sombrea el calendario y bloquea las mismas horas en cada selector. La nueva entrada `/date` añade campos y paneles de fecha; `/time` añade campos y paneles de hora; `/datetime` los compone.
+> Chrono es un conjunto enfocado y headless de vistas Calendar y componentes Date, Time y DateTime. No incluye CSS ni renderiza marcado con estilos, por lo que mantienes el control total de la apariencia. La versión 1.0.0 añade eventos recurrentes como paquete opcional (reglas RFC 5545, excepciones, anulaciones y helpers de aplicación this/following/all), vistas de recursos y edición mediante arrastrar y soltar. Un único modelo de disponibilidad (horarios de apertura, pausas de almuerzo, festivos, tiempo de antelación) sombrea el calendario y bloquea las mismas horas en cada selector. La nueva entrada `/date` añade campos y paneles de fecha; `/time` añade campos y paneles de hora; `/datetime` los compone.
 >
 > Chrono no es una biblioteca de UI completa ni un sistema de diseño: `@zealakit/chrono` y los adaptadores de framework no incluyen código de popup, overlay ni posicionamiento. Coloca sus paneles dentro de tu propio popup cuando necesites uno, o usa los paquetes opcionales `@zealakit/chrono-picker-*` construidos sobre `@zealakit/ui-engine`.
 
@@ -21,15 +21,15 @@ Chrono es infraestructura de UI. Propone cambios como un rango seleccionado o un
 
 | Package | Framework/Runtime | Documentation |
 | --- | --- | --- |
-| `@zealakit/chrono` | Independiente del framework — 1.0.0-beta.6 — Núcleo headless de fecha/hora | [Resumen](https://github.com/zealakit/chrono/blob/main/docs/packages/core/overview.es-ES.md) |
-| `@zealakit/chrono-vanilla` | Vanilla JS / TS — 1.0.0-beta.6 — Vistas de calendario y eventos | [Resumen](https://github.com/zealakit/chrono/blob/main/docs/packages/vanilla/overview.es-ES.md) |
-| `@zealakit/chrono-react` | React 18 / 19 — 1.0.0-beta.6 — Vistas de calendario y eventos | [Resumen](https://github.com/zealakit/chrono/blob/main/docs/packages/react/overview.es-ES.md) |
-| `@zealakit/chrono-vue` | Vue 3.5+ — 1.0.0-beta.6 — Vistas de calendario y eventos | [Resumen](https://github.com/zealakit/chrono/blob/main/docs/packages/vue/overview.es-ES.md) |
-| `@zealakit/chrono-svelte` | Svelte 5.20+ — 1.0.0-beta.6 — Vistas de calendario y eventos | [Resumen](https://github.com/zealakit/chrono/blob/main/docs/packages/svelte/overview.es-ES.md) |
-| `@zealakit/chrono-picker-vanilla` | Vanilla JS / TS — 1.0.0-beta.6 — Selectores de fecha, hora y fecha/hora (opcional, requiere @zealakit/ui-engine) | [Resumen](https://github.com/zealakit/chrono/blob/main/docs/packages/picker-vanilla/overview.es-ES.md) |
-| `@zealakit/chrono-picker-react` | React 18 / 19 — 1.0.0-beta.6 — Selectores de fecha, hora y fecha/hora (opcional, requiere @zealakit/ui-engine) | [Resumen](https://github.com/zealakit/chrono/blob/main/docs/packages/picker-react/overview.es-ES.md) |
-| `@zealakit/chrono-picker-vue` | Vue 3.5+ — 1.0.0-beta.6 — Selectores de fecha, hora y fecha/hora (opcional, requiere @zealakit/ui-engine) | [Resumen](https://github.com/zealakit/chrono/blob/main/docs/packages/picker-vue/overview.es-ES.md) |
-| `@zealakit/chrono-picker-svelte` | Svelte 5.20+ — 1.0.0-beta.6 — Selectores de fecha, hora y fecha/hora (opcional, requiere @zealakit/ui-engine) | [Resumen](https://github.com/zealakit/chrono/blob/main/docs/packages/picker-svelte/overview.es-ES.md) |
+| `@zealakit/chrono` | Independiente del framework — 1.0.0 — Núcleo headless de fecha/hora | [Resumen](https://github.com/zealakit/chrono/blob/main/docs/packages/core/overview.es-ES.md) |
+| `@zealakit/chrono-vanilla` | Vanilla JS / TS — 1.0.0 — Vistas de calendario y eventos | [Resumen](https://github.com/zealakit/chrono/blob/main/docs/packages/vanilla/overview.es-ES.md) |
+| `@zealakit/chrono-react` | React 18 / 19 — 1.0.0 — Vistas de calendario y eventos | [Resumen](https://github.com/zealakit/chrono/blob/main/docs/packages/react/overview.es-ES.md) |
+| `@zealakit/chrono-vue` | Vue 3.5+ — 1.0.0 — Vistas de calendario y eventos | [Resumen](https://github.com/zealakit/chrono/blob/main/docs/packages/vue/overview.es-ES.md) |
+| `@zealakit/chrono-svelte` | Svelte 5.20+ — 1.0.0 — Vistas de calendario y eventos | [Resumen](https://github.com/zealakit/chrono/blob/main/docs/packages/svelte/overview.es-ES.md) |
+| `@zealakit/chrono-picker-vanilla` | Vanilla JS / TS — 1.0.0 — Selectores de fecha, hora y fecha/hora (opcional, requiere @zealakit/ui-engine) | [Resumen](https://github.com/zealakit/chrono/blob/main/docs/packages/picker-vanilla/overview.es-ES.md) |
+| `@zealakit/chrono-picker-react` | React 18 / 19 — 1.0.0 — Selectores de fecha, hora y fecha/hora (opcional, requiere @zealakit/ui-engine) | [Resumen](https://github.com/zealakit/chrono/blob/main/docs/packages/picker-react/overview.es-ES.md) |
+| `@zealakit/chrono-picker-vue` | Vue 3.5+ — 1.0.0 — Selectores de fecha, hora y fecha/hora (opcional, requiere @zealakit/ui-engine) | [Resumen](https://github.com/zealakit/chrono/blob/main/docs/packages/picker-vue/overview.es-ES.md) |
+| `@zealakit/chrono-picker-svelte` | Svelte 5.20+ — 1.0.0 — Selectores de fecha, hora y fecha/hora (opcional, requiere @zealakit/ui-engine) | [Resumen](https://github.com/zealakit/chrono/blob/main/docs/packages/picker-svelte/overview.es-ES.md) |
 
 Instala `@zealakit/chrono`, el adaptador de tu framework y `@zealakit/ui-engine` (o solo `@zealakit/chrono` y `@zealakit/ui-engine` para uso headless). La API puede cambiar entre versiones menores hasta la 1.0.
 

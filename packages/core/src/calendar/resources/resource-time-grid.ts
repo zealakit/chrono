@@ -56,9 +56,10 @@ export function layoutResourceTimeGrid<
 
   const groups: ResourceGroupHeader<TResource>[] = [];
   if (ctx.grouping === "resource-first") {
+    const byKey = new Map(rows.map((row) => [row.key, row]));
     for (const row of rows) {
       if (!row.group || !row.expanded) continue;
-      const under = leafRows.filter((leaf) => isDescendant(row, leaf, rows));
+      const under = leafRows.filter((leaf) => isDescendant(row, leaf, byKey));
       if (under.length === 0) continue;
       const first = leafRows.indexOf(under[0] as (typeof leafRows)[number]);
       groups.push({
@@ -140,9 +141,8 @@ export function layoutResourceTimeGrid<
 function isDescendant<T extends ResourceInput>(
   ancestor: ResourceRow<T>,
   node: ResourceRow<T>,
-  rows: readonly ResourceRow<T>[],
+  byKey: ReadonlyMap<string, ResourceRow<T>>,
 ): boolean {
-  const byKey = new Map(rows.map((row) => [row.key, row]));
   let current = node.parentKey;
   while (current !== null) {
     if (current === ancestor.key) return true;
